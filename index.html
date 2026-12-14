@@ -1,41 +1,522 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <title>我的第一个网站</title>
-  <style>
-    body { font-family: sans-serif; padding: 20px; }
-    .tab-btn { padding: 10px 20px; margin: 5px; cursor: pointer; border: 1px solid #ccc; background: #f0f0f0; }
-    .tab-btn.active { background: #333; color: white; }
-    .panel { display: none; padding: 20px; border: 1px solid #ddd; margin-top: 10px; }
-    .panel.active { display: block; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLLLLL的书架 - 书架总览</title>
+    <style>
+        :root {
+            --bg-color: #f7f5f0; 
+            --text-main: #333333;
+            --text-light: #666666;
+            --accent-color: #5d6d7e; 
+            --card-bg: #ffffff;
+            --border-color: #e0ddd5;
+            --highlight: #d4a373; 
+            --price-color: #81b29a; 
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+            border-bottom: 2px solid var(--border-color);
+            background: linear-gradient(to bottom, #ffffff, var(--bg-color));
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            font-weight: 300;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 10px 24px;
+            font-size: 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover { background: #ebe7e0; }
+
+        .nav-btn.active {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 10px rgba(93, 109, 126, 0.2);
+        }
+
+        .content-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 20px 60px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            border-left: 4px solid var(--highlight);
+            padding-left: 10px;
+            margin: 35px 0 20px;
+            font-weight: 500;
+        }
+
+        .section-title.price-title { border-left-color: var(--price-color); }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        /* --- 藏书规模卡片 --- */
+        .core-card { text-align: center; }
+        .core-card h3 { margin: 0 0 10px 0; color: var(--text-light); font-size: 1rem; font-weight: normal; letter-spacing: 1px; }
+        .core-card .number { font-size: 3.5rem; font-weight: bold; line-height: 1.1; margin-bottom: 15px; }
+        .core-card .unit { font-size: 1.2rem; color: var(--text-light); font-weight: normal; }
+        .detail-list { padding-top: 15px; border-top: 1px dashed var(--border-color); font-size: 0.9rem; text-align: left; }
+        .detail-list div { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-light); }
+        .detail-list div:last-child { margin-bottom: 0; }
+        .detail-list span.value { font-weight: bold; color: var(--text-main); }
+
+        /* --- 装帧工艺专属表格卡片 --- */
+        .craft-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .craft-detail-card {
+            padding: 25px;
+        }
+
+        .craft-detail-card h3 {
+            margin: 0 0 15px 0;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            font-weight: normal;
+            text-align: center;
+        }
+        .craft-detail-card h3 span {
+            color: var(--highlight);
+            font-weight: bold;
+        }
+
+        /* 迷你表格设计 */
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .mini-table th {
+            color: var(--text-light);
+            font-weight: normal;
+            padding: 8px 0;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .mini-table td {
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-color);
+            color: var(--text-main);
+        }
+
+        .mini-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 分类列和总计列的样式 */
+        .mini-table td:first-child {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        .mini-table td:last-child {
+            font-weight: bold;
+            color: var(--highlight);
+            background-color: #faf9f7; /* 给总计加个极浅的底色 */
+            border-radius: 4px;
+        }
+
+        /* --- 成本卡片 --- */
+        .uniform-card { text-align: center; min-height: 200px; justify-content: flex-start; }
+        .uniform-card h3 { margin-top: 0; color: var(--text-light); font-size: 0.95rem; font-weight: normal; margin-bottom: 10px; }
+        .uniform-card h3 span { color: var(--price-color); }
+        .uniform-card .center-content { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; margin: 10px 0; }
+        .uniform-card .sub-text { font-size: 0.85rem; color: #888; margin-top: auto; padding-top: 15px; border-top: 1px dashed var(--border-color); }
+        
+        .price-info-card .total-price { font-size: 2.8rem; color: var(--price-color); font-weight: bold; margin: 0; line-height: 1.1; }
+        .price-info-card.total-card { background-color: #f4faf7; border-color: #cce3d7; }
+
+        /* --- 硬件建设（一行6个） --- */
+        .furniture-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr); 
+            gap: 15px; 
+            margin-bottom: 20px;
+        }
+        
+        .furniture-card {
+            min-height: 130px; 
+            padding: 20px 10px; 
+            text-align: center;
+        }
+        .furniture-card:hover {
+            border-color: var(--price-color);
+        }
+        .furniture-card h3 { 
+            margin: 0; 
+            font-size: 0.95rem; 
+            color: var(--text-light); 
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+        .furniture-card .number-center { 
+            flex: 1; 
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            font-size: 1.6rem; 
+            color: var(--price-color); 
+            font-weight: bold;
+            line-height: 1;
+            margin-top: 5px;
+        }
+        .furniture-card .number-center .unit {
+            font-size: 0.9rem;
+            font-weight: normal;
+            color: var(--text-light);
+        }
+
+        /* --- 底部总结卡 --- */
+        .grand-total-card {
+            grid-column: 1 / -1;
+            background-color: #f4faf7;
+            border: 1px solid #cce3d7;
+            border-radius: 12px;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(129, 178, 154, 0.1);
+        }
+
+        .grand-total-left h3 { margin: 0 0 5px 0; font-size: 1.1rem; color: var(--text-light); font-weight: normal; }
+        .grand-total-left .total-price { font-size: 3.5rem; font-weight: bold; color: var(--accent-color); line-height: 1; margin: 0; }
+        .grand-total-left .total-price span { font-size: 1.5rem; }
+
+        .grand-total-right { text-align: right; border-left: 1px dashed #cce3d7; padding-left: 40px; }
+        .grand-total-right p { margin: 5px 0; color: #666; font-size: 0.95rem; }
+        .grand-total-right .hardware-total { font-size: 1.4rem; font-weight: bold; color: var(--price-color); margin-top: 8px; }
+
+        /* 响应式 */
+        @media (max-width: 900px) {
+            .furniture-grid { grid-template-columns: repeat(3, 1fr); }
+            .craft-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .furniture-grid { grid-template-columns: repeat(2, 1fr); } 
+            .grand-total-card { flex-direction: column; text-align: center; padding: 25px; }
+            .grand-total-left { text-align: center; margin-bottom: 15px; }
+            .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; }
+        }
+        @media (max-width: 480px) {
+            .furniture-grid { grid-template-columns: 1fr; } 
+        }
+    </style>
 </head>
 <body>
-  <h1>欢迎来到我的网站</h1>
-  <p>点击下面的按钮试试看：</p>
 
-  <div>
-    <button class="tab-btn active" data-target="content1">第一页</button>
-    <button class="tab-btn" data-target="content2">第二页</button>
-    <button class="tab-btn" data-target="content3">第三页</button>
-  </div>
+    <header>
+        <h1>📚 LLLLLL的书架</h1>
+        <p>在字里行间，丈量世界</p>
+    </header>
 
-  <div id="content1" class="panel active">这是第一页的内容，你好呀！</div>
-  <div id="content2" class="panel">这是第二页的内容，你点到了这里。</div>
-  <div id="content3" class="panel">这是第三页的内容，恭喜你学会切换了！</div>
+    <div class="nav-container">
+        <button class="nav-btn active" data-target="overview">书架总览</button>
+        <button class="nav-btn" data-target="ranking">书籍排行榜</button>
+        <button class="nav-btn" data-target="categories">分类明细</button>
+        <button class="nav-btn" data-target="reading">阅读记录</button>
+    </div>
 
-  <script>
-    const btns = document.querySelectorAll('.tab-btn');
-    const panels = document.querySelectorAll('.panel');
-    btns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        btns.forEach(b => b.classList.remove('active'));
-        panels.forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.target).classList.add('active');
-      });
-    });
-  </script>
+    <div class="content-container">
+        
+        <div id="overview" class="tab-content active">
+            
+            <!-- 藏书规模 -->
+            <div class="section-title">📖 藏书规模</div>
+            <div class="data-grid">
+                <div class="card core-card" style="border-top: 4px solid var(--accent-color);">
+                    <h3>中文书籍</h3>
+                    <div class="number" style="color: var(--accent-color);">332 <span class="unit">本</span></div>
+                    <div class="detail-list">
+                        <div><span>总页数</span> <span class="value">161,820 页</span></div>
+                        <div><span>平均页数</span> <span class="value">487.4 页/本</span></div>
+                        <div><span>总字数</span> <span class="value">10,717.3 万</span></div>
+                        <div><span>平均字数</span> <span class="value">32.28 万/本</span></div>
+                        <div><span>平均每页字数</span> <span class="value">662.3 字</span></div>
+                    </div>
+                </div>
+                
+                <div class="card core-card" style="border-top: 4px solid #81b29a;">
+                    <h3>英文书籍</h3>
+                    <div class="number" style="color: #81b29a;">26 <span class="unit">本</span></div>
+                    <div class="detail-list">
+                        <div><span>总页数</span> <span class="value">15,632 页</span></div>
+                        <div><span>平均页数</span> <span class="value">601.2 页/本</span></div>
+                        <div><span>总字数</span> <span class="value">-</span></div>
+                        <div><span>平均字数</span> <span class="value">-</span></div>
+                        <div><span>平均每页字数</span> <span class="value">-</span></div>
+                    </div>
+                </div>
+
+                <div class="card core-card" style="border-top: 4px solid var(--highlight);">
+                    <h3>漫画收藏</h3>
+                    <div class="number" style="color: var(--highlight);">187 <span class="unit">本</span></div>
+                    <div class="detail-list">
+                        <div><span>总花费</span> <span class="value">4,081 元</span></div>
+                        <div><span>平均单价</span> <span class="value">21.94 元/本</span></div>
+                        <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
+                        <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
+                        <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 装帧工艺 (全新表格排版) -->
+            <div class="section-title">✨ 装帧工艺</div>
+            <div class="craft-grid">
+                
+                <!-- 真皮明细 -->
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
+                    <h3>真皮装帧 (共 <span>22</span> 本)</h3>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>羊皮</th>
+                                <th>牛皮</th>
+                                <th>总计</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>中文</td>
+                                <td>14</td>
+                                <td>3</td>
+                                <td>17</td>
+                            </tr>
+                            <tr>
+                                <td>英文</td>
+                                <td>5</td>
+                                <td>0</td>
+                                <td>5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 刷边明细 -->
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
+                    <h3>刷边工艺 (共 <span>149</span> 本)</h3>
+                    <table class="mini-table">
+                        <thead>
+                            <tr>
+                                <th>语言</th>
+                                <th>侧书口花纹</th>
+                                <th>侧书口金边</th>
+                                <th>侧书口其他</th>
+                                <th>只刷上书口</th>
+                                <th>总计</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>中文</td>
+                                <td>109</td>
+                                <td>11</td>
+                                <td>7</td>
+                                <td>16</td>
+                                <td>143</td>
+                            </tr>
+                            <tr>
+                                <td>英文</td>
+                                <td>1</td>
+                                <td>5</td>
+                                <td>0</td>
+                                <td>0</td>
+                                <td>6</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- 书籍购入成本 -->
+            <div class="section-title price-title">💰 书籍购入成本</div>
+            <div class="data-grid">
+                <div class="card uniform-card price-info-card">
+                    <h3>中文书籍 <span>(332 本)</span></h3>
+                    <div class="center-content">
+                        <div class="total-price">36,466 <span class="unit">元</span></div>
+                    </div>
+                    <div class="sub-text">平均每本 109.8 元</div>
+                </div>
+                
+                <div class="card uniform-card price-info-card">
+                    <h3>英文书籍 <span>(26 本)</span></h3>
+                    <div class="center-content">
+                        <div class="total-price">7,371 <span class="unit">元</span></div>
+                    </div>
+                    <div class="sub-text">平均每本 283.5 元</div>
+                </div>
+                
+                <div class="card uniform-card price-info-card">
+                    <h3>漫画书籍 <span>(187 本)</span></h3>
+                    <div class="center-content">
+                        <div class="total-price">4,081 <span class="unit">元</span></div>
+                    </div>
+                    <div class="sub-text">平均每本 21.9 元</div>
+                </div>
+                
+                <div class="card uniform-card price-info-card total-card">
+                    <h3>买书总支出 <span>(共 358 本)</span></h3>
+                    <div class="center-content">
+                        <div class="total-price">47,918 <span class="unit">元</span></div>
+                    </div>
+                    <div class="sub-text">平均每本 133.8 元</div>
+                </div>
+            </div>
+
+            <!-- 书房硬件建设 -->
+            <div class="section-title price-title">🏠 书房硬件建设</div>
+            <div class="furniture-grid">
+                <div class="card furniture-card">
+                    <h3>书桌</h3>
+                    <div class="number-center">7,896 <span class="unit">元</span></div>
+                </div>
+                <div class="card furniture-card">
+                    <h3>书柜</h3>
+                    <div class="number-center">18,930 <span class="unit">元</span></div>
+                </div>
+                <div class="card furniture-card">
+                    <h3>书柜左</h3>
+                    <div class="number-center">3,315 <span class="unit">元</span></div>
+                </div>
+                <div class="card furniture-card">
+                    <h3>书柜上</h3>
+                    <div class="number-center">3,519 <span class="unit">元</span></div>
+                </div>
+                <div class="card furniture-card">
+                    <h3>书柜顶</h3>
+                    <div class="number-center">1,780 <span class="unit">元</span></div>
+                </div>
+                <div class="card furniture-card">
+                    <h3>灯带</h3>
+                    <div class="number-center">1,241 <span class="unit">元</span></div>
+                </div>
+            </div>
+
+            <!-- 底部总结卡片 -->
+            <div class="grand-total-card">
+                <div class="grand-total-left">
+                    <h3>书房总投入 (书籍 + 硬件)</h3>
+                    <div class="total-price">84,599 <span>元</span></div>
+                </div>
+                <div class="grand-total-right">
+                    <p>书籍总支出：<span style="font-weight:bold;">47,918 元</span></p>
+                    <p>硬件设施投入：<span style="font-size:1.1rem; font-weight:bold; color:var(--price-color);">36,681 元</span></p>
+                    <p style="font-size:0.8rem; color:#999; margin-top:5px;">* 硬件总和包含：书桌、书柜、书柜左、书柜上、书柜顶、灯带</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 其他页面留空 -->
+        <div id="ranking" class="tab-content">
+            <h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">排行榜页面正在建设中...</h2>
+        </div>
+        <div id="categories" class="tab-content">
+            <h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">分类明细页面正在建设中...</h2>
+        </div>
+        <div id="reading" class="tab-content">
+            <h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">阅读记录页面正在建设中...</h2>
+        </div>
+
+    </div>
+
+    <script>
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+    </script>
 </body>
 </html>
