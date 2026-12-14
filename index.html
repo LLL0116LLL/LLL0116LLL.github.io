@@ -91,13 +91,54 @@
         .summary-row td { background-color: #f4faf7; font-weight: bold; color: var(--price-color); border-top: 2px solid var(--price-color); }
         .sub-title { font-size: 1rem; font-weight: bold; color: var(--accent-color); margin: 25px 0 10px; border-bottom: 2px dashed var(--border-color); padding-bottom: 5px; }
 
-        /* ====== 新增：排行榜专属样式 ====== */
-        .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); }
-        .ranking-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 0; }
+        /* ====== 排行榜专属样式 ====== */
+        .ranking-table-container { 
+            overflow-x: auto; 
+            max-width: 100%; 
+            border-radius: 8px; 
+            border: 1px solid var(--border-color); 
+            
+            /* 开启触摸板的原生横向滑动体验 */
+            -webkit-overflow-scrolling: touch; 
+            overscroll-behavior-x: contain;
+        }
         
-        .ranking-table th { cursor: pointer; user-select: none; white-space: nowrap; padding: 12px 10px; text-align: center; background: #f4f2ef; position: sticky; top: 0; z-index: 3;}
+        .ranking-table { 
+            width: max-content; 
+            min-width: 100%; 
+            border-collapse: separate; 
+            border-spacing: 0; 
+            margin-bottom: 0; 
+            /* 缩小整体字体（原来可能是 0.9rem 或 1rem，这里改成 0.8rem） */
+            font-size: 0.82rem; 
+        }
+        
+        .ranking-table th { 
+            cursor: pointer; 
+            user-select: none; 
+            white-space: nowrap; 
+            /* 缩小表头的内边距 */
+            padding: 8px 6px; 
+            text-align: center; 
+            background: #f4f2ef; 
+            position: sticky; 
+            top: 0; 
+            z-index: 3;
+            /* 加上防止换行和细微的边框 */
+            border-bottom: 1px solid var(--border-color);
+        }
+        
         .ranking-table th:hover { background: #ebe7e0 !important; }
-        .ranking-table td { padding: 10px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
+        
+        .ranking-table td { 
+            /* 缩小单元格的内边距 */
+            padding: 6px 8px; 
+            white-space: nowrap; 
+            text-align: center; 
+            border-bottom: 1px solid var(--border-color); 
+            border-right: 1px solid var(--border-color); 
+        }
+        
         .ranking-table td:nth-child(2) { text-align: left; }
 
         /* 固定 A-C 列 */
@@ -110,16 +151,17 @@
         }
         .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
         
-        .ranking-table .col-a { left: 0; width: 60px; min-width: 60px; }
-        .ranking-table .col-b { left: 60px; width: 220px; min-width: 220px; }
-        .ranking-table .col-c { left: 280px; width: 110px; min-width: 110px; }
+        /* 稍微调窄固定列的宽度，让更多列露出来 */
+        .ranking-table .col-a { left: 0; width: 50px; min-width: 50px; }
+        .ranking-table .col-b { left: 50px; width: 180px; min-width: 180px; }
+        .ranking-table .col-c { left: 230px; width: 100px; min-width: 100px; }
 
         /* 绿色格子 */
         .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
 
         /* 排序箭头 */
-        .sort-asc::after  { content: " ▲"; font-size: 0.75em; color: var(--accent-color); }
-        .sort-desc::after { content: " ▼"; font-size: 0.75em; color: var(--accent-color); }
+        .sort-asc::after  { content: " ▲"; font-size: 0.65em; color: var(--accent-color); }
+        .sort-desc::after { content: " ▼"; font-size: 0.65em; color: var(--accent-color); }
 
         @media (max-width: 900px) { .furniture-grid { grid-template-columns: repeat(3, 1fr); } .craft-grid { grid-template-columns: 1fr; } }
         @media (max-width: 768px) { .furniture-grid { grid-template-columns: repeat(2, 1fr); } .grand-total-card { flex-direction: column; text-align: center; } .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; margin-top: 15px; } }
