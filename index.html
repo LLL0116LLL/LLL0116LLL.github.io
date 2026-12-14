@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>我的第一个网站</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    .tab-btn { padding: 10px 20px; margin: 5px; cursor: pointer; border: 1px solid #ccc; background: #f0f0f0; }
+    .tab-btn.active { background: #333; color: white; }
+    .panel { display: none; padding: 20px; border: 1px solid #ddd; margin-top: 10px; }
+    .panel.active { display: block; }
+  </style>
+</head>
+<body>
+  <h1>欢迎来到我的网站</h1>
+  <p>点击下面的按钮试试看：</p>
+
+  <div>
+    <button class="tab-btn active" data-target="content1">第一页</button>
+    <button class="tab-btn" data-target="content2">第二页</button>
+    <button class="tab-btn" data-target="content3">第三页</button>
+  </div>
+
+  <div id="content1" class="panel active">这是第一页的内容，你好呀！</div>
+  <div id="content2" class="panel">这是第二页的内容，你点到了这里。</div>
+  <div id="content3" class="panel">这是第三页的内容，恭喜你学会切换了！</div>
+
+  <script>
+    const btns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
