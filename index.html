@@ -165,6 +165,120 @@
         @media (max-width: 900px) { .furniture-grid { grid-template-columns: repeat(3, 1fr); } .craft-grid { grid-template-columns: 1fr; } }
         @media (max-width: 768px) { .furniture-grid { grid-template-columns: repeat(2, 1fr); } .grand-total-card { flex-direction: column; text-align: center; } .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; margin-top: 15px; } }
         @media (max-width: 480px) { .furniture-grid { grid-template-columns: 1fr; } }
+
+        /* ====== 最终完美版甘特图 ====== */
+        .timeline-gantt-container {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px 15px;
+            overflow-x: auto;
+            min-width: 700px;
+        }
+
+        .gantt-header, .gantt-row {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .gantt-header {
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 5px;
+        }
+
+        .gantt-book-col {
+            width: 160px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-right: 10px;
+            border-right: 1px solid var(--border-color);
+        }
+        .gantt-book-col strong {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+        .gantt-book-col span {
+            font-size: 0.75rem;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* 表头12个月平分 */
+        .gantt-months {
+            flex: 1;
+            display: flex;
+        }
+        .gantt-month {
+            flex: 1;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            border-left: 1px dashed #e0ddd5;
+        }
+
+        /* 行高要足够高，才能放下色块+文字 */
+        .gantt-row {
+            border-bottom: 1px solid var(--border-color);
+            min-height: 70px;
+        }
+        .gantt-row:last-child {
+            border-bottom: none;
+        }
+
+        /* 绘图区背景 */
+        .gantt-timeline {
+            flex: 1;
+            position: relative;
+            background-image: linear-gradient(to right, #f0ede5 1px, transparent 1px);
+            background-size: calc(100% / 12) 100%;
+        }
+
+        /* 色块+文字的组合体 */
+        .gantt-item {
+            position: absolute;
+            top: 12px;        /* 距行顶部 12px 放色块 */
+            height: 44px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 彩色框 */
+        .gantt-bar {
+            width: 100%;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+        .gantt-bar:hover {
+            transform: scale(1.02);
+        }
+
+        /* 日期文字：确保在框下方，且鼠标悬浮时不被盖住 */
+        .bar-text {
+            font-size: 0.65rem;
+            color: #444;
+            white-space: nowrap;
+            margin-top: 4px;          /* 在框下面留出 4px 空隙 */
+            line-height: 1;
+            background: rgba(255,255,255,0.8); /* 半透明白底，防止视觉被干扰 */
+            padding: 1px 4px;
+            border-radius: 3px;
+            z-index: 10;              /* 确保在框之上 */
+            position: relative;
+        }
+
+        .bg-yellow { background-color: #fff3cd; border-color: #ffe69c; }
+        .bg-orange { background-color: #ffe5d0; border-color: #ffc107; }
+        .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
+        .bg-green  { background-color: #d1e7dd; border-color: #badbcc; }
+        .bg-blue   { background-color: #cff4fc; border-color: #b6effb; }
     </style>
 </head>
 <body>
@@ -1683,10 +1797,10 @@
             <div class="card" style="padding: 15px; background: #fff;">
                 <!-- 提示语 -->
                 <div style="font-size: 0.9rem; color: #888; margin-bottom: 10px;">
-                    💡 提示：<strong>按住鼠标左键即可左右拖动表格</strong>；点击表头文字可进行<strong>从大到小 / 从小到大</strong>排序；左侧前三列为固定；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。
+                    💡 提示：左右滑动查看完整数据；点击表头文字可进行<strong>从大到小 / 从小到大</strong>排序；左侧前三列为固定；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。
                 </div>
                 
-                <!-- 表格外框，绑定了 id 用于拖拽 -->
+                <!-- 固定的表格外框，支持横向滑动 -->
                 <div class="ranking-table-container" id="rankingContainer">
                     <table class="real-table ranking-table" id="rankingTable">
                         <thead>
@@ -1713,15 +1827,207 @@
                             </tr>
                         </thead>
                         <tbody id="rankingBody">
-                            <!-- JS 会自动把数据填充到这里 -->
+                            <!-- JS 会自动把 CSV 数据填充到这里 -->
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        <div id="reading" class="tab-content"><h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">阅读记录页面正在建设中...</h2></div>
-    </div>
+        <!-- ================= 4. 阅读记录 ================= -->
+        <div id="reading" class="tab-content">
+            
+            <!-- ================= 2025 年度 ================= -->
+            <div class="section-title">📚 2025 年度阅读统计</div>
+            
+            <div class="data-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 30px;">
+                <div class="card core-card" style="border-top: 4px solid var(--accent-color);">
+                    <h3>年度总阅读量</h3>
+                    <div class="number" style="color: var(--accent-color);">1,943 <span class="unit">页</span></div>
+                </div>
+                <div class="card core-card" style="border-top: 4px solid #81b29a;">
+                    <h3>年度总字数</h3>
+                    <div class="number" style="color: #81b29a;">128.1 <span class="unit">万字</span></div>
+                </div>
+                <div class="card core-card" style="border-top: 4px solid var(--highlight);">
+                    <h3>年度总本数</h3>
+                    <div class="number" style="color: var(--highlight);">5 <span class="unit">本</span></div>
+                </div>
+                <div class="card core-card" style="border-top: 4px solid #e07a5f;">
+                    <h3>平均每天阅读</h3>
+                    <div class="number" style="color: #e07a5f; font-size: 2.5rem;">13.97 <span class="unit">页</span></div>
+                    <div class="sub-text" style="font-size: 0.85rem; color: #888; margin-top: 5px;">约 0.92 万字</div>
+                </div>
+            </div>
+
+            <div class="section-title">🗓️ 2025 阅读足迹 (按月份)</div>
+            
+            <div class="timeline-gantt-container">
+                <div class="gantt-header">
+                    <div class="gantt-book-col">书</div>
+                    <div class="gantt-months">
+                        <div class="gantt-month">1</div><div class="gantt-month">2</div><div class="gantt-month">3</div>
+                        <div class="gantt-month">4</div><div class="gantt-month">5</div><div class="gantt-month">6</div>
+                        <div class="gantt-month">7</div><div class="gantt-month">8</div><div class="gantt-month">9</div>
+                        <div class="gantt-month">10</div><div class="gantt-month">11</div><div class="gantt-month">12</div>
+                    </div>
+                </div>
+
+                <!-- 8/15~8/31 (62.5% -> 66.67%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>银河系搭车客指南</strong><span>279页 / 10.2万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-yellow" style="left: 62.5%; width: 4.17%;"></div>
+                        <div class="gantt-label" style="left: 62.5%; width: 4.17%;">8/15~8/31</div>
+                    </div>
+                </div>
+
+                <!-- 9/1~9/30 (66.67% -> 75%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>银河帝国1基地</strong><span>277页 / 20.8万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-orange" style="left: 66.67%; width: 8.33%;"></div>
+                        <div class="gantt-label" style="left: 66.67%; width: 8.33%;">9/1~9/30</div>
+                    </div>
+                </div>
+
+                <!-- 8/15~12/11 (62.5% -> 94.79%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>卡拉马佐夫兄弟</strong><span>985页 / 69.7万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-pink" style="left: 62.5%; width: 32.29%;"></div>
+                        <div class="gantt-label" style="left: 62.5%; width: 32.29%;">8/15~12/11</div>
+                    </div>
+                </div>
+
+                <!-- 10/1~10/10 (75% -> 77.78%) + 12/12~12/21 (94.79% -> 97.22%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>银河帝国2基地与帝国</strong><span>274页 / 20.8万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-green" style="left: 75%; width: 2.78%;"></div>
+                        <div class="gantt-label" style="left: 75%; width: 2.78%;">10/1~10/10</div>
+                        <div class="gantt-bar bg-green" style="left: 94.79%; width: 2.43%;"></div>
+                        <div class="gantt-label" style="left: 94.79%; width: 2.43%;">12/12~12/21</div>
+                    </div>
+                </div>
+
+                <!-- 12/22~12/30 (97.22% -> 99.72%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>局外人</strong><span>128页 / 6.6万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-blue" style="left: 97.22%; width: 2.5%;"></div>
+                        <div class="gantt-label" style="left: 97.22%; width: 2.5%;">12/22~12/30</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= 2026 年度 ================= -->
+            <div class="section-title" style="margin-top: 50px;">📚 2026 年度阅读统计</div>
+            
+            <div class="data-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 30px;">
+                <div class="card core-card" style="border-top: 4px solid var(--accent-color);">
+                    <h3>年度总阅读量</h3>
+                    <div class="number" style="color: var(--accent-color);">5,162 <span class="unit">页</span></div>
+                </div>
+                <div class="card core-card" style="border-top: 4px solid #81b29a;">
+                    <h3>年度总字数</h3>
+                    <div class="number" style="color: #81b29a;">359.7 <span class="unit">万字</span></div>
+                </div>
+                <div class="card core-card" style="border-top: 4px solid var(--highlight);">
+                    <h3>年度总本数</h3>
+                    <div class="number" style="color: var(--highlight);">7 <span class="unit">本</span></div>
+                </div>
+                <div class="card core-card" style="border-top: 4px solid #e07a5f;">
+                    <h3>平均每天阅读</h3>
+                    <div class="number" style="color: #e07a5f; font-size: 2.5rem;">14.14 <span class="unit">页</span></div>
+                    <div class="sub-text" style="font-size: 0.85rem; color: #888; margin-top: 5px;">约 0.99 万字</div>
+                </div>
+            </div>
+
+            <div class="section-title">🗓️ 2026 阅读足迹 (按月份)</div>
+            
+            <div class="timeline-gantt-container">
+                <div class="gantt-header">
+                    <div class="gantt-book-col">书</div>
+                    <div class="gantt-months">
+                        <div class="gantt-month">1</div><div class="gantt-month">2</div><div class="gantt-month">3</div>
+                        <div class="gantt-month">4</div><div class="gantt-month">5</div><div class="gantt-month">6</div>
+                        <div class="gantt-month">7</div><div class="gantt-month">8</div><div class="gantt-month">9</div>
+                        <div class="gantt-month">10</div><div class="gantt-month">11</div><div class="gantt-month">12</div>
+                    </div>
+                </div>
+
+                <!-- 1/1~2/18 (0% -> 13.42%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>都柏林人</strong><span>262页 / 12.8万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-pink" style="left: 0%; width: 13.42%;"></div>
+                        <div class="gantt-label" style="left: 0%; width: 13.42%;">1/1~2/18</div>
+                    </div>
+                </div>
+
+                <!-- 2/19~3/10 (13.42% -> 18.9%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>银河帝国3第二基地</strong><span>261页 / 19.8万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-orange" style="left: 13.42%; width: 5.48%;"></div>
+                        <div class="gantt-label" style="left: 13.42%; width: 5.48%;">2/19~3/10</div>
+                    </div>
+                </div>
+
+                <!-- 3/11~4/28 (18.9% -> 32.6%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>基督山伯爵</strong><span>1723页 / 146.7万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-pink" style="left: 18.9%; width: 13.7%;"></div>
+                        <div class="gantt-label" style="left: 18.9%; width: 13.7%;">3/11~4/28</div>
+                    </div>
+                </div>
+
+                <!-- 4/29~8/27 + 9/17~ -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>银河帝国4基地前奏</strong><span>501页 / 37.7万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-green" style="left: 32.6%; width: 32.9%;"></div>
+                        <div class="gantt-label" style="left: 32.6%; width: 32.9%;">4/29~8/27</div>
+                        <div class="gantt-bar bg-green" style="left: 70.96%; width: 29.04%;"></div>
+                        <div class="gantt-label" style="left: 70.96%; width: 29.04%;">9/17~</div>
+                    </div>
+                </div>
+
+                <!-- 4/29~8/27 + 9/17~12/2 -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>战争与和平</strong><span>1714页 / 101.6万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-blue" style="left: 32.6%; width: 32.9%;"></div>
+                        <div class="gantt-label" style="left: 32.6%; width: 32.9%;">4/29~8/27</div>
+                        <div class="gantt-bar bg-blue" style="left: 70.96%; width: 20.55%;"></div>
+                        <div class="gantt-label" style="left: 70.96%; width: 20.55%;">9/17~12/2</div>
+                    </div>
+                </div>
+
+                <!-- 8/28~9/16 (65.48% -> 70.96%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>三体1</strong><span>330页 / 26.1万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-yellow" style="left: 65.48%; width: 5.48%;"></div>
+                        <div class="gantt-label" style="left: 65.48%; width: 5.48%;">8/28~9/16</div>
+                    </div>
+                </div>
+
+                <!-- 12/3~ (91.78% -> 100%) -->
+                <div class="gantt-row">
+                    <div class="gantt-book-col"><strong>月亮和六便士</strong><span>371页 / 15万字</span></div>
+                    <div class="gantt-timeline">
+                        <div class="gantt-bar bg-orange" style="left: 91.78%; width: 8.22%;"></div>
+                        <div class="gantt-label" style="left: 91.78%; width: 8.22%;">12/3~</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end of #reading -->
+
+    </div><!-- end of .content-container -->
 
     <!-- 引入解析 CSV 的库 -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -1760,69 +2066,77 @@
             });
         });
 
-        // ================= 排行榜专属样式注入 =================
-        // 把样式放到这里是为了方便你直接粘贴，避免去上面找
+        // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            .ranking-table-container { 
-                overflow-x: auto; 
-                max-width: 100%; 
-                border-radius: 8px; 
-                border: 1px solid var(--border-color); 
-                -webkit-overflow-scrolling: touch; 
-                overscroll-behavior-x: contain;
-                cursor: grab; /* 鼠标放上去是小手 */
-            }
-            .ranking-table-container:active { 
-                cursor: grabbing; /* 拖拽时是抓取状态 */
-            }
-            .ranking-table { 
-                width: max-content; 
-                min-width: 100%; 
-                border-collapse: separate; 
-                border-spacing: 0; 
-                margin-bottom: 0; 
-                font-size: 0.82rem; /* 整体缩小字体 */
-            }
-            .ranking-table th { 
-                cursor: pointer; 
-                user-select: none; 
-                white-space: nowrap; 
-                padding: 8px 6px; /* 缩小表头内边距 */
-                text-align: center; 
-                background: #f4f2ef; 
-                position: sticky; 
-                top: 0; 
-                z-index: 3;
-                border-bottom: 1px solid var(--border-color);
-            }
+            /* 排行榜样式 */
+            .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; cursor: grab; }
+            .ranking-table-container:active { cursor: grabbing; }
+            .ranking-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 0; font-size: 0.82rem; }
+            .ranking-table th { cursor: pointer; user-select: none; white-space: nowrap; padding: 8px 6px; text-align: center; background: #f4f2ef; position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--border-color); }
             .ranking-table th:hover { background: #ebe7e0 !important; }
-            .ranking-table td { 
-                padding: 6px 8px; /* 缩小单元格内边距 */
-                white-space: nowrap; 
-                text-align: center; 
-                border-bottom: 1px solid var(--border-color); 
-                border-right: 1px solid var(--border-color); 
-            }
+            .ranking-table td { padding: 6px 8px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
             .ranking-table td:nth-child(2) { text-align: left; }
-
-            /* 固定 A-C 列 */
-            .ranking-table th.sticky-col,
-            .ranking-table td.sticky-col {
-                position: sticky;
-                background: #fff;
-                z-index: 2;
-                border-right: 2px solid var(--border-color);
-            }
+            .ranking-table th.sticky-col, .ranking-table td.sticky-col { position: sticky; background: #fff; z-index: 2; border-right: 2px solid var(--border-color); }
             .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
-            
             .ranking-table .col-a { left: 0; width: 50px; min-width: 50px; }
             .ranking-table .col-b { left: 50px; width: 180px; min-width: 180px; }
             .ranking-table .col-c { left: 230px; width: 100px; min-width: 100px; }
-
             .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
             .sort-asc::after  { content: " ▲"; font-size: 0.65em; color: var(--accent-color); }
             .sort-desc::after { content: " ▼"; font-size: 0.65em; color: var(--accent-color); }
+
+            /* 甘特图严格比例版 */
+            .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 15px; overflow: hidden; width: 100%; box-sizing: border-box; }
+            .gantt-header, .gantt-row { display: flex; align-items: stretch; }
+            .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 5px; }
+            
+            .gantt-book-col { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; border-right: 1px solid var(--border-color); box-sizing: border-box; }
+            .gantt-book-col strong { font-size: 0.88rem; color: var(--text-main); }
+            .gantt-book-col span { font-size: 0.72rem; color: #888; margin-top: 2px; }
+            
+            .gantt-months { flex: 1; display: flex; }
+            .gantt-month { flex: 1; text-align: center; font-size: 0.8rem; color: var(--text-light); border-left: 1px solid #dcd8ce; }
+            .gantt-month:last-child { border-right: 1px solid #dcd8ce; }
+
+            .gantt-row { border-bottom: 1px solid var(--border-color); min-height: 56px; }
+            .gantt-row:last-child { border-bottom: none; }
+
+            /* 核心绘图区，画 12 等分网格 */
+            .gantt-timeline {
+                flex: 1; position: relative; height: 56px;
+                background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px);
+                background-size: calc(100% / 12) 100%;
+                box-sizing: border-box;
+                border-right: 1px solid #e0ddd5;
+            }
+
+            /* 色块 */
+            .gantt-bar {
+                position: absolute; top: 10px; height: 20px;
+                border-radius: 3px; border: 1px solid;
+                box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+                z-index: 2;
+                box-sizing: border-box;
+            }
+
+            /* 日期文字：绝对居中于对应宽度的正下方 */
+            .gantt-label {
+                position: absolute; top: 34px;
+                width: 100%;
+                text-align: center;
+                font-size: 0.62rem; color: #555;
+                white-space: nowrap;
+                left: 0;
+                z-index: 10;
+                pointer-events: none;
+            }
+
+            .bg-yellow { background-color: #fff3cd; border-color: #ffe69c; }
+            .bg-orange { background-color: #ffe5d0; border-color: #ffc107; }
+            .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
+            .bg-green  { background-color: #d1e7dd; border-color: #badbcc; }
+            .bg-blue   { background-color: #cff4fc; border-color: #b6effb; }
         `;
         document.head.appendChild(style);
 
@@ -1830,18 +2144,12 @@
         const rBody = document.getElementById('rankingBody');
         
         function renderRanking(data) {
+            if (!rBody) return;
             rBody.innerHTML = data.map(row => {
                 const isGreen = String(row.green).toUpperCase() === 'TRUE' || String(row.green) === 'true';
                 const greenClass = isGreen ? 'green-cell' : '';
-                
-                const formatNum = (val) => {
-                    const n = parseFloat(val);
-                    return isNaN(n) ? val : n;
-                };
-                const formatPercent = (val) => {
-                    const n = parseFloat(val);
-                    return isNaN(n) ? val : (n * 100).toFixed(4) + '%';
-                };
+                const formatNum = (val) => { const n = parseFloat(val); return isNaN(n) ? val : n; };
+                const formatPercent = (val) => { const n = parseFloat(val); return isNaN(n) ? val : (n * 100).toFixed(4) + '%'; };
 
                 return `
                     <tr>
@@ -1867,47 +2175,26 @@
             }).join('');
         }
 
-        // 使用 fetch 读取 CSV 文件
         fetch('./排名.csv')
-            .then(response => {
-                if (!response.ok) throw new Error('网络响应错误');
-                return response.text();
-            })
+            .then(response => { if (!response.ok) throw new Error('网络响应错误'); return response.text(); })
             .then(csvText => {
-                const results = Papa.parse(csvText, {
-                    header: true,
-                    skipEmptyLines: true
-                });
-                
+                const results = Papa.parse(csvText, { header: true, skipEmptyLines: true });
                 const csvData = results.data.map(row => {
                     return {
-                        no: row['序号'] || '',
-                        name: row['书'] || '',
-                        vol: row['分册'] || '',
-                        nat: row['国籍'] || '',
-                        author: row['作者'] || '',
-                        words: row['字数-w'] || 0,
-                        pages: row['页数'] || 0,
-                        price: row['价格'] || 0,
-                        wpp: row['每页字数'] || 0,
-                        ppw: row['每个字价格'] || 0,
-                        wRatio: row['字数占比'] || 0,
-                        pRatio: row['页数占比'] || 0,
-                        prRatio: row['价格占比'] || 0,
-                        wppRatio: row['每页字数占比'] || 0,
-                        ppwRatio: row['每个字价格占比'] || 0,
-                        total: row['总比例'] || 0,
-                        rank: row['排名'] || 0,
-                        green: row['是否绿底'] || false 
+                        no: row['序号'] || '', name: row['书'] || '', vol: row['分册'] || '', nat: row['国籍'] || '', author: row['作者'] || '',
+                        words: row['字数-w'] || 0, pages: row['页数'] || 0, price: row['价格'] || 0, wpp: row['每页字数'] || 0, ppw: row['每个字价格'] || 0,
+                        wRatio: row['字数占比'] || 0, pRatio: row['页数占比'] || 0, prRatio: row['价格占比'] || 0, wppRatio: row['每页字数占比'] || 0, ppwRatio: row['每个字价格占比'] || 0,
+                        total: row['总比例'] || 0, rank: row['排名'] || 0, green: row['是否绿底'] || false 
                     };
                 });
-
                 renderRanking(csvData);
                 window.globalRankingData = csvData; 
             })
             .catch(err => {
                 console.error("读取 CSV 失败:", err);
-                rBody.innerHTML = `<tr><td colspan="17" style="color:red;">数据加载失败，请确保 排名.csv 文件存在且编码为 UTF-8。</td></tr>`;
+                if (rBody) {
+                    rBody.innerHTML = `<tr><td colspan="17" style="color:red;">数据加载失败，请确保 排名.csv 文件存在且编码为 UTF-8。</td></tr>`;
+                }
             });
 
         // 排序逻辑
@@ -1915,26 +2202,15 @@
         function sortRanking(colIdx) {
             sortState[colIdx] = sortState[colIdx] === 'asc' ? 'desc' : 'asc';
             const dir = sortState[colIdx];
-
             document.querySelectorAll('#rankingTable thead th').forEach((th, i) => {
                 th.classList.remove('sort-asc', 'sort-desc');
-                if (i === colIdx) {
-                    th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
-                }
+                if (i === colIdx) th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
             });
-
             const rows = Array.from(rBody.querySelectorAll('tr'));
             rows.sort((a, b) => {
-                const valA = a.children[colIdx].dataset.v;
-                const valB = b.children[colIdx].dataset.v;
-                const numA = parseFloat(valA);
-                const numB = parseFloat(valB);
-                let result;
-                if (!isNaN(numA) && !isNaN(numB)) {
-                    result = numA - numB;
-                } else {
-                    result = String(valA).localeCompare(String(valB), 'zh-Hans-CN');
-                }
+                const valA = a.children[colIdx].dataset.v; const valB = b.children[colIdx].dataset.v;
+                const numA = parseFloat(valA); const numB = parseFloat(valB);
+                let result = (!isNaN(numA) && !isNaN(numB)) ? (numA - numB) : String(valA).localeCompare(String(valB), 'zh-Hans-CN');
                 return dir === 'asc' ? result : -result;
             });
             rows.forEach(row => rBody.appendChild(row));
@@ -1942,30 +2218,16 @@
 
         // ================= 鼠标拖拽滑动功能 =================
         const slider = document.getElementById('rankingContainer');
-        let isDown = false;
-        let startX;
-        let scrollLeft;
-
+        let isDown = false; let startX; let scrollLeft;
         if (slider) {
-            // 鼠标按下
-            slider.addEventListener('mousedown', (e) => {
-                isDown = true;
-                // 获取相对于容器的初始位置
-                startX = e.pageX - slider.offsetLeft;
-                scrollLeft = slider.scrollLeft;
-            });
-
-            // 鼠标离开容器或抬起，结束拖拽
+            slider.addEventListener('mousedown', (e) => { isDown = true; startX = e.pageX - slider.offsetLeft; scrollLeft = slider.scrollLeft; });
             slider.addEventListener('mouseleave', () => { isDown = false; });
             slider.addEventListener('mouseup', () => { isDown = false; });
-
-            // 鼠标移动
             slider.addEventListener('mousemove', (e) => {
                 if (!isDown) return;
-                e.preventDefault(); // 阻止默认的选中文本行为
+                e.preventDefault();
                 const x = e.pageX - slider.offsetLeft;
-                const walk = (x - startX) * 1.5; // 1.5 是滑动速度倍率
-                slider.scrollLeft = scrollLeft - walk;
+                slider.scrollLeft = scrollLeft - (x - startX) * 1.5;
             });
         }
     </script>
