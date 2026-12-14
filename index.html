@@ -3,283 +3,97 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLLLLL的书架 - 书架总览</title>
+    <title>LLLLLL的书架</title>
     <style>
         :root {
-            --bg-color: #f7f5f0; 
-            --text-main: #333333;
-            --text-light: #666666;
-            --accent-color: #5d6d7e; 
-            --card-bg: #ffffff;
-            --border-color: #e0ddd5;
-            --highlight: #d4a373; 
-            --price-color: #81b29a; 
+            --bg-color: #f7f5f0; --text-main: #333; --text-light: #666;
+            --accent-color: #5d6d7e; --card-bg: #fff; --border-color: #e0ddd5;
+            --highlight: #d4a373; --price-color: #81b29a; 
         }
-
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-        }
-
-        header {
-            text-align: center;
-            padding: 40px 20px 20px;
-            border-bottom: 2px solid var(--border-color);
-            background: linear-gradient(to bottom, #ffffff, var(--bg-color));
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 2.2rem;
-            letter-spacing: 2px;
-            color: var(--accent-color);
-            font-weight: 300;
-        }
-
-        header p {
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-top: 10px;
-        }
-
-        .nav-container {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            padding: 20px;
-            flex-wrap: wrap;
-        }
-
-        .nav-btn {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            padding: 10px 24px;
-            font-size: 1rem;
-            color: var(--text-main);
-            cursor: pointer;
-            border-radius: 30px;
-            transition: all 0.3s ease;
-        }
-
+        body { margin: 0; padding: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+        header { text-align: center; padding: 40px 20px 20px; border-bottom: 2px solid var(--border-color); background: linear-gradient(to bottom, #fff, var(--bg-color)); }
+        header h1 { margin: 0; font-size: 2.2rem; letter-spacing: 2px; color: var(--accent-color); font-weight: 300; }
+        header p { color: var(--text-light); font-size: 0.9rem; margin-top: 10px; }
+        
+        .nav-container { display: flex; justify-content: center; gap: 10px; padding: 20px; flex-wrap: wrap; }
+        .nav-btn { background: transparent; border: 1px solid var(--border-color); padding: 10px 24px; font-size: 1rem; color: var(--text-main); cursor: pointer; border-radius: 30px; transition: all 0.3s; }
         .nav-btn:hover { background: #ebe7e0; }
+        .nav-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); box-shadow: 0 4px 10px rgba(93, 109, 126, 0.2); }
 
-        .nav-btn.active {
-            background: var(--accent-color);
-            color: #ffffff;
-            border-color: var(--accent-color);
-            box-shadow: 0 4px 10px rgba(93, 109, 126, 0.2);
-        }
-
-        .content-container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 20px 20px 60px;
-        }
-
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.5s ease;
-        }
-
+        .content-container { max-width: 1100px; margin: 0 auto; padding: 20px 20px 60px; }
+        .tab-content { display: none; animation: fadeIn 0.5s ease; }
         .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .section-title {
-            font-size: 1.2rem;
-            color: var(--accent-color);
-            border-left: 4px solid var(--highlight);
-            padding-left: 10px;
-            margin: 35px 0 20px;
-            font-weight: 500;
-        }
-
+        .section-title { font-size: 1.2rem; color: var(--accent-color); border-left: 4px solid var(--highlight); padding-left: 10px; margin: 35px 0 20px; font-weight: 500; }
         .section-title.price-title { border-left-color: var(--price-color); }
 
-        .data-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-        }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .card { background: var(--card-bg); padding: 25px 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid var(--border-color); transition: transform 0.2s; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
 
-        .card {
-            background: var(--card-bg);
-            padding: 25px 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-            border: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-        }
-
-        /* --- 藏书规模卡片 --- */
+        /* 总览页样式 */
         .core-card { text-align: center; }
-        .core-card h3 { margin: 0 0 10px 0; color: var(--text-light); font-size: 1rem; font-weight: normal; letter-spacing: 1px; }
+        .core-card h3 { margin: 0 0 10px 0; color: var(--text-light); font-size: 1rem; font-weight: normal; }
         .core-card .number { font-size: 3.5rem; font-weight: bold; line-height: 1.1; margin-bottom: 15px; }
         .core-card .unit { font-size: 1.2rem; color: var(--text-light); font-weight: normal; }
         .detail-list { padding-top: 15px; border-top: 1px dashed var(--border-color); font-size: 0.9rem; text-align: left; }
         .detail-list div { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-light); }
-        .detail-list div:last-child { margin-bottom: 0; }
         .detail-list span.value { font-weight: bold; color: var(--text-main); }
-
-        /* --- 装帧工艺专属表格卡片 --- */
-        .craft-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .craft-detail-card {
-            padding: 25px;
-        }
-
-        .craft-detail-card h3 {
-            margin: 0 0 15px 0;
-            color: var(--text-light);
-            font-size: 1.1rem;
-            font-weight: normal;
-            text-align: center;
-        }
-        .craft-detail-card h3 span {
-            color: var(--highlight);
-            font-weight: bold;
-        }
-
-        /* 迷你表格设计 */
-        .mini-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-            text-align: center;
-        }
-        
-        .mini-table th {
-            color: var(--text-light);
-            font-weight: normal;
-            padding: 8px 0;
-            border-bottom: 2px solid var(--border-color);
-        }
-
-        .mini-table td {
-            padding: 10px 0;
-            border-bottom: 1px dashed var(--border-color);
-            color: var(--text-main);
-        }
-
-        .mini-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* 分类列和总计列的样式 */
-        .mini-table td:first-child {
-            font-weight: bold;
-            color: var(--accent-color);
-        }
-        .mini-table td:last-child {
-            font-weight: bold;
-            color: var(--highlight);
-            background-color: #faf9f7; /* 给总计加个极浅的底色 */
-            border-radius: 4px;
-        }
-
-        /* --- 成本卡片 --- */
+        .craft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .craft-detail-card h3 { margin: 0 0 15px 0; color: var(--text-light); font-size: 1.1rem; font-weight: normal; text-align: center; }
+        .craft-detail-card h3 span { color: var(--highlight); font-weight: bold; }
+        .mini-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: center; }
+        .mini-table th { color: var(--text-light); font-weight: normal; padding: 8px 0; border-bottom: 2px solid var(--border-color); }
+        .mini-table td { padding: 10px 0; border-bottom: 1px dashed var(--border-color); }
+        .mini-table tr:last-child td { border-bottom: none; }
+        .mini-table td:first-child { font-weight: bold; color: var(--accent-color); }
+        .mini-table td:last-child { font-weight: bold; color: var(--highlight); background-color: #faf9f7; }
         .uniform-card { text-align: center; min-height: 200px; justify-content: flex-start; }
         .uniform-card h3 { margin-top: 0; color: var(--text-light); font-size: 0.95rem; font-weight: normal; margin-bottom: 10px; }
         .uniform-card h3 span { color: var(--price-color); }
-        .uniform-card .center-content { flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; margin: 10px 0; }
+        .uniform-card .center-content { flex: 1; display: flex; align-items: center; justify-content: center; margin: 10px 0; }
         .uniform-card .sub-text { font-size: 0.85rem; color: #888; margin-top: auto; padding-top: 15px; border-top: 1px dashed var(--border-color); }
-        
         .price-info-card .total-price { font-size: 2.8rem; color: var(--price-color); font-weight: bold; margin: 0; line-height: 1.1; }
         .price-info-card.total-card { background-color: #f4faf7; border-color: #cce3d7; }
-
-        /* --- 硬件建设（一行6个） --- */
-        .furniture-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr); 
-            gap: 15px; 
-            margin-bottom: 20px;
-        }
-        
-        .furniture-card {
-            min-height: 130px; 
-            padding: 20px 10px; 
-            text-align: center;
-        }
-        .furniture-card:hover {
-            border-color: var(--price-color);
-        }
-        .furniture-card h3 { 
-            margin: 0; 
-            font-size: 0.95rem; 
-            color: var(--text-light); 
-            font-weight: normal;
-            letter-spacing: 1px;
-        }
-        .furniture-card .number-center { 
-            flex: 1; 
-            display: flex;
-            align-items: center; 
-            justify-content: center; 
-            font-size: 1.6rem; 
-            color: var(--price-color); 
-            font-weight: bold;
-            line-height: 1;
-            margin-top: 5px;
-        }
-        .furniture-card .number-center .unit {
-            font-size: 0.9rem;
-            font-weight: normal;
-            color: var(--text-light);
-        }
-
-        /* --- 底部总结卡 --- */
-        .grand-total-card {
-            grid-column: 1 / -1;
-            background-color: #f4faf7;
-            border: 1px solid #cce3d7;
-            border-radius: 12px;
-            padding: 30px 40px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(129, 178, 154, 0.1);
-        }
-
+        .furniture-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 15px; margin-bottom: 20px; }
+        .furniture-card { min-height: 130px; padding: 20px 10px; text-align: center; }
+        .furniture-card h3 { margin: 0; font-size: 0.95rem; color: var(--text-light); font-weight: normal; }
+        .furniture-card .number-center { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--price-color); font-weight: bold; }
+        .furniture-card .number-center .unit { font-size: 0.9rem; font-weight: normal; color: var(--text-light); }
+        .grand-total-card { grid-column: 1 / -1; background-color: #f4faf7; border: 1px solid #cce3d7; border-radius: 12px; padding: 30px 40px; display: flex; justify-content: space-between; align-items: center; }
         .grand-total-left h3 { margin: 0 0 5px 0; font-size: 1.1rem; color: var(--text-light); font-weight: normal; }
         .grand-total-left .total-price { font-size: 3.5rem; font-weight: bold; color: var(--accent-color); line-height: 1; margin: 0; }
         .grand-total-left .total-price span { font-size: 1.5rem; }
-
         .grand-total-right { text-align: right; border-left: 1px dashed #cce3d7; padding-left: 40px; }
         .grand-total-right p { margin: 5px 0; color: #666; font-size: 0.95rem; }
-        .grand-total-right .hardware-total { font-size: 1.4rem; font-weight: bold; color: var(--price-color); margin-top: 8px; }
 
-        /* 响应式 */
-        @media (max-width: 900px) {
-            .furniture-grid { grid-template-columns: repeat(3, 1fr); }
-            .craft-grid { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 768px) {
-            .furniture-grid { grid-template-columns: repeat(2, 1fr); } 
-            .grand-total-card { flex-direction: column; text-align: center; padding: 25px; }
-            .grand-total-left { text-align: center; margin-bottom: 15px; }
-            .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; }
-        }
-        @media (max-width: 480px) {
-            .furniture-grid { grid-template-columns: 1fr; } 
-        }
+        /* 顶部 4 个标签页 */
+        .category-tabs { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .cat-tab-btn { flex: 1; min-width: 150px; padding: 20px 15px; background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 12px; font-size: 1.1rem; font-weight: 500; color: var(--text-main); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .cat-tab-btn:hover { border-color: var(--accent-color); transform: translateY(-2px); }
+        .cat-tab-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); box-shadow: 0 6px 15px rgba(93, 109, 126, 0.3); }
+
+        /* 内部折叠与表格 */
+        .accordion-item { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
+        .accordion-header { padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background-color: #fff; transition: background-color 0.3s; }
+        .accordion-header:hover { background-color: #faf9f7; }
+        .accordion-title { font-size: 1.05rem; font-weight: 500; color: var(--text-main); }
+        .arrow { font-size: 1.2rem; color: var(--text-light); transition: transform 0.3s; }
+        .accordion-content { display: none; background-color: #fcfbf9; border-top: 1px dashed var(--border-color); padding: 20px; }
+        .accordion-item.active .accordion-content { display: block; animation: fadeIn 0.4s ease; }
+        .accordion-item.active .arrow { transform: rotate(180deg); }
+        
+        .real-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: center; border: 1px solid var(--border-color); background: #fff; margin-bottom: 20px; }
+        .real-table th { background: #f4f2ef; padding: 12px; border: 1px solid var(--border-color); color: var(--accent-color); font-weight: bold; }
+        .real-table td { padding: 10px; border: 1px solid var(--border-color); }
+        .real-table tr:hover { background-color: #faf9f7; }
+        .summary-row td { background-color: #f4faf7; font-weight: bold; color: var(--price-color); border-top: 2px solid var(--price-color); }
+        .sub-title { font-size: 1rem; font-weight: bold; color: var(--accent-color); margin: 25px 0 10px; border-bottom: 2px dashed var(--border-color); padding-bottom: 5px; }
+
+        @media (max-width: 900px) { .furniture-grid { grid-template-columns: repeat(3, 1fr); } .craft-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .furniture-grid { grid-template-columns: repeat(2, 1fr); } .grand-total-card { flex-direction: column; text-align: center; } .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; margin-top: 15px; } }
+        @media (max-width: 480px) { .furniture-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -298,9 +112,8 @@
 
     <div class="content-container">
         
+        <!-- ================= 1. 书架总览 ================= -->
         <div id="overview" class="tab-content active">
-            
-            <!-- 藏书规模 -->
             <div class="section-title">📖 藏书规模</div>
             <div class="data-grid">
                 <div class="card core-card" style="border-top: 4px solid var(--accent-color);">
@@ -314,7 +127,6 @@
                         <div><span>平均每页字数</span> <span class="value">662.3 字</span></div>
                     </div>
                 </div>
-                
                 <div class="card core-card" style="border-top: 4px solid #81b29a;">
                     <h3>英文书籍</h3>
                     <div class="number" style="color: #81b29a;">26 <span class="unit">本</span></div>
@@ -326,7 +138,6 @@
                         <div><span>平均每页字数</span> <span class="value">-</span></div>
                     </div>
                 </div>
-
                 <div class="card core-card" style="border-top: 4px solid var(--highlight);">
                     <h3>漫画收藏</h3>
                     <div class="number" style="color: var(--highlight);">187 <span class="unit">本</span></div>
@@ -340,181 +151,1523 @@
                 </div>
             </div>
 
-            <!-- 装帧工艺 (全新表格排版) -->
             <div class="section-title">✨ 装帧工艺</div>
             <div class="craft-grid">
-                
-                <!-- 真皮明细 -->
-                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
-                    <h3>真皮装帧 (共 <span>22</span> 本)</h3>
-                    <table class="mini-table">
-                        <thead>
-                            <tr>
-                                <th>语言</th>
-                                <th>羊皮</th>
-                                <th>牛皮</th>
-                                <th>总计</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>中文</td>
-                                <td>14</td>
-                                <td>3</td>
-                                <td>17</td>
-                            </tr>
-                            <tr>
-                                <td>英文</td>
-                                <td>5</td>
-                                <td>0</td>
-                                <td>5</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- 刷边明细 -->
                 <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
                     <h3>刷边工艺 (共 <span>149</span> 本)</h3>
                     <table class="mini-table">
-                        <thead>
-                            <tr>
-                                <th>语言</th>
-                                <th>侧书口花纹</th>
-                                <th>侧书口金边</th>
-                                <th>侧书口其他</th>
-                                <th>只刷上书口</th>
-                                <th>总计</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>语言</th><th>侧书口花纹</th><th>侧书口金边</th><th>侧书口其他</th><th>只刷上书口</th><th>总计</th></tr></thead>
                         <tbody>
-                            <tr>
-                                <td>中文</td>
-                                <td>109</td>
-                                <td>11</td>
-                                <td>7</td>
-                                <td>16</td>
-                                <td>143</td>
-                            </tr>
-                            <tr>
-                                <td>英文</td>
-                                <td>1</td>
-                                <td>5</td>
-                                <td>0</td>
-                                <td>0</td>
-                                <td>6</td>
-                            </tr>
+                            <tr><td>中文</td><td>109</td><td>11</td><td>7</td><td>16</td><td>143</td></tr>
+                            <tr><td>英文</td><td>1</td><td>5</td><td>0</td><td>0</td><td>6</td></tr>
                         </tbody>
                     </table>
                 </div>
-
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
+                    <h3>真皮装帧 (共 <span>22</span> 本)</h3>
+                    <table class="mini-table">
+                        <thead><tr><th>语言</th><th>羊皮</th><th>牛皮</th><th>总计</th></tr></thead>
+                        <tbody>
+                            <tr><td>中文</td><td>14</td><td>3</td><td>17</td></tr>
+                            <tr><td>英文</td><td>5</td><td>0</td><td>5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <!-- 书籍购入成本 -->
             <div class="section-title price-title">💰 书籍购入成本</div>
             <div class="data-grid">
-                <div class="card uniform-card price-info-card">
-                    <h3>中文书籍 <span>(332 本)</span></h3>
-                    <div class="center-content">
-                        <div class="total-price">36,466 <span class="unit">元</span></div>
-                    </div>
-                    <div class="sub-text">平均每本 109.8 元</div>
-                </div>
-                
-                <div class="card uniform-card price-info-card">
-                    <h3>英文书籍 <span>(26 本)</span></h3>
-                    <div class="center-content">
-                        <div class="total-price">7,371 <span class="unit">元</span></div>
-                    </div>
-                    <div class="sub-text">平均每本 283.5 元</div>
-                </div>
-                
-                <div class="card uniform-card price-info-card">
-                    <h3>漫画书籍 <span>(187 本)</span></h3>
-                    <div class="center-content">
-                        <div class="total-price">4,081 <span class="unit">元</span></div>
-                    </div>
-                    <div class="sub-text">平均每本 21.9 元</div>
-                </div>
-                
-                <div class="card uniform-card price-info-card total-card">
-                    <h3>买书总支出 <span>(共 358 本)</span></h3>
-                    <div class="center-content">
-                        <div class="total-price">47,918 <span class="unit">元</span></div>
-                    </div>
-                    <div class="sub-text">平均每本 133.8 元</div>
-                </div>
+                <div class="card uniform-card price-info-card"><h3>中文书籍 <span>(332 本)</span></h3><div class="center-content"><div class="total-price">36,466 <span class="unit">元</span></div></div><div class="sub-text">平均每本 109.8 元</div></div>
+                <div class="card uniform-card price-info-card"><h3>英文书籍 <span>(26 本)</span></h3><div class="center-content"><div class="total-price">7,371 <span class="unit">元</span></div></div><div class="sub-text">平均每本 283.5 元</div></div>
+                <div class="card uniform-card price-info-card"><h3>漫画书籍 <span>(187 本)</span></h3><div class="center-content"><div class="total-price">4,081 <span class="unit">元</span></div></div><div class="sub-text">平均每本 21.9 元</div></div>
+                <div class="card uniform-card price-info-card total-card"><h3>买书总支出 <span>(共 358 本)</span></h3><div class="center-content"><div class="total-price">47,918 <span class="unit">元</span></div></div><div class="sub-text">平均每本 133.8 元</div></div>
             </div>
 
-            <!-- 书房硬件建设 -->
             <div class="section-title price-title">🏠 书房硬件建设</div>
             <div class="furniture-grid">
-                <div class="card furniture-card">
-                    <h3>书桌</h3>
-                    <div class="number-center">7,896 <span class="unit">元</span></div>
-                </div>
-                <div class="card furniture-card">
-                    <h3>书柜</h3>
-                    <div class="number-center">18,930 <span class="unit">元</span></div>
-                </div>
-                <div class="card furniture-card">
-                    <h3>书柜左</h3>
-                    <div class="number-center">3,315 <span class="unit">元</span></div>
-                </div>
-                <div class="card furniture-card">
-                    <h3>书柜上</h3>
-                    <div class="number-center">3,519 <span class="unit">元</span></div>
-                </div>
-                <div class="card furniture-card">
-                    <h3>书柜顶</h3>
-                    <div class="number-center">1,780 <span class="unit">元</span></div>
-                </div>
-                <div class="card furniture-card">
-                    <h3>灯带</h3>
-                    <div class="number-center">1,241 <span class="unit">元</span></div>
-                </div>
+                <div class="card furniture-card"><h3>书桌</h3><div class="number-center">7,896 <span class="unit">元</span></div></div>
+                <div class="card furniture-card"><h3>书柜</h3><div class="number-center">18,930 <span class="unit">元</span></div></div>
+                <div class="card furniture-card"><h3>书柜左</h3><div class="number-center">3,315 <span class="unit">元</span></div></div>
+                <div class="card furniture-card"><h3>书柜上</h3><div class="number-center">3,519 <span class="unit">元</span></div></div>
+                <div class="card furniture-card"><h3>书柜顶</h3><div class="number-center">1,780 <span class="unit">元</span></div></div>
+                <div class="card furniture-card"><h3>灯带</h3><div class="number-center">1,241 <span class="unit">元</span></div></div>
             </div>
-
-            <!-- 底部总结卡片 -->
             <div class="grand-total-card">
-                <div class="grand-total-left">
-                    <h3>书房总投入 (书籍 + 硬件)</h3>
-                    <div class="total-price">84,599 <span>元</span></div>
+                <div class="grand-total-left"><h3>书房总投入 (书籍 + 硬件)</h3><div class="total-price">84,599 <span>元</span></div></div>
+                <div class="grand-total-right"><p>书籍总支出：<span style="font-weight:bold;">47,918 元</span></p><p>硬件设施投入：<span style="font-size:1.1rem; font-weight:bold; color:var(--price-color);">36,681 元</span></p></div>
+            </div>
+        </div>
+
+        <!-- ================= 2. 分类明细 ================= -->
+        <div id="categories" class="tab-content">
+            
+            <div class="category-tabs">
+                <button class="cat-tab-btn active" data-cat="cat-fantasy">🐉 奇幻/漫画/英文</button>
+                <button class="cat-tab-btn" data-cat="cat-writer">✒️ 作家系列</button>
+                <button class="cat-tab-btn" data-cat="cat-classic">🏛️ 文学经典</button>
+                <button class="cat-tab-btn" data-cat="cat-scifi">🚀 科幻小说</button>
+            </div>
+
+            <!-- 面板 1：奇幻 -->
+            <div id="cat-fantasy" class="cat-panel" style="display: block;">
+                <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
+                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 本分类全盘统计</h3>
+                    <div class="table-responsive">
+                        <table class="real-table" style="border-color: #cce3d7;">
+                            <thead>
+                                <tr>
+                                    <th style="background-color: transparent;">分类</th><th style="background-color: transparent;">本数</th><th style="background-color: transparent;">页数</th><th style="background-color: transparent;">字数(w)</th><th style="background-color: transparent;">刷边</th><th style="background-color: transparent;">侧书口花纹</th><th style="background-color: transparent;">侧书口金边</th><th style="background-color: transparent;">侧书口其他</th><th style="background-color: transparent;">只刷上书口</th><th style="background-color: transparent;">真皮</th><th style="background-color: transparent;">羊皮</th><th style="background-color: transparent;">牛皮</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="background-color: #fff;">
+                                    <td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
+                                    <td>47</td><td>19,080</td><td>1,630.4</td><td>22</td><td>22</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                                </tr>
+                                <tr style="background-color: #fff;">
+                                    <td style="font-weight: bold; color: var(--accent-color);">英文总计</td>
+                                    <td>26</td><td>15,632</td><td>-</td><td>6</td><td>1</td><td>5</td><td>0</td><td>0</td><td>5</td><td>5</td><td>0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="grand-total-right">
-                    <p>书籍总支出：<span style="font-weight:bold;">47,918 元</span></p>
-                    <p>硬件设施投入：<span style="font-size:1.1rem; font-weight:bold; color:var(--price-color);">36,681 元</span></p>
-                    <p style="font-size:0.8rem; color:#999; margin-top:5px;">* 硬件总和包含：书桌、书柜、书柜左、书柜上、书柜顶、灯带</p>
+
+                <!-- 指环王 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">💍 指环王 (含精装/平装/英文原版)</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">中文版书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">书</th><th style="width: 25%;">页数</th><th style="width: 25%;">字数-w</th></tr></thead>
+                            <tbody>
+                                <tr><td>T-1</td><td>362</td><td rowspan="7">121.5</td></tr>
+                                <tr><td>O-2</td><td>329</td></tr>
+                                <tr><td>L-3</td><td>338</td></tr>
+                                <tr><td>K-4</td><td>249</td></tr>
+                                <tr><td>I-5</td><td>255</td></tr>
+                                <tr><td>E-6</td><td>238</td></tr>
+                                <tr><td>N-A</td><td>210</td></tr>
+                                <tr><td>魔戒同盟</td><td>589</td><td rowspan="3">131.7</td></tr>
+                                <tr><td>双塔殊途</td><td>494</td></tr>
+                                <tr><td>王者归来</td><td>418</td></tr>
+                                <tr><td>霍比特人</td><td>411</td><td>22.9</td></tr>
+                                <tr><td>胡林的子女</td><td>258</td><td>16.3</td></tr>
+                                <tr><td>贝伦与露西恩</td><td>298</td><td>18.4</td></tr>
+                                <tr><td>刚多林的陷落</td><td>271</td><td>16.6</td></tr>
+                                <tr><td>努门诺尔的沦亡</td><td>306</td><td>17.1</td></tr>
+                                <tr><td>险境奇谈</td><td>341</td><td>22.2</td></tr>
+                                <tr><td>精灵宝钻</td><td>379</td><td>35.4</td></tr>
+                                <tr><td>未完的传说</td><td>537</td><td>45.2</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">英文原版书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">英文</th><th style="width: 50%;">页数</th></tr></thead>
+                            <tbody>
+                                <tr><td>魔戒同盟</td><td>407</td></tr>
+                                <tr><td>双塔殊途</td><td>332</td></tr>
+                                <tr><td>王者归来</td><td>285</td></tr>
+                                <tr><td>霍比特人</td><td>307</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">指环王汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>中文版</td><td>18</td><td>6283</td><td>447.3</td><td>0</td><td>1</td></tr>
+                                <tr class="summary-row"><td>英文版</td><td>4</td><td>1331</td><td>-</td><td>0</td><td>0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 冰与火之歌 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🐺 冰与火之歌 (含精装/平装/英文原版)</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">中文版书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">书</th><th style="width: 25%;">页数</th><th style="width: 25%;">字数-w</th></tr></thead>
+                            <tbody>
+                                <tr><td>血与火</td><td>556</td><td>50.2</td></tr>
+                                <tr><td>七王国的骑士</td><td>331</td><td>36</td></tr>
+                                <tr><td>权力的游戏上</td><td>293</td><td>22</td></tr>
+                                <tr><td>权力的游戏中</td><td>317</td><td>23.8</td></tr>
+                                <tr><td>权力的游戏下</td><td>255</td><td>20.8</td></tr>
+                                <tr><td>列王的纷争上</td><td>326</td><td>24.4</td></tr>
+                                <tr><td>列王的纷争中</td><td>324</td><td>24.5</td></tr>
+                                <tr><td>列王的纷争下</td><td>283</td><td>26</td></tr>
+                                <tr><td>冰雨的风暴上</td><td>417</td><td>32.8</td></tr>
+                                <tr><td>冰雨的风暴中</td><td>420</td><td>33.2</td></tr>
+                                <tr><td>冰雨的风暴下</td><td>339</td><td>30.2</td></tr>
+                                <tr><td>群鸦的盛宴上</td><td>309</td><td>22.1</td></tr>
+                                <tr><td>群鸦的盛宴中</td><td>301</td><td>21.6</td></tr>
+                                <tr><td>群鸦的盛宴下</td><td>215</td><td>21.3</td></tr>
+                                <tr><td>魔龙的狂舞上</td><td>403</td><td>30.3</td></tr>
+                                <tr><td>魔龙的狂舞中</td><td>403</td><td>30.3</td></tr>
+                                <tr><td>魔龙的狂舞下</td><td>332</td><td>28.6</td></tr>
+                                <tr><td>权力的游戏(精)</td><td>740</td><td>70.9</td></tr>
+                                <tr><td>列王的纷争(精)</td><td>795</td><td>76.5</td></tr>
+                                <tr><td>冰雨的风暴(精)</td><td>1003</td><td>96.2</td></tr>
+                                <tr><td>群鸦的盛宴(精)</td><td>743</td><td>71.8</td></tr>
+                                <tr><td>魔龙的狂舞(精)</td><td>987</td><td>94.8</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">英文原版书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">英文</th><th style="width: 50%;">页数</th></tr></thead>
+                            <tbody>
+                                <tr><td>龙之崛起</td><td>343</td></tr>
+                                <tr><td>血与火</td><td>706</td></tr>
+                                <tr><td>七王国的骑士</td><td>355</td></tr>
+                                <tr><td>权力的游戏</td><td>807</td></tr>
+                                <tr><td>列王的纷争</td><td>969</td></tr>
+                                <tr><td>冰雨的风暴</td><td>1128</td></tr>
+                                <tr><td>群鸦的盛宴</td><td>978</td></tr>
+                                <tr><td>魔龙的狂舞</td><td>1051</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">冰与火之歌汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>中文版</td><td>22</td><td>10092</td><td>888.3</td><td>0</td><td>21</td></tr>
+                                <tr class="summary-row"><td>英文版</td><td>8</td><td>6337</td><td>-</td><td>0</td><td>0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 哈利波特 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">⚡ 哈利波特 (含中文/英文原版)</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">中文版书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">书</th><th style="width: 25%;">页数</th><th style="width: 25%;">字数-w</th></tr></thead>
+                            <tbody>
+                                <tr><td>哈利波特与魔法石</td><td>191</td><td>22.8</td></tr>
+                                <tr><td>哈利波特与密室</td><td>203</td><td>24.3</td></tr>
+                                <tr><td>哈利波特与阿兹卡班的囚徒</td><td>260</td><td>26</td></tr>
+                                <tr><td>哈利波特与火焰杯</td><td>433</td><td>51.5</td></tr>
+                                <tr><td>哈利波特与凤凰社</td><td>575</td><td>68.6</td></tr>
+                                <tr><td>哈利波特与混血王子</td><td>484</td><td>50</td></tr>
+                                <tr><td>哈利波特与死亡圣器</td><td>559</td><td>51.6</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">英文原版书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">英文</th><th style="width: 50%;">页数</th></tr></thead>
+                            <tbody>
+                                <tr><td>哈利波特与魔法石</td><td>309</td></tr>
+                                <tr><td>哈利波特与密室</td><td>341</td></tr>
+                                <tr><td>哈利波特与阿兹卡班的囚徒</td><td>435</td></tr>
+                                <tr><td>哈利波特与火焰杯</td><td>734</td></tr>
+                                <tr><td>哈利波特与凤凰社</td><td>870</td></tr>
+                                <tr><td>哈利波特与混血王子</td><td>652</td></tr>
+                                <tr><td>哈利波特与死亡圣器</td><td>759</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">哈利波特汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>中文版</td><td>7</td><td>2705</td><td>294.8</td><td>0</td><td>0</td></tr>
+                                <tr class="summary-row"><td>英文版</td><td>7</td><td>4100</td><td>-</td><td>0</td><td>0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 英文/其他 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🌍 英文 (其他经典)</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead><tr><th style="width: 50%;">英文</th><th style="width: 50%;">页数</th></tr></thead>
+                            <tbody>
+                                <tr><td>远大前程</td><td>457</td></tr>
+                                <tr><td>双城记</td><td>371</td></tr>
+                                <tr><td>罪与罚</td><td>484</td></tr>
+                                <tr><td>卡拉马佐夫兄弟</td><td>604</td></tr>
+                                <tr><td>陀思妥耶夫斯基中短篇</td><td>232</td></tr>
+                                <tr><td rowspan="4">基督山伯爵</td><td>288</td></tr>
+                                <tr><td>314</td></tr>
+                                <tr><td>295</td></tr>
+                                <tr><td>340</td></tr>
+                                <tr><td>古斯塔夫·多雷</td><td>479</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">英文汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>英文</td><td>7</td><td>3864</td><td>-</td><td>5</td><td>6</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 漫画 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🎨 漫画 (火影/海贼王)</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <table class="real-table">
+                            <thead><tr><th>书</th><th>本数</th><th>价格</th></tr></thead>
+                            <tbody>
+                                <tr><td>火影忍者</td><td>72</td><td>1,500 元</td></tr>
+                                <tr><td>海贼王</td><td>115</td><td>2,581 元</td></tr>
+                                <tr class="summary-row"><td>总计</td><td>187</td><td>4,081 元</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 面板 2：作家系列 -->
+            <div id="cat-writer" class="cat-panel" style="display: none;">
+                <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
+                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 作家系列全盘统计</h3>
+                    <div class="table-responsive">
+                        <table class="real-table" style="border-color: #cce3d7;">
+                            <thead>
+                                <tr>
+                                    <th style="background-color: transparent;">分类</th><th style="background-color: transparent;">本数</th><th style="background-color: transparent;">页数</th><th style="background-color: transparent;">字数(w)</th><th style="background-color: transparent;">刷边</th><th style="background-color: transparent;">侧书口花纹</th><th style="background-color: transparent;">侧书口金边</th><th style="background-color: transparent;">侧书口其他</th><th style="background-color: transparent;">只刷上书口</th><th style="background-color: transparent;">真皮</th><th style="background-color: transparent;">羊皮</th><th style="background-color: transparent;">牛皮</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="background-color: #fff;">
+                                    <td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
+                                    <td>100</td><td>41,254</td><td>2,323.5</td>
+                                    <td>28</td><td>12</td><td>0</td><td>6</td><td>10</td><td>0</td><td>0</td><td>0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 陀思妥耶夫斯基 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 陀思妥耶夫斯基</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="8" style="word-break: break-all;">陀思妥耶夫斯基文集-上译</td>
+                                    <td>被伤害与侮辱的人们</td>
+                                    <td>526</td>
+                                    <td rowspan="8">322.4</td>
+                                </tr>
+                                <tr><td>死屋手记</td><td>395</td></tr>
+                                <tr><td>罪与罚</td><td>617</td></tr>
+                                <tr><td>卡拉马佐夫兄弟</td><td>985</td></tr>
+                                <tr><td>白痴</td><td>697</td></tr>
+                                <tr><td>鬼</td><td>717</td></tr>
+                                <tr><td>少年</td><td>704</td></tr>
+                                <tr><td>白夜</td><td>442</td></tr>
+                                <tr>
+                                    <td style="word-break: break-all;">陀思妥耶夫斯基文集-上译</td>
+                                    <td>地下室手记</td>
+                                    <td>718</td>
+                                    <td>48</td>
+                                </tr>
+                                <tr>
+                                    <td>陀思妥耶夫斯基</td>
+                                    <td>人不单靠面包活着</td>
+                                    <td>525</td>
+                                    <td>24.5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">陀思妥耶夫斯基 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>陀思妥耶夫斯基</td><td>10</td><td>6326</td><td>394.9</td><td>0</td><td>0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 屠格涅夫 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 屠格涅夫</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="7" style="word-break: break-all;">屠格涅夫文集-上译</td>
+                                    <td>初恋</td>
+                                    <td>350</td>
+                                    <td rowspan="7">164.7</td>
+                                </tr>
+                                <tr><td>僻静的庄园</td><td>506</td></tr>
+                                <tr><td>猎人笔记</td><td>431</td></tr>
+                                <tr><td>罗亭 贵族之家</td><td>365</td></tr>
+                                <tr><td>前夜 父与子</td><td>462</td></tr>
+                                <tr><td>烟 处女地</td><td>524</td></tr>
+                                <tr><td>屠格涅夫诗选</td><td>323</td></tr>
+                                <tr>
+                                    <td>屠格涅夫</td>
+                                    <td>猎人笔记-后浪</td>
+                                    <td>524</td>
+                                    <td>35.3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">屠格涅夫 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>屠格涅夫</td><td>8</td><td>3485</td><td>200</td><td>0</td><td>1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 普希金 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 普希金</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="12" style="word-break: break-all;">普希金文集-上译</td>
+                                    <td>抒情诗一</td>
+                                    <td>248</td>
+                                    <td rowspan="12">114.7</td>
+                                </tr>
+                                <tr><td>抒情诗二</td><td>328</td></tr>
+                                <tr><td>抒情诗三</td><td>302</td></tr>
+                                <tr><td>抒情诗四</td><td>370</td></tr>
+                                <tr><td>抒情诗五</td><td>321</td></tr>
+                                <tr><td>叙事诗一</td><td>297</td></tr>
+                                <tr><td>叙事诗二·童话</td><td>339</td></tr>
+                                <tr><td>叶甫盖尼·奥涅吉</td><td>427</td></tr>
+                                <tr><td>小说一</td><td>285</td></tr>
+                                <tr><td>小说二·散文</td><td>282</td></tr>
+                                <tr><td>戏剧</td><td>364</td></tr>
+                                <tr><td>文学论文</td><td>395</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">普希金 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>普希金</td><td>12</td><td>3958</td><td>114.7</td><td>0</td><td>0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 契诃夫 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 契诃夫</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="8" style="word-break: break-all;">契诃夫中短篇小说全集-上译</td>
+                                    <td>1</td>
+                                    <td>528</td>
+                                    <td rowspan="8">261.4</td>
+                                </tr>
+                                <tr><td>2</td><td>541</td></tr>
+                                <tr><td>3</td><td>541</td></tr>
+                                <tr><td>4</td><td>544</td></tr>
+                                <tr><td>5</td><td>548</td></tr>
+                                <tr><td>6</td><td>530</td></tr>
+                                <tr><td>7</td><td>529</td></tr>
+                                <tr><td>8</td><td>577</td></tr>
+                                <tr>
+                                    <td rowspan="4" style="word-break: break-all;">契诃夫戏剧全集-上译</td>
+                                    <td>万尼亚舅舅·三姊妹·樱桃园</td>
+                                    <td>288</td>
+                                    <td rowspan="4">49</td>
+                                </tr>
+                                <tr><td>没有父亲的人·林妖</td><td>324</td></tr>
+                                <tr><td>伊凡诺夫·海鸥</td><td>213</td></tr>
+                                <tr><td>契诃夫独幕剧集</td><td>185</td></tr>
+                                <tr>
+                                    <td>契诃夫</td>
+                                    <td>契诃夫书信集</td>
+                                    <td>344</td>
+                                    <td>25.1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">契诃夫 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>契诃夫</td><td>13</td><td>5692</td><td>335.5</td><td>0</td><td>0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 莫泊桑+爱伦坡+欧亨利 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 莫泊桑 + 爱伦坡 + 欧亨利</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="5" style="word-break: break-all;">莫泊桑中短篇小说全集-上译</td>
+                                    <td>1</td>
+                                    <td>513</td>
+                                    <td rowspan="5">165.4</td>
+                                </tr>
+                                <tr><td>2</td><td>598</td></tr>
+                                <tr><td>3</td><td>584</td></tr>
+                                <tr><td>4</td><td>515</td></tr>
+                                <tr><td>5</td><td>609</td></tr>
+                                <tr>
+                                    <td rowspan="5" style="word-break: break-all;">莫泊桑小说全集第一辑-上译</td>
+                                    <td>羊脂球</td>
+                                    <td>331</td>
+                                    <td>11.1</td>
+                                </tr>
+                                <tr><td>我的叔叔于勒</td><td>269</td><td>10.2</td></tr>
+                                <tr><td>美中不足</td><td>226</td><td>7.7</td></tr>
+                                <tr><td>漂亮朋友</td><td>539</td><td>22.2</td></tr>
+                                <tr><td>一生</td><td>357</td><td>15.3</td></tr>
+                                <tr>
+                                    <td rowspan="5" style="word-break: break-all;">莫泊桑小说全集第二辑-上译</td>
+                                    <td>奥尔拉</td>
+                                    <td>255</td>
+                                    <td>8.4</td>
+                                </tr>
+                                <tr><td>白天和黑夜的故事集</td><td>229</td><td>7.6</td></tr>
+                                <tr><td>如死一般强</td><td>334</td><td>13.7</td></tr>
+                                <tr><td>温泉</td><td>400</td><td>16.1</td></tr>
+                                <tr><td>左手集</td><td>219</td><td>7</td></tr>
+                                <tr>
+                                    <td style="word-break: break-all;">莫泊桑</td>
+                                    <td>莫泊桑中短篇小说集-后浪</td>
+                                    <td>568</td>
+                                    <td>37</td>
+                                </tr>
+                                <tr>
+                                    <td>爱伦坡</td>
+                                    <td>爱伦坡：乌鸦-幽冥之羽</td>
+                                    <td>1042</td>
+                                    <td>89.9</td>
+                                </tr>
+                                <tr>
+                                    <td>欧亨利</td>
+                                    <td>欧亨利短篇小说精选</td>
+                                    <td>309</td>
+                                    <td>25.1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">莫泊桑/爱伦坡/欧亨利 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>莫泊桑/爱伦坡/欧亨利</td><td>18</td><td>7897</td><td>436.7</td><td>0</td><td>7</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 卡夫卡 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 卡夫卡</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="9" style="word-break: break-all;">卡夫卡全集</td>
+                                    <td>短篇小说</td>
+                                    <td>506</td>
+                                    <td rowspan="9">356.5</td>
+                                </tr>
+                                <tr><td>长篇小说《失踪者》《诉讼》</td><td>392</td></tr>
+                                <tr><td>长篇小说《城堡》</td><td>345</td></tr>
+                                <tr><td>随笔、谈话录</td><td>423</td></tr>
+                                <tr><td>日记（1910～1923）</td><td>463</td></tr>
+                                <tr><td>书信（1900～1921）</td><td>386</td></tr>
+                                <tr><td>书信（1922～1924）、家书</td><td>388</td></tr>
+                                <tr><td>致菲莉斯情书（I）</td><td>516</td></tr>
+                                <tr><td>致菲莉斯情书（II）、致密伦娜情书</td><td>434</td></tr>
+                                <tr>
+                                    <td>卡夫卡</td>
+                                    <td>卡夫卡的卡夫卡</td>
+                                    <td>288</td>
+                                    <td>15</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">卡夫卡 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>卡夫卡</td><td>10</td><td>4141</td><td>371.5</td><td>0</td><td>1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 莎士比亚 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 莎士比亚</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="10" style="word-break: break-all;">莎士比亚全集-上译</td>
+                                    <td>浪漫喜剧卷一</td>
+                                    <td>510</td>
+                                    <td rowspan="10">247.1</td>
+                                </tr>
+                                <tr><td>浪漫喜剧卷二</td><td>503</td></tr>
+                                <tr><td>问题/黑色喜剧卷</td><td>698</td></tr>
+                                <tr><td>悲剧卷一</td><td>527</td></tr>
+                                <tr><td>悲剧卷二</td><td>447</td></tr>
+                                <tr><td>罗马悲剧卷</td><td>617</td></tr>
+                                <tr><td>历史剧卷一</td><td>856</td></tr>
+                                <tr><td>历史剧卷二</td><td>736</td></tr>
+                                <tr><td>传奇剧卷</td><td>687</td></tr>
+                                <tr><td>诗歌卷</td><td>469</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">莎士比亚 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>莎士比亚</td><td>10</td><td>6050</td><td>247.1</td><td>0</td><td>10</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 加缪 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 加缪</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="9" style="word-break: break-all;">加缪作品彩虹系列-上译</td>
+                                    <td>局外人</td>
+                                    <td>128</td>
+                                    <td>6.6</td>
+                                </tr>
+                                <tr><td>鼠疫</td><td>273</td><td>14.8</td></tr>
+                                <tr><td>西西弗神话</td><td>238</td><td>12.5</td></tr>
+                                <tr><td>卡利古拉</td><td>131</td><td>3.7</td></tr>
+                                <tr><td>正义者</td><td>163</td><td>5.1</td></tr>
+                                <tr><td>反抗者</td><td>336</td><td>18.6</td></tr>
+                                <tr><td>堕落</td><td>115</td><td>4.9</td></tr>
+                                <tr><td>流亡与独立王国</td><td>141</td><td>7.4</td></tr>
+                                <tr><td>评论文集</td><td>196</td><td>9.9</td></tr>
+                                <tr>
+                                    <td rowspan="2">加缪</td>
+                                    <td>每个冬天的句号都是春暖花开</td>
+                                    <td>204</td>
+                                    <td>9.8</td>
+                                </tr>
+                                <tr><td>加缪手记</td><td>731</td><td>62</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">加缪 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>加缪</td><td>11</td><td>2656</td><td>155.3</td><td>0</td><td>1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 拉格奎斯特 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🖋️ 帕尔·拉格奎斯特</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 20%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="8" style="word-break: break-all;">帕尔·拉格奎斯特伟大作品盒-迦南大厦</td>
+                                    <td>迦南牧人书</td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                </tr>
+                                <tr><td>大盗巴拉巴</td><td>140</td><td>8.9</td></tr>
+                                <tr><td>侏儒</td><td>171</td><td>10.8</td></tr>
+                                <tr><td>希律王与米利暗</td><td>81</td><td>5.6</td></tr>
+                                <tr><td>女先知</td><td>130</td><td>8.4</td></tr>
+                                <tr><td>亚哈随鲁之死</td><td>84</td><td>5.6</td></tr>
+                                <tr><td>海上朝圣客</td><td>88</td><td>5.8</td></tr>
+                                <tr><td>圣地</td><td>75</td><td>5.1</td></tr>
+                                <tr>
+                                    <td>帕尔·拉格奎斯特</td>
+                                    <td>灵魂的假面舞会</td>
+                                    <td>280</td>
+                                    <td>17.6</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="sub-title">拉格奎斯特 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>拉格奎斯特</td><td>8</td><td>1049</td><td>67.8</td><td>0</td><td>8</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 面板 3：文学经典 -->
+            <div id="cat-classic" class="cat-panel" style="display: none;">
+                
+                <!-- 全盘统计 -->
+                <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
+                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 文学经典 全盘统计</h3>
+                    <div class="table-responsive">
+                        <table class="real-table" style="border-color: #cce3d7;">
+                            <thead>
+                                <tr>
+                                    <th style="background-color: transparent;">分类</th><th style="background-color: transparent;">本数</th><th style="background-color: transparent;">页数</th><th style="background-color: transparent;">字数(w)</th><th style="background-color: transparent;">刷边</th><th style="background-color: transparent;">侧书口花纹</th><th style="background-color: transparent;">侧书口金边</th><th style="background-color: transparent;">侧书口其他</th><th style="background-color: transparent;">只刷上书口</th><th style="background-color: transparent;">真皮</th><th style="background-color: transparent;">羊皮</th><th style="background-color: transparent;">牛皮</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="background-color: #fff;">
+                                    <td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
+                                    <td>125</td><td>78,836</td><td>5,096.5</td>
+                                    <td>60</td><td>42</td><td>11</td><td>1</td><td>6</td>
+                                    <td>17</td><td>14</td><td>3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 1. 上海译文 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🏛️ 上海译文</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 插图珍藏 16行 -->
+                                <tr>
+                                    <td rowspan="17" style="word-break: break-all;">插图珍藏</td>
+                                    <td>理智与情感</td>
+                                    <td>470</td>
+                                    <td>24.5</td>
+                                </tr>
+                                <tr><td>傲慢与偏见</td><td>538</td><td>23.4</td></tr>
+                                <tr><td>巴黎圣母院</td><td>688</td><td>35.6</td></tr>
+                                <tr><td>幻灭</td><td>713</td><td>40</td></tr>
+                                <tr><td>浮士德</td><td>667</td><td>21</td></tr>
+                                <tr>
+                                    <td>堂吉柯德上+下</td>
+                                    <td>646</td>
+                                    <td rowspan="2">66</td>
+                                </tr>
+                                <tr><td>堂吉柯德上+下</td><td>714</td></tr>
+                                <tr><td>约翰生传</td><td>1637</td><td>123.6</td></tr>
+                                <tr><td>白鲸</td><td>817</td><td>45.1</td></tr>
+                                <tr><td>呼啸山庄</td><td>423</td><td>27.1</td></tr>
+                                <tr><td>月亮和六便士</td><td>371</td><td>15</td></tr>
+                                <tr><td>卡拉马佐夫兄弟</td><td>1150</td><td>67.9</td></tr>
+                                <tr><td>战争与和平</td><td>1714</td><td>101.6</td></tr>
+                                <tr><td>安娜·卡列尼娜</td><td>1023</td><td>62.2</td></tr>
+                                <tr><td>荒凉山庄</td><td>1141</td><td>70.7</td></tr>
+                                <tr><td>红字</td><td>359</td><td>17.2</td></tr>
+                                <tr><td>草叶集</td><td>689</td><td>31</td></tr>
+
+                                <!-- 普通 10行 -->
+                                <tr>
+                                    <td rowspan="10" style="word-break: break-all;">普通</td>
+                                    <td>草叶集</td>
+                                    <td>746</td>
+                                    <td>30.5</td>
+                                </tr>
+                                <tr><td>西尔维娅普拉斯诗全集</td><td>420</td><td>10.7</td></tr>
+                                <tr><td>喧哗与骚动</td><td>340</td><td>22.4</td></tr>
+                                <tr><td>到灯塔去</td><td>342</td><td>15</td></tr>
+                                <tr><td>海浪</td><td>395</td><td>18</td></tr>
+                                <tr><td>阿莱夫</td><td>203</td><td>7.8</td></tr>
+                                <tr><td>沙之书</td><td>136</td><td>4.9</td></tr>
+                                <tr><td>虚构集</td><td>202</td><td>7.8</td></tr>
+                                <tr><td>伊凡·伊里奇之死</td><td>116</td><td>4.2</td></tr>
+                                <tr><td>双雄记</td><td>853</td><td>39.4</td></tr>
+
+                                <!-- 布脊玲珑 11行 -->
+                                <tr>
+                                    <td rowspan="11" style="word-break: break-all;">布脊玲珑</td>
+                                    <td>悲惨世界</td>
+                                    <td>2506</td>
+                                    <td>90.6</td>
+                                </tr>
+                                <tr><td>魔山</td><td>1557</td><td>66.1</td></tr>
+                                <tr><td>浮士德博士</td><td>1224</td><td>51.4</td></tr>
+                                <tr><td>傲慢与偏见</td><td>502</td><td>23.4</td></tr>
+                                <tr><td>理智与情感</td><td>513</td><td>24.5</td></tr>
+                                <tr><td>曼斯菲尔德庄园</td><td>588</td><td>28.3</td></tr>
+                                <tr><td>爱玛</td><td>630</td><td>29.3</td></tr>
+                                <tr><td>诺桑觉寺</td><td>362</td><td>15.1</td></tr>
+                                <tr><td>劝导</td><td>358</td><td>15.1</td></tr>
+                                <tr><td>月亮和六便士</td><td>371</td><td>15</td></tr>
+                                <tr><td>人生的枷锁</td><td>1235</td><td>52.6</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">上海译文 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>上海译文</td><td>37</td><td>27359</td><td>1344</td><td>6</td><td>17</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. 草鹭文化 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🏛️ 草鹭文化</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td rowspan="9" style="word-break: break-all;">真皮珍藏</td>
+                                    <td>远大前程</td>
+                                    <td>793</td>
+                                    <td>47</td>
+                                </tr>
+                                <tr><td>大卫科波菲尔</td><td>1172</td><td>81.5</td></tr>
+                                <tr><td>红与黑</td><td>762</td><td>33.7</td></tr>
+                                <tr><td>悲惨世界</td><td>1724</td><td>110</td></tr>
+                                <tr><td>卡拉马佐夫兄弟</td><td>1136</td><td>81</td></tr>
+                                <tr><td>罪与罚</td><td>795</td><td>58.4</td></tr>
+                                <tr><td>傲慢与偏见</td><td>548</td><td>23.4</td></tr>
+                                <tr><td>神曲</td><td>1005</td><td>40.5</td></tr>
+                                <tr><td>基督山伯爵</td><td>1430</td><td>131.9</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">草鹭文化 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>草鹭文化</td><td>9</td><td>9365</td><td>607.4</td><td>9</td><td>9</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. 后浪经典 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🏛️ 后浪经典</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 刷边特装 (13行，但堂吉柯德占2行) -->
+                                <tr>
+                                    <td rowspan="14" style="word-break: break-all;">刷边特装</td>
+                                    <td>基督山伯爵</td>
+                                    <td>1723</td>
+                                    <td>146.7</td>
+                                </tr>
+                                <tr>
+                                    <td>堂吉柯德上+下</td>
+                                    <td>562</td>
+                                    <td rowspan="2">94.2</td>
+                                </tr>
+                                <tr><td>堂吉柯德上+下</td><td>642</td></tr>
+                                <tr><td>三个火枪手</td><td>805</td><td>71.9</td></tr>
+                                <tr><td>双城记</td><td>503</td><td>32.3</td></tr>
+                                <tr><td>九三年</td><td>470</td><td>41</td></tr>
+                                <tr><td>窄门</td><td>504</td><td>25.6</td></tr>
+                                <tr><td>呼啸山庄</td><td>445</td><td>29</td></tr>
+                                <tr><td>瓦尔登湖</td><td>369</td><td>26.2</td></tr>
+                                <tr><td>平面国</td><td>169</td><td>10</td></tr>
+                                <tr><td>尤利西斯</td><td>1291</td><td>120</td></tr>
+                                <tr><td>安娜卡列林娜</td><td>1047</td><td>77</td></tr>
+                                <tr><td>复活</td><td>525</td><td>32.1</td></tr>
+                                <tr><td>战争与和平</td><td>1608</td><td>124.7</td></tr>
+
+                                <!-- 普通 (3行) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">普通</td>
+                                    <td>魔山</td>
+                                    <td>1178</td>
+                                    <td>73</td>
+                                </tr>
+                                <tr><td>日瓦戈医生</td><td>604</td><td>49.2</td></tr>
+                                <tr><td>蒙田随笔集</td><td>600</td><td>47.3</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">后浪经典 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>后浪经典</td><td>16</td><td>13045</td><td>1000.2</td><td>0</td><td>13</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 4. 刷边珍藏 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🏛️ 刷边珍藏</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 诺奖作家 7本 -->
+                                <tr>
+                                    <td rowspan="7" style="word-break: break-all;">诺奖作家</td>
+                                    <td>百年孤独</td>
+                                    <td>360</td>
+                                    <td>26.2</td>
+                                </tr>
+                                <tr><td>静静的顿河</td><td>2144</td><td>133.6</td></tr>
+                                <tr><td>撒旦探戈</td><td>375</td><td>20.2</td></tr>
+                                <tr><td>世界在前进</td><td>313</td><td>18.8</td></tr>
+                                <tr><td>愤怒的葡萄</td><td>682</td><td>44.8</td></tr>
+                                <tr><td>伊甸之东</td><td>1042</td><td>57.9</td></tr>
+                                <tr><td>布登勃洛克家族</td><td>794</td><td>54.4</td></tr>
+
+                                <!-- 其他 13本 -->
+                                <tr>
+                                    <td rowspan="13" style="word-break: break-all;">其他</td>
+                                    <td>海底两万里</td>
+                                    <td>528</td>
+                                    <td>36.5</td>
+                                </tr>
+                                <tr><td>杀死一只知更鸟</td><td>442</td><td>26.1</td></tr>
+                                <tr><td>都柏林人</td><td>262</td><td>12.8</td></tr>
+                                <tr><td>遥远的救世主</td><td>547</td><td>46</td></tr>
+                                <tr><td>噩梦集市</td><td>600</td><td>46.1</td></tr>
+                                <tr><td>恶魔地下室</td><td>544</td><td>43</td></tr>
+                                <tr><td>罪恶捕手</td><td>419</td><td>30.8</td></tr>
+                                <tr><td>罗马帽子之谜</td><td>351</td><td>26</td></tr>
+                                <tr><td>罗杰疑案</td><td>300</td><td>18.7</td></tr>
+                                <tr><td>贝奥武甫</td><td>313</td><td>23</td></tr>
+                                <tr><td>泥潭</td><td>334</td><td>18.3</td></tr>
+                                <tr><td>娜塔莎之舞</td><td>819</td><td>71.5</td></tr>
+                                <tr><td>拿破仑大帝</td><td>1118</td><td>84.5</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">刷边珍藏 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>刷边珍藏</td><td>20</td><td>12287</td><td>839.2</td><td>2</td><td>20</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. 其他经典 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🏛️ 其他经典</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 25%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 第一区块：其他经典 (11本) -->
+                                <tr>
+                                    <td rowspan="11" style="word-break: break-all;">其他经典</td>
+                                    <td>飞鸟集</td>
+                                    <td>164</td>
+                                    <td>9</td>
+                                </tr>
+                                <tr><td>2666</td><td>855</td><td>70.6</td></tr>
+                                <tr><td>1984</td><td>308</td><td>23</td></tr>
+                                <tr><td>了不起的盖茨比</td><td>227</td><td>11.2</td></tr>
+                                <tr><td>大师与玛格丽特</td><td>448</td><td>36.6</td></tr>
+                                <tr><td>云图</td><td>486</td><td>38.5</td></tr>
+                                <tr><td>你当像鸟飞往你的山</td><td>388</td><td>27</td></tr>
+                                <tr><td>牧羊少年奇幻之旅</td><td>203</td><td>9</td></tr>
+                                <tr><td>无人生还</td><td>280</td><td>10.1</td></tr>
+                                <tr><td>肖申克的救赎</td><td>399</td><td>42.1</td></tr>
+                                <tr><td>乌合之众</td><td>223</td><td>13</td></tr>
+
+                                <!-- 第二区块：教父 (3本) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">教父</td>
+                                    <td>1</td>
+                                    <td>491</td>
+                                    <td>35</td>
+                                </tr>
+                                <tr><td>2</td><td>406</td><td>28.4</td></tr>
+                                <tr><td>3</td><td>553</td><td>38.7</td></tr>
+
+                                <!-- 第三区块：其他经典 (7本) -->
+                                <tr>
+                                    <td rowspan="7" style="word-break: break-all;">其他经典</td>
+                                    <td>史蒂夫乔布斯传</td>
+                                    <td>616</td>
+                                    <td>58</td>
+                                </tr>
+                                <tr><td>苏菲的世界</td><td>575</td><td>43.5</td></tr>
+                                <tr><td>挪威的森林</td><td>378</td><td>20.1</td></tr>
+                                <tr><td>纸牌屋</td><td>340</td><td>28</td></tr>
+                                <tr><td>麦田里的守望者</td><td>278</td><td>13.8</td></tr>
+                                <tr><td>达芬奇密码</td><td>378</td><td>38</td></tr>
+                                <tr><td>追风筝的人</td><td>362</td><td>22.6</td></tr>
+
+                                <!-- 第四区块：巨人的陨落 (3本) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">巨人的陨落</td>
+                                    <td>上</td>
+                                    <td>364</td>
+                                    <td rowspan="3">58.8</td>
+                                </tr>
+                                <tr><td>中</td><td>397</td></tr>
+                                <tr><td>下</td><td>345</td></tr>
+
+                                <!-- 第五区块：其他经典 (13本) -->
+                                <tr>
+                                    <td rowspan="13" style="word-break: break-all;">其他经典</td>
+                                    <td>美国众神</td>
+                                    <td>563</td>
+                                    <td>45.2</td>
+                                </tr>
+                                <tr><td>狼的恩赐</td><td>507</td><td>35.4</td></tr>
+                                <tr><td>暗杀大师-死亡信使</td><td>374</td><td>29.4</td></tr>
+                                <tr><td>暗杀大师-寻找伦勃朗</td><td>400</td><td>31.7</td></tr>
+                                <tr><td>七杀简史</td><td>726</td><td>61.4</td></tr>
+                                <tr><td>夜莺</td><td>380</td><td>43</td></tr>
+                                <tr><td>人类简史</td><td>392</td><td>30.7</td></tr>
+                                <tr><td>未来简史</td><td>359</td><td>30.7</td></tr>
+                                <tr><td>三重门</td><td>287</td><td>21</td></tr>
+                                <tr><td>家</td><td>372</td><td>29.2</td></tr>
+                                <tr><td>活着</td><td>184</td><td>13.6</td></tr>
+                                <tr><td>围城</td><td>456</td><td>25.4</td></tr>
+                                <tr><td>檀香刑</td><td>516</td><td>34.5</td></tr>
+
+                                <!-- 第六区块：明朝那些事儿 (6本) -->
+                                <tr>
+                                    <td rowspan="6" style="word-break: break-all;">明朝那些事儿</td>
+                                    <td>1</td>
+                                    <td>297</td>
+                                    <td>35.2</td>
+                                </tr>
+                                <tr><td>2</td><td>281</td><td>32.5</td></tr>
+                                <tr><td>3</td><td>273</td><td>29.8</td></tr>
+                                <tr><td>4</td><td>305</td><td>33.2</td></tr>
+                                <tr><td>5</td><td>329</td><td>35.8</td></tr>
+                                <tr><td>6</td><td>315</td><td>33</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">其他经典 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>其他经典</td><td>43</td><td>16780</td><td>1305.7</td><td>0</td><td>1</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 面板 4：科幻小说 -->
+            <div id="cat-scifi" class="cat-panel" style="display: none;">
+                
+                <!-- 全盘统计 -->
+                <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
+                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 科幻小说 全盘统计</h3>
+                    <div class="table-responsive">
+                        <table class="real-table" style="border-color: #cce3d7;">
+                            <thead>
+                                <tr>
+                                    <th style="background-color: transparent;">分类</th><th style="background-color: transparent;">本数</th><th style="background-color: transparent;">页数</th><th style="background-color: transparent;">字数(w)</th><th style="background-color: transparent;">刷边</th><th style="background-color: transparent;">侧书口花纹</th><th style="background-color: transparent;">侧书口金边</th><th style="background-color: transparent;">侧书口其他</th><th style="background-color: transparent;">只刷上书口</th><th style="background-color: transparent;">真皮</th><th style="background-color: transparent;">羊皮</th><th style="background-color: transparent;">牛皮</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="background-color: #fff;">
+                                    <td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
+                                    <td>60</td><td>22,650</td><td>1,666.9</td>
+                                    <td>33</td><td>33</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 1. 阿西莫夫 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🚀 阿西莫夫</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 20%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 1. 银河帝国 (15本) -->
+                                <tr>
+                                    <td rowspan="15" style="word-break: break-all;">银河帝国</td>
+                                    <td>1基地</td>
+                                    <td>277</td>
+                                    <td>20.8</td>
+                                </tr>
+                                <tr><td>2基地与帝国</td><td>274</td><td>20.8</td></tr>
+                                <tr><td>3第二基地</td><td>261</td><td>19.8</td></tr>
+                                <tr><td>4基地前奏</td><td>501</td><td>37.7</td></tr>
+                                <tr><td>5迈向基地</td><td>439</td><td>33.1</td></tr>
+                                <tr><td>6基地边缘</td><td>527</td><td>39.9</td></tr>
+                                <tr><td>7基地与地球</td><td>523</td><td>39.8</td></tr>
+                                <tr><td>8我，机器人</td><td>264</td><td>20.3</td></tr>
+                                <tr><td>9钢穴</td><td>252</td><td>19.7</td></tr>
+                                <tr><td>10裸阳</td><td>245</td><td>18.4</td></tr>
+                                <tr><td>11曙光中的机器人</td><td>494</td><td>37.2</td></tr>
+                                <tr><td>12机器人与帝国</td><td>501</td><td>37.7</td></tr>
+                                <tr><td>13繁星若尘</td><td>245</td><td>18.4</td></tr>
+                                <tr><td>14星空暗流</td><td>243</td><td>18.3</td></tr>
+                                <tr><td>15苍穹一粟</td><td>253</td><td>19</td></tr>
+
+                                <!-- 2. 阿西莫夫科幻短篇全集1 (2本) -->
+                                <tr>
+                                    <td rowspan="2" style="word-break: break-all;">阿西莫夫科幻短篇全集1</td>
+                                    <td>上</td>
+                                    <td>441</td>
+                                    <td rowspan="2">66.7</td>
+                                </tr>
+                                <tr><td>下</td><td>369</td></tr>
+
+                                <!-- 3. 阿西莫夫科幻短篇全集2 (2本) -->
+                                <tr>
+                                    <td rowspan="2" style="word-break: break-all;">阿西莫夫科幻短篇全集2</td>
+                                    <td>上</td>
+                                    <td>404</td>
+                                    <td rowspan="2">64.2</td>
+                                </tr>
+                                <tr><td>下</td><td>377</td></tr>
+
+                                <!-- 4. 阿西莫夫 (3本) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">阿西莫夫</td>
+                                    <td>阿西莫夫机器人短篇全集</td>
+                                    <td>532</td>
+                                    <td>52.7</td>
+                                </tr>
+                                <tr><td>阿西莫夫神门自己</td><td>328</td><td>23</td></tr>
+                                <tr><td>永恒的终结</td><td>255</td><td>18</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">阿西莫夫 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>阿西莫夫</td><td>22</td><td>8005</td><td>625.5</td><td>0</td><td>14</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. 阿瑟·克拉克 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🚀 阿瑟·克拉克</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%;">书 (系列)</th>
+                                    <th style="width: 35%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 20%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 太空漫游 (4本) -->
+                                <tr>
+                                    <td rowspan="4" style="word-break: break-all;">太空漫游</td>
+                                    <td>2001太空漫游</td>
+                                    <td>275</td>
+                                    <td>17.9</td>
+                                </tr>
+                                <tr><td>2010太空漫游</td><td>366</td><td>22.8</td></tr>
+                                <tr><td>2061太空漫游</td><td>312</td><td>19.2</td></tr>
+                                <tr><td>3001太空漫游</td><td>268</td><td>16.4</td></tr>
+
+                                <!-- 科幻短篇全集 (3本) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">阿瑟克拉克科幻短篇全集</td>
+                                    <td>1岗哨</td>
+                                    <td>467</td>
+                                    <td>36.4</td>
+                                </tr>
+                                <tr><td>2星</td><td>463</td><td>36.1</td></tr>
+                                <tr><td>3爱这个宇宙</td><td>443</td><td>34.6</td></tr>
+
+                                <!-- 阿瑟克拉克 (5本) -->
+                                <tr>
+                                    <td rowspan="5" style="word-break: break-all;">阿瑟克拉克</td>
+                                    <td>神的九十亿个名字</td>
+                                    <td>271</td>
+                                    <td>14.8</td>
+                                </tr>
+                                <tr><td>童年的终结</td><td>293</td><td>15.8</td></tr>
+                                <tr><td>遥远的地球之歌</td><td>351</td><td>19.1</td></tr>
+                                <tr><td>与罗摩相会</td><td>285</td><td>18.3</td></tr>
+                                <tr><td>地光</td><td>249</td><td>13.4</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">阿瑟·克拉克 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>阿瑟·克拉克</td><td>12</td><td>4043</td><td>264.8</td><td>0</td><td>8</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. 其他科幻 -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <div class="accordion-title">🚀 其他科幻</div>
+                        <div class="arrow">▼</div>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="sub-title">详细书目</div>
+                        <table class="real-table" style="table-layout: fixed; width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;">书 (系列)</th>
+                                    <th style="width: 40%;">书名</th>
+                                    <th style="width: 15%;">页数</th>
+                                    <th style="width: 20%;">字数-w</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 沙丘 (6本) -->
+                                <tr>
+                                    <td rowspan="6" style="word-break: break-all;">沙丘</td>
+                                    <td>1</td>
+                                    <td>668</td>
+                                    <td>65</td>
+                                </tr>
+                                <tr><td>2</td><td>333</td><td>27</td></tr>
+                                <tr><td>3</td><td>528</td><td>42</td></tr>
+                                <tr><td>4</td><td>522</td><td>40</td></tr>
+                                <tr><td>5</td><td>620</td><td>47</td></tr>
+                                <tr><td>6</td><td>566</td><td>43</td></tr>
+
+                                <!-- 安迪威尔三部曲 (3本) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">安迪威尔三部曲</td>
+                                    <td>火星救援</td>
+                                    <td>435</td>
+                                    <td>20.8</td>
+                                </tr>
+                                <tr><td>挽救计划</td><td>548</td><td>26.9</td></tr>
+                                <tr><td>月球城市</td><td>355</td><td>18.4</td></tr>
+
+                                <!-- 星之继承者 (3本) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">星之继承者</td>
+                                    <td>1</td>
+                                    <td>243</td>
+                                    <td>20</td>
+                                </tr>
+                                <tr><td>2</td><td>259</td><td>21</td></tr>
+                                <tr><td>3</td><td>369</td><td>30</td></tr>
+
+                                <!-- 卡尔萨根 (2本) -->
+                                <tr>
+                                    <td rowspan="2" style="word-break: break-all;">卡尔萨根</td>
+                                    <td>接触</td>
+                                    <td>380</td>
+                                    <td>32</td>
+                                </tr>
+                                <tr><td>宇宙</td><td>392</td><td>31</td></tr>
+
+                                <!-- 道格拉斯亚当斯 (2本) -->
+                                <tr>
+                                    <td rowspan="2" style="word-break: break-all;">道格拉斯亚当斯</td>
+                                    <td>银河系搭车客指南</td>
+                                    <td>279</td>
+                                    <td>10.2</td>
+                                </tr>
+                                <tr><td>宇宙全能侦探社</td><td>311</td><td>19.5</td></tr>
+
+                                <!-- 阿尔弗雷德贝斯特 (2本) -->
+                                <tr>
+                                    <td rowspan="2" style="word-break: break-all;">阿尔弗雷德贝斯特</td>
+                                    <td>群星我的归宿</td>
+                                    <td>349</td>
+                                    <td>21.5</td>
+                                </tr>
+                                <tr><td>被毁灭的人</td><td>275</td><td>20.3</td></tr>
+
+                                <!-- 三体 (3本，字数合并) -->
+                                <tr>
+                                    <td rowspan="3" style="word-break: break-all;">三体</td>
+                                    <td>1</td>
+                                    <td>330</td>
+                                    <td rowspan="3">117.8</td>
+                                </tr>
+                                <tr><td>2</td><td>529</td></tr>
+                                <tr><td>3</td><td>628</td></tr>
+
+                                <!-- 其他科幻 (5本) -->
+                                <tr>
+                                    <td rowspan="5" style="word-break: break-all;">其他科幻</td>
+                                    <td>仿生人会梦见电子羊吗</td>
+                                    <td>272</td>
+                                    <td>19.5</td>
+                                </tr>
+                                <tr><td>少数派报告</td><td>328</td><td>23</td></tr>
+                                <tr><td>黑暗的左手</td><td>361</td><td>24</td></tr>
+                                <tr><td>路边野餐</td><td>235</td><td>15.7</td></tr>
+                                <tr><td>上帝掷骰子吗</td><td>487</td><td>41</td></tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="sub-title">其他科幻 汇总统计</div>
+                        <table class="real-table">
+                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
+                            <tbody>
+                                <tr class="summary-row"><td>其他科幻</td><td>26</td><td>10602</td><td>776.6</td><td>0</td><td>11</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
         </div>
 
-        <!-- 其他页面留空 -->
-        <div id="ranking" class="tab-content">
-            <h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">排行榜页面正在建设中...</h2>
-        </div>
-        <div id="categories" class="tab-content">
-            <h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">分类明细页面正在建设中...</h2>
-        </div>
-        <div id="reading" class="tab-content">
-            <h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">阅读记录页面正在建设中...</h2>
-        </div>
-
+        <div id="ranking" class="tab-content"><h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">排行榜页面正在建设中...</h2></div>
+        <div id="reading" class="tab-content"><h2 style="text-align: center; color: var(--text-light); margin-top: 50px;">阅读记录页面正在建设中...</h2></div>
     </div>
 
     <script>
+        // 主导航切换
         const navBtns = document.querySelectorAll('.nav-btn');
         const tabContents = document.querySelectorAll('.tab-content');
-
         navBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 navBtns.forEach(b => b.classList.remove('active'));
                 tabContents.forEach(c => c.classList.remove('active'));
-
                 btn.classList.add('active');
-                const targetId = btn.getAttribute('data-target');
-                document.getElementById(targetId).classList.add('active');
+                document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+            });
+        });
+
+        // 分类大按钮切换
+        const catTabBtns = document.querySelectorAll('.cat-tab-btn');
+        const catPanels = document.querySelectorAll('.cat-panel');
+        catTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                catTabBtns.forEach(b => b.classList.remove('active'));
+                catPanels.forEach(p => p.style.display = 'none');
+                btn.classList.add('active');
+                document.getElementById(btn.getAttribute('data-cat')).style.display = 'block';
+            });
+        });
+
+        // 内部折叠逻辑
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                header.parentElement.classList.toggle('active');
             });
         });
     </script>
