@@ -2101,7 +2101,7 @@
         // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            /* 排行榜：再次整体缩小 */
+            /* 排行榜：整体缩小版 */
             .ranking-table-container { 
                 overflow-x: auto; 
                 max-width: 100%; 
@@ -2118,7 +2118,7 @@
                 border-collapse: separate; 
                 border-spacing: 0; 
                 margin-bottom: 0; 
-                font-size: 0.48rem; /* 再缩小 */
+                font-size: 0.48rem;
             }
 
             .ranking-table th { 
@@ -2154,7 +2154,7 @@
             }
             .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
 
-            /* A-C 固定列同步缩小 */
+            /* 固定列 */
             .ranking-table .col-a { left: 0; width: 28px; min-width: 28px; }
             .ranking-table .col-b { left: 28px; width: 100px; min-width: 100px; }
             .ranking-table .col-c { left: 128px; width: 58px; min-width: 58px; }
@@ -2179,7 +2179,26 @@
             }
             #filterRow select option { text-align: center; }
 
-            /* 甘特图样式（保持不变） */
+            /* 👇 从“国籍”开始往后的列再缩窄 */
+            .ranking-table th:nth-child(n+4),
+            .ranking-table td:nth-child(n+4) {
+                width: 48px;
+                min-width: 48px;
+                max-width: 60px;
+                padding-left: 1px;
+                padding-right: 1px;
+                font-size: 0.46rem;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #filterRow th:nth-child(n+4) select {
+                min-width: 0;
+                width: 100%;
+                padding: 0 1px;
+                font-size: 0.44rem;
+            }
+
+            /* 甘特图样式（保持原样） */
             .timeline-gantt-container { 
                 background: #fff; 
                 border: 1px solid var(--border-color); 
