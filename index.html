@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LLLLLL的书架</title>
+	
+	<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+	
     <style>
         :root {
             --bg-color: #f7f5f0; --text-main: #333; --text-light: #666;
@@ -315,9 +318,11 @@
         <div id="overview" class="tab-content active">
             <div class="section-title">📖 藏书规模</div>
             <div class="data-grid">
-                <div class="card core-card" style="border-top: 4px solid var(--accent-color);">
+                <div class="card core-card" style="border-top: 4px solid var(--accent-color); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>中文书籍</h3>
-                    <div class="number" style="color: var(--accent-color);">332 <span class="unit">本</span></div>
+                    <div class="number" style="color: var(--accent-color);">
+    <span id="cnBooksNum">-</span> <span class="unit">本</span>
+</div>
                     <div class="detail-list">
                         <div><span>总页数</span> <span class="value">161,820 页</span></div>
                         <div><span>平均页数</span> <span class="value">487.4 页/本</span></div>
@@ -326,7 +331,7 @@
                         <div><span>平均每页字数</span> <span class="value">662.3 字</span></div>
                     </div>
                 </div>
-                <div class="card core-card" style="border-top: 4px solid #81b29a;">
+                <div class="card core-card" style="border-top: 4px solid #81b29a; cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>英文书籍</h3>
                     <div class="number" style="color: #81b29a;">26 <span class="unit">本</span></div>
                     <div class="detail-list">
@@ -337,7 +342,7 @@
                         <div><span>平均每页字数</span> <span class="value">-</span></div>
                     </div>
                 </div>
-                <div class="card core-card" style="border-top: 4px solid var(--highlight);">
+                <div class="card core-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>漫画收藏</h3>
                     <div class="number" style="color: var(--highlight);">187 <span class="unit">本</span></div>
                     <div class="detail-list">
@@ -352,7 +357,7 @@
 
             <div class="section-title">✨ 装帧工艺</div>
             <div class="craft-grid">
-                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>刷边工艺 (共 <span>149</span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>侧书口花纹</th><th>侧书口金边</th><th>侧书口其他</th><th>只刷上书口</th><th>总计</th></tr></thead>
@@ -362,7 +367,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight);">
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>真皮装帧 (共 <span>22</span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>羊皮</th><th>牛皮</th><th>总计</th></tr></thead>
@@ -2128,6 +2133,27 @@
                 document.getElementById(btn.getAttribute('data-target')).classList.add('active');
             });
         });
+		
+		// 总览卡片点击跳转到分类明细
+        function jumpToCategory(panelId) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            const catNavBtn = document.querySelector('.nav-btn[data-target="categories"]');
+            if (catNavBtn) catNavBtn.classList.add('active');
+            document.getElementById('categories').classList.add('active');
+
+            document.querySelectorAll('.cat-tab-btn').forEach(b => {
+                if (b.getAttribute('data-cat') === panelId) b.classList.add('active');
+                else b.classList.remove('active');
+            });
+            document.querySelectorAll('.cat-panel').forEach(p => {
+                if (p.id === panelId) p.style.setProperty('display', 'grid', 'important');
+                else p.style.setProperty('display', 'none', 'important');
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         // ----------------- 分类大按钮切换：点哪个显示哪个，其他隐藏 -----------------
         const catTabBtns = document.querySelectorAll('.cat-tab-btn');
@@ -2396,5 +2422,30 @@
             });
         }
     </script>
+	
+	<script>
+    fetch('书.xlsx')
+      .then(res => {
+          if (!res.ok) throw new Error('Excel 文件读取失败: ' + res.status);
+          return res.arrayBuffer();
+      })
+      .then(buffer => {
+          const workbook = XLSX.read(buffer, { type: 'array' });
+          const sheet = workbook.Sheets['统计'];
+          if (!sheet) throw new Error('未找到《统计》Sheet');
+
+          const cell = sheet['C3'];
+          if (!cell) throw new Error('《统计》C3 单元格为空');
+
+          document.getElementById('cnBooksNum').textContent = cell.v;
+
+          console.log('已从 统计!C3 读取到:', cell.v);
+      })
+      .catch(err => {
+          console.error(err);
+          alert(err.message);
+      });
+    </script>
+	
 </body>
 </html>
