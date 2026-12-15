@@ -321,15 +321,15 @@
                 <div class="card core-card" style="border-top: 4px solid var(--accent-color); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>中文书籍</h3>
                     <div class="number" style="color: var(--accent-color);">
-    <span id="cnBooksNum">-</span> <span class="unit">本</span>
-</div>
+						<span id="cnBooksNum">-</span> <span class="unit">本</span>
+					</div>
                     <div class="detail-list">
-                        <div><span>总页数</span> <span class="value">161,820 页</span></div>
-                        <div><span>平均页数</span> <span class="value">487.4 页/本</span></div>
-                        <div><span>总字数</span> <span class="value">10,717.3 万</span></div>
-                        <div><span>平均字数</span> <span class="value">32.28 万/本</span></div>
-                        <div><span>平均每页字数</span> <span class="value">662.3 字</span></div>
-                    </div>
+						<div><span>总页数</span> <span class="value"><span id="cnPages"></span> 页</span></div>
+						<div><span>平均页数</span> <span class="value"><span id="cnAvgPages"></span> 页/本</span></div>
+						<div><span>总字数</span> <span class="value"><span id="cnWords"></span> 万</span></div>
+						<div><span>平均字数</span> <span class="value"><span id="cnAvgWords"></span> 万/本</span></div>
+						<div><span>平均每页字数</span> <span class="value"><span id="cnAvgWordsPerPage"></span> 字</span></div>
+					</div>
                 </div>
                 <div class="card core-card" style="border-top: 4px solid #81b29a; cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>英文书籍</h3>
@@ -2423,29 +2423,56 @@
         }
     </script>
 	
-	<script>
-    fetch('书.xlsx')
-      .then(res => {
-          if (!res.ok) throw new Error('Excel 文件读取失败: ' + res.status);
-          return res.arrayBuffer();
-      })
-      .then(buffer => {
-          const workbook = XLSX.read(buffer, { type: 'array' });
-          const sheet = workbook.Sheets['统计'];
-          if (!sheet) throw new Error('未找到《统计》Sheet');
+<script>
+function fmtNumber(n) {
+    return Number(n).toLocaleString('en-US');
+}
+function fmtFixed(n, d) {
+    return Number(n).toFixed(d);
+}
 
-          const cell = sheet['C3'];
-          if (!cell) throw new Error('《统计》C3 单元格为空');
+fetch('书.xlsx')
+  .then(res => {
+      if (!res.ok) throw new Error('Excel 文件读取失败: ' + res.status);
+      return res.arrayBuffer();
+  })
+  .then(buffer => {
+      const workbook = XLSX.read(buffer, { type: 'array' });
+      const sheet = workbook.Sheets['统计'];
+      if (!sheet) throw new Error('未找到《统计》Sheet');
 
-          document.getElementById('cnBooksNum').textContent = cell.v;
+      const get = (addr) => {
+          const cell = sheet[addr];
+          if (!cell || cell.v === undefined) return null;
+          return cell.v;
+      };
 
-          console.log('已从 统计!C3 读取到:', cell.v);
-      })
-      .catch(err => {
-          console.error(err);
-          alert(err.message);
-      });
-    </script>
+      // 中文书籍
+      const cnBooks = get('C3');
+      if (cnBooks !== null) document.getElementById('cnBooksNum').textContent = cnBooks;
+
+      const cnPages = get('D3');
+      if (cnPages !== null) document.getElementById('cnPages').textContent = fmtNumber(cnPages);
+
+      const cnAvgPages = get('E3');
+      if (cnAvgPages !== null) document.getElementById('cnAvgPages').textContent = fmtFixed(cnAvgPages, 1);
+
+      const cnWords = get('F3');
+      if (cnWords !== null) document.getElementById('cnWords').textContent = fmtNumber(cnWords);
+
+      const cnAvgWords = get('G3');
+      if (cnAvgWords !== null) document.getElementById('cnAvgWords').textContent = fmtFixed(cnAvgWords, 2);
+
+      const cnAvgWordsPerPage = get('H3');
+      if (cnAvgWordsPerPage !== null) document.getElementById('cnAvgWordsPerPage').textContent = fmtFixed(cnAvgWordsPerPage, 1);
+
+      console.log('中文书籍数据已更新');
+  })
+  .catch(err => {
+      console.error(err);
+      alert(err.message);
+  });
+</script>
 	
 </body>
 </html>
