@@ -362,8 +362,8 @@
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>侧书口花纹</th><th>侧书口金边</th><th>侧书口其他</th><th>只刷上书口</th><th>总计</th></tr></thead>
                         <tbody>
-                            <tr><td>中文</td><td>109</td><td>11</td><td>7</td><td>16</td><td>143</td></tr>
-                            <tr><td>英文</td><td>1</td><td>5</td><td>0</td><td>0</td><td>6</td></tr>
+                            <tr><td>中文</td><td><span id="cnSideNum">-</span></td><td><span id="cnGoldNum">-</span></td><td><span id="cnOtherNum">-</span></td><td><span id="cnUpNum">-</span></td><td><span id="cnSideCountNum">-</span></td></tr>
+                            <tr><td>英文</td><td><span id="enSideNum">-</span></td><td><span id="enGoldNum">-</span></td><td><span id="enOtherNum">-</span></td><td><span id="enUpNum">-</span></td><td><span id="enSideCountNum">-</span></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -372,8 +372,8 @@
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>羊皮</th><th>牛皮</th><th>总计</th></tr></thead>
                         <tbody>
-                            <tr><td>中文</td><td>14</td><td>3</td><td>17</td></tr>
-                            <tr><td>英文</td><td>5</td><td>0</td><td>5</td></tr>
+                            <tr><td>中文</td><td><span id="cnGoatNum">-</span></td><td><span id="cnBullNum">-</span></td><td><span id="cnSkinCountNum">-</span></td></tr>
+                            <tr><td>英文</td><td><span id="enGoatNum">-</span></td><td><span id="enBullNum">-</span></td><td><span id="enSkinCountNum">-</span></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -2487,6 +2487,58 @@ fetch('书.xlsx')
 
       const mnAvgPages = get('E7');
       if (mnAvgPages !== null) document.getElementById('mnAvgPages').textContent = fmtFixed(mnAvgPages, 1);
+	  
+	  //中文刷边
+	  const cnSide = get('F13');
+      if (cnSide !== null) document.getElementById('cnSideNum').textContent = cnSide;
+	  
+	  const cnGold = get('G13');
+      if (cnGold !== null) document.getElementById('cnGoldNum').textContent = cnGold;
+	  
+	  const cnOther = get('H13');
+      if (cnOther !== null) document.getElementById('cnOtherNum').textContent = cnOther;
+	  
+	  const cnUp = get('I13');
+      if (cnUp !== null) document.getElementById('cnUpNum').textContent = cnUp;
+	  
+	  const cnSideCount = get('J133');
+      if (cnSideCount !== null) document.getElementById('cnSideCountNum').textContent = cnSideCount;
+	  
+	  //英文刷边
+	  const enSide = get('F14');
+      if (enSide !== null) document.getElementById('enSideNum').textContent = enSide;
+	  
+	  const enGold = get('G14');
+      if (enGold !== null) document.getElementById('enGoldNum').textContent = enGold;
+	  
+	  const enOther = get('H14');
+      if (enOther !== null) document.getElementById('enOtherNum').textContent = enOther;
+	  
+	  const enUp = get('I14');
+      if (enUp !== null) document.getElementById('enUpNum').textContent = enUp;
+	  
+	  const enSideCount = get('J14');
+      if (enSideCount !== null) document.getElementById('enSideCountNum').textContent = enSideCount;
+	  
+	  //中文真皮
+	  const cnGoat = get('H8');
+      if (cnGoat !== null) document.getElementById('cnGoatNum').textContent = cnGoat;
+	  
+	  const cnBull = get('I8');
+      if (cnBull !== null) document.getElementById('cnBullNum').textContent = cnBull;
+	  
+	  const cnSkinCount = get('J8');
+      if (cnSkinCount !== null) document.getElementById('cnSkinCountNum').textContent = cnSkinCount;
+	  
+	  //英文真皮
+	  const enGoat = get('H9');
+      if (enGoat !== null) document.getElementById('enGoatNum').textContent = enGoat;
+	  
+	  const enBull = get('I9');
+      if (enBull !== null) document.getElementById('enBullNum').textContent = enBull;
+	  
+	  const enSkinCount = get('J9');
+      if (enSkinCount !== null) document.getElementById('enSkinCountNum').textContent = enSkinCount;
   })
   .catch(err => {
       console.error(err);
