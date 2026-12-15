@@ -2101,44 +2101,43 @@
         // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            /* 排行榜：整体等比缩小，保留固定列 */
+            /* 排行榜：再缩小 + 筛选下拉框居中 */
             .ranking-table-container { 
                 overflow-x: auto; 
                 max-width: 100%; 
                 border-radius: 8px; 
                 border: 1px solid var(--border-color); 
                 -webkit-overflow-scrolling: touch; 
-                overscroll-behavior-x: contain;
                 cursor: grab;
             }
             .ranking-table-container:active { cursor: grabbing; }
-            
+
             .ranking-table { 
                 width: max-content; 
                 min-width: 100%; 
                 border-collapse: separate; 
                 border-spacing: 0; 
                 margin-bottom: 0; 
-                font-size: 0.6rem;
+                font-size: 0.52rem; /* 更小 */
             }
-            
+
             .ranking-table th { 
                 cursor: pointer; 
                 user-select: none; 
                 white-space: nowrap; 
-                padding: 4px 3px; 
-                font-size: 0.6rem; 
+                padding: 3px 2px; 
+                font-size: 0.52rem; 
                 text-align: center; 
                 background: #f4f2ef; 
                 position: sticky; 
                 top: 0; 
-                z-index: 3;
+                z-index: 3; 
                 border-bottom: 1px solid var(--border-color);
             }
             .ranking-table th:hover { background: #ebe7e0 !important; }
-            
+
             .ranking-table td { 
-                padding: 3px 4px; 
+                padding: 2px 3px; 
                 white-space: nowrap; 
                 text-align: center; 
                 border-bottom: 1px solid var(--border-color); 
@@ -2146,27 +2145,38 @@
             }
             .ranking-table td:nth-child(2) { text-align: center; }
 
-            .ranking-table th.sticky-col,
-            .ranking-table td.sticky-col {
-                position: sticky;
-                background: #fff;
-                z-index: 2;
-                border-right: 2px solid var(--border-color);
+            .ranking-table th.sticky-col, 
+            .ranking-table td.sticky-col { 
+                position: sticky; 
+                background: #fff; 
+                z-index: 2; 
+                border-right: 2px solid var(--border-color); 
             }
             .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
-            
-            /* A-C 固定列同步缩小 */
-            .ranking-table .col-a { left: 0; width: 34px; min-width: 34px; }
-            .ranking-table .col-b { left: 34px; width: 120px; min-width: 120px; }
-            .ranking-table .col-c { left: 154px; width: 70px; min-width: 70px; }
+
+            /* 固定列再缩一点 */
+            .ranking-table .col-a { left: 0; width: 30px; min-width: 30px; }
+            .ranking-table .col-b { left: 30px; width: 110px; min-width: 110px; }
+            .ranking-table .col-c { left: 140px; width: 62px; min-width: 62px; }
 
             .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
 
-            .sort-asc::after  { content: " ▲"; font-size: 0.6em; color: var(--accent-color); }
-            .sort-desc::after { content: " ▼"; font-size: 0.6em; color: var(--accent-color); }
-			            
-			#filterRow th { padding: 2px; }
-            #filterRow select { width: 100%; font-size: 0.56rem; border: 1px solid var(--border-color); border-radius: 3px; background: #fff; outline: none; }
+            .sort-asc::after { content: " ▲"; font-size: 0.55em; color: var(--accent-color); }
+            .sort-desc::after { content: " ▼"; font-size: 0.55em; color: var(--accent-color); }
+
+            /* 筛选行：下拉框文字居中 */
+            #filterRow th { padding: 2px; }
+            #filterRow select { 
+                width: 100%; 
+                font-size: 0.5rem; 
+                border: 1px solid var(--border-color); 
+                border-radius: 3px; 
+                background: #fff; 
+                outline: none;
+                text-align: center;
+                text-align-last: center; /* 让 select 当前选中的文字也居中 */
+            }
+            #filterRow select option { text-align: center; }
 
             /* 甘特图样式（保持不变） */
             .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
