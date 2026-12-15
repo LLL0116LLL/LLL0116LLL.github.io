@@ -1768,11 +1768,9 @@
                     <table class="real-table ranking-table" id="rankingTable">
                         <thead>
                             <tr>
-                                <!-- 固定的前三列 -->
                                 <th class="sticky-col col-a" onclick="sortRanking(0)">序号 ↕</th>
                                 <th class="sticky-col col-b" onclick="sortRanking(1)">书 ↕</th>
                                 <th class="sticky-col col-c" onclick="sortRanking(2)">分册 ↕</th>
-                                <!-- 可滑动列 -->
                                 <th onclick="sortRanking(3)">国籍 ↕</th>
                                 <th onclick="sortRanking(4)">作者 ↕</th>
                                 <th onclick="sortRanking(5)">字数-w ↕</th>
@@ -1787,6 +1785,25 @@
                                 <th onclick="sortRanking(14)">每个字价格占比 ↕</th>
                                 <th onclick="sortRanking(15)">总比例 ↕</th>
                                 <th onclick="sortRanking(16)">排名 ↕</th>
+                            </tr>
+                            <tr id="filterRow" style="background:#faf9f7;">
+                                <th class="sticky-col col-a"><select class="col-filter" data-col="0"><option value="">全部</option></select></th>
+                                <th class="sticky-col col-b"><select class="col-filter" data-col="1"><option value="">全部</option></select></th>
+                                <th class="sticky-col col-c"><select class="col-filter" data-col="2"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="3"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="4"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="5"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="6"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="7"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="8"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="9"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="10"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="11"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="12"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="13"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="14"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="15"><option value="">全部</option></select></th>
+                                <th><select class="col-filter" data-col="16"><option value="">全部</option></select></th>
                             </tr>
                         </thead>
                         <tbody id="rankingBody">
@@ -2147,6 +2164,9 @@
 
             .sort-asc::after  { content: " ▲"; font-size: 0.6em; color: var(--accent-color); }
             .sort-desc::after { content: " ▼"; font-size: 0.6em; color: var(--accent-color); }
+			            
+			#filterRow th { padding: 2px; }
+            #filterRow select { width: 100%; font-size: 0.56rem; border: 1px solid var(--border-color); border-radius: 3px; background: #fff; outline: none; }
 
             /* 甘特图样式（保持不变） */
             .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
@@ -2172,9 +2192,19 @@
         `;
         document.head.appendChild(style);
 
-        // ================= 排行榜数据加载与渲染 =================
+        // ================= 排行榜逻辑 =================
         const rBody = document.getElementById('rankingBody');
-        
+        let allRankingData = [];
+
+        function getRowValues(row) {
+            return [
+                row.no, row.name, row.vol, row.nat, row.author,
+                row.words, row.pages, row.price, row.wpp, row.ppw,
+                row.wRatio, row.pRatio, row.prRatio, row.wppRatio, row.ppwRatio,
+                row.total, row.rank
+            ].map(v => v === undefined || v === null ? '' : String(v));
+        }
+
         function renderRanking(data) {
             if (!rBody) return;
             rBody.innerHTML = data.map(row => {
@@ -2207,46 +2237,76 @@
             }).join('');
         }
 
-        fetch('./排名.csv')
-            .then(response => { if (!response.ok) throw new Error('网络响应错误'); return response.text(); })
-            .then(csvText => {
-                const results = Papa.parse(csvText, { header: true, skipEmptyLines: true });
-                const csvData = results.data.map(row => {
-                    return {
-                        no: row['序号'] || '', name: row['书'] || '', vol: row['分册'] || '', nat: row['国籍'] || '', author: row['作者'] || '',
-                        words: row['字数-w'] || 0, pages: row['页数'] || 0, price: row['价格'] || 0, wpp: row['每页字数'] || 0, ppw: row['每个字价格'] || 0,
-                        wRatio: row['字数占比'] || 0, pRatio: row['页数占比'] || 0, prRatio: row['价格占比'] || 0, wppRatio: row['每页字数占比'] || 0, ppwRatio: row['每个字价格占比'] || 0,
-                        total: row['总比例'] || 0, rank: row['排名'] || 0, green: row['是否绿底'] || false 
-                    };
+        function initColumnFilters(data) {
+            const selects = document.querySelectorAll('.col-filter');
+            selects.forEach(sel => {
+                const colIdx = parseInt(sel.dataset.col);
+                const values = new Set();
+                data.forEach(row => {
+                    const vals = getRowValues(row);
+                    if (vals[colIdx] !== '') values.add(vals[colIdx]);
                 });
-                renderRanking(csvData);
-                window.globalRankingData = csvData; 
-            })
-            .catch(err => {
-                console.error("读取 CSV 失败:", err);
-                if (rBody) {
-                    rBody.innerHTML = `<tr><td colspan="17" style="color:red;">数据加载失败，请确保 排名.csv 文件存在且编码为 UTF-8。</td></tr>`;
-                }
+                Array.from(values).sort((a, b) => {
+                    const na = parseFloat(a), nb = parseFloat(b);
+                    return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
+                }).forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v; opt.textContent = v;
+                    sel.appendChild(opt);
+                });
+                sel.addEventListener('change', applyAllColumnFilters);
             });
+        }
 
-        // 排序逻辑
-        let sortState = {}; 
+        function applyAllColumnFilters() {
+            const filters = Array.from(document.querySelectorAll('.col-filter'))
+                .map(sel => ({ col: parseInt(sel.dataset.col), val: sel.value }))
+                .filter(f => f.val !== '');
+
+            const filtered = allRankingData.filter(row => {
+                const vals = getRowValues(row);
+                return filters.every(f => vals[f.col] === f.val);
+            });
+            renderRanking(filtered);
+        }
+
+        let sortState = {};
         function sortRanking(colIdx) {
             sortState[colIdx] = sortState[colIdx] === 'asc' ? 'desc' : 'asc';
             const dir = sortState[colIdx];
-            document.querySelectorAll('#rankingTable thead th').forEach((th, i) => {
+            document.querySelectorAll('#rankingTable thead tr:first-child th').forEach((th, i) => {
                 th.classList.remove('sort-asc', 'sort-desc');
                 if (i === colIdx) th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
             });
+
             const rows = Array.from(rBody.querySelectorAll('tr'));
             rows.sort((a, b) => {
-                const valA = a.children[colIdx].dataset.v; const valB = b.children[colIdx].dataset.v;
-                const numA = parseFloat(valA); const numB = parseFloat(valB);
-                let result = (!isNaN(numA) && !isNaN(numB)) ? (numA - numB) : String(valA).localeCompare(String(valB), 'zh-Hans-CN');
-                return dir === 'asc' ? result : -result;
+                const va = a.children[colIdx].dataset.v;
+                const vb = b.children[colIdx].dataset.v;
+                const na = parseFloat(va), nb = parseFloat(vb);
+                const res = (!isNaN(na) && !isNaN(nb)) ? (na - nb) : String(va).localeCompare(String(vb), 'zh-Hans-CN');
+                return dir === 'asc' ? res : -res;
             });
             rows.forEach(row => rBody.appendChild(row));
         }
+
+        fetch('./排名.csv')
+            .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+            .then(csvText => {
+                const results = Papa.parse(csvText, { header: true, skipEmptyLines: true });
+                const csvData = results.data.map(row => ({
+                    no: row['序号'] || '', name: row['书'] || '', vol: row['分册'] || '', nat: row['国籍'] || '', author: row['作者'] || '',
+                    words: row['字数-w'] || 0, pages: row['页数'] || 0, price: row['价格'] || 0, wpp: row['每页字数'] || 0, ppw: row['每个字价格'] || 0,
+                    wRatio: row['字数占比'] || 0, pRatio: row['页数占比'] || 0, prRatio: row['价格占比'] || 0, wppRatio: row['每页字数占比'] || 0, ppwRatio: row['每个字价格占比'] || 0,
+                    total: row['总比例'] || 0, rank: row['排名'] || 0, green: row['是否绿底'] || false
+                }));
+                allRankingData = csvData;
+                initColumnFilters(csvData);
+                renderRanking(csvData);
+            })
+            .catch(() => {
+                if (rBody) rBody.innerHTML = `<tr><td colspan="17" style="color:red;">数据加载失败</td></tr>`;
+            });
 
         // ================= 鼠标拖拽滑动功能 =================
         const slider = document.getElementById('rankingContainer');
