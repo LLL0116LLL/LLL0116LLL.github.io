@@ -2084,26 +2084,69 @@
         // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            /* 排行榜样式（更紧凑版 + 全列居中） */
-            .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; cursor: grab; }
+            /* 排行榜：整体等比缩小，保留固定列 */
+            .ranking-table-container { 
+                overflow-x: auto; 
+                max-width: 100%; 
+                border-radius: 8px; 
+                border: 1px solid var(--border-color); 
+                -webkit-overflow-scrolling: touch; 
+                overscroll-behavior-x: contain;
+                cursor: grab;
+            }
             .ranking-table-container:active { cursor: grabbing; }
-            .ranking-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 0; font-size: 0.65rem; }
-            .ranking-table th { cursor: pointer; user-select: none; white-space: nowrap; padding: 5px 4px; font-size: 0.65rem; text-align: center; background: #f4f2ef; position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--border-color); }
+            
+            .ranking-table { 
+                width: max-content; 
+                min-width: 100%; 
+                border-collapse: separate; 
+                border-spacing: 0; 
+                margin-bottom: 0; 
+                font-size: 0.6rem;
+            }
+            
+            .ranking-table th { 
+                cursor: pointer; 
+                user-select: none; 
+                white-space: nowrap; 
+                padding: 4px 3px; 
+                font-size: 0.6rem; 
+                text-align: center; 
+                background: #f4f2ef; 
+                position: sticky; 
+                top: 0; 
+                z-index: 3;
+                border-bottom: 1px solid var(--border-color);
+            }
             .ranking-table th:hover { background: #ebe7e0 !important; }
-            .ranking-table td { padding: 3px 5px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
-            /* 👇 去掉了之前 B 列左对齐，现在全列（包括书）都居中 */
+            
+            .ranking-table td { 
+                padding: 3px 4px; 
+                white-space: nowrap; 
+                text-align: center; 
+                border-bottom: 1px solid var(--border-color); 
+                border-right: 1px solid var(--border-color); 
+            }
             .ranking-table td:nth-child(2) { text-align: center; }
-            .ranking-table th.sticky-col, .ranking-table td.sticky-col { position: sticky; background: #fff; z-index: 2; border-right: 2px solid var(--border-color); }
+
+            .ranking-table th.sticky-col,
+            .ranking-table td.sticky-col {
+                position: sticky;
+                background: #fff;
+                z-index: 2;
+                border-right: 2px solid var(--border-color);
+            }
             .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
             
             /* A-C 固定列同步缩小 */
-            .ranking-table .col-a { left: 0; width: 38px; min-width: 38px; }
-            .ranking-table .col-b { left: 38px; width: 130px; min-width: 130px; }
-            .ranking-table .col-c { left: 168px; width: 76px; min-width: 76px; }
+            .ranking-table .col-a { left: 0; width: 34px; min-width: 34px; }
+            .ranking-table .col-b { left: 34px; width: 120px; min-width: 120px; }
+            .ranking-table .col-c { left: 154px; width: 70px; min-width: 70px; }
 
             .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
-            .sort-asc::after  { content: " ▲"; font-size: 0.65em; color: var(--accent-color); }
-            .sort-desc::after { content: " ▼"; font-size: 0.65em; color: var(--accent-color); }
+
+            .sort-asc::after  { content: " ▲"; font-size: 0.6em; color: var(--accent-color); }
+            .sort-desc::after { content: " ▼"; font-size: 0.6em; color: var(--accent-color); }
 
             /* 甘特图样式（保持不变） */
             .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
