@@ -142,27 +142,93 @@
         }
         #filterRow th:nth-child(n+4) select { min-width: 0; width: 100%; padding: 0 1px; font-size: 0.44rem; }
 
-        /* 甘特图 */
-        .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
-        .gantt-header, .gantt-row { display: flex; align-items: stretch; }
-        .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 5px; }
-        .gantt-book-col { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; border-right: 1px solid var(--border-color); box-sizing: border-box; }
-        .gantt-book-col strong { font-size: 0.88rem; color: var(--text-main); }
-        .gantt-book-col span { font-size: 0.72rem; color: #888; margin-top: 2px; }
-        .gantt-months { flex: 1; display: flex; }
-        .gantt-month { flex: 1; text-align: center; font-size: 0.8rem; color: var(--text-light); border-left: 1px solid #dcd8ce; box-sizing: border-box; }
-        .gantt-month:last-child { border-right: 1px solid #dcd8ce; }
-        .gantt-row { border-bottom: 1px solid var(--border-color); min-height: 160px; }
-        .gantt-row:last-child { border-bottom: none; }
-        .gantt-timeline { flex: 1; position: relative; height: 160px; background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px); background-size: calc(100% / 12) 100%; box-sizing: border-box; border-right: 1px solid #e0ddd5; }
-        .gantt-block { position: absolute; top: 12px; display: flex; flex-direction: column; align-items: center; z-index: 2; pointer-events: none; }
-        .gantt-bar { width: 100%; height: 100px; border-radius: 4px; border: 1px solid; box-shadow: 0 1px 2px rgba(0,0,0,0.05); box-sizing: border-box; }
-        .gantt-label { margin-top: 6px; font-size: 0.65rem; color: #555; white-space: nowrap; line-height: 1.1; background: transparent; text-align: center; }
-        .bg-yellow { background-color: #fff3cd; border-color: #ffe69c; }
-        .bg-orange { background-color: #ffe5d0; border-color: #ffc107; }
-        .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
-        .bg-green  { background-color: #d1e7dd; border-color: #badbcc; }
-        .bg-blue   { background-color: #cff4fc; border-color: #b6effb; }
+            /* 甘特图 */
+            .timeline-gantt-container {
+                background: #fff;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 14px 16px 20px;
+                overflow: visible;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .gantt-header, .gantt-row { display: flex; align-items: stretch; }
+            .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 5px; margin-bottom: 3px; }
+
+            .gantt-book-col {
+                width: 160px;
+                flex-shrink: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding-right: 10px;
+                border-right: 1px solid var(--border-color);
+                box-sizing: border-box;
+            }
+            .gantt-book-col strong { font-size: 0.85rem; color: var(--text-main); }
+            .gantt-book-col span { font-size: 0.7rem; color: #888; margin-top: 1px; }
+
+            .gantt-months { flex: 1; display: flex; }
+            .gantt-month {
+                flex: 1;
+                text-align: center;
+                font-size: 0.78rem;
+                color: var(--text-light);
+                border-left: 1px solid #dcd8ce;
+                box-sizing: border-box;
+            }
+            .gantt-month:last-child { border-right: 1px solid #dcd8ce; }
+
+            .gantt-row {
+                border-bottom: 1px solid var(--border-color);
+                min-height: 50px;
+            }
+            .gantt-row:last-child { border-bottom: none; }
+
+            .gantt-timeline {
+                flex: 1;
+                position: relative;
+                height: 50px;
+                background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px);
+                background-size: calc(100% / 12) 100%;
+                box-sizing: border-box;
+                border-right: 1px solid #e0ddd5;
+            }
+
+            .gantt-block {
+                position: absolute;
+                top: 4px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                z-index: 2;
+                pointer-events: none;
+            }
+
+            .gantt-bar {
+                width: 100%;
+                height: 24px;
+                border-radius: 3px;
+                border: 1px solid;
+                box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+                box-sizing: border-box;
+            }
+
+            .gantt-label {
+                margin-top: 2px;
+                font-size: 0.58rem;
+                color: #555;
+                white-space: nowrap;
+                line-height: 1.1;
+                background: transparent;
+                text-align: center;
+            }
+
+            .bg-yellow { background-color: #fff3cd; border-color: #ffe69c; }
+            .bg-orange { background-color: #ffe5d0; border-color: #ffc107; }
+            .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
+            .bg-green  { background-color: #d1e7dd; border-color: #badbcc; }
+            .bg-blue   { background-color: #cff4fc; border-color: #b6effb; }
 		
         /* 分类面板：每张卡片统一大小，横向多列 */
         .cat-panel {
@@ -1820,7 +1886,7 @@
                 <div class="card core-card" style="border-top: 4px solid #e07a5f;">
                     <h3>平均每天阅读</h3>
                     <div class="number" style="color: #e07a5f; font-size: 2.5rem;">14.10 <span class="unit">页</span></div>
-                    <div class="sub-text" style="font-size: 0.85rem; color: #888; margin-top: 5px;">约 0.97 万字（按504天算）</div>
+                    <div class="sub-text" style="font-size: 0.85rem; color: #888; margin-top: 5px;">约 0.97 万字</div>
                 </div>
             </div>
 
@@ -2121,7 +2187,7 @@
         // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            /* 排行榜 */
+            /* 排行榜：整体紧凑版 */
             .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; cursor: grab; }
             .ranking-table-container:active { cursor: grabbing; }
 
@@ -2139,7 +2205,7 @@
             .sort-asc::after { content: " ▲"; font-size: 0.55em; color: var(--accent-color); }
             .sort-desc::after { content: " ▼"; font-size: 0.55em; color: var(--accent-color); }
 
-            /* 只限制数据行的列宽，不误伤筛选行 */
+            /* 只限制数据行/表头行的列宽，不误伤筛选行 */
             .ranking-table tbody td:nth-child(n+4) {
                 width: 48px; min-width: 48px; max-width: 60px;
                 padding-left: 1px; padding-right: 1px;
@@ -2154,22 +2220,30 @@
             #filterRow select { width: 100%; font-size: 0.46rem; padding: 1px 2px; border: 1px solid var(--border-color); border-radius: 3px; background: #fff; outline: none; text-align: center; text-align-last: center; }
             #filterRow select option { text-align: center; }
 
-            /* 甘特图 */
-            .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
+            /* 甘特图：行高 50px、框高 24px */
+            .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px 20px; overflow: visible; width: 100%; box-sizing: border-box; }
             .gantt-header, .gantt-row { display: flex; align-items: stretch; }
-            .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 5px; }
+            .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 5px; margin-bottom: 3px; }
             .gantt-book-col { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; border-right: 1px solid var(--border-color); box-sizing: border-box; }
-            .gantt-book-col strong { font-size: 0.88rem; color: var(--text-main); }
-            .gantt-book-col span { font-size: 0.72rem; color: #888; margin-top: 2px; }
+            .gantt-book-col strong { font-size: 0.85rem; color: var(--text-main); }
+            .gantt-book-col span { font-size: 0.7rem; color: #888; margin-top: 1px; }
             .gantt-months { flex: 1; display: flex; }
-            .gantt-month { flex: 1; text-align: center; font-size: 0.8rem; color: var(--text-light); border-left: 1px solid #dcd8ce; box-sizing: border-box; }
+            .gantt-month { flex: 1; text-align: center; font-size: 0.78rem; color: var(--text-light); border-left: 1px solid #dcd8ce; box-sizing: border-box; }
             .gantt-month:last-child { border-right: 1px solid #dcd8ce; }
-            .gantt-row { border-bottom: 1px solid var(--border-color); min-height: 160px; }
+            .gantt-row { border-bottom: 1px solid var(--border-color); min-height: 39px; }
             .gantt-row:last-child { border-bottom: none; }
-            .gantt-timeline { flex: 1; position: relative; height: 160px; background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px); background-size: calc(100% / 12) 100%; box-sizing: border-box; border-right: 1px solid #e0ddd5; }
-            .gantt-block { position: absolute; top: 12px; display: flex; flex-direction: column; align-items: center; z-index: 2; pointer-events: none; }
-            .gantt-bar { width: 100%; height: 100px; border-radius: 4px; border: 1px solid; box-shadow: 0 1px 2px rgba(0,0,0,0.05); box-sizing: border-box; }
-            .gantt-label { margin-top: 6px; font-size: 0.65rem; color: #555; white-space: nowrap; line-height: 1.1; background: transparent; text-align: center; }
+            .gantt-timeline { flex: 1; position: relative; height: 39px; background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px); background-size: calc(100% / 12) 100%; box-sizing: border-box; border-right: 1px solid #e0ddd5; }
+            .gantt-block { position: absolute; top: 3px; display: flex; flex-direction: column; align-items: center; z-index: 2; pointer-events: none; }
+            .gantt-bar { width: 100%; height: 25px; border-radius: 3px; border: 1px solid; box-shadow: 0 1px 2px rgba(0,0,0,0.05); box-sizing: border-box; }
+            .gantt-label { 
+                margin-top: 2px;      /* 原来 0，往下移一点 */
+                font-size: 0.58rem; 
+                color: #555; 
+                white-space: nowrap; 
+                line-height: 1; 
+                background: transparent; 
+                text-align: center; 
+            }
             .bg-yellow { background-color: #fff3cd; border-color: #ffe69c; }
             .bg-orange { background-color: #ffe5d0; border-color: #ffc107; }
             .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
