@@ -333,10 +333,10 @@
                 </div>
                 <div class="card core-card" style="border-top: 4px solid #81b29a; cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>英文书籍</h3>
-                    <div class="number" style="color: #81b29a;">26 <span class="unit">本</span></div>
+                    <div class="number" style="color: #81b29a;"><span id="enBooksNum">-</span> <span class="unit">本</span></div>
                     <div class="detail-list">
-                        <div><span>总页数</span> <span class="value">15,632 页</span></div>
-                        <div><span>平均页数</span> <span class="value">601.2 页/本</span></div>
+                        <div><span>总页数</span> <span class="value"><span id="enPages"></span> 页</span></div>
+                        <div><span>平均页数</span> <span class="value"><span id="enAvgPages"></span> 页/本</span></div>
                         <div><span>总字数</span> <span class="value">-</span></div>
                         <div><span>平均字数</span> <span class="value">-</span></div>
                         <div><span>平均每页字数</span> <span class="value">-</span></div>
@@ -344,10 +344,10 @@
                 </div>
                 <div class="card core-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>漫画收藏</h3>
-                    <div class="number" style="color: var(--highlight);">187 <span class="unit">本</span></div>
+                    <div class="number" style="color: var(--highlight);"><span id="mnBooksMoneyNum"> <span class="unit">本</span></div>
                     <div class="detail-list">
-                        <div><span>总花费</span> <span class="value">4,081 元</span></div>
-                        <div><span>平均单价</span> <span class="value">21.94 元/本</span></div>
+                        <div><span>总花费</span> <span class="value"><span id="mnNumber"></span> 元</span></div>
+                        <div><span>平均单价</span> <span class="value"><span id="mnAvgPages"></span> 元/本</span></div>
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
@@ -2467,6 +2467,26 @@ fetch('书.xlsx')
       if (cnAvgWordsPerPage !== null) document.getElementById('cnAvgWordsPerPage').textContent = fmtFixed(cnAvgWordsPerPage, 1);
 
       console.log('中文书籍数据已更新');
+	  
+	  // 英文书籍
+      const enBooks = get('C4');
+      if (enBooks !== null) document.getElementById('enBooksNum').textContent = enBooks;
+	  
+      const enPages = get('D4');
+      if (enPages !== null) document.getElementById('enPages').textContent = fmtNumber(enPages);
+
+      const enAvgPages = get('E4');
+      if (enAvgPages !== null) document.getElementById('enAvgPages').textContent = fmtFixed(enAvgPages, 1);
+	  
+	  // 漫画
+      const mnBooksMoney = get('D7');
+      if (mnBooksMoney !== null) document.getElementById('mnBooksMoneyNum').textContent = mnBooksMoney;
+	  
+      const mnNumber = get('C7');
+      if (mnNumber !== null) document.getElementById('mnNumber').textContent = fmtNumber(mnNumber);
+
+      const mnAvgPages = get('E7');
+      if (mnAvgPages !== null) document.getElementById('mnAvgPages').textContent = fmtFixed(mnAvgPages, 1);
   })
   .catch(err => {
       console.error(err);
