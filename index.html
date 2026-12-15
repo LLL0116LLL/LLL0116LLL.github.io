@@ -8,13 +8,13 @@
         :root {
             --bg-color: #f7f5f0; --text-main: #333; --text-light: #666;
             --accent-color: #5d6d7e; --card-bg: #fff; --border-color: #e0ddd5;
-            --highlight: #d4a373; --price-color: #81b29a; 
+            --highlight: #d4a373; --price-color: #81b29a;
         }
         body { margin: 0; padding: 0; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
         header { text-align: center; padding: 40px 20px 20px; border-bottom: 2px solid var(--border-color); background: linear-gradient(to bottom, #fff, var(--bg-color)); }
         header h1 { margin: 0; font-size: 2.2rem; letter-spacing: 2px; color: var(--accent-color); font-weight: 300; }
         header p { color: var(--text-light); font-size: 0.9rem; margin-top: 10px; }
-        
+
         .nav-container { display: flex; justify-content: center; gap: 10px; padding: 20px; flex-wrap: wrap; }
         .nav-btn { background: transparent; border: 1px solid var(--border-color); padding: 10px 24px; font-size: 1rem; color: var(--text-main); cursor: pointer; border-radius: 30px; transition: all 0.3s; }
         .nav-btn:hover { background: #ebe7e0; }
@@ -32,7 +32,7 @@
         .card { background: var(--card-bg); padding: 25px 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid var(--border-color); transition: transform 0.2s; display: flex; flex-direction: column; }
         .card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
 
-        /* 总览页样式 */
+        /* 总览页 */
         .core-card { text-align: center; }
         .core-card h3 { margin: 0 0 10px 0; color: var(--text-light); font-size: 1rem; font-weight: normal; }
         .core-card .number { font-size: 3.5rem; font-weight: bold; line-height: 1.1; margin-bottom: 15px; }
@@ -68,22 +68,46 @@
         .grand-total-right { text-align: right; border-left: 1px dashed #cce3d7; padding-left: 40px; }
         .grand-total-right p { margin: 5px 0; color: #666; font-size: 0.95rem; }
 
-        /* 顶部 4 个标签页 */
+        /* 分类标签 */
         .category-tabs { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
         .cat-tab-btn { flex: 1; min-width: 150px; padding: 20px 15px; background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 12px; font-size: 1.1rem; font-weight: 500; color: var(--text-main); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .cat-tab-btn:hover { border-color: var(--accent-color); transform: translateY(-2px); }
         .cat-tab-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); box-shadow: 0 6px 15px rgba(93, 109, 126, 0.3); }
 
-        /* 内部折叠与表格 */
-        .accordion-item { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
-        .accordion-header { padding: 15px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background-color: #fff; transition: background-color 0.3s; }
-        .accordion-header:hover { background-color: #faf9f7; }
-        .accordion-title { font-size: 1.05rem; font-weight: 500; color: var(--text-main); }
-        .arrow { font-size: 1.2rem; color: var(--text-light); transition: transform 0.3s; }
-        .accordion-content { display: none; background-color: #fcfbf9; border-top: 1px dashed var(--border-color); padding: 20px; }
-        .accordion-item.active .accordion-content { display: block; animation: fadeIn 0.4s ease; }
+        /* 分类明细：卡片式折叠 */
+        .accordion-item {
+            background: #fff;
+            border: 1px solid #ece8df;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            transition: box-shadow 0.25s, border-color 0.25s;
+        }
+        .accordion-item:hover {
+            border-color: #d6d0c4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .accordion-header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            background: #fff;
+        }
+        .accordion-header:hover { background: #fbfaf7; }
+        .accordion-title { font-size: 1.05rem; font-weight: 500; color: #333; }
+        .arrow { font-size: 0.85rem; color: #999; transition: transform 0.25s; }
+        .accordion-content {
+            display: none;
+            background: #fcfbf9;
+            border-top: 1px dashed #ece8df;
+            padding: 20px 24px;
+        }
+        .accordion-item.active .accordion-content { display: block; animation: fadeIn 0.35s ease; }
         .accordion-item.active .arrow { transform: rotate(180deg); }
-        
+
         .real-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: center; border: 1px solid var(--border-color); background: #fff; margin-bottom: 20px; }
         .real-table th { background: #f4f2ef; padding: 12px; border: 1px solid var(--border-color); color: var(--accent-color); font-weight: bold; }
         .real-table td { padding: 10px; border: 1px solid var(--border-color); }
@@ -91,157 +115,118 @@
         .summary-row td { background-color: #f4faf7; font-weight: bold; color: var(--price-color); border-top: 2px solid var(--price-color); }
         .sub-title { font-size: 1rem; font-weight: bold; color: var(--accent-color); margin: 25px 0 10px; border-bottom: 2px dashed var(--border-color); padding-bottom: 5px; }
 
-        /* ====== 排行榜专属样式 ====== */
-        .ranking-table-container { 
-            overflow-x: auto; 
-            max-width: 100%; 
-            border-radius: 8px; 
-            border: 1px solid var(--border-color); 
-            -webkit-overflow-scrolling: touch; 
-            overscroll-behavior-x: contain;
-            cursor: grab;
-        }
+        /* 排行榜 */
+        .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; cursor: grab; }
         .ranking-table-container:active { cursor: grabbing; }
-        
-        .ranking-table { 
-            width: max-content; 
-            min-width: 100%; 
-            border-collapse: separate; 
-            border-spacing: 0; 
-            margin-bottom: 0; 
-            font-size: 0.72rem; /* 👈 整体缩小一档 */
-        }
-        
-        .ranking-table th { 
-            cursor: pointer; 
-            user-select: none; 
-            white-space: nowrap; 
-            padding: 6px 5px; /* 👈 缩小 */
-            font-size: 0.72rem;
-            text-align: center; 
-            background: #f4f2ef; 
-            position: sticky; 
-            top: 0; 
-            z-index: 3;
-            border-bottom: 1px solid var(--border-color);
-        }
+        .ranking-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 0; font-size: 0.48rem; }
+        .ranking-table th { cursor: pointer; user-select: none; white-space: nowrap; padding: 2px 2px; font-size: 0.48rem; text-align: center; background: #f4f2ef; position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--border-color); }
         .ranking-table th:hover { background: #ebe7e0 !important; }
-        
-        .ranking-table td { 
-            padding: 4px 6px; /* 👈 缩小 */
-            white-space: nowrap; 
-            text-align: center; 
-            border-bottom: 1px solid var(--border-color); 
-            border-right: 1px solid var(--border-color); 
-        }
-        .ranking-table td:nth-child(2) { text-align: left; }
-
-        .ranking-table th.sticky-col,
-        .ranking-table td.sticky-col {
-            position: sticky;
-            background: #fff;
-            z-index: 2;
-            border-right: 2px solid var(--border-color);
-        }
+        .ranking-table td { padding: 2px 2px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
+        .ranking-table td:nth-child(2) { text-align: center; }
+        .ranking-table th.sticky-col, .ranking-table td.sticky-col { position: sticky; background: #fff; z-index: 2; border-right: 2px solid var(--border-color); }
         .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
-        
-        /* 👇 A-C 列同步变窄，left 必须累加 */
-        .ranking-table .col-a { left: 0; width: 44px; min-width: 44px; }
-        .ranking-table .col-b { left: 44px; width: 150px; min-width: 150px; }
-        .ranking-table .col-c { left: 194px; width: 86px; min-width: 86px; }
-
+        .ranking-table .col-a { left: 0; width: 28px; min-width: 28px; }
+        .ranking-table .col-b { left: 28px; width: 100px; min-width: 100px; }
+        .ranking-table .col-c { left: 128px; width: 58px; min-width: 58px; }
         .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
+        .sort-asc::after { content: " ▲"; font-size: 0.55em; color: var(--accent-color); }
+        .sort-desc::after { content: " ▼"; font-size: 0.55em; color: var(--accent-color); }
 
-        .sort-asc::after  { content: " ▲"; font-size: 0.65em; color: var(--accent-color); }
-        .sort-desc::after { content: " ▼"; font-size: 0.65em; color: var(--accent-color); }
-
-        /* ====== 甘特图样式 ====== */
-        .timeline-gantt-container {
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 20px 20px 28px;
-            overflow: visible;
-            width: 100%;
-            box-sizing: border-box;
+        #filterRow th { padding: 1px; }
+        #filterRow select { width: 100%; font-size: 0.46rem; padding: 1px 2px; border: 1px solid var(--border-color); border-radius: 3px; background: #fff; text-align: center; text-align-last: center; }
+        #filterRow select option { text-align: center; }
+        .ranking-table th:nth-child(n+4), .ranking-table td:nth-child(n+4) {
+            width: 48px; min-width: 48px; max-width: 60px;
+            padding-left: 1px; padding-right: 1px;
+            font-size: 0.46rem; overflow: hidden; text-overflow: ellipsis;
         }
+        #filterRow th:nth-child(n+4) select { min-width: 0; width: 100%; padding: 0 1px; font-size: 0.44rem; }
+
+        /* 甘特图 */
+        .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
         .gantt-header, .gantt-row { display: flex; align-items: stretch; }
         .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 5px; }
-        
-        .gantt-book-col {
-            width: 160px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding-right: 10px;
-            border-right: 1px solid var(--border-color);
-            box-sizing: border-box;
-        }
+        .gantt-book-col { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; border-right: 1px solid var(--border-color); box-sizing: border-box; }
         .gantt-book-col strong { font-size: 0.88rem; color: var(--text-main); }
         .gantt-book-col span { font-size: 0.72rem; color: #888; margin-top: 2px; }
-
         .gantt-months { flex: 1; display: flex; }
-        .gantt-month {
-            flex: 1;
-            text-align: center;
-            font-size: 0.8rem;
-            color: var(--text-light);
-            border-left: 1px solid #dcd8ce;
-            box-sizing: border-box;
-        }
+        .gantt-month { flex: 1; text-align: center; font-size: 0.8rem; color: var(--text-light); border-left: 1px solid #dcd8ce; box-sizing: border-box; }
         .gantt-month:last-child { border-right: 1px solid #dcd8ce; }
-
-        /* 👇 行高加高到 96px */
         .gantt-row { border-bottom: 1px solid var(--border-color); min-height: 160px; }
         .gantt-row:last-child { border-bottom: none; }
-
-        .gantt-timeline {
-            flex: 1;
-            position: relative;
-            height: 160px;
-            background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px);
-            background-size: calc(100% / 12) 100%;
-            box-sizing: border-box;
-            border-right: 1px solid #e0ddd5;
-        }
-
-        .gantt-block {
-            position: absolute;
-            top: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        /* 👇 彩色框高度变高：48px */
-        .gantt-bar {
-            width: 100%;
-            height: 100px;
-            border-radius: 4px;
-            border: 1px solid;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-            box-sizing: border-box;
-        }
-
-        /* 日期文字居中在框正下方、无白底 */
-        .gantt-label {
-            margin-top: 6px;
-            font-size: 0.65rem;
-            color: #555;
-            white-space: nowrap;
-            line-height: 1.1;
-            background: transparent;
-            text-align: center;
-        }
-
+        .gantt-timeline { flex: 1; position: relative; height: 160px; background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px); background-size: calc(100% / 12) 100%; box-sizing: border-box; border-right: 1px solid #e0ddd5; }
+        .gantt-block { position: absolute; top: 12px; display: flex; flex-direction: column; align-items: center; z-index: 2; pointer-events: none; }
+        .gantt-bar { width: 100%; height: 100px; border-radius: 4px; border: 1px solid; box-shadow: 0 1px 2px rgba(0,0,0,0.05); box-sizing: border-box; }
+        .gantt-label { margin-top: 6px; font-size: 0.65rem; color: #555; white-space: nowrap; line-height: 1.1; background: transparent; text-align: center; }
         .bg-yellow { background-color: #fff3cd; border-color: #ffe69c; }
         .bg-orange { background-color: #ffe5d0; border-color: #ffc107; }
         .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
         .bg-green  { background-color: #d1e7dd; border-color: #badbcc; }
         .bg-blue   { background-color: #cff4fc; border-color: #b6effb; }
+		
+        /* 分类面板：每张卡片统一大小，横向多列 */
+        .cat-panel {
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            align-items: stretch;
+        }
+        .cat-panel[style*="display: grid"] {
+            display: grid !important;
+        }
+        .cat-panel > .card {
+            grid-column: 1 / -1;
+        }
+        .cat-panel > .accordion-item {
+            grid-column: auto !important;
+            height: 84px;                 /* 统一高度 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .cat-panel .accordion-header {
+            padding: 14px 16px !important;
+            height: 100%;
+            box-sizing: border-box;
+            align-items: center !important;
+            overflow: hidden;
+        }
+        .cat-panel .accordion-title {
+            font-size: 0.92rem !important;
+            line-height: 1.35 !important;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;        /* 最多两行，超出省略 */
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            white-space: normal !important;
+        }
+        .cat-panel .arrow {
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        /* 下方统一详情容器 */
+        .cat-detail-panel {
+            grid-column: 1 / -1;
+            background: #fff;
+            border: 1px solid #ece8df;
+            border-radius: 14px;
+            padding: 24px;
+            margin-top: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .cat-detail-panel:empty { display: none; }
+
+        /* 窄屏自动减列 */
+        @media (max-width: 900px) {
+            .cat-panel { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .cat-panel { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 900px) { .furniture-grid { grid-template-columns: repeat(3, 1fr); } .craft-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { .furniture-grid { grid-template-columns: repeat(2, 1fr); } .grand-total-card { flex-direction: column; text-align: center; } .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; margin-top: 15px; } }
+        @media (max-width: 480px) { .furniture-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -357,7 +342,7 @@
             </div>
 
             <!-- 面板 1：奇幻 -->
-            <div id="cat-fantasy" class="cat-panel" style="display: block;">
+            <div id="cat-fantasy" class="cat-panel" style="display: grid;">
                 <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
                     <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 本分类全盘统计</h3>
                     <div class="table-responsive">
@@ -2078,136 +2063,99 @@
             });
         });
 
-        // ----------------- 分类大按钮切换 -----------------
+        // ----------------- 分类大按钮切换：点哪个显示哪个，其他隐藏 -----------------
         const catTabBtns = document.querySelectorAll('.cat-tab-btn');
         const catPanels = document.querySelectorAll('.cat-panel');
         catTabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 catTabBtns.forEach(b => b.classList.remove('active'));
-                catPanels.forEach(p => p.style.display = 'none');
                 btn.classList.add('active');
-                document.getElementById(btn.getAttribute('data-cat')).style.display = 'block';
+
+                const targetId = btn.getAttribute('data-cat');
+                catPanels.forEach(p => {
+                    if (p.id === targetId) {
+                        p.style.setProperty('display', 'grid', 'important');
+                    } else {
+                        p.style.setProperty('display', 'none', 'important');
+                    }
+                });
             });
         });
 
-        // ----------------- 内部折叠逻辑 -----------------
-        const accordionHeaders = document.querySelectorAll('.accordion-header');
-        accordionHeaders.forEach(header => {
-            header.addEventListener('click', () => {
-                header.parentElement.classList.toggle('active');
+        // ----------------- 内部折叠：卡片不动，内容显示在下方详情区 -----------------
+        document.querySelectorAll('.cat-panel').forEach(panel => {
+            const detail = document.createElement('div');
+            detail.className = 'cat-detail-panel';
+            panel.appendChild(detail);
+
+            panel.querySelectorAll('.accordion-item').forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const arrow = item.querySelector('.arrow');
+                content.style.setProperty('display', 'none', 'important');
+
+                header.addEventListener('click', () => {
+                    const isOpen = item.classList.contains('active');
+
+                    panel.querySelectorAll('.accordion-item').forEach(it => {
+                        it.classList.remove('active');
+                        const a = it.querySelector('.arrow');
+                        if (a) a.style.transform = '';
+                    });
+
+                    if (isOpen) {
+                        detail.innerHTML = '';
+                        return;
+                    }
+
+                    item.classList.add('active');
+                    if (arrow) arrow.style.transform = 'rotate(180deg)';
+
+                    detail.innerHTML = '';
+                    content.style.setProperty('display', 'block', 'important');
+                    detail.appendChild(content);
+                });
             });
         });
 
         // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            /* 排行榜：整体缩小版 */
-            .ranking-table-container { 
-                overflow-x: auto; 
-                max-width: 100%; 
-                border-radius: 8px; 
-                border: 1px solid var(--border-color); 
-                -webkit-overflow-scrolling: touch; 
-                cursor: grab;
-            }
+            /* 排行榜 */
+            .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; cursor: grab; }
             .ranking-table-container:active { cursor: grabbing; }
 
-            .ranking-table { 
-                width: max-content; 
-                min-width: 100%; 
-                border-collapse: separate; 
-                border-spacing: 0; 
-                margin-bottom: 0; 
-                font-size: 0.48rem;
-            }
-
-            .ranking-table th { 
-                cursor: pointer; 
-                user-select: none; 
-                white-space: nowrap; 
-                padding: 2px 2px; 
-                font-size: 0.48rem; 
-                text-align: center; 
-                background: #f4f2ef; 
-                position: sticky; 
-                top: 0; 
-                z-index: 3; 
-                border-bottom: 1px solid var(--border-color);
-            }
+            .ranking-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 0; font-size: 0.48rem; }
+            .ranking-table th { cursor: pointer; user-select: none; white-space: nowrap; padding: 2px 2px; font-size: 0.48rem; text-align: center; background: #f4f2ef; position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--border-color); }
             .ranking-table th:hover { background: #ebe7e0 !important; }
-
-            .ranking-table td { 
-                padding: 2px 2px; 
-                white-space: nowrap; 
-                text-align: center; 
-                border-bottom: 1px solid var(--border-color); 
-                border-right: 1px solid var(--border-color); 
-            }
+            .ranking-table td { padding: 2px 2px; white-space: nowrap; text-align: center; border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
             .ranking-table td:nth-child(2) { text-align: center; }
-
-            .ranking-table th.sticky-col, 
-            .ranking-table td.sticky-col { 
-                position: sticky; 
-                background: #fff; 
-                z-index: 2; 
-                border-right: 2px solid var(--border-color); 
-            }
+            .ranking-table th.sticky-col, .ranking-table td.sticky-col { position: sticky; background: #fff; z-index: 2; border-right: 2px solid var(--border-color); }
             .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
-
-            /* 固定列 */
             .ranking-table .col-a { left: 0; width: 28px; min-width: 28px; }
             .ranking-table .col-b { left: 28px; width: 100px; min-width: 100px; }
             .ranking-table .col-c { left: 128px; width: 58px; min-width: 58px; }
-
             .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
-
             .sort-asc::after { content: " ▲"; font-size: 0.55em; color: var(--accent-color); }
             .sort-desc::after { content: " ▼"; font-size: 0.55em; color: var(--accent-color); }
 
-            /* 筛选行 */
-            #filterRow th { padding: 1px; }
-            #filterRow select { 
-                width: 100%; 
-                font-size: 0.46rem; 
-                padding: 1px 2px;
-                border: 1px solid var(--border-color); 
-                border-radius: 3px; 
-                background: #fff; 
-                outline: none;
-                text-align: center;
-                text-align-last: center;
+            /* 只限制数据行的列宽，不误伤筛选行 */
+            .ranking-table tbody td:nth-child(n+4) {
+                width: 48px; min-width: 48px; max-width: 60px;
+                padding-left: 1px; padding-right: 1px;
+                font-size: 0.46rem; overflow: hidden; text-overflow: ellipsis;
             }
+            .ranking-table thead tr:first-child th:nth-child(n+4) {
+                width: 48px; min-width: 48px; max-width: 60px;
+                padding-left: 1px; padding-right: 1px;
+                font-size: 0.46rem;
+            }
+            #filterRow th { padding: 1px; }
+            #filterRow select { width: 100%; font-size: 0.46rem; padding: 1px 2px; border: 1px solid var(--border-color); border-radius: 3px; background: #fff; outline: none; text-align: center; text-align-last: center; }
             #filterRow select option { text-align: center; }
 
-            /* 👇 从“国籍”开始往后的列再缩窄 */
-            .ranking-table th:nth-child(n+4),
-            .ranking-table td:nth-child(n+4) {
-                width: 48px;
-                min-width: 48px;
-                max-width: 60px;
-                padding-left: 1px;
-                padding-right: 1px;
-                font-size: 0.46rem;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-            #filterRow th:nth-child(n+4) select {
-                min-width: 0;
-                width: 100%;
-                padding: 0 1px;
-                font-size: 0.44rem;
-            }
-
-            /* 甘特图样式（保持原样） */
-            .timeline-gantt-container { 
-                background: #fff; 
-                border: 1px solid var(--border-color); 
-                border-radius: 8px; 
-                padding: 20px 20px 30px; 
-                overflow: visible; 
-                width: 100%; 
-                box-sizing: border-box; 
-            }
+            /* 甘特图 */
+            .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
             .gantt-header, .gantt-row { display: flex; align-items: stretch; }
             .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 5px; }
             .gantt-book-col { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; border-right: 1px solid var(--border-color); box-sizing: border-box; }
@@ -2227,6 +2175,17 @@
             .bg-pink   { background-color: #f8d7da; border-color: #f5c2c7; }
             .bg-green  { background-color: #d1e7dd; border-color: #badbcc; }
             .bg-blue   { background-color: #cff4fc; border-color: #b6effb; }
+
+            /* 分类明细折叠卡片 */
+            .accordion-item { background: #ffffff !important; border: 1px solid #ece8df !important; border-radius: 14px !important; margin-bottom: 18px !important; overflow: hidden !important; box-shadow: 0 2px 6px rgba(0,0,0,0.02) !important; transition: box-shadow 0.25s, border-color 0.25s !important; }
+            .accordion-item:hover { border-color: #d6d0c4 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.05) !important; }
+            .accordion-header { padding: 22px 24px !important; cursor: pointer !important; display: flex !important; justify-content: space-between !important; align-items: center !important; background-color: #ffffff !important; border: none !important; }
+            .accordion-header:hover { background-color: #fbfaf7 !important; }
+            .accordion-title { font-size: 1.08rem !important; font-weight: 500 !important; color: #333 !important; letter-spacing: 0.2px !important; }
+            .arrow { font-size: 0.85rem !important; color: #999 !important; transition: transform 0.25s !important; }
+            .accordion-content { display: none !important; background-color: #fcfbf9 !important; border-top: 1px dashed #ece8df !important; padding: 20px 24px !important; }
+            .accordion-item.active .accordion-content { display: block !important; animation: fadeIn 0.35s ease !important; }
+            .accordion-item.active .arrow { transform: rotate(180deg) !important; }
         `;
         document.head.appendChild(style);
 
@@ -2280,14 +2239,11 @@
             selects.forEach(sel => {
                 const colIdx = parseInt(sel.dataset.col);
                 const counts = {};
-
                 data.forEach(row => {
                     const vals = getRowValues(row);
                     const v = vals[colIdx];
                     if (v !== '') counts[v] = (counts[v] || 0) + 1;
                 });
-
-                // 按数量/数值排序并生成 option：值 + (数量)
                 Object.keys(counts).sort((a, b) => {
                     const na = parseFloat(a), nb = parseFloat(b);
                     return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
@@ -2297,7 +2253,6 @@
                     opt.textContent = `${v} (${counts[v]})`;
                     sel.appendChild(opt);
                 });
-
                 sel.addEventListener('change', applyAllColumnFilters);
             });
         }
