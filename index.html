@@ -2101,7 +2101,7 @@
         // ================= 样式注入 =================
         const style = document.createElement('style');
         style.innerHTML = `
-            /* 排行榜：再缩小 + 筛选下拉框居中 */
+            /* 排行榜：再次整体缩小 */
             .ranking-table-container { 
                 overflow-x: auto; 
                 max-width: 100%; 
@@ -2118,15 +2118,15 @@
                 border-collapse: separate; 
                 border-spacing: 0; 
                 margin-bottom: 0; 
-                font-size: 0.52rem; /* 更小 */
+                font-size: 0.48rem; /* 再缩小 */
             }
 
             .ranking-table th { 
                 cursor: pointer; 
                 user-select: none; 
                 white-space: nowrap; 
-                padding: 3px 2px; 
-                font-size: 0.52rem; 
+                padding: 2px 2px; 
+                font-size: 0.48rem; 
                 text-align: center; 
                 background: #f4f2ef; 
                 position: sticky; 
@@ -2137,7 +2137,7 @@
             .ranking-table th:hover { background: #ebe7e0 !important; }
 
             .ranking-table td { 
-                padding: 2px 3px; 
+                padding: 2px 2px; 
                 white-space: nowrap; 
                 text-align: center; 
                 border-bottom: 1px solid var(--border-color); 
@@ -2154,32 +2154,41 @@
             }
             .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
 
-            /* 固定列再缩一点 */
-            .ranking-table .col-a { left: 0; width: 30px; min-width: 30px; }
-            .ranking-table .col-b { left: 30px; width: 110px; min-width: 110px; }
-            .ranking-table .col-c { left: 140px; width: 62px; min-width: 62px; }
+            /* A-C 固定列同步缩小 */
+            .ranking-table .col-a { left: 0; width: 28px; min-width: 28px; }
+            .ranking-table .col-b { left: 28px; width: 100px; min-width: 100px; }
+            .ranking-table .col-c { left: 128px; width: 58px; min-width: 58px; }
 
             .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
 
             .sort-asc::after { content: " ▲"; font-size: 0.55em; color: var(--accent-color); }
             .sort-desc::after { content: " ▼"; font-size: 0.55em; color: var(--accent-color); }
 
-            /* 筛选行：下拉框文字居中 */
-            #filterRow th { padding: 2px; }
+            /* 筛选行 */
+            #filterRow th { padding: 1px; }
             #filterRow select { 
                 width: 100%; 
-                font-size: 0.5rem; 
+                font-size: 0.46rem; 
+                padding: 1px 2px;
                 border: 1px solid var(--border-color); 
                 border-radius: 3px; 
                 background: #fff; 
                 outline: none;
                 text-align: center;
-                text-align-last: center; /* 让 select 当前选中的文字也居中 */
+                text-align-last: center;
             }
             #filterRow select option { text-align: center; }
 
             /* 甘特图样式（保持不变） */
-            .timeline-gantt-container { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px 20px 30px; overflow: visible; width: 100%; box-sizing: border-box; }
+            .timeline-gantt-container { 
+                background: #fff; 
+                border: 1px solid var(--border-color); 
+                border-radius: 8px; 
+                padding: 20px 20px 30px; 
+                overflow: visible; 
+                width: 100%; 
+                box-sizing: border-box; 
+            }
             .gantt-header, .gantt-row { display: flex; align-items: stretch; }
             .gantt-header { border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 5px; }
             .gantt-book-col { width: 160px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding-right: 10px; border-right: 1px solid var(--border-color); box-sizing: border-box; }
@@ -2251,19 +2260,25 @@
             const selects = document.querySelectorAll('.col-filter');
             selects.forEach(sel => {
                 const colIdx = parseInt(sel.dataset.col);
-                const values = new Set();
+                const counts = {};
+
                 data.forEach(row => {
                     const vals = getRowValues(row);
-                    if (vals[colIdx] !== '') values.add(vals[colIdx]);
+                    const v = vals[colIdx];
+                    if (v !== '') counts[v] = (counts[v] || 0) + 1;
                 });
-                Array.from(values).sort((a, b) => {
+
+                // 按数量/数值排序并生成 option：值 + (数量)
+                Object.keys(counts).sort((a, b) => {
                     const na = parseFloat(a), nb = parseFloat(b);
                     return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
                 }).forEach(v => {
                     const opt = document.createElement('option');
-                    opt.value = v; opt.textContent = v;
+                    opt.value = v;
+                    opt.textContent = `${v} (${counts[v]})`;
                     sel.appendChild(opt);
                 });
+
                 sel.addEventListener('change', applyAllColumnFilters);
             });
         }
