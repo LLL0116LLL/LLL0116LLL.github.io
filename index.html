@@ -324,19 +324,19 @@
 						<span id="cnBooksNum">-</span> <span class="unit">本</span>
 					</div>
                     <div class="detail-list">
-						<div><span>总页数</span> <span class="value"><span id="cnPages"></span> 页</span></div>
-						<div><span>平均页数</span> <span class="value"><span id="cnAvgPages"></span> 页/本</span></div>
-						<div><span>总字数</span> <span class="value"><span id="cnWords"></span> 万</span></div>
-						<div><span>平均字数</span> <span class="value"><span id="cnAvgWords"></span> 万/本</span></div>
-						<div><span>平均每页字数</span> <span class="value"><span id="cnAvgWordsPerPage"></span> 字</span></div>
+						<div><span>总页数</span> <span class="value"><span id="cnPagesNum"></span> 页</span></div>
+						<div><span>平均页数</span> <span class="value"><span id="cnAvgPagesNum"></span> 页/本</span></div>
+						<div><span>总字数</span> <span class="value"><span id="cnWordsNum"></span> 万</span></div>
+						<div><span>平均字数</span> <span class="value"><span id="cnAvgWordsNum"></span> 万/本</span></div>
+						<div><span>平均每页字数</span> <span class="value"><span id="cnAvgWordsPerPageNum"></span> 字</span></div>
 					</div>
                 </div>
                 <div class="card core-card" style="border-top: 4px solid #81b29a; cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>英文书籍</h3>
                     <div class="number" style="color: #81b29a;"><span id="enBooksNum">-</span> <span class="unit">本</span></div>
                     <div class="detail-list">
-                        <div><span>总页数</span> <span class="value"><span id="enPages"></span> 页</span></div>
-                        <div><span>平均页数</span> <span class="value"><span id="enAvgPages"></span> 页/本</span></div>
+                        <div><span>总页数</span> <span class="value"><span id="enPagesNum"></span> 页</span></div>
+                        <div><span>平均页数</span> <span class="value"><span id="enAvgPagesNum"></span> 页/本</span></div>
                         <div><span>总字数</span> <span class="value">-</span></div>
                         <div><span>平均字数</span> <span class="value">-</span></div>
                         <div><span>平均每页字数</span> <span class="value">-</span></div>
@@ -346,8 +346,8 @@
                     <h3>漫画收藏</h3>
                     <div class="number" style="color: var(--highlight);"><span id="mnBooksMoneyNum"> <span class="unit">本</span></div>
                     <div class="detail-list">
-                        <div><span>总花费</span> <span class="value"><span id="mnNumber"></span> 元</span></div>
-                        <div><span>平均单价</span> <span class="value"><span id="mnAvgPages"></span> 元/本</span></div>
+                        <div><span>总花费</span> <span class="value"><span id="mnNumberNum"></span> 元</span></div>
+                        <div><span>平均单价</span> <span class="value"><span id="mnAvgPagesNum"></span> 元/本</span></div>
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
@@ -358,7 +358,7 @@
             <div class="section-title">✨ 装帧工艺</div>
             <div class="craft-grid">
                 <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
-                    <h3>刷边工艺 (共 <span>149</span> 本)</h3>
+                    <h3>刷边工艺 (共 <span><span id="cnenSideCountNum">-</span></span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>侧书口花纹</th><th>侧书口金边</th><th>侧书口其他</th><th>只刷上书口</th><th>总计</th></tr></thead>
                         <tbody>
@@ -368,7 +368,7 @@
                     </table>
                 </div>
                 <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
-                    <h3>真皮装帧 (共 <span>22</span> 本)</h3>
+                    <h3>真皮装帧 (共 <span><span id="cnenSkinCountNum">-</span></span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>羊皮</th><th>牛皮</th><th>总计</th></tr></thead>
                         <tbody>
@@ -381,7 +381,7 @@
 
             <div class="section-title price-title">💰 书籍购入成本</div>
             <div class="data-grid">
-                <div class="card uniform-card price-info-card"><h3>中文书籍 <span>(332 本)</span></h3><div class="center-content"><div class="total-price">36,466 <span class="unit">元</span></div></div><div class="sub-text">平均每本 109.8 元</div></div>
+                <div class="card uniform-card price-info-card"><h3>中文书籍 <span>(<span id="zhongwenshujiNum">-</span> 本)</span></h3><div class="center-content"><div class="total-price"><span id="zhongwenzongqianshuNum">-</span> <span class="unit">元</span></div></div><div class="sub-text">平均每本 <span id="zhongwenpingjunNum">-</span> 元</div></div>
                 <div class="card uniform-card price-info-card"><h3>英文书籍 <span>(26 本)</span></h3><div class="center-content"><div class="total-price">7,371 <span class="unit">元</span></div></div><div class="sub-text">平均每本 283.5 元</div></div>
                 <div class="card uniform-card price-info-card"><h3>漫画书籍 <span>(187 本)</span></h3><div class="center-content"><div class="total-price">4,081 <span class="unit">元</span></div></div><div class="sub-text">平均每本 21.9 元</div></div>
                 <div class="card uniform-card price-info-card total-card"><h3>买书总支出 <span>(共 358 本)</span></h3><div class="center-content"><div class="total-price">47,918 <span class="unit">元</span></div></div><div class="sub-text">平均每本 133.8 元</div></div>
@@ -2452,19 +2452,19 @@ fetch('书.xlsx')
       if (cnBooks !== null) document.getElementById('cnBooksNum').textContent = cnBooks;
 
       const cnPages = get('D3');
-      if (cnPages !== null) document.getElementById('cnPages').textContent = fmtNumber(cnPages);
+      if (cnPages !== null) document.getElementById('cnPagesNum').textContent = fmtNumber(cnPages);
 
       const cnAvgPages = get('E3');
-      if (cnAvgPages !== null) document.getElementById('cnAvgPages').textContent = fmtFixed(cnAvgPages, 1);
+      if (cnAvgPages !== null) document.getElementById('cnAvgPagesNum').textContent = fmtFixed(cnAvgPages, 1);
 
       const cnWords = get('F3');
-      if (cnWords !== null) document.getElementById('cnWords').textContent = fmtNumber(cnWords);
+      if (cnWords !== null) document.getElementById('cnWordsNum').textContent = fmtNumber(cnWords);
 
       const cnAvgWords = get('G3');
-      if (cnAvgWords !== null) document.getElementById('cnAvgWords').textContent = fmtFixed(cnAvgWords, 2);
+      if (cnAvgWords !== null) document.getElementById('cnAvgWordsNum').textContent = fmtFixed(cnAvgWords, 2);
 
       const cnAvgWordsPerPage = get('H3');
-      if (cnAvgWordsPerPage !== null) document.getElementById('cnAvgWordsPerPage').textContent = fmtFixed(cnAvgWordsPerPage, 1);
+      if (cnAvgWordsPerPage !== null) document.getElementById('cnAvgWordsPerPageNum').textContent = fmtFixed(cnAvgWordsPerPage, 1);
 
       console.log('中文书籍数据已更新');
 	  
@@ -2473,20 +2473,20 @@ fetch('书.xlsx')
       if (enBooks !== null) document.getElementById('enBooksNum').textContent = enBooks;
 	  
       const enPages = get('D4');
-      if (enPages !== null) document.getElementById('enPages').textContent = fmtNumber(enPages);
+      if (enPages !== null) document.getElementById('enPagesNum').textContent = fmtNumber(enPages);
 
       const enAvgPages = get('E4');
-      if (enAvgPages !== null) document.getElementById('enAvgPages').textContent = fmtFixed(enAvgPages, 1);
+      if (enAvgPages !== null) document.getElementById('enAvgPagesNum').textContent = fmtFixed(enAvgPages, 1);
 	  
 	  // 漫画
       const mnBooksMoney = get('D7');
       if (mnBooksMoney !== null) document.getElementById('mnBooksMoneyNum').textContent = mnBooksMoney;
 	  
       const mnNumber = get('C7');
-      if (mnNumber !== null) document.getElementById('mnNumber').textContent = fmtNumber(mnNumber);
+      if (mnNumber !== null) document.getElementById('mnNumberNum').textContent = fmtNumber(mnNumber);
 
       const mnAvgPages = get('E7');
-      if (mnAvgPages !== null) document.getElementById('mnAvgPages').textContent = fmtFixed(mnAvgPages, 1);
+      if (mnAvgPages !== null) document.getElementById('mnAvgPagesNum').textContent = fmtFixed(mnAvgPages, 1);
 	  
 	  //中文刷边
 	  const cnSide = get('F13');
@@ -2520,6 +2520,9 @@ fetch('书.xlsx')
 	  const enSideCount = get('J14');
       if (enSideCount !== null) document.getElementById('enSideCountNum').textContent = enSideCount;
 	  
+	  const cnenSideCount = get('J15');
+      if (cnenSideCount !== null) document.getElementById('cnenSideCountNum').textContent = cnenSideCount;
+	  
 	  //中文真皮
 	  const cnGoat = get('H8');
       if (cnGoat !== null) document.getElementById('cnGoatNum').textContent = cnGoat;
@@ -2539,6 +2542,19 @@ fetch('书.xlsx')
 	  
 	  const enSkinCount = get('J9');
       if (enSkinCount !== null) document.getElementById('enSkinCountNum').textContent = enSkinCount;
+	  
+	  const cnenSkinCount = get('J10');
+      if (cnenSkinCount !== null) document.getElementById('cnenSkinCountNum').textContent = cnenSkinCount;
+	  
+	  //书籍购入成本
+	  const zhongwenshuji = get('D8');
+      if (zhongwenshuji !== null) document.getElementById('zhongwenshujiNum').textContent = zhongwenshuji;
+	  
+	  const zhongwenzongqianshu = get('C8');
+      if (zhongwenzongqianshu !== null) document.getElementById('zhongwenzongqianshuNum').textContent = zhongwenzongqianshu;
+	  
+      const zhongwenpingjun = get('E8');
+      if (zhongwenpingjun !== null) document.getElementById('zhongwenpingjunNum').textContent = fmtFixed(zhongwenpingjun, 1);
   })
   .catch(err => {
       console.error(err);
