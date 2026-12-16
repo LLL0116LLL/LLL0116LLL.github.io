@@ -349,6 +349,51 @@
         @media (max-width: 900px) { .furniture-grid { grid-template-columns: repeat(3, 1fr); } .craft-grid { grid-template-columns: 1fr; } }
         @media (max-width: 768px) { .furniture-grid { grid-template-columns: repeat(2, 1fr); } .grand-total-card { flex-direction: column; text-align: center; } .grand-total-right { text-align: center; border-left: none; border-top: 1px dashed #cce3d7; padding-left: 0; padding-top: 15px; margin-top: 15px; } }
         @media (max-width: 480px) { .furniture-grid { grid-template-columns: 1fr; } }
+		
+		/* ================= 移动端响应式适配 ================= */
+        @media (max-width: 768px) {
+            body { font-size: 14px; }
+            header h1 { font-size: 1.7rem; }
+            .content-container { padding: 12px 12px 40px; }
+            .category-tabs { flex-direction: column; gap: 10px; }
+            .cat-tab-btn { width: 100%; padding: 14px 12px; font-size: 1rem; }
+            .data-grid { grid-template-columns: 1fr; }
+            .craft-grid { grid-template-columns: 1fr; }
+            .grand-total-card { flex-direction: column; text-align: center; gap: 12px; padding: 20px; }
+            .grand-total-right { border-left: none; border-top: 1px dashed #cce3d7; padding: 12px 0 0; }
+            .ranking-table { font-size: 0.42rem; }
+            #filterRow select { font-size: 0.42rem; }
+            #filterRow th { min-width: 44px; }
+            .cat-panel { grid-template-columns: repeat(2, 1fr) !important; }
+            .gantt-book-col { width: 110px; }
+            .gantt-book-col strong { font-size: 0.78rem; }
+            .gantt-book-col span { font-size: 0.65rem; }
+            .card { padding: 16px 14px; }
+            .core-card .number { font-size: 2.4rem; }
+            .price-info-card .total-price { font-size: 2rem; }
+        }
+
+        @media (max-width: 480px) {
+            .cat-panel { grid-template-columns: 1fr !important; }
+            .nav-btn { padding: 8px 16px; font-size: 0.9rem; }
+        }
+
+        /* 分类明细表格：窄屏横向滑动，不撑破页面 */
+        .accordion-content, .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .accordion-content .real-table,
+        .table-responsive .real-table {
+            min-width: 560px;
+        }
+
+        /* 甘特图窄屏横向滑动 */
+        @media (max-width: 768px) {
+            .timeline-gantt-container { overflow-x: auto; }
+            .gantt-header, .gantt-row { min-width: 620px; }
+        }
+		
     </style>
 </head>
 <body>
