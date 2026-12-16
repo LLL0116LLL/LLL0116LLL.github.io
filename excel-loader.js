@@ -31,6 +31,30 @@ function getCellValue(sheet, addr) {
     return null;
 }
 
+      // 把 "8/15" 转成一年中的第几天（按 2025 平年 365 天）
+function dayOfYear(str) {
+    const [m, d] = String(str).replace(/\s/g, '').split('/').map(Number);
+    const days = [0,31,59,90,120,151,181,212,243,273,304,334];
+    return days[m - 1] + d;
+}
+
+// 根据起点单元格、终点单元格，重设某个 .gantt-block 的 left / width
+function updateBarPosition(sheet, startAddr, endAddr, blockSelector) {
+    const s = dayOfYear(getCellValue(sheet, startAddr));
+    const e = dayOfYear(getCellValue(sheet, endAddr));
+    if (!s || !e) return;
+
+    const left = ((s - 1) / 365) * 100;
+    const width = ((e - s + 1) / 365) * 100;
+
+    const el = document.querySelector(blockSelector);
+    if (el) {
+        el.style.left = left + '%';
+        el.style.width = width + '%';
+    }
+}
+	  
+	  
 // ===== 工具函数 =====
 window.fmtNumber = function(n) {
     return Number(n).toLocaleString('en-US');
@@ -191,6 +215,40 @@ fetch('书.xlsx')
           if (totalPages !== null) setTxt('readAvgPages', fmtFixed(Number(totalPages) / 504, 2));
           if (totalWords !== null) setTxt('readAvgWordsSub', fmtFixed(Number(totalWords) / 504, 2));
       }
+	  
+	  // ===== 阅读记录：2025 年度统计 =====
+      if (readSheet) {
+          const y25Pages = getCellValue(readSheet, 'D12');
+          const y25Words = getCellValue(readSheet, 'E12');
+          const y25Books = getCellValue(readSheet, 'B12');
+          const y25AvgPages = getCellValue(readSheet, 'D13');
+          const y25AvgWords = getCellValue(readSheet, 'E13');
+
+          console.log('2025:', y25Pages, y25Words, y25Books, y25AvgPages, y25AvgWords);
+
+          const setTxt25 = (id, val, fixed) => {
+              const el = document.getElementById(id);
+              if (!el || val === null || val === undefined) return;
+              const num = Number(val);
+              el.textContent = isNaN(num) ? val : (fixed !== undefined ? num.toFixed(fixed) : num);
+          };
+
+          setTxt25('read25Pages', y25Pages, 0);
+          setTxt25('read25Words', y25Words, 1);
+          setTxt25('read25Books', y25Books, 0);
+          setTxt25('read25AvgPages', y25AvgPages, 2);
+          setTxt25('read25AvgWords', y25AvgWords, 2);
+      }
+	  
+	  // ===== 2025 甘特图书名/页数/字数/日期 =====
+
+      setCell('读书记录', 'B6', 'g25book1Name');
+      setCell('读书记录', 'D6', 'g25book1Pages');
+      setCell('读书记录', 'E6', 'g25book1Words');
+      setCell('读书记录', 'F6', 'g25book1Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H6', 'g25book1Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  
 	  
       console.log('Excel 数据已更新');
   })
