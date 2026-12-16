@@ -173,9 +173,17 @@
         .ranking-table td:nth-child(2) { text-align: center; }
         .ranking-table th.sticky-col, .ranking-table td.sticky-col { position: sticky; background: #fff; z-index: 2; border-right: 2px solid var(--border-color); }
         .ranking-table thead th.sticky-col { background: #f4f2ef; z-index: 4; }
-        .ranking-table .col-a { left: 0; width: 28px; min-width: 28px; }
-        .ranking-table .col-b { left: 28px; width: 100px; min-width: 100px; }
-        .ranking-table .col-c { left: 128px; width: 58px; min-width: 58px; }
+        .ranking-table .col-a { left: 0; width: 44px; min-width: 44px; }
+        .ranking-table .col-b { left: 44px; width: 100px; min-width: 100px; }
+        .ranking-table .col-c { left: 144px; width: 58px; min-width: 58px; }
+		
+		/* 第一列筛选下拉框稍微加宽 */
+		#filterRow th.col-a select {
+ 		   min-width: 40px;
+  		  font-size: 0.48rem;
+  		  padding: 0 2px;
+		}
+
         .ranking-table td.green-cell { background: #d4edda !important; color: #2d6a4f; font-weight: bold; }
         .sort-asc::after { content: " ▲"; font-size: 0.55em; color: var(--accent-color); }
         .sort-desc::after { content: " ▼"; font-size: 0.55em; color: var(--accent-color); }
@@ -389,7 +397,7 @@
                 </div>
                 <div class="card core-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
                     <h3>漫画收藏</h3>
-                    <div class="number" style="color: var(--highlight);"><span id="mnBooksMoneyNum"> <span class="unit">本</span></div>
+                    <div class="number" style="color: var(--highlight);"><span id="mnBooksMoneyNum"></span> <span class="unit">本</span></div>
                     <div class="detail-list">
                         <div><span>总花费</span> <span class="value"><span id="mnNumberNum"></span> 元</span></div>
                         <div><span>平均单价</span> <span class="value"><span id="mnAvgPagesNum"></span> 元/本</span></div>
@@ -2424,31 +2432,44 @@
 
         function initColumnFilters(data) {
             const selects = document.querySelectorAll('.col-filter');
+
             selects.forEach(sel => {
-                const colIdx = parseInt(sel.dataset.col);
-
-                // 序号列保留 HTML 里的“全部 / 绿色行 / 白色行”
-                if (colIdx === 0) {
-                    sel.addEventListener('change', applyAllColumnFilters);
-                    return;
-                }
-
+                const colIdx = parseInt(sel.dataset.col, 10);
                 const counts = {};
+
                 data.forEach(row => {
                     const vals = getRowValues(row);
                     const v = vals[colIdx];
-                    if (v !== '') counts[v] = (counts[v] || 0) + 1;
+                    if (v !== '' && v !== undefined && v !== null) {
+                        counts[v] = (counts[v] || 0) + 1;
+                    }
                 });
 
+                        if (colIdx === 0) {
+                    const greenCount = data.filter(r => r.green === true).length;
+                    const whiteCount = data.filter(r => r.green === false).length;
+                    counts['__green__'] = greenCount;
+                    counts['__white__'] = whiteCount;
+                }
+
+                // 先清空下拉框，只保留“全部”
+                sel.innerHTML = '<option value="">全部</option>';
+
                 Object.keys(counts).sort((a, b) => {
-                    const na = parseFloat(a), nb = parseFloat(b);
-                    return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
-                }).forEach(v => {
-                    const opt = document.createElement('option');
-                    opt.value = v;
-                    opt.textContent = `${v} (${counts[v]})`;
-                    sel.appendChild(opt);
-                });
+            const order = { '__green__': 0, '__white__': 1 };
+            if (a in order || b in order) {
+                return (a in order ? order[a] : 99) - (b in order ? order[b] : 99);
+            }
+            const na = parseFloat(a), nb = parseFloat(b);
+            return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
+        }).forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = v === '__green__' ? `绿色行 (${counts[v]})`
+                            : v === '__white__' ? `白色行 (${counts[v]})`
+                            : `${v} (${counts[v]})`;
+            sel.appendChild(opt);
+        });
 
                 sel.addEventListener('change', applyAllColumnFilters);
             });
@@ -2459,8 +2480,8 @@
             const filters = {};
 
             selects.forEach(sel => {
-                const colIdx = parseInt(sel.dataset.col);
-                if (sel.value) filters[colIdx] = sel.value;
+                const colIdx = parseInt(sel.dataset.col, 10);
+                if (sel.value !== '') filters[colIdx] = sel.value;
             });
 
             const filtered = allRankingData.filter(row => {
@@ -2472,10 +2493,10 @@
                     if (colIdx === 0) {
                         if (val === '__green__') return row.green === true;
                         if (val === '__white__') return row.green === false;
-                        return String(vals[0]) === String(val);
+                        return String(vals[0]).trim() === String(val).trim();
                     }
 
-                    return String(vals[colIdx]) === String(val);
+                    return String(vals[colIdx]).trim() === String(val).trim();
                 });
             });
 
@@ -2510,7 +2531,12 @@
                     no: row['序号'] || '', name: row['书'] || '', vol: row['分册'] || '', nat: row['国籍'] || '', author: row['作者'] || '',
                     words: row['字数-w'] || 0, pages: row['页数'] || 0, price: row['价格'] || 0, wpp: row['每页字数'] || 0, ppw: row['每个字价格'] || 0,
                     wRatio: row['字数占比'] || 0, pRatio: row['页数占比'] || 0, prRatio: row['价格占比'] || 0, wppRatio: row['每页字数占比'] || 0, ppwRatio: row['每个字价格占比'] || 0,
-                    total: row['总比例'] || 0, rank: row['排名'] || 0, green: row['是否绿底'] || false
+                    total: row['总比例'] || 0, rank: row['排名'] || 0, green: (() => {
+					const v = row['是否绿底'];
+					if (v === true || v === 1) return true;
+					const s = String(v ?? '').trim().toLowerCase();
+					return s === 'true' || s === '1' || s === '是' || s === 'yes' || s === '绿色' || s === '绿';
+				})()
                 }));
                 allRankingData = csvData;
                 initColumnFilters(csvData);
