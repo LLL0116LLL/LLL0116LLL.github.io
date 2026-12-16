@@ -64,12 +64,57 @@
         .furniture-card h3 { margin: 0; font-size: 0.95rem; color: var(--text-light); font-weight: normal; }
         .furniture-card .number-center { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--price-color); font-weight: bold; }
         .furniture-card .number-center .unit { font-size: 0.9rem; font-weight: normal; color: var(--text-light); }
-        .grand-total-card { grid-column: 1 / -1; background-color: #f4faf7; border: 1px solid #cce3d7; border-radius: 12px; padding: 30px 40px; display: flex; justify-content: space-between; align-items: center; }
-        .grand-total-left h3 { margin: 0 0 5px 0; font-size: 1.1rem; color: var(--text-light); font-weight: normal; }
-        .grand-total-left .total-price { font-size: 3.5rem; font-weight: bold; color: var(--accent-color); line-height: 1; margin: 0; }
-        .grand-total-left .total-price span { font-size: 1.5rem; }
-        .grand-total-right { text-align: right; border-left: 1px dashed #cce3d7; padding-left: 40px; }
-        .grand-total-right p { margin: 5px 0; color: #666; font-size: 0.95rem; }
+        .grand-total-card {
+            grid-column: 1 / -1;
+            background-color: #f4faf7;
+            border: 1px solid #cce3d7;
+            border-radius: 12px;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grand-total-left h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            font-weight: normal;
+        }
+
+        .grand-total-left .total-price {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            line-height: 1;
+            margin: 0;
+        }
+
+        .grand-total-left .total-price span:last-child { font-size: 1.5rem; }
+        .grand-total-left .total-price span:first-child { font-size: 3.0rem; font-weight: bold; color: var(--accent-color); }
+
+        .grand-total-right {
+            text-align: right;
+            border-left: 1px dashed #cce3d7;
+            padding-left: 40px;
+        }
+
+        .grand-total-right p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .grand-total-right p span {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        /* 硬件投入单独颜色，但字号保持和上一行一致 */
+        #grandHardwareCost {
+            color: var(--price-color);
+        }
 
         /* 分类标签 */
         .category-tabs { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
@@ -358,22 +403,22 @@
             <div class="section-title">✨ 装帧工艺</div>
             <div class="craft-grid">
                 <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
-                    <h3>刷边工艺 (共 <span><span id="cnenSideCountNum">-</span></span> 本)</h3>
+                    <h3>刷边工艺 (共 <span><span id="cnedgeEnTotal">-</span></span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>侧书口花纹</th><th>侧书口金边</th><th>侧书口其他</th><th>只刷上书口</th><th>总计</th></tr></thead>
                         <tbody>
-                            <tr><td>中文</td><td><span id="cnSideNum">-</span></td><td><span id="cnGoldNum">-</span></td><td><span id="cnOtherNum">-</span></td><td><span id="cnUpNum">-</span></td><td><span id="cnSideCountNum">-</span></td></tr>
-                            <tr><td>英文</td><td><span id="enSideNum">-</span></td><td><span id="enGoldNum">-</span></td><td><span id="enOtherNum">-</span></td><td><span id="enUpNum">-</span></td><td><span id="enSideCountNum">-</span></td></tr>
+                            <tr><td>中文</td><td><span id="edgeCnPattern">-</span></td><td><span id="edgeCnGold">-</span></td><td><span id="edgeCnOther">-</span></td><td><span id="edgeCnTopOnly">-</span></td><td><span id="edgeCnTotal">-</span></td></tr>
+                            <tr><td>英文</td><td><span id="edgeEnPattern">-</span></td><td><span id="edgeEnGold">-</span></td><td><span id="edgeEnOther">-</span></td><td><span id="edgeEnTopOnly">-</span></td><td><span id="edgeEnTotal">-</span></td></tr>
                         </tbody>
                     </table>
                 </div>
                 <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
-                    <h3>真皮装帧 (共 <span><span id="cnenSkinCountNum">-</span></span> 本)</h3>
+                    <h3>真皮装帧 (共 <span><span id="leathercnenTotal">-</span></span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>羊皮</th><th>牛皮</th><th>总计</th></tr></thead>
                         <tbody>
-                            <tr><td>中文</td><td><span id="cnGoatNum">-</span></td><td><span id="cnBullNum">-</span></td><td><span id="cnSkinCountNum">-</span></td></tr>
-                            <tr><td>英文</td><td><span id="enGoatNum">-</span></td><td><span id="enBullNum">-</span></td><td><span id="enSkinCountNum">-</span></td></tr>
+                            <tr><td>中文</td><td><span id="leatherCnSheep">-</span></td><td><span id="leatherCnCow">-</span></td><td><span id="leatherCnTotal">-</span></td></tr>
+                            <tr><td>英文</td><td><span id="leatherEnSheep">-</span></td><td><span id="leatherEnCow">-</span></td><td><span id="leatherEnTotal">-</span></td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -381,25 +426,62 @@
 
             <div class="section-title price-title">💰 书籍购入成本</div>
             <div class="data-grid">
-                <div class="card uniform-card price-info-card"><h3>中文书籍 <span>(<span id="zhongwenshujiNum">-</span> 本)</span></h3><div class="center-content"><div class="total-price"><span id="zhongwenzongqianshuNum">-</span> <span class="unit">元</span></div></div><div class="sub-text">平均每本 <span id="zhongwenpingjunNum">-</span> 元</div></div>
-                <div class="card uniform-card price-info-card"><h3>英文书籍 <span>(26 本)</span></h3><div class="center-content"><div class="total-price">7,371 <span class="unit">元</span></div></div><div class="sub-text">平均每本 283.5 元</div></div>
-                <div class="card uniform-card price-info-card"><h3>漫画书籍 <span>(187 本)</span></h3><div class="center-content"><div class="total-price">4,081 <span class="unit">元</span></div></div><div class="sub-text">平均每本 21.9 元</div></div>
-                <div class="card uniform-card price-info-card total-card"><h3>买书总支出 <span>(共 358 本)</span></h3><div class="center-content"><div class="total-price">47,918 <span class="unit">元</span></div></div><div class="sub-text">平均每本 133.8 元</div></div>
-            </div>
+				<!-- 中文书籍 -->
+				<div class="card uniform-card price-info-card">
+					<h3>中文书籍 <span>(<span id="priceCnBooks"></span> 本)</span></h3>
+					<div class="center-content">
+						<div class="total-price"><span id="priceCnTotal"></span> <span class="unit">元</span></div>
+					</div>
+					<div class="sub-text">平均每本 <span id="priceCnAvg"></span> 元</div>
+				</div>
+
+				<!-- 英文书籍 -->
+				<div class="card uniform-card price-info-card">
+					<h3>英文书籍 <span>(<span id="priceEnBooks"></span> 本)</span></h3>
+					<div class="center-content">
+						<div class="total-price"><span id="priceEnTotal"></span> <span class="unit">元</span></div>
+					</div>
+					<div class="sub-text">平均每本 <span id="priceEnAvg"></span> 元</div>
+				</div>
+
+				<!-- 漫画书籍 -->
+				<div class="card uniform-card price-info-card">
+					<h3>漫画书籍 <span>(<span id="priceMnBooks"></span> 本)</span></h3>
+					<div class="center-content">
+						<div class="total-price"><span id="priceMnTotal"></span> <span class="unit">元</span></div>
+					</div>
+					<div class="sub-text">平均每本 <span id="priceMnAvg"></span> 元</div>
+				</div>
+
+				<!-- 买书总支出 -->
+				<div class="card uniform-card price-info-card total-card">
+					<h3>买书总支出 <span>(共 <span id="priceAllBooks"></span> 本)</span></h3>
+					<div class="center-content">
+						<div class="total-price"><span id="priceAllTotal"></span> <span class="unit">元</span></div>
+					</div>
+					<div class="sub-text">平均每本 <span id="priceAllAvg"></span> 元</div>
+				</div>
+			</div>
 
             <div class="section-title price-title">🏠 书房硬件建设</div>
-            <div class="furniture-grid">
-                <div class="card furniture-card"><h3>书桌</h3><div class="number-center">7,896 <span class="unit">元</span></div></div>
-                <div class="card furniture-card"><h3>书柜</h3><div class="number-center">18,930 <span class="unit">元</span></div></div>
-                <div class="card furniture-card"><h3>书柜左</h3><div class="number-center">3,315 <span class="unit">元</span></div></div>
-                <div class="card furniture-card"><h3>书柜上</h3><div class="number-center">3,519 <span class="unit">元</span></div></div>
-                <div class="card furniture-card"><h3>书柜顶</h3><div class="number-center">1,780 <span class="unit">元</span></div></div>
-                <div class="card furniture-card"><h3>灯带</h3><div class="number-center">1,241 <span class="unit">元</span></div></div>
-            </div>
-            <div class="grand-total-card">
-                <div class="grand-total-left"><h3>书房总投入 (书籍 + 硬件)</h3><div class="total-price">84,599 <span>元</span></div></div>
-                <div class="grand-total-right"><p>书籍总支出：<span style="font-weight:bold;">47,918 元</span></p><p>硬件设施投入：<span style="font-size:1.1rem; font-weight:bold; color:var(--price-color);">36,681 元</span></p></div>
-            </div>
+			<div class="furniture-grid">
+ 			   <div class="card furniture-card"><h3>书桌</h3><div class="number-center"><span id="furnitureDesk"></span> <span class="unit">元</span></div></div>
+  			  <div class="card furniture-card"><h3>书柜</h3><div class="number-center"><span id="furnitureBookcase"></span> <span class="unit">元</span></div></div>
+  			  <div class="card furniture-card"><h3>书柜左</h3><div class="number-center"><span id="furnitureLeft"></span> <span class="unit">元</span></div></div>
+  			  <div class="card furniture-card"><h3>书柜上</h3><div class="number-center"><span id="furnitureTop"></span> <span class="unit">元</span></div></div>
+  			  <div class="card furniture-card"><h3>书柜顶</h3><div class="number-center"><span id="furnitureRoof"></span> <span class="unit">元</span></div></div>
+   			 <div class="card furniture-card"><h3>灯带</h3><div class="number-center"><span id="furnitureLight"></span> <span class="unit">元</span></div></div>
+			</div>
+			<div class="grand-total-card">
+  			  <div class="grand-total-left">
+   			     <h3>书房总投入 (书籍 + 硬件)</h3>
+    			    <div class="total-price"><span id="grandTotal"></span> <span>元</span></div>
+   			 </div>
+   			 <div class="grand-total-right">
+    			    <p>书籍总支出：<span id="grandBookCost"></span> 元</p>
+    			    <p>硬件设施投入：<span id="grandHardwareCost"></span> 元</p>
+   			 </div>
+			</div>
         </div>
 
         <!-- ================= 2. 分类明细 ================= -->
@@ -2423,144 +2505,8 @@
         }
     </script>
 	
-<script>
-function fmtNumber(n) {
-    return Number(n).toLocaleString('en-US');
-}
-function fmtFixed(n, d) {
-    return Number(n).toFixed(d);
-}
-
-fetch('书.xlsx')
-  .then(res => {
-      if (!res.ok) throw new Error('Excel 文件读取失败: ' + res.status);
-      return res.arrayBuffer();
-  })
-  .then(buffer => {
-      const workbook = XLSX.read(buffer, { type: 'array' });
-      const sheet = workbook.Sheets['统计'];
-      if (!sheet) throw new Error('未找到《统计》Sheet');
-
-      const get = (addr) => {
-          const cell = sheet[addr];
-          if (!cell || cell.v === undefined) return null;
-          return cell.v;
-      };
-
-      // 中文书籍
-      const cnBooks = get('C3');
-      if (cnBooks !== null) document.getElementById('cnBooksNum').textContent = cnBooks;
-
-      const cnPages = get('D3');
-      if (cnPages !== null) document.getElementById('cnPagesNum').textContent = fmtNumber(cnPages);
-
-      const cnAvgPages = get('E3');
-      if (cnAvgPages !== null) document.getElementById('cnAvgPagesNum').textContent = fmtFixed(cnAvgPages, 1);
-
-      const cnWords = get('F3');
-      if (cnWords !== null) document.getElementById('cnWordsNum').textContent = fmtNumber(cnWords);
-
-      const cnAvgWords = get('G3');
-      if (cnAvgWords !== null) document.getElementById('cnAvgWordsNum').textContent = fmtFixed(cnAvgWords, 2);
-
-      const cnAvgWordsPerPage = get('H3');
-      if (cnAvgWordsPerPage !== null) document.getElementById('cnAvgWordsPerPageNum').textContent = fmtFixed(cnAvgWordsPerPage, 1);
-
-      console.log('中文书籍数据已更新');
-	  
-	  // 英文书籍
-      const enBooks = get('C4');
-      if (enBooks !== null) document.getElementById('enBooksNum').textContent = enBooks;
-	  
-      const enPages = get('D4');
-      if (enPages !== null) document.getElementById('enPagesNum').textContent = fmtNumber(enPages);
-
-      const enAvgPages = get('E4');
-      if (enAvgPages !== null) document.getElementById('enAvgPagesNum').textContent = fmtFixed(enAvgPages, 1);
-	  
-	  // 漫画
-      const mnBooksMoney = get('D7');
-      if (mnBooksMoney !== null) document.getElementById('mnBooksMoneyNum').textContent = mnBooksMoney;
-	  
-      const mnNumber = get('C7');
-      if (mnNumber !== null) document.getElementById('mnNumberNum').textContent = fmtNumber(mnNumber);
-
-      const mnAvgPages = get('E7');
-      if (mnAvgPages !== null) document.getElementById('mnAvgPagesNum').textContent = fmtFixed(mnAvgPages, 1);
-	  
-	  //中文刷边
-	  const cnSide = get('F13');
-      if (cnSide !== null) document.getElementById('cnSideNum').textContent = cnSide;
-	  
-	  const cnGold = get('G13');
-      if (cnGold !== null) document.getElementById('cnGoldNum').textContent = cnGold;
-	  
-	  const cnOther = get('H13');
-      if (cnOther !== null) document.getElementById('cnOtherNum').textContent = cnOther;
-	  
-	  const cnUp = get('I13');
-      if (cnUp !== null) document.getElementById('cnUpNum').textContent = cnUp;
-	  
-	  const cnSideCount = get('J13');
-      if (cnSideCount !== null) document.getElementById('cnSideCountNum').textContent = cnSideCount;
-	  
-	  //英文刷边
-	  const enSide = get('F14');
-      if (enSide !== null) document.getElementById('enSideNum').textContent = enSide;
-	  
-	  const enGold = get('G14');
-      if (enGold !== null) document.getElementById('enGoldNum').textContent = enGold;
-	  
-	  const enOther = get('H14');
-      if (enOther !== null) document.getElementById('enOtherNum').textContent = enOther;
-	  
-	  const enUp = get('I14');
-      if (enUp !== null) document.getElementById('enUpNum').textContent = enUp;
-	  
-	  const enSideCount = get('J14');
-      if (enSideCount !== null) document.getElementById('enSideCountNum').textContent = enSideCount;
-	  
-	  const cnenSideCount = get('J15');
-      if (cnenSideCount !== null) document.getElementById('cnenSideCountNum').textContent = cnenSideCount;
-	  
-	  //中文真皮
-	  const cnGoat = get('H8');
-      if (cnGoat !== null) document.getElementById('cnGoatNum').textContent = cnGoat;
-	  
-	  const cnBull = get('I8');
-      if (cnBull !== null) document.getElementById('cnBullNum').textContent = cnBull;
-	  
-	  const cnSkinCount = get('J8');
-      if (cnSkinCount !== null) document.getElementById('cnSkinCountNum').textContent = cnSkinCount;
-	  
-	  //英文真皮
-	  const enGoat = get('H9');
-      if (enGoat !== null) document.getElementById('enGoatNum').textContent = enGoat;
-	  
-	  const enBull = get('I9');
-      if (enBull !== null) document.getElementById('enBullNum').textContent = enBull;
-	  
-	  const enSkinCount = get('J9');
-      if (enSkinCount !== null) document.getElementById('enSkinCountNum').textContent = enSkinCount;
-	  
-	  const cnenSkinCount = get('J10');
-      if (cnenSkinCount !== null) document.getElementById('cnenSkinCountNum').textContent = cnenSkinCount;
-	  
-	  //书籍购入成本
-	  const zhongwenshuji = get('D8');
-      if (zhongwenshuji !== null) document.getElementById('zhongwenshujiNum').textContent = zhongwenshuji;
-	  
-	  const zhongwenzongqianshu = get('C8');
-      if (zhongwenzongqianshu !== null) document.getElementById('zhongwenzongqianshuNum').textContent = zhongwenzongqianshu;
-	  
-      const zhongwenpingjun = get('E8');
-      if (zhongwenpingjun !== null) document.getElementById('zhongwenpingjunNum').textContent = fmtFixed(zhongwenpingjun, 1);
-  })
-  .catch(err => {
-      console.error(err);
-      alert(err.message);
-  });
-</script>
+	<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+	<script src="excel-loader.js"></script>
 	
 </body>
 </html>
