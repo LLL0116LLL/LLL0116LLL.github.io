@@ -31,7 +31,7 @@ function getCellValue(sheet, addr) {
     return null;
 }
 
-      // 把 "8/15" 转成一年中的第几天（按 2025 平年 365 天）
+// 把 "8/15" 转成一年中的第几天（按 2025 平年 365 天）
 function dayOfYear(str) {
     const [m, d] = String(str).replace(/\s/g, '').split('/').map(Number);
     const days = [0,31,59,90,120,151,181,212,243,273,304,334];
@@ -240,15 +240,155 @@ fetch('书.xlsx')
           setTxt25('read25AvgWords', y25AvgWords, 2);
       }
 	  
-	  // ===== 2025 甘特图书名/页数/字数/日期 =====
+	  // ===== 甘特图：根据日期重新计算 left / width =====
+      const dayOfYear = (str) => {
+          if (!str) return 0;
+          const [m, d] = String(str).replace(/\s/g, '').split('/').map(Number);
+          const daysInMonth = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+          return daysInMonth[m - 1] + d;
+      };
 
+      const updateBarPosition = (sheet, startAddr, endAddr, blockSelector) => {
+          const sText = getCellValue(sheet, startAddr);
+          const eText = getCellValue(sheet, endAddr);
+          if (!sText || !eText) return;
+
+          const s = dayOfYear(sText);
+          const e = dayOfYear(eText);
+          if (!s || !e || e < s) return;
+
+          const left = ((s - 1) / 365) * 100;
+          const width = ((e - s + 1) / 365) * 100;
+
+          const el = document.querySelector(blockSelector);
+          if (el) {
+              el.style.left = left + '%';
+              el.style.width = width + '%';
+          }
+      };
+
+      if (readSheet) {
+          // 2025 年度
+          updateBarPosition(readSheet, 'F6', 'H6', '#g25bar1');
+          updateBarPosition(readSheet, 'F7', 'H7', '#g25bar2');
+          updateBarPosition(readSheet, 'F8', 'H8', '#g25bar3');
+          updateBarPosition(readSheet, 'F9', 'H9', '#g25bar4a');
+          updateBarPosition(readSheet, 'F10', 'H10', '#g25bar4b');
+          updateBarPosition(readSheet, 'F11', 'H11', '#g25bar5');
+      }
       setCell('读书记录', 'B6', 'g25book1Name');
       setCell('读书记录', 'D6', 'g25book1Pages');
       setCell('读书记录', 'E6', 'g25book1Words');
       setCell('读书记录', 'F6', 'g25book1Date1', v => String(v).replace(/\s/g, ''));
       setCell('读书记录', 'H6', 'g25book1Date2', v => String(v).replace(/\s/g, ''));
 	  
+	  setCell('读书记录', 'B7', 'g25book2Name');
+      setCell('读书记录', 'D7', 'g25book2Pages');
+      setCell('读书记录', 'E7', 'g25book2Words');
+      setCell('读书记录', 'F7', 'g25book2Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H7', 'g25book2Date2', v => String(v).replace(/\s/g, ''));
 	  
+	  setCell('读书记录', 'B8', 'g25book3Name');
+      setCell('读书记录', 'D8', 'g25book3Pages');
+      setCell('读书记录', 'E8', 'g25book3Words');
+      setCell('读书记录', 'F8', 'g25book3Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H8', 'g25book3Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B9', 'g25book4Name');
+      setCell('读书记录', 'D9', 'g25book4Pages');
+      setCell('读书记录', 'E9', 'g25book4Words');
+      setCell('读书记录', 'F9', 'g25book4Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H9', 'g25book4Date2', v => String(v).replace(/\s/g, ''));
+	  setCell('读书记录', 'F10', 'g25book4Date3', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H10', 'g25book4Date4', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B11', 'g25book5Name');
+      setCell('读书记录', 'D11', 'g25book5Pages');
+      setCell('读书记录', 'E11', 'g25book5Words');
+      setCell('读书记录', 'F11', 'g25book5Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H11', 'g25book5Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  // ===== 阅读记录：2026 年度统计 =====
+      if (readSheet) {
+          const y26Pages = getCellValue(readSheet, 'D26');
+          const y26Words = getCellValue(readSheet, 'E26');
+          const y26Books = getCellValue(readSheet, 'B26');
+          const y26AvgPages = getCellValue(readSheet, 'D27');
+          const y26AvgWords = getCellValue(readSheet, 'E27');
+
+          console.log('2026:', y26Pages, y26Words, y26Books, y26AvgPages, y26AvgWords);
+
+          const setTxt26 = (id, val, fixed) => {
+              const el = document.getElementById(id);
+              if (!el || val === null || val === undefined) return;
+              const num = Number(val);
+              el.textContent = isNaN(num) ? val : (fixed !== undefined ? num.toFixed(fixed) : num);
+          };
+
+          setTxt26('read26Pages', y26Pages, 0);
+          setTxt26('read26Words', y26Words, 1);
+          setTxt26('read26Books', y26Books, 0);
+          setTxt26('read26AvgPages', y26AvgPages, 2);
+          setTxt26('read26AvgWords', y26AvgWords, 2);
+      }
+	  
+	  if (readSheet) {
+          // 2026 年度
+          updateBarPosition(readSheet, 'F17', 'H17', '#g26bar1');
+          updateBarPosition(readSheet, 'F18', 'H18', '#g26bar2');
+          updateBarPosition(readSheet, 'F19', 'H19', '#g26bar3');
+          updateBarPosition(readSheet, 'F20', 'H20', '#g26bar4a');
+          updateBarPosition(readSheet, 'F21', 'H21', '#g26bar4b');
+		  updateBarPosition(readSheet, 'F22', 'H22', '#g26bar5a');
+          updateBarPosition(readSheet, 'F23', 'H23', '#g26bar5b');
+          updateBarPosition(readSheet, 'F24', 'H24', '#g26bar6');
+		  updateBarPosition(readSheet, 'F25', 'H25', '#g26bar6');
+      }
+      setCell('读书记录', 'B17', 'g26book1Name');
+      setCell('读书记录', 'D17', 'g26book1Pages');
+      setCell('读书记录', 'E17', 'g26book1Words');
+      setCell('读书记录', 'F17', 'g26book1Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H17', 'g26book1Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B18', 'g26book2Name');
+      setCell('读书记录', 'D18', 'g26book2Pages');
+      setCell('读书记录', 'E18', 'g26book2Words');
+      setCell('读书记录', 'F18', 'g26book2Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H18', 'g26book2Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B19', 'g26book3Name');
+      setCell('读书记录', 'D19', 'g26book3Pages');
+      setCell('读书记录', 'E19', 'g26book3Words');
+      setCell('读书记录', 'F19', 'g26book3Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H19', 'g26book3Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B20', 'g26book4Name');
+      setCell('读书记录', 'D20', 'g26book4Pages');
+      setCell('读书记录', 'E20', 'g26book4Words');
+      setCell('读书记录', 'F20', 'g26book4Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H20', 'g26book4Date2', v => String(v).replace(/\s/g, ''));
+	  setCell('读书记录', 'F21', 'g26book4Date3', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H21', 'g26book4Date4', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B22', 'g26book5Name');
+      setCell('读书记录', 'D22', 'g26book5Pages');
+      setCell('读书记录', 'E22', 'g26book5Words');
+      setCell('读书记录', 'F22', 'g26book5Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H22', 'g26book5Date2', v => String(v).replace(/\s/g, ''));
+	  setCell('读书记录', 'F23', 'g26book5Date3', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H23', 'g26book5Date4', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B24', 'g26book6Name');
+      setCell('读书记录', 'D24', 'g26book6Pages');
+      setCell('读书记录', 'E24', 'g26book6Words');
+      setCell('读书记录', 'F24', 'g26book6Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H24', 'g26book6Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  setCell('读书记录', 'B25', 'g26book7Name');
+      setCell('读书记录', 'D25', 'g26book7Pages');
+      setCell('读书记录', 'E25', 'g26book7Words');
+      setCell('读书记录', 'F25', 'g26book7Date1', v => String(v).replace(/\s/g, ''));
+      setCell('读书记录', 'H25', 'g26book7Date2', v => String(v).replace(/\s/g, ''));
 	  
       console.log('Excel 数据已更新');
   })
