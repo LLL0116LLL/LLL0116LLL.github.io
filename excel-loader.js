@@ -3,6 +3,7 @@ function getCellValue(sheet, addr) {
     if (!cell || cell.v === undefined) return null;
     return cell.v;
 }
+
 // ===== 工具函数 =====
 window.fmtNumber = function(n) {
     return Number(n).toLocaleString('en-US');
@@ -144,6 +145,31 @@ fetch('书.xlsx')
    	   console.log('硬件合计:', sum);
 	  }
 	  
+	  // ===== 阅读记录：2025~2026 总汇总 =====
+      const readSheet = window.__excelWorkbook && window.__excelWorkbook.Sheets['读书记录'];
+      if (readSheet) {
+          const totalBooks = readSheet['E2'] && readSheet['E2'].v;
+          const totalWords = readSheet['I2'] && readSheet['I2'].v;
+          const totalPages = readSheet['M2'] && readSheet['M2'].v;
+
+          console.log('E2 本数:', totalBooks, 'I2 字数:', totalWords, 'M2 页数:', totalPages);
+
+          const setTxt = (id, val) => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = val ?? '-';
+          };
+
+          setTxt('readTotalBooks', totalBooks);
+          setTxt('readTotalWords', totalWords);
+          setTxt('readTotalPages', totalPages);
+
+          if (totalPages !== undefined) {
+              setTxt('readAvgPages', fmtFixed(Number(totalPages) / 504, 2));
+          }
+          if (totalWords !== undefined) {
+              setTxt('readAvgWordsSub', fmtFixed(Number(totalWords) / 504, 2));
+          }
+      }
 	  
       console.log('Excel 数据已更新');
   })
