@@ -4,6 +4,33 @@ function getCellValue(sheet, addr) {
     return cell.v;
 }
 
+function getCellValue(sheet, addr) {
+    if (!sheet) return null;
+
+    // 1. 本身有值
+    if (sheet[addr] && sheet[addr].v !== undefined) {
+        return sheet[addr].v;
+    }
+
+    // 2. 如果 addr 落在合并单元格里，取合并区左上角的值
+    if (sheet['!merges']) {
+        const target = XLSX.utils.decode_cell(addr); // {r, c}
+        for (const m of sheet['!merges']) {
+            if (
+                target.r >= m.s.r && target.r <= m.e.r &&
+                target.c >= m.s.c && target.c <= m.e.c
+            ) {
+                const topLeft = XLSX.utils.encode_cell({ r: m.s.r, c: m.s.c });
+                if (sheet[topLeft] && sheet[topLeft].v !== undefined) {
+                    return sheet[topLeft].v;
+                }
+            }
+        }
+    }
+
+    return null;
+}
+
 // ===== 工具函数 =====
 window.fmtNumber = function(n) {
     return Number(n).toLocaleString('en-US');
@@ -148,27 +175,21 @@ fetch('书.xlsx')
 	  // ===== 阅读记录：2025~2026 总汇总 =====
       const readSheet = window.__excelWorkbook && window.__excelWorkbook.Sheets['读书记录'];
       if (readSheet) {
-          const totalBooks = readSheet['E2'] && readSheet['E2'].v;
-          const totalWords = readSheet['I2'] && readSheet['I2'].v;
-          const totalPages = readSheet['M2'] && readSheet['M2'].v;
-
-          console.log('E2 本数:', totalBooks, 'I2 字数:', totalWords, 'M2 页数:', totalPages);
+          const totalBooks = getCellValue(readSheet, 'E2');  // 12
+          const totalWords = getCellValue(readSheet, 'I2');  // 487.8
+          const totalPages = getCellValue(readSheet, 'M2');  // 7105
 
           const setTxt = (id, val) => {
               const el = document.getElementById(id);
-              if (el) el.textContent = val ?? '-';
+              if (el && val !== null) el.textContent = val;
           };
 
           setTxt('readTotalBooks', totalBooks);
           setTxt('readTotalWords', totalWords);
           setTxt('readTotalPages', totalPages);
 
-          if (totalPages !== undefined) {
-              setTxt('readAvgPages', fmtFixed(Number(totalPages) / 504, 2));
-          }
-          if (totalWords !== undefined) {
-              setTxt('readAvgWordsSub', fmtFixed(Number(totalWords) / 504, 2));
-          }
+          if (totalPages !== null) setTxt('readAvgPages', fmtFixed(Number(totalPages) / 504, 2));
+          if (totalWords !== null) setTxt('readAvgWordsSub', fmtFixed(Number(totalWords) / 504, 2));
       }
 	  
       console.log('Excel 数据已更新');
