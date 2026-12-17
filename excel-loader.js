@@ -4,6 +4,10 @@ function getCellValue(sheet, addr) {
     return cell.v;
 }
 
+window.fmtFixed2 = function(n) {
+    return Number(n).toFixed(1);
+};
+
 function getCellValue(sheet, addr) {
     if (!sheet) return null;
 
@@ -396,7 +400,7 @@ fetch('书.xlsx')
       // 中文总计
       setCell('奇幻&英文版&漫画', 'C1', 'fanCnBooks');
       setCell('奇幻&英文版&漫画', 'E1', 'fanCnPages', fmtNumber);
-      setCell('奇幻&英文版&漫画', 'G1', 'fanCnWords', fmtFixed2);
+      setCell('奇幻&英文版&漫画', 'G1', 'fanCnWords', n => fmtFixed(n, 2));
       setCell('奇幻&英文版&漫画', 'K1', 'fanCnEdge');
       setCell('奇幻&英文版&漫画', 'I1', 'fanCnLeather');
       setCell('奇幻&英文版&漫画', 'Q1', 'fanCnEdgePattern');
@@ -409,7 +413,7 @@ fetch('书.xlsx')
       // 英文总计
       setCell('奇幻&英文版&漫画', 'C2', 'fanEnBooks');
       setCell('奇幻&英文版&漫画', 'E2', 'fanEnPages', fmtNumber);
-      setCell('奇幻&英文版&漫画', 'G2', 'fanEnWords', fmtFixed2);
+      setCell('奇幻&英文版&漫画', 'G2', 'fanEnWords', n => fmtFixed(n, 2));
       setCell('奇幻&英文版&漫画', 'K2', 'fanEnEdge');
       setCell('奇幻&英文版&漫画', 'I2', 'fanEnLeather');
       setCell('奇幻&英文版&漫画', 'Q2', 'fanEnEdgePattern');
