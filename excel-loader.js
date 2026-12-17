@@ -4,10 +4,6 @@ function getCellValue(sheet, addr) {
     return cell.v;
 }
 
-window.fmtFixed2 = function(n) {
-    return Number(n).toFixed(1);
-};
-
 function getCellValue(sheet, addr) {
     if (!sheet) return null;
 
@@ -347,7 +343,7 @@ fetch('书.xlsx')
 		  updateBarPosition(readSheet, 'F22', 'H22', '#g26bar5a');
           updateBarPosition(readSheet, 'F23', 'H23', '#g26bar5b');
           updateBarPosition(readSheet, 'F24', 'H24', '#g26bar6');
-		  updateBarPosition(readSheet, 'F25', 'H25', '#g26bar6');
+		  updateBarPosition(readSheet, 'F25', 'H25', '#g26bar7');
       }
       setCell('读书记录', 'B17', 'g26book1Name');
       setCell('读书记录', 'D17', 'g26book1Pages');
@@ -423,7 +419,185 @@ fetch('书.xlsx')
       setCell('奇幻&英文版&漫画', 'M2', 'fanEnSheep');
       setCell('奇幻&英文版&漫画', 'O2', 'fanEnCow');
 	  
-	  
+	  // ===== 指环王 =====
+		const FAN = '奇幻&英文版&漫画';
+
+		// 中文书目
+		setCell(FAN, 'A9', 'ringCnBook1'); setCell(FAN, 'B9', 'ringCnPages1');
+		setCell(FAN, 'A10', 'ringCnBook2'); setCell(FAN, 'B10', 'ringCnPages2');
+		setCell(FAN, 'A11', 'ringCnBook3'); setCell(FAN, 'B11', 'ringCnPages3');
+		setCell(FAN, 'A12', 'ringCnBook4'); setCell(FAN, 'B12', 'ringCnPages4');
+		setCell(FAN, 'A13', 'ringCnBook5'); setCell(FAN, 'B13', 'ringCnPages5');
+		setCell(FAN, 'A14', 'ringCnBook6'); setCell(FAN, 'B14', 'ringCnPages6');
+		setCell(FAN, 'A15', 'ringCnBook7'); setCell(FAN, 'B15', 'ringCnPages7');
+		setCell(FAN, 'A16', 'ringCnBook8'); setCell(FAN, 'B16', 'ringCnPages8');
+		setCell(FAN, 'A17', 'ringCnBook9'); setCell(FAN, 'B17', 'ringCnPages9');
+		setCell(FAN, 'A18', 'ringCnBook10'); setCell(FAN, 'B18', 'ringCnPages10');
+		setCell(FAN, 'A19', 'ringCnBook11'); setCell(FAN, 'B19', 'ringCnPages11');
+		setCell(FAN, 'A20', 'ringCnBook12'); setCell(FAN, 'B20', 'ringCnPages12');
+		setCell(FAN, 'A21', 'ringCnBook13'); setCell(FAN, 'B21', 'ringCnPages13');
+		setCell(FAN, 'A22', 'ringCnBook14'); setCell(FAN, 'B22', 'ringCnPages14');
+		setCell(FAN, 'A23', 'ringCnBook15'); setCell(FAN, 'B23', 'ringCnPages15');
+		setCell(FAN, 'A24', 'ringCnBook16'); setCell(FAN, 'B24', 'ringCnPages16');
+		setCell(FAN, 'A25', 'ringCnBook17'); setCell(FAN, 'B25', 'ringCnPages17');
+		setCell(FAN, 'A26', 'ringCnBook18'); setCell(FAN, 'B26', 'ringCnPages18');
+
+		// 字数（合并单元格，只读首格）
+		setCell(FAN, 'C9', 'ringCnWords1');
+		setCell(FAN, 'C16', 'ringCnWords2');
+		setCell(FAN, 'C19', 'ringCnWords3');
+		setCell(FAN, 'C20', 'ringCnWords4');
+		setCell(FAN, 'C21', 'ringCnWords5');
+		setCell(FAN, 'C22', 'ringCnWords6');
+		setCell(FAN, 'C23', 'ringCnWords7');
+		setCell(FAN, 'C24', 'ringCnWords8');
+		setCell(FAN, 'C25', 'ringCnWords9');
+		setCell(FAN, 'C26', 'ringCnWords10');
+
+		// 英文书目
+		setCell(FAN, 'D9', 'ringEnBook1'); setCell(FAN, 'E9', 'ringEnPages1');
+		setCell(FAN, 'D10', 'ringEnBook2'); setCell(FAN, 'E10', 'ringEnPages2');
+		setCell(FAN, 'D11', 'ringEnBook3'); setCell(FAN, 'E11', 'ringEnPages3');
+		setCell(FAN, 'D12', 'ringEnBook4'); setCell(FAN, 'E12', 'ringEnPages4');
+
+		// 汇总统计
+		setCell(FAN, 'A5', 'ringCnTotalBooks');
+		setCell(FAN, 'B5', 'ringCnTotalPages', fmtNumber);
+		setCell(FAN, 'C5', 'ringCnTotalWords');
+		setCell(FAN, 'B6', 'ringCnLeather');
+		setCell(FAN, 'B7', 'ringCnEdge');
+		setCell(FAN, 'D5', 'ringEnTotalBooks');
+		setCell(FAN, 'E5', 'ringEnTotalPages', fmtNumber);
+		setCell(FAN, 'E6', 'ringEnLeather');
+		setCell(FAN, 'E7', 'ringEnEdge');
+		
+		// ===== 冰与火之歌 =====
+		const ICE = '奇幻&英文版&漫画';
+
+		// 中文书目
+		setCell(ICE, 'F10', 'iceCnBook1'); setCell(ICE, 'G10', 'iceCnPages1'); setCell(ICE, 'H10', 'iceCnWords1');
+		setCell(ICE, 'F11', 'iceCnBook2'); setCell(ICE, 'G11', 'iceCnPages2'); setCell(ICE, 'H11', 'iceCnWords2');
+		setCell(ICE, 'F12', 'iceCnBook3'); setCell(ICE, 'G12', 'iceCnPages3'); setCell(ICE, 'H12', 'iceCnWords3');
+		setCell(ICE, 'F13', 'iceCnBook4'); setCell(ICE, 'G13', 'iceCnPages4'); setCell(ICE, 'H13', 'iceCnWords4');
+		setCell(ICE, 'F14', 'iceCnBook5'); setCell(ICE, 'G14', 'iceCnPages5'); setCell(ICE, 'H14', 'iceCnWords5');
+		setCell(ICE, 'F15', 'iceCnBook6'); setCell(ICE, 'G15', 'iceCnPages6'); setCell(ICE, 'H15', 'iceCnWords6');
+		setCell(ICE, 'F16', 'iceCnBook7'); setCell(ICE, 'G16', 'iceCnPages7'); setCell(ICE, 'H16', 'iceCnWords7');
+		setCell(ICE, 'F17', 'iceCnBook8'); setCell(ICE, 'G17', 'iceCnPages8'); setCell(ICE, 'H17', 'iceCnWords8');
+		setCell(ICE, 'F18', 'iceCnBook9'); setCell(ICE, 'G18', 'iceCnPages9'); setCell(ICE, 'H18', 'iceCnWords9');
+		setCell(ICE, 'F19', 'iceCnBook10'); setCell(ICE, 'G19', 'iceCnPages10'); setCell(ICE, 'H19', 'iceCnWords10');
+		setCell(ICE, 'F20', 'iceCnBook11'); setCell(ICE, 'G20', 'iceCnPages11'); setCell(ICE, 'H20', 'iceCnWords11');
+		setCell(ICE, 'F21', 'iceCnBook12'); setCell(ICE, 'G21', 'iceCnPages12'); setCell(ICE, 'H21', 'iceCnWords12');
+		setCell(ICE, 'F22', 'iceCnBook13'); setCell(ICE, 'G22', 'iceCnPages13'); setCell(ICE, 'H22', 'iceCnWords13');
+		setCell(ICE, 'F23', 'iceCnBook14'); setCell(ICE, 'G23', 'iceCnPages14'); setCell(ICE, 'H23', 'iceCnWords14');
+		setCell(ICE, 'F24', 'iceCnBook15'); setCell(ICE, 'G24', 'iceCnPages15'); setCell(ICE, 'H24', 'iceCnWords15');
+		setCell(ICE, 'F25', 'iceCnBook16'); setCell(ICE, 'G25', 'iceCnPages16'); setCell(ICE, 'H25', 'iceCnWords16');
+		setCell(ICE, 'F26', 'iceCnBook17'); setCell(ICE, 'G26', 'iceCnPages17'); setCell(ICE, 'H26', 'iceCnWords17');
+		setCell(ICE, 'F27', 'iceCnBook18'); setCell(ICE, 'G27', 'iceCnPages18'); setCell(ICE, 'H27', 'iceCnWords18');
+		setCell(ICE, 'F28', 'iceCnBook19'); setCell(ICE, 'G28', 'iceCnPages19'); setCell(ICE, 'H28', 'iceCnWords19');
+		setCell(ICE, 'F29', 'iceCnBook20'); setCell(ICE, 'G29', 'iceCnPages20'); setCell(ICE, 'H29', 'iceCnWords20');
+		setCell(ICE, 'F30', 'iceCnBook21'); setCell(ICE, 'G30', 'iceCnPages21'); setCell(ICE, 'H30', 'iceCnWords21');
+		setCell(ICE, 'F31', 'iceCnBook22'); setCell(ICE, 'G31', 'iceCnPages22'); setCell(ICE, 'H31', 'iceCnWords22');
+
+		// 英文书目
+		setCell(ICE, 'I9', 'iceEnBook1'); setCell(ICE, 'J9', 'iceEnPages1');
+		setCell(ICE, 'I10', 'iceEnBook2'); setCell(ICE, 'J10', 'iceEnPages2');
+		setCell(ICE, 'I11', 'iceEnBook3'); setCell(ICE, 'J11', 'iceEnPages3');
+		setCell(ICE, 'I12', 'iceEnBook4'); setCell(ICE, 'J12', 'iceEnPages4');
+		setCell(ICE, 'I15', 'iceEnBook5'); setCell(ICE, 'J15', 'iceEnPages5');
+		setCell(ICE, 'I18', 'iceEnBook6'); setCell(ICE, 'J18', 'iceEnPages6');
+		setCell(ICE, 'I21', 'iceEnBook7'); setCell(ICE, 'J21', 'iceEnPages7');
+		setCell(ICE, 'I24', 'iceEnBook8'); setCell(ICE, 'J24', 'iceEnPages8');
+
+		// 汇总统计
+		setCell(ICE, 'F5', 'iceCnTotalBooks');
+		setCell(ICE, 'G5', 'iceCnTotalPages', fmtNumber);
+		setCell(ICE, 'H5', 'iceCnTotalWords');
+		setCell(ICE, 'G6', 'iceCnLeather');
+		setCell(ICE, 'G7', 'iceCnEdge');
+		setCell(ICE, 'I5', 'iceEnTotalBooks');
+		setCell(ICE, 'J5', 'iceEnTotalPages', fmtNumber);
+		setCell(ICE, 'J6', 'iceEnLeather');
+		setCell(ICE, 'J7', 'iceEnEdge');
+
+		// ===== 哈利波特 =====
+		const HP = '奇幻&英文版&漫画';
+
+		// 中文书目
+		setCell(HP, 'K9', 'hpCnBook1'); setCell(HP, 'L9', 'hpCnPages1'); setCell(HP, 'M9', 'hpCnWords1');
+		setCell(HP, 'K10', 'hpCnBook2'); setCell(HP, 'L10', 'hpCnPages2'); setCell(HP, 'M10', 'hpCnWords2');
+		setCell(HP, 'K11', 'hpCnBook3'); setCell(HP, 'L11', 'hpCnPages3'); setCell(HP, 'M11', 'hpCnWords3');
+		setCell(HP, 'K12', 'hpCnBook4'); setCell(HP, 'L12', 'hpCnPages4'); setCell(HP, 'M12', 'hpCnWords4');
+		setCell(HP, 'K13', 'hpCnBook5'); setCell(HP, 'L13', 'hpCnPages5'); setCell(HP, 'M13', 'hpCnWords5');
+		setCell(HP, 'K14', 'hpCnBook6'); setCell(HP, 'L14', 'hpCnPages6'); setCell(HP, 'M14', 'hpCnWords6');
+		setCell(HP, 'K15', 'hpCnBook7'); setCell(HP, 'L15', 'hpCnPages7'); setCell(HP, 'M15', 'hpCnWords7');
+
+		// 英文书目
+		setCell(HP, 'N9', 'hpEnBook1'); setCell(HP, 'O9', 'hpEnPages1');
+		setCell(HP, 'N10', 'hpEnBook2'); setCell(HP, 'O10', 'hpEnPages2');
+		setCell(HP, 'N11', 'hpEnBook3'); setCell(HP, 'O11', 'hpEnPages3');
+		setCell(HP, 'N12', 'hpEnBook4'); setCell(HP, 'O12', 'hpEnPages4');
+		setCell(HP, 'N13', 'hpEnBook5'); setCell(HP, 'O13', 'hpEnPages5');
+		setCell(HP, 'N14', 'hpEnBook6'); setCell(HP, 'O14', 'hpEnPages6');
+		setCell(HP, 'N15', 'hpEnBook7'); setCell(HP, 'O15', 'hpEnPages7');
+
+		// 汇总统计
+		setCell(HP, 'K5', 'hpCnTotalBooks');
+		setCell(HP, 'L5', 'hpCnTotalPages', fmtNumber);
+		setCell(HP, 'M5', 'hpCnTotalWords');
+		setCell(HP, 'L6', 'hpCnLeather');
+		setCell(HP, 'L7', 'hpCnEdge');
+		setCell(HP, 'N5', 'hpEnTotalBooks');
+		setCell(HP, 'O5', 'hpEnTotalPages', fmtNumber);
+		setCell(HP, 'O6', 'hpEnLeather');
+		setCell(HP, 'O7', 'hpEnEdge');
+		
+		// ===== 英文（其他经典） =====
+		setCell(FAN, 'S9', 'otherEnBook1'); setCell(FAN, 'T9', 'otherEnPages1');
+		setCell(FAN, 'S10', 'otherEnBook2'); setCell(FAN, 'T10', 'otherEnPages2');
+		setCell(FAN, 'S11', 'otherEnBook3'); setCell(FAN, 'T11', 'otherEnPages3');
+		setCell(FAN, 'S12', 'otherEnBook4'); setCell(FAN, 'T12', 'otherEnPages4');
+		setCell(FAN, 'S13', 'otherEnBook5'); setCell(FAN, 'T13', 'otherEnPages5');
+		setCell(FAN, 'S14', 'otherEnBook6');
+		setCell(FAN, 'T14', 'otherEnPages6');
+		setCell(FAN, 'T15', 'otherEnPages7');
+		setCell(FAN, 'T16', 'otherEnPages8');
+		setCell(FAN, 'T17', 'otherEnPages9');
+		setCell(FAN, 'S18', 'otherEnBook7'); setCell(FAN, 'T18', 'otherEnPages10');
+
+		setCell(FAN, 'S5', 'otherEnTotalBooks');
+		setCell(FAN, 'T5', 'otherEnTotalPages', fmtNumber);
+		setCell(FAN, 'T6', 'otherEnLeather');
+		setCell(FAN, 'T7', 'otherEnEdge');
+		
+		// ===== 漫画 =====
+		setCell(FAN, 'P6', 'comicBook1');
+		setCell(FAN, 'Q6', 'comicBooks1');
+		setCell(FAN, 'R6', 'comicPrice1', fmtNumber);
+
+		setCell(FAN, 'P7', 'comicBook2');
+		setCell(FAN, 'Q7', 'comicBooks2');
+		setCell(FAN, 'R7', 'comicPrice2', fmtNumber);
+
+		setCell('统计', 'D7', 'comicTotalBooks');
+		setCell('统计', 'C7', 'comicTotalPrice', fmtNumber);
+
+		// ===== 作家系列 全盘统计 =====
+		const WRITER = '作家系列';
+
+		setCell(WRITER, 'D1', 'writerTotalBooks');
+		setCell(WRITER, 'F1', 'writerTotalPages', fmtNumber);
+		setCell(WRITER, 'H1', 'writerTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'L1', 'writerEdge');
+		setCell(WRITER, 'R1', 'writerEdgePattern');
+		setCell(WRITER, 'T1', 'writerEdgeGold');
+		setCell(WRITER, 'V1', 'writerEdgeOther');
+		setCell(WRITER, 'X1', 'writerEdgeTopOnly');
+		setCell(WRITER, 'J1', 'writerLeather');
+		setCell(WRITER, 'N1', 'writerSheep');
+		setCell(WRITER, 'P1', 'writerCow');
+		
+		
+		
       console.log('Excel 数据已更新');
   })
   .catch(err => {
