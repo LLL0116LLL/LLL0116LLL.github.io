@@ -550,7 +550,7 @@
             <!-- 面板 1：奇幻 -->
             <div id="cat-fantasy" class="cat-panel" style="display: grid;">
                 <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
-                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 本分类全盘统计</h3>
+                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 奇幻/漫画/英文 全盘统计</h3>
                     <div class="table-responsive">
                         <table class="real-table" style="border-color: #cce3d7;">
                             <thead>
@@ -561,11 +561,31 @@
                             <tbody>
                                 <tr style="background-color: #fff;">
                                     <td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
-                                    <td>47</td><td>19,080</td><td>1,630.4</td><td>22</td><td>22</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                                    <td id="fanCnBooks">-</td>
+                                    <td id="fanCnPages">-</td>
+                                    <td id="fanCnWords">-</td>
+                                    <td id="fanCnEdge">-</td>
+                                    <td id="fanCnEdgePattern">-</td>
+                                    <td id="fanCnEdgeGold">-</td>
+                                    <td id="fanCnEdgeOther">-</td>
+                                    <td id="fanCnEdgeTopOnly">-</td>
+                                    <td id="fanCnLeather">-</td>
+                                    <td id="fanCnSheep">-</td>
+                                    <td id="fanCnCow">-</td>
                                 </tr>
                                 <tr style="background-color: #fff;">
                                     <td style="font-weight: bold; color: var(--accent-color);">英文总计</td>
-                                    <td>26</td><td>15,632</td><td>-</td><td>6</td><td>1</td><td>5</td><td>0</td><td>0</td><td>5</td><td>5</td><td>0</td>
+                                    <td id="fanEnBooks">-</td>
+                                    <td id="fanEnPages">-</td>
+                                    <td id="fanEnWords">-</td>
+                                    <td id="fanEnEdge">-</td>
+                                    <td id="fanEnEdgePattern">-</td>
+                                    <td id="fanEnEdgeGold">-</td>
+                                    <td id="fanEnEdgeOther">-</td>
+                                    <td id="fanEnEdgeTopOnly">-</td>
+                                    <td id="fanEnLeather">-</td>
+                                    <td id="fanEnSheep">-</td>
+                                    <td id="fanEnCow">-</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -782,7 +802,7 @@
             <!-- 面板 2：作家系列 -->
             <div id="cat-writer" class="cat-panel" style="display: none;">
                 <div class="card" style="margin-bottom: 25px; background-color: #f4faf7; border-color: #cce3d7;">
-                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 作家系列全盘统计</h3>
+                    <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 作家系列 全盘统计</h3>
                     <div class="table-responsive">
                         <table class="real-table" style="border-color: #cce3d7;">
                             <thead>
@@ -2432,7 +2452,9 @@
             .gantt-month { flex: 1; text-align: center; font-size: 0.78rem; color: var(--text-light); border-left: 1px solid #dcd8ce; box-sizing: border-box; }
             .gantt-month:last-child { border-right: 1px solid #dcd8ce; }
             .gantt-row { border-bottom: 1px solid var(--border-color); min-height: 39px; }
-            .gantt-row:last-child { border-bottom: none; }
+            .gantt-row:last-child {
+                border-bottom: 2px solid var(--border-color);
+            }
             .gantt-timeline { flex: 1; position: relative; height: 39px; background-image: linear-gradient(to right, #e0ddd5 1px, transparent 1px); background-size: calc(100% / 12) 100%; box-sizing: border-box; border-right: 1px solid #e0ddd5; }
             .gantt-block { position: absolute; top: 3px; display: flex; flex-direction: column; align-items: center; z-index: 2; pointer-events: none; }
             .gantt-bar { width: 100%; height: 25px; border-radius: 3px; border: 1px solid; box-shadow: 0 1px 2px rgba(0,0,0,0.05); box-sizing: border-box; }

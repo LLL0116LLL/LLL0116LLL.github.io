@@ -88,7 +88,7 @@ fetch('书.xlsx')
       window.__excelWorkbook = workbook;
 
       console.log('Sheet 列表:', workbook.SheetNames);
-
+	  //==========1.书架总览=============
       // ===== 中文书籍 =====
       setCell('统计', 'C3', 'cnBooksNum');
       setCell('统计', 'D3', 'cnPagesNum', fmtNumber);
@@ -195,7 +195,8 @@ fetch('书.xlsx')
 
    	   console.log('硬件合计:', sum);
 	  }
-	  
+	
+      //==============4.阅读记录================	
 	  // ===== 阅读记录：2025~2026 总汇总 =====
       const readSheet = window.__excelWorkbook && window.__excelWorkbook.Sheets['读书记录'];
       if (readSheet) {
@@ -389,6 +390,35 @@ fetch('书.xlsx')
       setCell('读书记录', 'E25', 'g26book7Words');
       setCell('读书记录', 'F25', 'g26book7Date1', v => String(v).replace(/\s/g, ''));
       setCell('读书记录', 'H25', 'g26book7Date2', v => String(v).replace(/\s/g, ''));
+	  
+	  //================3.分类明细=================
+	  // ===== 奇幻/英文/漫画 全盘统计 =====
+      // 中文总计
+      setCell('奇幻&英文版&漫画', 'C1', 'fanCnBooks');
+      setCell('奇幻&英文版&漫画', 'E1', 'fanCnPages', fmtNumber);
+      setCell('奇幻&英文版&漫画', 'G1', 'fanCnWords', fmtFixed2);
+      setCell('奇幻&英文版&漫画', 'K1', 'fanCnEdge');
+      setCell('奇幻&英文版&漫画', 'I1', 'fanCnLeather');
+      setCell('奇幻&英文版&漫画', 'Q1', 'fanCnEdgePattern');
+      setCell('奇幻&英文版&漫画', 'S1', 'fanCnEdgeGold');
+      setCell('奇幻&英文版&漫画', 'U1', 'fanCnEdgeOther');
+      setCell('奇幻&英文版&漫画', 'W1', 'fanCnEdgeTopOnly');
+      setCell('奇幻&英文版&漫画', 'M1', 'fanCnSheep');
+      setCell('奇幻&英文版&漫画', 'O1', 'fanCnCow');
+
+      // 英文总计
+      setCell('奇幻&英文版&漫画', 'C2', 'fanEnBooks');
+      setCell('奇幻&英文版&漫画', 'E2', 'fanEnPages', fmtNumber);
+      setCell('奇幻&英文版&漫画', 'G2', 'fanEnWords', fmtFixed2);
+      setCell('奇幻&英文版&漫画', 'K2', 'fanEnEdge');
+      setCell('奇幻&英文版&漫画', 'I2', 'fanEnLeather');
+      setCell('奇幻&英文版&漫画', 'Q2', 'fanEnEdgePattern');
+      setCell('奇幻&英文版&漫画', 'S2', 'fanEnEdgeGold');
+      setCell('奇幻&英文版&漫画', 'U2', 'fanEnEdgeOther');
+      setCell('奇幻&英文版&漫画', 'W2', 'fanEnEdgeTopOnly');
+      setCell('奇幻&英文版&漫画', 'M2', 'fanEnSheep');
+      setCell('奇幻&英文版&漫画', 'O2', 'fanEnCow');
+	  
 	  
       console.log('Excel 数据已更新');
   })
