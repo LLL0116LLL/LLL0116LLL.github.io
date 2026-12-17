@@ -596,8 +596,357 @@ fetch('书.xlsx')
 		setCell(WRITER, 'N1', 'writerSheep');
 		setCell(WRITER, 'P1', 'writerCow');
 		
+		// ===== 陀思妥耶夫斯基 =====
+		setCell(WRITER, 'A8', 'dostSeries1');
+		setCell(WRITER, 'B8', 'dostBook1'); setCell(WRITER, 'C8', 'dostPages1');
+		setCell(WRITER, 'B9', 'dostBook2'); setCell(WRITER, 'C9', 'dostPages2');
+		setCell(WRITER, 'B10', 'dostBook3'); setCell(WRITER, 'C10', 'dostPages3');
+		setCell(WRITER, 'B11', 'dostBook4'); setCell(WRITER, 'C11', 'dostPages4');
+		setCell(WRITER, 'B12', 'dostBook5'); setCell(WRITER, 'C12', 'dostPages5');
+		setCell(WRITER, 'B13', 'dostBook6'); setCell(WRITER, 'C13', 'dostPages6');
+		setCell(WRITER, 'B14', 'dostBook7'); setCell(WRITER, 'C14', 'dostPages7');
+		setCell(WRITER, 'B15', 'dostBook8'); setCell(WRITER, 'C15', 'dostPages8');
+		setCell(WRITER, 'D8', 'dostWords1');
+
+		setCell(WRITER, 'A8', 'dostSeries2');
+		setCell(WRITER, 'B16', 'dostBook9'); setCell(WRITER, 'C16', 'dostPages9'); setCell(WRITER, 'D16', 'dostWords2');
+		setCell(WRITER, 'A17', 'dostSeries3');
+		setCell(WRITER, 'B17', 'dostBook10'); setCell(WRITER, 'C17', 'dostPages10'); setCell(WRITER, 'D17', 'dostWords3');
+
+		setCell(WRITER, 'A4', 'dostTotalBooks');
+		setCell(WRITER, 'C4', 'dostTotalPages', fmtNumber);
+		setCell(WRITER, 'D4', 'dostTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'B5', 'dostLeather');
+		setCell(WRITER, 'B6', 'dostEdge');
 		
+		// ===== 屠格涅夫 =====
+		setCell(WRITER, 'E8', 'turSeries1');
+		setCell(WRITER, 'F8', 'turBook1'); setCell(WRITER, 'G8', 'turPages1');
+		setCell(WRITER, 'F9', 'turBook2'); setCell(WRITER, 'G9', 'turPages2');
+		setCell(WRITER, 'F10', 'turBook3'); setCell(WRITER, 'G10', 'turPages3');
+		setCell(WRITER, 'F11', 'turBook4'); setCell(WRITER, 'G11', 'turPages4');
+		setCell(WRITER, 'F12', 'turBook5'); setCell(WRITER, 'G12', 'turPages5');
+		setCell(WRITER, 'F13', 'turBook6'); setCell(WRITER, 'G13', 'turPages6');
+		setCell(WRITER, 'F14', 'turBook7'); setCell(WRITER, 'G14', 'turPages7');
+		setCell(WRITER, 'H8', 'turWords1');
+
+		setCell(WRITER, 'E15', 'turSeries2');
+		setCell(WRITER, 'F15', 'turBook8'); setCell(WRITER, 'G15', 'turPages8'); setCell(WRITER, 'H15', 'turWords2');
+
+		setCell(WRITER, 'E4', 'turTotalBooks');
+		setCell(WRITER, 'G4', 'turTotalPages', fmtNumber);
+		setCell(WRITER, 'H4', 'turTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'F5', 'turLeather');
+		setCell(WRITER, 'F6', 'turEdge');
+
+		// ===== 普希金 =====
+		setCell(WRITER, 'I8', 'pushSeries1');
+		setCell(WRITER, 'J8', 'pushBook1'); setCell(WRITER, 'K8', 'pushPages1');
+		setCell(WRITER, 'J9', 'pushBook2'); setCell(WRITER, 'K9', 'pushPages2');
+		setCell(WRITER, 'J10', 'pushBook3'); setCell(WRITER, 'K10', 'pushPages3');
+		setCell(WRITER, 'J11', 'pushBook4'); setCell(WRITER, 'K11', 'pushPages4');
+		setCell(WRITER, 'J12', 'pushBook5'); setCell(WRITER, 'K12', 'pushPages5');
+		setCell(WRITER, 'J13', 'pushBook6'); setCell(WRITER, 'K13', 'pushPages6');
+		setCell(WRITER, 'J14', 'pushBook7'); setCell(WRITER, 'K14', 'pushPages7');
+		setCell(WRITER, 'J15', 'pushBook8'); setCell(WRITER, 'K15', 'pushPages8');
+		setCell(WRITER, 'J16', 'pushBook9'); setCell(WRITER, 'K16', 'pushPages9');
+		setCell(WRITER, 'J17', 'pushBook10'); setCell(WRITER, 'K17', 'pushPages10');
+		setCell(WRITER, 'J18', 'pushBook11'); setCell(WRITER, 'K18', 'pushPages11');
+		setCell(WRITER, 'J19', 'pushBook12'); setCell(WRITER, 'K19', 'pushPages12');
+		setCell(WRITER, 'L8', 'pushWords1');
+
+		setCell(WRITER, 'I4', 'pushTotalBooks');
+		setCell(WRITER, 'K4', 'pushTotalPages', fmtNumber);
+		setCell(WRITER, 'L4', 'pushTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'J5', 'pushLeather');
+		setCell(WRITER, 'J6', 'pushEdge');
+
+		// ===== 契诃夫 =====
+		setCell(WRITER, 'M8', 'cheSeries1');
+		setCell(WRITER, 'N8', 'cheBook1'); setCell(WRITER, 'O8', 'chePages1');
+		setCell(WRITER, 'N9', 'cheBook2'); setCell(WRITER, 'O9', 'chePages2');
+		setCell(WRITER, 'N10', 'cheBook3'); setCell(WRITER, 'O10', 'chePages3');
+		setCell(WRITER, 'N11', 'cheBook4'); setCell(WRITER, 'O11', 'chePages4');
+		setCell(WRITER, 'N12', 'cheBook5'); setCell(WRITER, 'O12', 'chePages5');
+		setCell(WRITER, 'N13', 'cheBook6'); setCell(WRITER, 'O13', 'chePages6');
+		setCell(WRITER, 'N14', 'cheBook7'); setCell(WRITER, 'O14', 'chePages7');
+		setCell(WRITER, 'N15', 'cheBook8'); setCell(WRITER, 'O15', 'chePages8');
+		setCell(WRITER, 'P8', 'cheWords1');
+
+		setCell(WRITER, 'M16', 'cheSeries2');
+		setCell(WRITER, 'N16', 'cheBook9'); setCell(WRITER, 'O16', 'chePages9');
+		setCell(WRITER, 'N17', 'cheBook10'); setCell(WRITER, 'O17', 'chePages10');
+		setCell(WRITER, 'N18', 'cheBook11'); setCell(WRITER, 'O18', 'chePages11');
+		setCell(WRITER, 'N19', 'cheBook12'); setCell(WRITER, 'O19', 'chePages12');
+		setCell(WRITER, 'P16', 'cheWords2');
+
+		setCell(WRITER, 'M20', 'cheSeries3');
+		setCell(WRITER, 'N20', 'cheBook13'); setCell(WRITER, 'O20', 'chePages13'); setCell(WRITER, 'P20', 'cheWords3');
+
+		setCell(WRITER, 'M4', 'cheTotalBooks');
+		setCell(WRITER, 'O4', 'cheTotalPages', fmtNumber);
+		setCell(WRITER, 'P4', 'cheTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'N5', 'cheLeather');
+		setCell(WRITER, 'N6', 'cheEdge');
+
+		// ===== 莫泊桑 + 爱伦坡 + 欧亨利 =====
+		setCell(WRITER, 'Q8', 'mauSeries1');
+		setCell(WRITER, 'R8', 'mauBook1'); setCell(WRITER, 'S8', 'mauPages1');
+		setCell(WRITER, 'R9', 'mauBook2'); setCell(WRITER, 'S9', 'mauPages2');
+		setCell(WRITER, 'R10', 'mauBook3'); setCell(WRITER, 'S10', 'mauPages3');
+		setCell(WRITER, 'R11', 'mauBook4'); setCell(WRITER, 'S11', 'mauPages4');
+		setCell(WRITER, 'R12', 'mauBook5'); setCell(WRITER, 'S12', 'mauPages5');
+		setCell(WRITER, 'T8', 'mauWords1');
+
+		setCell(WRITER, 'Q13', 'mauSeries2');
+		setCell(WRITER, 'R13', 'mauBook6'); setCell(WRITER, 'S13', 'mauPages6'); setCell(WRITER, 'T13', 'mauWords2');
+		setCell(WRITER, 'R14', 'mauBook7'); setCell(WRITER, 'S14', 'mauPages7'); setCell(WRITER, 'T14', 'mauWords3');
+		setCell(WRITER, 'R15', 'mauBook8'); setCell(WRITER, 'S15', 'mauPages8'); setCell(WRITER, 'T15', 'mauWords4');
+		setCell(WRITER, 'R16', 'mauBook9'); setCell(WRITER, 'S16', 'mauPages9'); setCell(WRITER, 'T16', 'mauWords5');
+		setCell(WRITER, 'R17', 'mauBook10'); setCell(WRITER, 'S17', 'mauPages10'); setCell(WRITER, 'T17', 'mauWords6');
+
+		setCell(WRITER, 'Q18', 'mauSeries3');
+		setCell(WRITER, 'R18', 'mauBook11'); setCell(WRITER, 'S18', 'mauPages11'); setCell(WRITER, 'T18', 'mauWords7');
+		setCell(WRITER, 'R19', 'mauBook12'); setCell(WRITER, 'S19', 'mauPages12'); setCell(WRITER, 'T19', 'mauWords8');
+		setCell(WRITER, 'R20', 'mauBook13'); setCell(WRITER, 'S20', 'mauPages13'); setCell(WRITER, 'T20', 'mauWords9');
+		setCell(WRITER, 'R21', 'mauBook14'); setCell(WRITER, 'S21', 'mauPages14'); setCell(WRITER, 'T21', 'mauWords10');
+		setCell(WRITER, 'R22', 'mauBook15'); setCell(WRITER, 'S22', 'mauPages15'); setCell(WRITER, 'T22', 'mauWords11');
+
+		setCell(WRITER, 'Q23', 'mauSeries4');
+		setCell(WRITER, 'R23', 'mauBook16'); setCell(WRITER, 'S23', 'mauPages16'); setCell(WRITER, 'T23', 'mauWords12');
+
+		setCell(WRITER, 'Q25', 'mauSeries5');
+		setCell(WRITER, 'R25', 'mauBook17'); setCell(WRITER, 'S25', 'mauPages17'); setCell(WRITER, 'T25', 'mauWords13');
+
+		setCell(WRITER, 'Q26', 'mauSeries6');
+		setCell(WRITER, 'R26', 'mauBook18'); setCell(WRITER, 'S26', 'mauPages18'); setCell(WRITER, 'T26', 'mauWords14');
+
+		setCell(WRITER, 'Q4', 'mauTotalBooks');
+		setCell(WRITER, 'S4', 'mauTotalPages', fmtNumber);
+		setCell(WRITER, 'T4', 'mauTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'R5', 'mauLeather');
+		setCell(WRITER, 'R6', 'mauEdge');
+
+		// ===== 卡夫卡 =====
+		setCell(WRITER, 'U8', 'kafSeries1');
+		setCell(WRITER, 'V8', 'kafBook1'); setCell(WRITER, 'W8', 'kafPages1');
+		setCell(WRITER, 'V9', 'kafBook2'); setCell(WRITER, 'W9', 'kafPages2');
+		setCell(WRITER, 'V10', 'kafBook3'); setCell(WRITER, 'W10', 'kafPages3');
+		setCell(WRITER, 'V11', 'kafBook4'); setCell(WRITER, 'W11', 'kafPages4');
+		setCell(WRITER, 'V12', 'kafBook5'); setCell(WRITER, 'W12', 'kafPages5');
+		setCell(WRITER, 'V13', 'kafBook6'); setCell(WRITER, 'W13', 'kafPages6');
+		setCell(WRITER, 'V14', 'kafBook7'); setCell(WRITER, 'W14', 'kafPages7');
+		setCell(WRITER, 'V15', 'kafBook8'); setCell(WRITER, 'W15', 'kafPages8');
+		setCell(WRITER, 'V16', 'kafBook9'); setCell(WRITER, 'W16', 'kafPages9');
+		setCell(WRITER, 'X8', 'kafWords1');
+
+		setCell(WRITER, 'U17', 'kafSeries2');
+		setCell(WRITER, 'V17', 'kafBook10'); setCell(WRITER, 'W17', 'kafPages10'); setCell(WRITER, 'X17', 'kafWords2');
+
+		setCell(WRITER, 'U4', 'kafTotalBooks');
+		setCell(WRITER, 'W4', 'kafTotalPages', fmtNumber);
+		setCell(WRITER, 'X4', 'kafTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'V5', 'kafLeather');
+		setCell(WRITER, 'V6', 'kafEdge');
+
+		// ===== 莎士比亚 =====
+		setCell(WRITER, 'Y8', 'shkSeries1');
+		setCell(WRITER, 'Z8', 'shkBook1'); setCell(WRITER, 'AA8', 'shkPages1');
+		setCell(WRITER, 'Z9', 'shkBook2'); setCell(WRITER, 'AA9', 'shkPages2');
+		setCell(WRITER, 'Z10', 'shkBook3'); setCell(WRITER, 'AA10', 'shkPages3');
+		setCell(WRITER, 'Z11', 'shkBook4'); setCell(WRITER, 'AA11', 'shkPages4');
+		setCell(WRITER, 'Z12', 'shkBook5'); setCell(WRITER, 'AA12', 'shkPages5');
+		setCell(WRITER, 'Z13', 'shkBook6'); setCell(WRITER, 'AA13', 'shkPages6');
+		setCell(WRITER, 'Z14', 'shkBook7'); setCell(WRITER, 'AA14', 'shkPages7');
+		setCell(WRITER, 'Z15', 'shkBook8'); setCell(WRITER, 'AA15', 'shkPages8');
+		setCell(WRITER, 'Z16', 'shkBook9'); setCell(WRITER, 'AA16', 'shkPages9');
+		setCell(WRITER, 'Z17', 'shkBook10'); setCell(WRITER, 'AA17', 'shkPages10');
+		setCell(WRITER, 'AB8', 'shkWords1');
+
+		setCell(WRITER, 'Y4', 'shkTotalBooks');
+		setCell(WRITER, 'AA4', 'shkTotalPages', fmtNumber);
+		setCell(WRITER, 'AB4', 'shkTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'Z5', 'shkLeather');
+		setCell(WRITER, 'Z6', 'shkEdge');
+
+		// ===== 加缪 =====
+		setCell(WRITER, 'AC8', 'camSeries1');
+		setCell(WRITER, 'AD8', 'camBook1'); setCell(WRITER, 'AE8', 'camPages1'); setCell(WRITER, 'AF8', 'camWords1');
+		setCell(WRITER, 'AD9', 'camBook2'); setCell(WRITER, 'AE9', 'camPages2'); setCell(WRITER, 'AF9', 'camWords2');
+		setCell(WRITER, 'AD10', 'camBook3'); setCell(WRITER, 'AE10', 'camPages3'); setCell(WRITER, 'AF10', 'camWords3');
+		setCell(WRITER, 'AD11', 'camBook4'); setCell(WRITER, 'AE11', 'camPages4'); setCell(WRITER, 'AF11', 'camWords4');
+		setCell(WRITER, 'AD12', 'camBook5'); setCell(WRITER, 'AE12', 'camPages5'); setCell(WRITER, 'AF12', 'camWords5');
+		setCell(WRITER, 'AD13', 'camBook6'); setCell(WRITER, 'AE13', 'camPages6'); setCell(WRITER, 'AF13', 'camWords6');
+		setCell(WRITER, 'AD14', 'camBook7'); setCell(WRITER, 'AE14', 'camPages7'); setCell(WRITER, 'AF14', 'camWords7');
+		setCell(WRITER, 'AD15', 'camBook8'); setCell(WRITER, 'AE15', 'camPages8'); setCell(WRITER, 'AF15', 'camWords8');
+		setCell(WRITER, 'AD16', 'camBook9'); setCell(WRITER, 'AE16', 'camPages9'); setCell(WRITER, 'AF16', 'camWords9');
+
+		setCell(WRITER, 'AC17', 'camSeries2');
+		setCell(WRITER, 'AD17', 'camBook10'); setCell(WRITER, 'AE17', 'camPages10'); setCell(WRITER, 'AF17', 'camWords10');
+		setCell(WRITER, 'AD18', 'camBook11'); setCell(WRITER, 'AE18', 'camPages11'); setCell(WRITER, 'AF18', 'camWords11');
+
+		setCell(WRITER, 'AC4', 'camTotalBooks');
+		setCell(WRITER, 'AE4', 'camTotalPages', fmtNumber);
+		setCell(WRITER, 'AF4', 'camTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'AD5', 'camLeather');
+		setCell(WRITER, 'AD6', 'camEdge');
+
+		// ===== 帕尔·拉格奎斯特 =====
+		setCell(WRITER, 'AG8', 'lagSeries1');
+		setCell(WRITER, 'AH8', 'lagBook1'); setCell(WRITER, 'AI8', 'lagPages1'); setCell(WRITER, 'AJ8', 'lagWords1');
+		setCell(WRITER, 'AH9', 'lagBook2'); setCell(WRITER, 'AI9', 'lagPages2'); setCell(WRITER, 'AJ9', 'lagWords2');
+		setCell(WRITER, 'AH10', 'lagBook3'); setCell(WRITER, 'AI10', 'lagPages3'); setCell(WRITER, 'AJ10', 'lagWords3');
+		setCell(WRITER, 'AH11', 'lagBook4'); setCell(WRITER, 'AI11', 'lagPages4'); setCell(WRITER, 'AJ11', 'lagWords4');
+		setCell(WRITER, 'AH12', 'lagBook5'); setCell(WRITER, 'AI12', 'lagPages5'); setCell(WRITER, 'AJ12', 'lagWords5');
+		setCell(WRITER, 'AH13', 'lagBook6'); setCell(WRITER, 'AI13', 'lagPages6'); setCell(WRITER, 'AJ13', 'lagWords6');
+		setCell(WRITER, 'AH14', 'lagBook7'); setCell(WRITER, 'AI14', 'lagPages7'); setCell(WRITER, 'AJ14', 'lagWords7');
+		setCell(WRITER, 'AH15', 'lagBook8'); setCell(WRITER, 'AI15', 'lagPages8'); setCell(WRITER, 'AJ15', 'lagWords8');
+		setCell(WRITER, 'AH16', 'lagBook9'); setCell(WRITER, 'AI16', 'lagPages9'); setCell(WRITER, 'AJ16', 'lagWords9');
+
+		setCell(WRITER, 'AG4', 'lagTotalBooks');
+		setCell(WRITER, 'AI4', 'lagTotalPages', fmtNumber);
+		setCell(WRITER, 'AJ4', 'lagTotalWords', n => fmtFixed(n, 1));
+		setCell(WRITER, 'AH5', 'lagLeather');
+		setCell(WRITER, 'AH6', 'lagEdge');
+
+		// ===== 科幻小说 全盘统计 =====
+		const SCIFI = '科幻小说';
+
+		setCell(SCIFI, 'D1', 'scifiTotalBooks');
+		setCell(SCIFI, 'F1', 'scifiTotalPages', fmtNumber);
+		setCell(SCIFI, 'H1', 'scifiTotalWords', n => fmtFixed(n, 1));
+		setCell(SCIFI, 'L1', 'scifiEdge');
+		setCell(SCIFI, 'R1', 'scifiEdgePattern');
+		setCell(SCIFI, 'T1', 'scifiEdgeGold');
+		setCell(SCIFI, 'V1', 'scifiEdgeOther');
+		setCell(SCIFI, 'X1', 'scifiEdgeTopOnly');
+		setCell(SCIFI, 'J1', 'scifiLeather');
+		setCell(SCIFI, 'N1', 'scifiSheep');
+		setCell(SCIFI, 'P1', 'scifiCow');
+
+		// ===== 阿西莫夫 =====
+		setCell(SCIFI, 'A8', 'asiSeries1');
+
+		setCell(SCIFI, 'B8', 'asiBook1'); setCell(SCIFI, 'C8', 'asiPages1'); setCell(SCIFI, 'D8', 'asiWords1');
+		setCell(SCIFI, 'B9', 'asiBook2'); setCell(SCIFI, 'C9', 'asiPages2'); setCell(SCIFI, 'D9', 'asiWords2');
+		setCell(SCIFI, 'B10', 'asiBook3'); setCell(SCIFI, 'C10', 'asiPages3'); setCell(SCIFI, 'D10', 'asiWords3');
+		setCell(SCIFI, 'B11', 'asiBook4'); setCell(SCIFI, 'C11', 'asiPages4'); setCell(SCIFI, 'D11', 'asiWords4');
+		setCell(SCIFI, 'B12', 'asiBook5'); setCell(SCIFI, 'C12', 'asiPages5'); setCell(SCIFI, 'D12', 'asiWords5');
+		setCell(SCIFI, 'B13', 'asiBook6'); setCell(SCIFI, 'C13', 'asiPages6'); setCell(SCIFI, 'D13', 'asiWords6');
+		setCell(SCIFI, 'B14', 'asiBook7'); setCell(SCIFI, 'C14', 'asiPages7'); setCell(SCIFI, 'D14', 'asiWords7');
+		setCell(SCIFI, 'B15', 'asiBook8'); setCell(SCIFI, 'C15', 'asiPages8'); setCell(SCIFI, 'D15', 'asiWords8');
+		setCell(SCIFI, 'B16', 'asiBook9'); setCell(SCIFI, 'C16', 'asiPages9'); setCell(SCIFI, 'D16', 'asiWords9');
+		setCell(SCIFI, 'B17', 'asiBook10'); setCell(SCIFI, 'C17', 'asiPages10'); setCell(SCIFI, 'D17', 'asiWords10');
+		setCell(SCIFI, 'B18', 'asiBook11'); setCell(SCIFI, 'C18', 'asiPages11'); setCell(SCIFI, 'D18', 'asiWords11');
+		setCell(SCIFI, 'B19', 'asiBook12'); setCell(SCIFI, 'C19', 'asiPages12'); setCell(SCIFI, 'D19', 'asiWords12');
+		setCell(SCIFI, 'B20', 'asiBook13'); setCell(SCIFI, 'C20', 'asiPages13'); setCell(SCIFI, 'D20', 'asiWords13');
+		setCell(SCIFI, 'B21', 'asiBook14'); setCell(SCIFI, 'C21', 'asiPages14'); setCell(SCIFI, 'D21', 'asiWords14');
+		setCell(SCIFI, 'B22', 'asiBook15'); setCell(SCIFI, 'C22', 'asiPages15'); setCell(SCIFI, 'D22', 'asiWords15');
+
+		setCell(SCIFI, 'A23', 'asiSeries2');
+		setCell(SCIFI, 'B23', 'asiBook16'); setCell(SCIFI, 'C23', 'asiPages16'); setCell(SCIFI, 'D23', 'asiWords16');
+		setCell(SCIFI, 'B24', 'asiBook17'); setCell(SCIFI, 'C24', 'asiPages17');
+
+		setCell(SCIFI, 'A25', 'asiSeries3');
+		setCell(SCIFI, 'B25', 'asiBook18'); setCell(SCIFI, 'C25', 'asiPages18'); setCell(SCIFI, 'D25', 'asiWords17');
+		setCell(SCIFI, 'B26', 'asiBook19'); setCell(SCIFI, 'C26', 'asiPages19');
+
+		setCell(SCIFI, 'A27', 'asiSeries4');
+		setCell(SCIFI, 'B27', 'asiBook20'); setCell(SCIFI, 'C27', 'asiPages20'); setCell(SCIFI, 'D27', 'asiWords18');
+		setCell(SCIFI, 'B28', 'asiBook21'); setCell(SCIFI, 'C28', 'asiPages21'); setCell(SCIFI, 'D28', 'asiWords19');
+		setCell(SCIFI, 'B29', 'asiBook22'); setCell(SCIFI, 'C29', 'asiPages22'); setCell(SCIFI, 'D29', 'asiWords20');
+
+		setCell(SCIFI, 'A4', 'asiTotalBooks');
+		setCell(SCIFI, 'C4', 'asiTotalPages', fmtNumber);
+		setCell(SCIFI, 'D4', 'asiTotalWords', n => fmtFixed(n, 1));
+		setCell(SCIFI, 'B5', 'asiLeather');
+		setCell(SCIFI, 'B6', 'asiEdge');
+
+		// ===== 阿瑟·克拉克 =====
+		setCell(SCIFI, 'E8', 'claSeries1');
+		setCell(SCIFI, 'F8', 'claBook1'); setCell(SCIFI, 'G8', 'claPages1'); setCell(SCIFI, 'H8', 'claWords1');
+		setCell(SCIFI, 'F9', 'claBook2'); setCell(SCIFI, 'G9', 'claPages2'); setCell(SCIFI, 'H9', 'claWords2');
+		setCell(SCIFI, 'F10', 'claBook3'); setCell(SCIFI, 'G10', 'claPages3'); setCell(SCIFI, 'H10', 'claWords3');
+		setCell(SCIFI, 'F11', 'claBook4'); setCell(SCIFI, 'G11', 'claPages4'); setCell(SCIFI, 'H11', 'claWords4');
+
+		setCell(SCIFI, 'E12', 'claSeries2');
+		setCell(SCIFI, 'F12', 'claBook5'); setCell(SCIFI, 'G12', 'claPages5'); setCell(SCIFI, 'H12', 'claWords5');
+		setCell(SCIFI, 'F13', 'claBook6'); setCell(SCIFI, 'G13', 'claPages6'); setCell(SCIFI, 'H13', 'claWords6');
+		setCell(SCIFI, 'F14', 'claBook7'); setCell(SCIFI, 'G14', 'claPages7'); setCell(SCIFI, 'H14', 'claWords7');
+
+		setCell(SCIFI, 'E15', 'claSeries3');
+		setCell(SCIFI, 'F15', 'claBook8'); setCell(SCIFI, 'G15', 'claPages8'); setCell(SCIFI, 'H15', 'claWords8');
+		setCell(SCIFI, 'F16', 'claBook9'); setCell(SCIFI, 'G16', 'claPages9'); setCell(SCIFI, 'H16', 'claWords9');
+		setCell(SCIFI, 'F17', 'claBook10'); setCell(SCIFI, 'G17', 'claPages10'); setCell(SCIFI, 'H17', 'claWords10');
+		setCell(SCIFI, 'F18', 'claBook11'); setCell(SCIFI, 'G18', 'claPages11'); setCell(SCIFI, 'H18', 'claWords11');
+		setCell(SCIFI, 'F19', 'claBook12'); setCell(SCIFI, 'G19', 'claPages12'); setCell(SCIFI, 'H19', 'claWords12');
+
+		setCell(SCIFI, 'E4', 'claTotalBooks');
+		setCell(SCIFI, 'G4', 'claTotalPages', fmtNumber);
+		setCell(SCIFI, 'H4', 'claTotalWords', n => fmtFixed(n, 1));
+		setCell(SCIFI, 'F5', 'claLeather');
+		setCell(SCIFI, 'F6', 'claEdge');
 		
+		// ===== 其他科幻 =====
+		// 沙丘
+		setCell(SCIFI, 'I8', 'osfSeries1');
+		setCell(SCIFI, 'J8', 'osfBook1'); setCell(SCIFI, 'K8', 'osfPages1'); setCell(SCIFI, 'L8', 'osfWords1');
+		setCell(SCIFI, 'J9', 'osfBook2'); setCell(SCIFI, 'K9', 'osfPages2'); setCell(SCIFI, 'L9', 'osfWords2');
+		setCell(SCIFI, 'J10', 'osfBook3'); setCell(SCIFI, 'K10', 'osfPages3'); setCell(SCIFI, 'L10', 'osfWords3');
+		setCell(SCIFI, 'J11', 'osfBook4'); setCell(SCIFI, 'K11', 'osfPages4'); setCell(SCIFI, 'L11', 'osfWords4');
+		setCell(SCIFI, 'J12', 'osfBook5'); setCell(SCIFI, 'K12', 'osfPages5'); setCell(SCIFI, 'L12', 'osfWords5');
+		setCell(SCIFI, 'J13', 'osfBook6'); setCell(SCIFI, 'K13', 'osfPages6'); setCell(SCIFI, 'L13', 'osfWords6');
+
+		// 安迪威尔
+		setCell(SCIFI, 'I14', 'osfSeries2');
+		setCell(SCIFI, 'J14', 'osfBook7'); setCell(SCIFI, 'K14', 'osfPages7'); setCell(SCIFI, 'L14', 'osfWords7');
+		setCell(SCIFI, 'J15', 'osfBook8'); setCell(SCIFI, 'K15', 'osfPages8'); setCell(SCIFI, 'L15', 'osfWords8');
+		setCell(SCIFI, 'J16', 'osfBook9'); setCell(SCIFI, 'K16', 'osfPages9'); setCell(SCIFI, 'L16', 'osfWords9');
+
+		// 星之继承者
+		setCell(SCIFI, 'I17', 'osfSeries3');
+		setCell(SCIFI, 'J17', 'osfBook10'); setCell(SCIFI, 'K17', 'osfPages10'); setCell(SCIFI, 'L17', 'osfWords10');
+		setCell(SCIFI, 'J18', 'osfBook11'); setCell(SCIFI, 'K18', 'osfPages11'); setCell(SCIFI, 'L18', 'osfWords11');
+		setCell(SCIFI, 'J19', 'osfBook12'); setCell(SCIFI, 'K19', 'osfPages12'); setCell(SCIFI, 'L19', 'osfWords12');
+
+		// 卡尔萨根
+		setCell(SCIFI, 'I20', 'osfSeries4');
+		setCell(SCIFI, 'J20', 'osfBook13'); setCell(SCIFI, 'K20', 'osfPages13'); setCell(SCIFI, 'L20', 'osfWords13');
+		setCell(SCIFI, 'J21', 'osfBook14'); setCell(SCIFI, 'K21', 'osfPages14'); setCell(SCIFI, 'L21', 'osfWords14');
+
+		// 道格拉斯亚当斯
+		setCell(SCIFI, 'I22', 'osfSeries5');
+		setCell(SCIFI, 'J22', 'osfBook15'); setCell(SCIFI, 'K22', 'osfPages15'); setCell(SCIFI, 'L22', 'osfWords15');
+		setCell(SCIFI, 'J23', 'osfBook16'); setCell(SCIFI, 'K23', 'osfPages16'); setCell(SCIFI, 'L23', 'osfWords16');
+
+		// 阿尔弗雷德贝斯特
+		setCell(SCIFI, 'I24', 'osfSeries6');
+		setCell(SCIFI, 'J24', 'osfBook17'); setCell(SCIFI, 'K24', 'osfPages17'); setCell(SCIFI, 'L24', 'osfWords17');
+		setCell(SCIFI, 'J25', 'osfBook18'); setCell(SCIFI, 'K25', 'osfPages18'); setCell(SCIFI, 'L25', 'osfWords18');
+
+		// 三体
+		setCell(SCIFI, 'I26', 'osfSeries7');
+		setCell(SCIFI, 'J26', 'osfBook19'); setCell(SCIFI, 'K26', 'osfPages19'); setCell(SCIFI, 'L26', 'osfWords19');
+		setCell(SCIFI, 'J27', 'osfBook20'); setCell(SCIFI, 'K27', 'osfPages20');
+		setCell(SCIFI, 'J28', 'osfBook21'); setCell(SCIFI, 'K28', 'osfPages21');
+
+		// 其他科幻
+		setCell(SCIFI, 'I29', 'osfSeries8');
+		setCell(SCIFI, 'J29', 'osfBook22'); setCell(SCIFI, 'K29', 'osfPages22'); setCell(SCIFI, 'L29', 'osfWords20');
+		setCell(SCIFI, 'J30', 'osfBook23'); setCell(SCIFI, 'K30', 'osfPages23'); setCell(SCIFI, 'L30', 'osfWords21');
+		setCell(SCIFI, 'J31', 'osfBook24'); setCell(SCIFI, 'K31', 'osfPages24'); setCell(SCIFI, 'L31', 'osfWords22');
+		setCell(SCIFI, 'J32', 'osfBook25'); setCell(SCIFI, 'K32', 'osfPages25'); setCell(SCIFI, 'L32', 'osfWords23');
+		setCell(SCIFI, 'J33', 'osfBook26'); setCell(SCIFI, 'K33', 'osfPages26'); setCell(SCIFI, 'L33', 'osfWords24');
+
+		// 汇总统计
+		setCell(SCIFI, 'I4', 'osfTotalBooks');
+		setCell(SCIFI, 'K4', 'osfTotalPages', fmtNumber);
+		setCell(SCIFI, 'L4', 'osfTotalWords', n => fmtFixed(n, 1));
+		setCell(SCIFI, 'J5', 'osfLeather');
+		setCell(SCIFI, 'J6', 'osfEdge');
+
+
+
       console.log('Excel 数据已更新');
   })
   .catch(err => {
