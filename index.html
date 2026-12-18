@@ -280,22 +280,44 @@
         }
         /* 第4列：表头行 + 筛选行都收缩到内容宽 */
 		#rankingTable th.tag-filter-cell {
-			width: 108px; min-width: 108px; max-width: 116px;
-			padding: 2px 2px;
+			width: 104px; min-width: 104px; max-width: 112px;
+			padding: 2px 1px;          /* 左右 padding 从 2px → 1px */
 		}
 		#rankingTable th.tag-filter-cell .tag-filter {
-			width: 33px; min-width: 33px; max-width: 33px;
+			width: 32px; min-width: 32px; max-width: 32px;   /* 36 → 32 */
 			font-size: 0.42rem;
-			padding: 0 7px 0 1px;
-			background-size: 5px 3px;
-			background-position: right 1px center;
-			margin-right: 1px;
+			padding: 0 6px 0 1px;      /* 右侧箭头留 6px */
+			margin-right: 1px;         /* 间距 2 → 1 */
 		}
 		#rankingTable th.tag-filter-cell .tag-filter:last-child { margin-right: 0; }
 
-		/* 数据行第4列也收窄，避免被标签串撑太宽（可选） */
+		/* 数据行标签列也同步收 */
 		#rankingTable tbody td:nth-child(4) {
-			width: 108px; min-width: 108px; max-width: 116px;
+			width: 104px; min-width: 104px; max-width: 112px;
+			padding-left: 1px; padding-right: 1px;
+		}
+
+		/* 第 10、11 列：每页字数 / 每个字价格，各加宽 */
+		#rankingTable tbody td:nth-child(10),
+		#rankingTable thead tr:first-child th:nth-child(10),
+		#rankingTable tbody td:nth-child(11),
+		#rankingTable thead tr:first-child th:nth-child(11),
+		#filterRow th:nth-child(10),
+		#filterRow th:nth-child(11) {
+			width: 46px; min-width: 46px; max-width: 50px;
+			padding-left: 1px; padding-right: 1px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		#filterRow th:nth-child(10) select,
+		#filterRow th:nth-child(11) select {
+			width: 100%; min-width: 0;
+			padding: 0 6px 0 0;
+			font-size: 0.4rem;
+			background-position: right 0 center;
+			background-size: 4px 3px;
+			text-align-last: center;
 		}
 
 		/* 第 15、16 列：放宽到能容纳「每页字数占比」「每个字价格占比」 */
@@ -313,6 +335,42 @@
 			padding-right: 3px !important;
 		}
 		
+		#rankingTable tbody td:nth-child(17),
+		#rankingTable thead tr:first-child th:nth-child(17),
+		#filterRow th:nth-child(17) {
+			width: 44px; min-width: 44px; max-width: 48px;
+			padding-left: 1px; padding-right: 1px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		#filterRow th:nth-child(17) select {
+			width: 100%; min-width: 0;
+			padding: 0 6px 0 0;
+			font-size: 0.4rem;
+			background-position: right 0 center;
+			background-size: 4px 3px;
+			text-align-last: center;
+		}
+		
+		/* 第 18 列：排名，收窄 */
+		#rankingTable tbody td:nth-child(18),
+		#rankingTable thead tr:first-child th:nth-child(18),
+		#filterRow th:nth-child(18) {
+			width: 34px; min-width: 34px; max-width: 38px;
+			padding-left: 1px; padding-right: 1px;
+			overflow: hidden;
+			text-overflow: clip;
+			white-space: nowrap;
+		}
+		#filterRow th:nth-child(18) select {
+			width: 100%; min-width: 0;
+			padding: 0 6px 0 0;
+			font-size: 0.4rem;
+			background-position: right 0 center;
+			background-size: 4px 3px;
+		}
+
 		/* 序号列：内容自适应，去掉固定窄宽 */
 		/* 第 1 列序号：紧凑，贴合「1~999」和表头「序号 ↕」 */
 		#rankingTable th:nth-child(1),
@@ -355,6 +413,12 @@
 		
 		.ranking-table tbody td:nth-child(n+4):not(:nth-child(4)):not(:nth-child(15)):not(:nth-child(16)),
 		.ranking-table thead tr:first-child th:nth-child(n+4):not(:nth-child(4)):not(:nth-child(15)):not(:nth-child(16)) {
+			width: 36px; min-width: 36px; max-width: 44px;
+			...
+		}
+		
+		.ranking-table tbody td:nth-child(n+4):not(:nth-child(4)):not(:nth-child(17)),
+		.ranking-table thead tr:first-child th:nth-child(n+4):not(:nth-child(4)):not(:nth-child(17)) {
 			width: 36px; min-width: 36px; max-width: 44px;
 			...
 		}
