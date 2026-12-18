@@ -2684,6 +2684,13 @@
             switchTab(ids.includes(hash) ? hash : 'overview');
         })();
 		
+		// 首次打开/刷新时不要停在锚点，强制回到顶部
+        window.addEventListener('load', () => {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (location.hash) {
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+        });
 		// 总览卡片点击跳转到分类明细
         function jumpToCategory(panelId) {
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
