@@ -546,7 +546,7 @@
 
             <div class="section-title">✨ 装帧工艺</div>
             <div class="craft-grid">
-                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToRankingTag('edge')">
                     <h3>刷边工艺 (共 <span><span id="cnedgeEnTotal">-</span></span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>侧书口花纹</th><th>侧书口金边</th><th>侧书口其他</th><th>只刷上书口</th><th>总计</th></tr></thead>
@@ -556,7 +556,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
+                <div class="card craft-detail-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToRankingTag('leather')">
                     <h3>真皮装帧 (共 <span><span id="leathercnenTotal">-</span></span> 本)</h3>
                     <table class="mini-table">
                         <thead><tr><th>语言</th><th>羊皮</th><th>牛皮</th><th>总计</th></tr></thead>
@@ -1876,6 +1876,61 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+		// 跳转到书籍排行榜
+		function jumpToRanking() {
+			navBtns.forEach(b => b.classList.remove('active'));
+			tabContents.forEach(c => c.classList.remove('active'));
+
+			const btn = document.querySelector('.nav-btn[data-target="ranking"]');
+			const tab = document.getElementById('ranking');
+			if (btn) btn.classList.add('active');
+			if (tab) tab.classList.add('active');
+
+			history.replaceState(null, '', '#ranking');
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
+
+		// 跳到书籍排行榜，并自动选中某标签维度的「总」（__has__）
+		function jumpToRankingTag(dim) {
+			// 切到排行榜页
+			navBtns.forEach(b => b.classList.remove('active'));
+			tabContents.forEach(c => c.classList.remove('active'));
+
+			const btn = document.querySelector('.nav-btn[data-target="ranking"]');
+			const tab = document.getElementById('ranking');
+			if (btn) btn.classList.add('active');
+			if (tab) tab.classList.add('active');
+
+			history.replaceState(null, '', '#ranking');
+
+			// 设置对应标签下拉为 __has__，并应用筛选
+			const selectAndFilter = () => {
+				// 先清掉其它标签维度筛选，避免残留（可选）
+				document.querySelectorAll('.col-filter[data-tag]').forEach(s => {
+					if (s.dataset.tag !== dim) s.value = '';
+				});
+
+				const sel = document.querySelector(`.col-filter[data-tag="${dim}"]`);
+				if (!sel) return false;
+
+				// 等选项生成（含 __has__）后再选中
+				if (!Array.from(sel.options).some(o => o.value === '__has__')) return false;
+
+				sel.value = '__has__';
+				applyAllColumnFilters();
+				return true;
+			};
+
+			if (!selectAndFilter()) {
+				let tries = 0;
+				const timer = setInterval(() => {
+					if (selectAndFilter() || ++tries > 30) clearInterval(timer);
+				}, 120);
+			}
+
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
+
         // 初始化分类明细，默认显示第一个
         document.querySelectorAll('.cat-tab-btn').forEach(b => b.classList.remove('active'));
         const defaultBtn = document.querySelector('.cat-tab-btn[data-cat="cat-fantasy"]');
@@ -2057,11 +2112,13 @@
                 const counts = {};
 
                 if (tagDim) {
-                    data.forEach(row => {
-                        const v = getTagValues(row)[tagDim];
-                        if (v) counts[v] = (counts[v] || 0) + 1;
-                    });
-                } else {
+					data.forEach(row => {
+						const v = getTagValues(row)[tagDim];
+						if (v) counts[v] = (counts[v] || 0) + 1;
+					});
+					// 该维度「有值」的总数
+					counts['__has__'] = data.filter(row => (getTagValues(row)[tagDim] || '') !== '').length;   // 👈 加这行
+				} else {
                     data.forEach(row => {
                         const v = getRowValues(row)[colIdx];
                         if (v !== '' && v !== undefined && v !== null) {
@@ -2081,21 +2138,28 @@
                 const allText = firstOpt ? firstOpt.textContent : '全部';
                 sel.innerHTML = `<option value="">${allText}</option>`;
 
-                Object.keys(counts).sort((a, b) => {
-                    const order = { '__green__': 0, '__white__': 1 };
-                    if (a in order || b in order) {
-                        return (a in order ? order[a] : 99) - (b in order ? order[b] : 99);
-                    }
-                    const na = parseFloat(a), nb = parseFloat(b);
-                    return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
-                }).forEach(v => {
-                    const opt = document.createElement('option');
-                    opt.value = v;
-                    opt.textContent = v === '__green__' ? `绿色行 (${counts[v]})`
-                                    : v === '__white__' ? `白色行 (${counts[v]})`
-                                    : `${v} (${counts[v]})`;
-                    sel.appendChild(opt);
-                });
+                const hasLabel = tagDim === 'edge' ? '刷边总'
+               : tagDim === 'leather' ? '真皮总'
+               : tagDim === 'read' ? '阅读总' : '总';
+
+				Object.keys(counts).sort((a, b) => {
+					if (a === '__has__') return -1;
+					if (b === '__has__') return 1;
+					const order = { '__green__': 0, '__white__': 1 };
+					if (a in order || b in order) {
+						return (a in order ? order[a] : 99) - (b in order ? order[b] : 99);
+					}
+					const na = parseFloat(a), nb = parseFloat(b);
+					return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
+				}).forEach(v => {
+					const opt = document.createElement('option');
+					opt.value = v;
+					opt.textContent = v === '__has__' ? `${hasLabel} (${counts[v]})`
+									: v === '__green__' ? `绿色行 (${counts[v]})`
+									: v === '__white__' ? `白色行 (${counts[v]})`
+									: `${v} (${counts[v]})`;
+					sel.appendChild(opt);
+				});
 
                 // 尽量恢复原选中值（若仍在选项中）
                 if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
@@ -2133,8 +2197,12 @@
                 const tags = getTagValues(row);
 
                 for (const [dim, val] of Object.entries(tagFilters)) {
-                    if (tags[dim] !== val) return false;
-                }
+					if (val === '__has__') {
+						if ((tags[dim] || '') === '') return false;
+					} else {
+						if (tags[dim] !== val) return false;
+					}
+				}
 
                 return Object.entries(filters).every(([colStr, val]) => {
                     const colIdx = Number(colStr);
