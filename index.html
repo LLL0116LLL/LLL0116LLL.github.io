@@ -1548,20 +1548,39 @@
                     <h3 style="text-align: center; color: var(--accent-color); font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;">📊 文学经典 全盘统计</h3>
                     <div class="table-responsive">
                         <table class="real-table" style="border-color: #cce3d7;">
-                            <thead>
-                                <tr>
-                                    <th style="background-color: transparent;">分类</th><th style="background-color: transparent;">本数</th><th style="background-color: transparent;">页数</th><th style="background-color: transparent;">字数(w)</th><th style="background-color: transparent;">刷边</th><th style="background-color: transparent;">侧书口花纹</th><th style="background-color: transparent;">侧书口金边</th><th style="background-color: transparent;">侧书口其他</th><th style="background-color: transparent;">只刷上书口</th><th style="background-color: transparent;">真皮</th><th style="background-color: transparent;">羊皮</th><th style="background-color: transparent;">牛皮</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr style="background-color: #fff;">
-                                    <td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
-                                    <td>125</td><td>78,836</td><td>5,096.5</td>
-                                    <td>60</td><td>42</td><td>11</td><td>1</td><td>6</td>
-                                    <td>17</td><td>14</td><td>3</td>
-                                </tr>
-                            </tbody>
-                        </table>
+						<thead>
+							<tr>
+								<th style="background-color: transparent;">分类</th>
+								<th style="background-color: transparent;">本数</th>
+								<th style="background-color: transparent;">页数</th>
+								<th style="background-color: transparent;">字数(w)</th>
+								<th style="background-color: transparent;">刷边</th>
+								<th style="background-color: transparent;">侧书口花纹</th>
+								<th style="background-color: transparent;">侧书口金边</th>
+								<th style="background-color: transparent;">侧书口其他</th>
+								<th style="background-color: transparent;">只刷上书口</th>
+								<th style="background-color: transparent;">真皮</th>
+								<th style="background-color: transparent;">羊皮</th>
+								<th style="background-color: transparent;">牛皮</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr style="background-color: #fff;">
+								<td style="font-weight: bold; color: var(--accent-color);">中文总计</td>
+								<td><span id="litTotalBooks"></span></td>
+								<td><span id="litTotalPages"></span></td>
+								<td><span id="litTotalWords"></span></td>
+								<td><span id="litEdge"></span></td>
+								<td><span id="litEdgePattern"></span></td>
+								<td><span id="litEdgeGold"></span></td>
+								<td><span id="litEdgeOther"></span></td>
+								<td><span id="litEdgeTopOnly"></span></td>
+								<td><span id="litLeather"></span></td>
+								<td><span id="litSheep"></span></td>
+								<td><span id="litCow"></span></td>
+							</tr>
+						</tbody>
+					</table>
                     </div>
                 </div>
 
@@ -1572,87 +1591,94 @@
                         <div class="arrow">▼</div>
                     </div>
                     <div class="accordion-content">
-                        <div class="sub-title">详细书目</div>
-                        <table class="real-table" style="table-layout: fixed; width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 25%;">书 (系列)</th>
-                                    <th style="width: 35%;">书名</th>
-                                    <th style="width: 15%;">页数</th>
-                                    <th style="width: 25%;">字数-w</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td rowspan="17" style="word-break: break-all;">插图珍藏</td>
-                                    <td>理智与情感</td>
-                                    <td>470</td>
-                                    <td>24.5</td>
-                                </tr>
-                                <tr><td>傲慢与偏见</td><td>538</td><td>23.4</td></tr>
-                                <tr><td>巴黎圣母院</td><td>688</td><td>35.6</td></tr>
-                                <tr><td>幻灭</td><td>713</td><td>40</td></tr>
-                                <tr><td>浮士德</td><td>667</td><td>21</td></tr>
-                                <tr>
-                                    <td>堂吉柯德上+下</td>
-                                    <td>646</td>
-                                    <td rowspan="2">66</td>
-                                </tr>
-                                <tr><td>堂吉柯德上+下</td><td>714</td></tr>
-                                <tr><td>约翰生传</td><td>1637</td><td>123.6</td></tr>
-                                <tr><td>白鲸</td><td>817</td><td>45.1</td></tr>
-                                <tr><td>呼啸山庄</td><td>423</td><td>27.1</td></tr>
-                                <tr><td>月亮和六便士</td><td>371</td><td>15</td></tr>
-                                <tr><td>卡拉马佐夫兄弟</td><td>1150</td><td>67.9</td></tr>
-                                <tr><td>战争与和平</td><td>1714</td><td>101.6</td></tr>
-                                <tr><td>安娜·卡列尼娜</td><td>1023</td><td>62.2</td></tr>
-                                <tr><td>荒凉山庄</td><td>1141</td><td>70.7</td></tr>
-                                <tr><td>红字</td><td>359</td><td>17.2</td></tr>
-                                <tr><td>草叶集</td><td>689</td><td>31</td></tr>
+					<div class="sub-title">详细书目</div>
+					<table class="real-table" style="table-layout: fixed; width: 100%;">
+						<thead>
+							<tr>
+								<th style="width: 25%;">书 (系列)</th>
+								<th style="width: 35%;">书名</th>
+								<th style="width: 15%;">页数</th>
+								<th style="width: 25%;">字数-w</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td rowspan="17" style="word-break: break-all;"><span id="shSeries1"></span></td>
+								<td><span id="shBook1"></span></td>
+								<td><span id="shPages1"></span></td>
+								<td><span id="shWords1"></span></td>
+							</tr>
+							<tr><td><span id="shBook2"></span></td><td><span id="shPages2"></span></td><td><span id="shWords2"></span></td></tr>
+							<tr><td><span id="shBook3"></span></td><td><span id="shPages3"></span></td><td><span id="shWords3"></span></td></tr>
+							<tr><td><span id="shBook4"></span></td><td><span id="shPages4"></span></td><td><span id="shWords4"></span></td></tr>
+							<tr><td><span id="shBook5"></span></td><td><span id="shPages5"></span></td><td><span id="shWords5"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="10" style="word-break: break-all;">普通</td>
-                                    <td>草叶集</td>
-                                    <td>746</td>
-                                    <td>30.5</td>
-                                </tr>
-                                <tr><td>西尔维娅普拉斯诗全集</td><td>420</td><td>10.7</td></tr>
-                                <tr><td>喧哗与骚动</td><td>340</td><td>22.4</td></tr>
-                                <tr><td>到灯塔去</td><td>342</td><td>15</td></tr>
-                                <tr><td>海浪</td><td>395</td><td>18</td></tr>
-                                <tr><td>阿莱夫</td><td>203</td><td>7.8</td></tr>
-                                <tr><td>沙之书</td><td>136</td><td>4.9</td></tr>
-                                <tr><td>虚构集</td><td>202</td><td>7.8</td></tr>
-                                <tr><td>伊凡·伊里奇之死</td><td>116</td><td>4.2</td></tr>
-                                <tr><td>双雄记</td><td>853</td><td>39.4</td></tr>
+							<tr><td><span id="shBook6"></span></td><td><span id="shPages6"></span></td><td rowspan="2"><span id="shWords6"></span></td></tr>
+							<tr><td><span id="shBook7"></span></td><td><span id="shPages7"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="11" style="word-break: break-all;">布脊玲珑</td>
-                                    <td>悲惨世界</td>
-                                    <td>2506</td>
-                                    <td>90.6</td>
-                                </tr>
-                                <tr><td>魔山</td><td>1557</td><td>66.1</td></tr>
-                                <tr><td>浮士德博士</td><td>1224</td><td>51.4</td></tr>
-                                <tr><td>傲慢与偏见</td><td>502</td><td>23.4</td></tr>
-                                <tr><td>理智与情感</td><td>513</td><td>24.5</td></tr>
-                                <tr><td>曼斯菲尔德庄园</td><td>588</td><td>28.3</td></tr>
-                                <tr><td>爱玛</td><td>630</td><td>29.3</td></tr>
-                                <tr><td>诺桑觉寺</td><td>362</td><td>15.1</td></tr>
-                                <tr><td>劝导</td><td>358</td><td>15.1</td></tr>
-                                <tr><td>月亮和六便士</td><td>371</td><td>15</td></tr>
-                                <tr><td>人生的枷锁</td><td>1235</td><td>52.6</td></tr>
-                            </tbody>
-                        </table>
-                        
-                        <div class="sub-title">上海译文 汇总统计</div>
-                        <table class="real-table">
-                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
-                            <tbody>
-                                <tr class="summary-row"><td>上海译文</td><td>37</td><td>27359</td><td>1344</td><td>6</td><td>17</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+							<tr><td><span id="shBook8"></span></td><td><span id="shPages8"></span></td><td><span id="shWords7"></span></td></tr>
+							<tr><td><span id="shBook9"></span></td><td><span id="shPages9"></span></td><td><span id="shWords8"></span></td></tr>
+							<tr><td><span id="shBook10"></span></td><td><span id="shPages10"></span></td><td><span id="shWords9"></span></td></tr>
+							<tr><td><span id="shBook11"></span></td><td><span id="shPages11"></span></td><td><span id="shWords10"></span></td></tr>
+							<tr><td><span id="shBook12"></span></td><td><span id="shPages12"></span></td><td><span id="shWords11"></span></td></tr>
+							<tr><td><span id="shBook13"></span></td><td><span id="shPages13"></span></td><td><span id="shWords12"></span></td></tr>
+							<tr><td><span id="shBook14"></span></td><td><span id="shPages14"></span></td><td><span id="shWords13"></span></td></tr>
+							<tr><td><span id="shBook15"></span></td><td><span id="shPages15"></span></td><td><span id="shWords14"></span></td></tr>
+							<tr><td><span id="shBook16"></span></td><td><span id="shPages16"></span></td><td><span id="shWords15"></span></td></tr>
+							<tr><td><span id="shBook17"></span></td><td><span id="shPages17"></span></td><td><span id="shWords16"></span></td></tr>
+
+							<tr>
+								<td rowspan="10" style="word-break: break-all;"><span id="shSeries2"></span></td>
+								<td><span id="shBook18"></span></td>
+								<td><span id="shPages18"></span></td>
+								<td><span id="shWords17"></span></td>
+							</tr>
+							<tr><td><span id="shBook19"></span></td><td><span id="shPages19"></span></td><td><span id="shWords18"></span></td></tr>
+							<tr><td><span id="shBook20"></span></td><td><span id="shPages20"></span></td><td><span id="shWords19"></span></td></tr>
+							<tr><td><span id="shBook21"></span></td><td><span id="shPages21"></span></td><td><span id="shWords20"></span></td></tr>
+							<tr><td><span id="shBook22"></span></td><td><span id="shPages22"></span></td><td><span id="shWords21"></span></td></tr>
+							<tr><td><span id="shBook23"></span></td><td><span id="shPages23"></span></td><td><span id="shWords22"></span></td></tr>
+							<tr><td><span id="shBook24"></span></td><td><span id="shPages24"></span></td><td><span id="shWords23"></span></td></tr>
+							<tr><td><span id="shBook25"></span></td><td><span id="shPages25"></span></td><td><span id="shWords24"></span></td></tr>
+							<tr><td><span id="shBook26"></span></td><td><span id="shPages26"></span></td><td><span id="shWords25"></span></td></tr>
+							<tr><td><span id="shBook27"></span></td><td><span id="shPages27"></span></td><td><span id="shWords26"></span></td></tr>
+
+							<tr>
+								<td rowspan="11" style="word-break: break-all;"><span id="shSeries3"></span></td>
+								<td><span id="shBook28"></span></td>
+								<td><span id="shPages28"></span></td>
+								<td><span id="shWords27"></span></td>
+							</tr>
+							<tr><td><span id="shBook29"></span></td><td><span id="shPages29"></span></td><td><span id="shWords28"></span></td></tr>
+							<tr><td><span id="shBook30"></span></td><td><span id="shPages30"></span></td><td><span id="shWords29"></span></td></tr>
+							<tr><td><span id="shBook31"></span></td><td><span id="shPages31"></span></td><td><span id="shWords30"></span></td></tr>
+							<tr><td><span id="shBook32"></span></td><td><span id="shPages32"></span></td><td><span id="shWords31"></span></td></tr>
+							<tr><td><span id="shBook33"></span></td><td><span id="shPages33"></span></td><td><span id="shWords32"></span></td></tr>
+							<tr><td><span id="shBook34"></span></td><td><span id="shPages34"></span></td><td><span id="shWords33"></span></td></tr>
+							<tr><td><span id="shBook35"></span></td><td><span id="shPages35"></span></td><td><span id="shWords34"></span></td></tr>
+							<tr><td><span id="shBook36"></span></td><td><span id="shPages36"></span></td><td><span id="shWords35"></span></td></tr>
+							<tr><td><span id="shBook37"></span></td><td><span id="shPages37"></span></td><td><span id="shWords36"></span></td></tr>
+							<tr><td><span id="shBook38"></span></td><td><span id="shPages38"></span></td><td><span id="shWords37"></span></td></tr>
+						</tbody>
+					</table>
+
+					<div class="sub-title">上海译文 汇总统计</div>
+					<table class="real-table">
+						<thead>
+							<tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr>
+						</thead>
+						<tbody>
+							<tr class="summary-row">
+								<td>上海译文</td>
+								<td><span id="shTotalBooks"></span></td>
+								<td><span id="shTotalPages"></span></td>
+								<td><span id="shTotalWords"></span></td>
+								<td><span id="shLeather"></span></td>
+								<td><span id="shEdge"></span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
                 </div>
 
                 <!-- 2. 草鹭文化 -->
@@ -1662,42 +1688,51 @@
                         <div class="arrow">▼</div>
                     </div>
                     <div class="accordion-content">
-                        <div class="sub-title">详细书目</div>
-                        <table class="real-table" style="table-layout: fixed; width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 25%;">书 (系列)</th>
-                                    <th style="width: 35%;">书名</th>
-                                    <th style="width: 15%;">页数</th>
-                                    <th style="width: 25%;">字数-w</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td rowspan="9" style="word-break: break-all;">真皮珍藏</td>
-                                    <td>远大前程</td>
-                                    <td>793</td>
-                                    <td>47</td>
-                                </tr>
-                                <tr><td>大卫科波菲尔</td><td>1172</td><td>81.5</td></tr>
-                                <tr><td>红与黑</td><td>762</td><td>33.7</td></tr>
-                                <tr><td>悲惨世界</td><td>1724</td><td>110</td></tr>
-                                <tr><td>卡拉马佐夫兄弟</td><td>1136</td><td>81</td></tr>
-                                <tr><td>罪与罚</td><td>795</td><td>58.4</td></tr>
-                                <tr><td>傲慢与偏见</td><td>548</td><td>23.4</td></tr>
-                                <tr><td>神曲</td><td>1005</td><td>40.5</td></tr>
-                                <tr><td>基督山伯爵</td><td>1430</td><td>131.9</td></tr>
-                            </tbody>
-                        </table>
-                        
-                        <div class="sub-title">草鹭文化 汇总统计</div>
-                        <table class="real-table">
-                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
-                            <tbody>
-                                <tr class="summary-row"><td>草鹭文化</td><td>9</td><td>9365</td><td>607.4</td><td>9</td><td>9</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+					<div class="sub-title">详细书目</div>
+					<table class="real-table" style="table-layout: fixed; width: 100%;">
+						<thead>
+							<tr>
+								<th style="width: 25%;">书 (系列)</th>
+								<th style="width: 35%;">书名</th>
+								<th style="width: 15%;">页数</th>
+								<th style="width: 25%;">字数-w</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td rowspan="9" style="word-break: break-all;"><span id="herSeries1"></span></td>
+								<td><span id="herBook1"></span></td>
+								<td><span id="herPages1"></span></td>
+								<td><span id="herWords1"></span></td>
+							</tr>
+							<tr><td><span id="herBook2"></span></td><td><span id="herPages2"></span></td><td><span id="herWords2"></span></td></tr>
+							<tr><td><span id="herBook3"></span></td><td><span id="herPages3"></span></td><td><span id="herWords3"></span></td></tr>
+							<tr><td><span id="herBook4"></span></td><td><span id="herPages4"></span></td><td><span id="herWords4"></span></td></tr>
+							<tr><td><span id="herBook5"></span></td><td><span id="herPages5"></span></td><td><span id="herWords5"></span></td></tr>
+							<tr><td><span id="herBook6"></span></td><td><span id="herPages6"></span></td><td><span id="herWords6"></span></td></tr>
+							<tr><td><span id="herBook7"></span></td><td><span id="herPages7"></span></td><td><span id="herWords7"></span></td></tr>
+							<tr><td><span id="herBook8"></span></td><td><span id="herPages8"></span></td><td><span id="herWords8"></span></td></tr>
+							<tr><td><span id="herBook9"></span></td><td><span id="herPages9"></span></td><td><span id="herWords9"></span></td></tr>
+						</tbody>
+					</table>
+
+					<div class="sub-title">草鹭文化 汇总统计</div>
+					<table class="real-table">
+						<thead>
+							<tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr>
+						</thead>
+						<tbody>
+							<tr class="summary-row">
+								<td>草鹭文化</td>
+								<td><span id="herTotalBooks"></span></td>
+								<td><span id="herTotalPages"></span></td>
+								<td><span id="herTotalWords"></span></td>
+								<td><span id="herLeather"></span></td>
+								<td><span id="herEdge"></span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
                 </div>
 
                 <!-- 3. 后浪经典 -->
@@ -1707,60 +1742,65 @@
                         <div class="arrow">▼</div>
                     </div>
                     <div class="accordion-content">
-                        <div class="sub-title">详细书目</div>
-                        <table class="real-table" style="table-layout: fixed; width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 25%;">书 (系列)</th>
-                                    <th style="width: 35%;">书名</th>
-                                    <th style="width: 15%;">页数</th>
-                                    <th style="width: 25%;">字数-w</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td rowspan="14" style="word-break: break-all;">刷边特装</td>
-                                    <td>基督山伯爵</td>
-                                    <td>1723</td>
-                                    <td>146.7</td>
-                                </tr>
-                                <tr>
-                                    <td>堂吉柯德上+下</td>
-                                    <td>562</td>
-                                    <td rowspan="2">94.2</td>
-                                </tr>
-                                <tr><td>堂吉柯德上+下</td><td>642</td></tr>
-                                <tr><td>三个火枪手</td><td>805</td><td>71.9</td></tr>
-                                <tr><td>双城记</td><td>503</td><td>32.3</td></tr>
-                                <tr><td>九三年</td><td>470</td><td>41</td></tr>
-                                <tr><td>窄门</td><td>504</td><td>25.6</td></tr>
-                                <tr><td>呼啸山庄</td><td>445</td><td>29</td></tr>
-                                <tr><td>瓦尔登湖</td><td>369</td><td>26.2</td></tr>
-                                <tr><td>平面国</td><td>169</td><td>10</td></tr>
-                                <tr><td>尤利西斯</td><td>1291</td><td>120</td></tr>
-                                <tr><td>安娜卡列林娜</td><td>1047</td><td>77</td></tr>
-                                <tr><td>复活</td><td>525</td><td>32.1</td></tr>
-                                <tr><td>战争与和平</td><td>1608</td><td>124.7</td></tr>
+					<div class="sub-title">详细书目</div>
+					<table class="real-table" style="table-layout: fixed; width: 100%;">
+						<thead>
+							<tr>
+								<th style="width: 25%;">书 (系列)</th>
+								<th style="width: 35%;">书名</th>
+								<th style="width: 15%;">页数</th>
+								<th style="width: 25%;">字数-w</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td rowspan="14" style="word-break: break-all;"><span id="houlangSeries1"></span></td>
+								<td><span id="houlangBook1"></span></td>
+								<td><span id="houlangPages1"></span></td>
+								<td><span id="houlangWords1"></span></td>
+							</tr>
+							<tr><td rowspan="2"><span id="houlangBook2"></span></td><td><span id="houlangPages2"></span></td><td rowspan="2"><span id="houlangWords2"></span></td></tr>
+							<tr><td><span id="houlangPages3"></span></td></tr>
+							<tr><td><span id="houlangBook4"></span></td><td><span id="houlangPages4"></span></td><td><span id="houlangWords3"></span></td></tr>
+							<tr><td><span id="houlangBook5"></span></td><td><span id="houlangPages5"></span></td><td><span id="houlangWords4"></span></td></tr>
+							<tr><td><span id="houlangBook6"></span></td><td><span id="houlangPages6"></span></td><td><span id="houlangWords5"></span></td></tr>
+							<tr><td><span id="houlangBook7"></span></td><td><span id="houlangPages7"></span></td><td><span id="houlangWords6"></span></td></tr>
+							<tr><td><span id="houlangBook8"></span></td><td><span id="houlangPages8"></span></td><td><span id="houlangWords7"></span></td></tr>
+							<tr><td><span id="houlangBook9"></span></td><td><span id="houlangPages9"></span></td><td><span id="houlangWords8"></span></td></tr>
+							<tr><td><span id="houlangBook10"></span></td><td><span id="houlangPages10"></span></td><td><span id="houlangWords9"></span></td></tr>
+							<tr><td><span id="houlangBook11"></span></td><td><span id="houlangPages11"></span></td><td><span id="houlangWords10"></span></td></tr>
+							<tr><td><span id="houlangBook12"></span></td><td><span id="houlangPages12"></span></td><td><span id="houlangWords11"></span></td></tr>
+							<tr><td><span id="houlangBook13"></span></td><td><span id="houlangPages13"></span></td><td><span id="houlangWords12"></span></td></tr>
+							<tr><td><span id="houlangBook14"></span></td><td><span id="houlangPages14"></span></td><td><span id="houlangWords13"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="3" style="word-break: break-all;">普通</td>
-                                    <td>魔山</td>
-                                    <td>1178</td>
-                                    <td>73</td>
-                                </tr>
-                                <tr><td>日瓦戈医生</td><td>604</td><td>49.2</td></tr>
-                                <tr><td>蒙田随笔集</td><td>600</td><td>47.3</td></tr>
-                            </tbody>
-                        </table>
-                        
-                        <div class="sub-title">后浪经典 汇总统计</div>
-                        <table class="real-table">
-                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
-                            <tbody>
-                                <tr class="summary-row"><td>后浪经典</td><td>16</td><td>13045</td><td>1000.2</td><td>0</td><td>13</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+							<tr>
+								<td rowspan="3" style="word-break: break-all;"><span id="houlangSeries2"></span></td>
+								<td><span id="houlangBook15"></span></td>
+								<td><span id="houlangPages15"></span></td>
+								<td><span id="houlangWords14"></span></td>
+							</tr>
+							<tr><td><span id="houlangBook16"></span></td><td><span id="houlangPages16"></span></td><td><span id="houlangWords15"></span></td></tr>
+							<tr><td><span id="houlangBook17"></span></td><td><span id="houlangPages17"></span></td><td><span id="houlangWords16"></span></td></tr>
+						</tbody>
+					</table>
+
+					<div class="sub-title">后浪经典 汇总统计</div>
+					<table class="real-table">
+						<thead>
+							<tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr>
+						</thead>
+						<tbody>
+							<tr class="summary-row">
+								<td>后浪经典</td>
+								<td><span id="houlangTotalBooks"></span></td>
+								<td><span id="houlangTotalPages"></span></td>
+								<td><span id="houlangTotalWords"></span></td>
+								<td><span id="houlangLeather"></span></td>
+								<td><span id="houlangEdge"></span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
                 </div>
 
                 <!-- 4. 刷边珍藏 -->
@@ -1770,59 +1810,70 @@
                         <div class="arrow">▼</div>
                     </div>
                     <div class="accordion-content">
-                        <div class="sub-title">详细书目</div>
-                        <table class="real-table" style="table-layout: fixed; width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 25%;">书 (系列)</th>
-                                    <th style="width: 35%;">书名</th>
-                                    <th style="width: 15%;">页数</th>
-                                    <th style="width: 25%;">字数-w</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td rowspan="7" style="word-break: break-all;">诺奖作家</td>
-                                    <td>百年孤独</td>
-                                    <td>360</td>
-                                    <td>26.2</td>
-                                </tr>
-                                <tr><td>静静的顿河</td><td>2144</td><td>133.6</td></tr>
-                                <tr><td>撒旦探戈</td><td>375</td><td>20.2</td></tr>
-                                <tr><td>世界在前进</td><td>313</td><td>18.8</td></tr>
-                                <tr><td>愤怒的葡萄</td><td>682</td><td>44.8</td></tr>
-                                <tr><td>伊甸之东</td><td>1042</td><td>57.9</td></tr>
-                                <tr><td>布登勃洛克家族</td><td>794</td><td>54.4</td></tr>
+					<div class="sub-title">详细书目</div>
+					<table class="real-table" style="table-layout: fixed; width: 100%;">
+						<thead>
+							<tr>
+								<th style="width: 25%;">书 (系列)</th>
+								<th style="width: 35%;">书名</th>
+								<th style="width: 15%;">页数</th>
+								<th style="width: 25%;">字数-w</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td rowspan="7" style="word-break: break-all;"><span id="sbedSeries1"></span></td>
+								<td><span id="sbedBook1"></span></td>
+								<td><span id="sbedPages1"></span></td>
+								<td><span id="sbedWords1"></span></td>
+							</tr>
+							<tr><td><span id="sbedBook2"></span></td><td><span id="sbedPages2"></span></td><td><span id="sbedWords2"></span></td></tr>
+							<tr><td><span id="sbedBook3"></span></td><td><span id="sbedPages3"></span></td><td><span id="sbedWords3"></span></td></tr>
+							<tr><td><span id="sbedBook4"></span></td><td><span id="sbedPages4"></span></td><td><span id="sbedWords4"></span></td></tr>
+							<tr><td><span id="sbedBook5"></span></td><td><span id="sbedPages5"></span></td><td><span id="sbedWords5"></span></td></tr>
+							<tr><td><span id="sbedBook6"></span></td><td><span id="sbedPages6"></span></td><td><span id="sbedWords6"></span></td></tr>
+							<tr><td><span id="sbedBook7"></span></td><td><span id="sbedPages7"></span></td><td><span id="sbedWords7"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="13" style="word-break: break-all;">其他</td>
-                                    <td>海底两万里</td>
-                                    <td>528</td>
-                                    <td>36.5</td>
-                                </tr>
-                                <tr><td>杀死一只知更鸟</td><td>442</td><td>26.1</td></tr>
-                                <tr><td>都柏林人</td><td>262</td><td>12.8</td></tr>
-                                <tr><td>遥远的救世主</td><td>547</td><td>46</td></tr>
-                                <tr><td>噩梦集市</td><td>600</td><td>46.1</td></tr>
-                                <tr><td>恶魔地下室</td><td>544</td><td>43</td></tr>
-                                <tr><td>罪恶捕手</td><td>419</td><td>30.8</td></tr>
-                                <tr><td>罗马帽子之谜</td><td>351</td><td>26</td></tr>
-                                <tr><td>罗杰疑案</td><td>300</td><td>18.7</td></tr>
-                                <tr><td>贝奥武甫</td><td>313</td><td>23</td></tr>
-                                <tr><td>泥潭</td><td>334</td><td>18.3</td></tr>
-                                <tr><td>娜塔莎之舞</td><td>819</td><td>71.5</td></tr>
-                                <tr><td>拿破仑大帝</td><td>1118</td><td>84.5</td></tr>
-                            </tbody>
-                        </table>
-                        
-                        <div class="sub-title">刷边珍藏 汇总统计</div>
-                        <table class="real-table">
-                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
-                            <tbody>
-                                <tr class="summary-row"><td>刷边珍藏</td><td>20</td><td>12287</td><td>839.2</td><td>2</td><td>20</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+							<tr>
+								<td rowspan="15" style="word-break: break-all;"><span id="sbedSeries2"></span></td>
+								<td><span id="sbedBook8"></span></td>
+								<td><span id="sbedPages8"></span></td>
+								<td><span id="sbedWords8"></span></td>
+							</tr>
+							<tr><td><span id="sbedBook9"></span></td><td><span id="sbedPages9"></span></td><td><span id="sbedWords9"></span></td></tr>
+							<tr><td><span id="sbedBook10"></span></td><td><span id="sbedPages10"></span></td><td><span id="sbedWords10"></span></td></tr>
+							<tr><td><span id="sbedBook11"></span></td><td><span id="sbedPages11"></span></td><td><span id="sbedWords11"></span></td></tr>
+							<tr><td><span id="sbedBook12"></span></td><td><span id="sbedPages12"></span></td><td><span id="sbedWords12"></span></td></tr>
+							<tr><td><span id="sbedBook13"></span></td><td><span id="sbedPages13"></span></td><td><span id="sbedWords13"></span></td></tr>
+							<tr><td><span id="sbedBook14"></span></td><td><span id="sbedPages14"></span></td><td><span id="sbedWords14"></span></td></tr>
+							<tr><td><span id="sbedBook15"></span></td><td><span id="sbedPages15"></span></td><td><span id="sbedWords15"></span></td></tr>
+							<tr><td><span id="sbedBook16"></span></td><td><span id="sbedPages16"></span></td><td><span id="sbedWords16"></span></td></tr>
+							<tr><td><span id="sbedBook17"></span></td><td><span id="sbedPages17"></span></td><td><span id="sbedWords17"></span></td></tr>
+							<tr><td><span id="sbedBook18"></span></td><td><span id="sbedPages18"></span></td><td><span id="sbedWords18"></span></td></tr>
+							<tr><td><span id="sbedBook19"></span></td><td><span id="sbedPages19"></span></td><td><span id="sbedWords19"></span></td></tr>
+							<tr><td><span id="sbedBook20"></span></td><td><span id="sbedPages20"></span></td><td><span id="sbedWords20"></span></td></tr>
+							<tr><td><span id="sbedBook21"></span></td><td><span id="sbedPages21"></span></td><td><span id="sbedWords21"></span></td></tr>
+							<tr><td><span id="sbedBook22"></span></td><td><span id="sbedPages22"></span></td><td><span id="sbedWords22"></span></td></tr>
+						</tbody>
+					</table>
+
+					<div class="sub-title">刷边珍藏 汇总统计</div>
+					<table class="real-table">
+						<thead>
+							<tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr>
+						</thead>
+						<tbody>
+							<tr class="summary-row">
+								<td>刷边珍藏</td>
+								<td><span id="sbedTotalBooks"></span></td>
+								<td><span id="sbedTotalPages"></span></td>
+								<td><span id="sbedTotalWords"></span></td>
+								<td><span id="sbedLeather"></span></td>
+								<td><span id="sbedEdge"></span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
                 </div>
 
                 <!-- 5. 其他经典 -->
@@ -1832,106 +1883,121 @@
                         <div class="arrow">▼</div>
                     </div>
                     <div class="accordion-content">
-                        <div class="sub-title">详细书目</div>
-                        <table class="real-table" style="table-layout: fixed; width: 100%;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 25%;">书 (系列)</th>
-                                    <th style="width: 35%;">书名</th>
-                                    <th style="width: 15%;">页数</th>
-                                    <th style="width: 25%;">字数-w</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td rowspan="11" style="word-break: break-all;">其他经典</td>
-                                    <td>飞鸟集</td>
-                                    <td>164</td>
-                                    <td>9</td>
-                                </tr>
-                                <tr><td>2666</td><td>855</td><td>70.6</td></tr>
-                                <tr><td>1984</td><td>308</td><td>23</td></tr>
-                                <tr><td>了不起的盖茨比</td><td>227</td><td>11.2</td></tr>
-                                <tr><td>大师与玛格丽特</td><td>448</td><td>36.6</td></tr>
-                                <tr><td>云图</td><td>486</td><td>38.5</td></tr>
-                                <tr><td>你当像鸟飞往你的山</td><td>388</td><td>27</td></tr>
-                                <tr><td>牧羊少年奇幻之旅</td><td>203</td><td>9</td></tr>
-                                <tr><td>无人生还</td><td>280</td><td>10.1</td></tr>
-                                <tr><td>肖申克的救赎</td><td>399</td><td>42.1</td></tr>
-                                <tr><td>乌合之众</td><td>223</td><td>13</td></tr>
+					<div class="sub-title">详细书目</div>
+					<table class="real-table" style="table-layout: fixed; width: 100%;">
+						<thead>
+							<tr>
+								<th style="width: 25%;">书 (系列)</th>
+								<th style="width: 35%;">书名</th>
+								<th style="width: 15%;">页数</th>
+								<th style="width: 25%;">字数-w</th>
+							</tr>
+						</thead>
+						<tbody>
+							<!-- 第一段：其他经典 11本 -->
+							<tr>
+								<td rowspan="11" style="word-break: break-all;"><span id="ocSeries1"></span></td>
+								<td><span id="ocBook1"></span></td>
+								<td><span id="ocPages1"></span></td>
+								<td><span id="ocWords1"></span></td>
+							</tr>
+							<tr><td><span id="ocBook2"></span></td><td><span id="ocPages2"></span></td><td><span id="ocWords2"></span></td></tr>
+							<tr><td><span id="ocBook3"></span></td><td><span id="ocPages3"></span></td><td><span id="ocWords3"></span></td></tr>
+							<tr><td><span id="ocBook4"></span></td><td><span id="ocPages4"></span></td><td><span id="ocWords4"></span></td></tr>
+							<tr><td><span id="ocBook5"></span></td><td><span id="ocPages5"></span></td><td><span id="ocWords5"></span></td></tr>
+							<tr><td><span id="ocBook6"></span></td><td><span id="ocPages6"></span></td><td><span id="ocWords6"></span></td></tr>
+							<tr><td><span id="ocBook7"></span></td><td><span id="ocPages7"></span></td><td><span id="ocWords7"></span></td></tr>
+							<tr><td><span id="ocBook8"></span></td><td><span id="ocPages8"></span></td><td><span id="ocWords8"></span></td></tr>
+							<tr><td><span id="ocBook9"></span></td><td><span id="ocPages9"></span></td><td><span id="ocWords9"></span></td></tr>
+							<tr><td><span id="ocBook10"></span></td><td><span id="ocPages10"></span></td><td><span id="ocWords10"></span></td></tr>
+							<tr><td><span id="ocBook11"></span></td><td><span id="ocPages11"></span></td><td><span id="ocWords11"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="3" style="word-break: break-all;">教父</td>
-                                    <td>1</td>
-                                    <td>491</td>
-                                    <td>35</td>
-                                </tr>
-                                <tr><td>2</td><td>406</td><td>28.4</td></tr>
-                                <tr><td>3</td><td>553</td><td>38.7</td></tr>
+							<!-- 第二段：教父 3本 -->
+							<tr>
+								<td rowspan="3" style="word-break: break-all;"><span id="ocSeries2"></span></td>
+								<td><span id="ocBook12"></span></td>
+								<td><span id="ocPages12"></span></td>
+								<td><span id="ocWords12"></span></td>
+							</tr>
+							<tr><td><span id="ocBook13"></span></td><td><span id="ocPages13"></span></td><td><span id="ocWords13"></span></td></tr>
+							<tr><td><span id="ocBook14"></span></td><td><span id="ocPages14"></span></td><td><span id="ocWords14"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="7" style="word-break: break-all;">其他经典</td>
-                                    <td>史蒂夫乔布斯传</td>
-                                    <td>616</td>
-                                    <td>58</td>
-                                </tr>
-                                <tr><td>苏菲的世界</td><td>575</td><td>43.5</td></tr>
-                                <tr><td>挪威的森林</td><td>378</td><td>20.1</td></tr>
-                                <tr><td>纸牌屋</td><td>340</td><td>28</td></tr>
-                                <tr><td>麦田里的守望者</td><td>278</td><td>13.8</td></tr>
-                                <tr><td>达芬奇密码</td><td>378</td><td>38</td></tr>
-                                <tr><td>追风筝的人</td><td>362</td><td>22.6</td></tr>
+							<!-- 第三段：其他经典 7本 -->
+							<tr>
+								<td rowspan="7" style="word-break: break-all;"><span id="ocSeries3"></span></td>
+								<td><span id="ocBook15"></span></td>
+								<td><span id="ocPages15"></span></td>
+								<td><span id="ocWords15"></span></td>
+							</tr>
+							<tr><td><span id="ocBook16"></span></td><td><span id="ocPages16"></span></td><td><span id="ocWords16"></span></td></tr>
+							<tr><td><span id="ocBook17"></span></td><td><span id="ocPages17"></span></td><td><span id="ocWords17"></span></td></tr>
+							<tr><td><span id="ocBook18"></span></td><td><span id="ocPages18"></span></td><td><span id="ocWords18"></span></td></tr>
+							<tr><td><span id="ocBook19"></span></td><td><span id="ocPages19"></span></td><td><span id="ocWords19"></span></td></tr>
+							<tr><td><span id="ocBook20"></span></td><td><span id="ocPages20"></span></td><td><span id="ocWords20"></span></td></tr>
+							<tr><td><span id="ocBook21"></span></td><td><span id="ocPages21"></span></td><td><span id="ocWords21"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="3" style="word-break: break-all;">巨人的陨落</td>
-                                    <td>上</td>
-                                    <td>364</td>
-                                    <td rowspan="3">58.8</td>
-                                </tr>
-                                <tr><td>中</td><td>397</td></tr>
-                                <tr><td>下</td><td>345</td></tr>
+							<!-- 第四段：巨人的陨落 3本，字数合并 -->
+							<tr>
+								<td rowspan="3" style="word-break: break-all;"><span id="ocSeries4"></span></td>
+								<td><span id="ocBook22"></span></td>
+								<td><span id="ocPages22"></span></td>
+								<td rowspan="3"><span id="ocWords22"></span></td>
+							</tr>
+							<tr><td><span id="ocBook23"></span></td><td><span id="ocPages23"></span></td></tr>
+							<tr><td><span id="ocBook24"></span></td><td><span id="ocPages24"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="13" style="word-break: break-all;">其他经典</td>
-                                    <td>美国众神</td>
-                                    <td>563</td>
-                                    <td>45.2</td>
-                                </tr>
-                                <tr><td>狼的恩赐</td><td>507</td><td>35.4</td></tr>
-                                <tr><td>暗杀大师-死亡信使</td><td>374</td><td>29.4</td></tr>
-                                <tr><td>暗杀大师-寻找伦勃朗</td><td>400</td><td>31.7</td></tr>
-                                <tr><td>七杀简史</td><td>726</td><td>61.4</td></tr>
-                                <tr><td>夜莺</td><td>380</td><td>43</td></tr>
-                                <tr><td>人类简史</td><td>392</td><td>30.7</td></tr>
-                                <tr><td>未来简史</td><td>359</td><td>30.7</td></tr>
-                                <tr><td>三重门</td><td>287</td><td>21</td></tr>
-                                <tr><td>家</td><td>372</td><td>29.2</td></tr>
-                                <tr><td>活着</td><td>184</td><td>13.6</td></tr>
-                                <tr><td>围城</td><td>456</td><td>25.4</td></tr>
-                                <tr><td>檀香刑</td><td>516</td><td>34.5</td></tr>
+							<!-- 第五段：其他经典 13本 -->
+							<tr>
+								<td rowspan="13" style="word-break: break-all;"><span id="ocSeries5"></span></td>
+								<td><span id="ocBook25"></span></td>
+								<td><span id="ocPages25"></span></td>
+								<td><span id="ocWords23"></span></td>
+							</tr>
+							<tr><td><span id="ocBook26"></span></td><td><span id="ocPages26"></span></td><td><span id="ocWords24"></span></td></tr>
+							<tr><td><span id="ocBook27"></span></td><td><span id="ocPages27"></span></td><td><span id="ocWords25"></span></td></tr>
+							<tr><td><span id="ocBook28"></span></td><td><span id="ocPages28"></span></td><td><span id="ocWords26"></span></td></tr>
+							<tr><td><span id="ocBook29"></span></td><td><span id="ocPages29"></span></td><td><span id="ocWords27"></span></td></tr>
+							<tr><td><span id="ocBook30"></span></td><td><span id="ocPages30"></span></td><td><span id="ocWords28"></span></td></tr>
+							<tr><td><span id="ocBook31"></span></td><td><span id="ocPages31"></span></td><td><span id="ocWords29"></span></td></tr>
+							<tr><td><span id="ocBook32"></span></td><td><span id="ocPages32"></span></td><td><span id="ocWords30"></span></td></tr>
+							<tr><td><span id="ocBook33"></span></td><td><span id="ocPages33"></span></td><td><span id="ocWords31"></span></td></tr>
+							<tr><td><span id="ocBook34"></span></td><td><span id="ocPages34"></span></td><td><span id="ocWords32"></span></td></tr>
+							<tr><td><span id="ocBook35"></span></td><td><span id="ocPages35"></span></td><td><span id="ocWords33"></span></td></tr>
+							<tr><td><span id="ocBook36"></span></td><td><span id="ocPages36"></span></td><td><span id="ocWords34"></span></td></tr>
+							<tr><td><span id="ocBook37"></span></td><td><span id="ocPages37"></span></td><td><span id="ocWords35"></span></td></tr>
 
-                                <tr>
-                                    <td rowspan="6" style="word-break: break-all;">明朝那些事儿</td>
-                                    <td>1</td>
-                                    <td>297</td>
-                                    <td>35.2</td>
-                                </tr>
-                                <tr><td>2</td><td>281</td><td>32.5</td></tr>
-                                <tr><td>3</td><td>273</td><td>29.8</td></tr>
-                                <tr><td>4</td><td>305</td><td>33.2</td></tr>
-                                <tr><td>5</td><td>329</td><td>35.8</td></tr>
-                                <tr><td>6</td><td>315</td><td>33</td></tr>
-                            </tbody>
-                        </table>
-                        
-                        <div class="sub-title">其他经典 汇总统计</div>
-                        <table class="real-table">
-                            <thead><tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr></thead>
-                            <tbody>
-                                <tr class="summary-row"><td>其他经典</td><td>43</td><td>16780</td><td>1305.7</td><td>0</td><td>1</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+							<!-- 第六段：明朝那些事儿 6本 -->
+							<tr>
+								<td rowspan="6" style="word-break: break-all;"><span id="ocSeries6"></span></td>
+								<td><span id="ocBook38"></span></td>
+								<td><span id="ocPages38"></span></td>
+								<td><span id="ocWords36"></span></td>
+							</tr>
+							<tr><td><span id="ocBook39"></span></td><td><span id="ocPages39"></span></td><td><span id="ocWords37"></span></td></tr>
+							<tr><td><span id="ocBook40"></span></td><td><span id="ocPages40"></span></td><td><span id="ocWords38"></span></td></tr>
+							<tr><td><span id="ocBook41"></span></td><td><span id="ocPages41"></span></td><td><span id="ocWords39"></span></td></tr>
+							<tr><td><span id="ocBook42"></span></td><td><span id="ocPages42"></span></td><td><span id="ocWords40"></span></td></tr>
+							<tr><td><span id="ocBook43"></span></td><td><span id="ocPages43"></span></td><td><span id="ocWords41"></span></td></tr>
+						</tbody>
+					</table>
+
+					<div class="sub-title">其他经典 汇总统计</div>
+					<table class="real-table">
+						<thead>
+							<tr><th>分类</th><th>总计本数</th><th>总计页数</th><th>总计字数(w)</th><th>真皮</th><th>刷边</th></tr>
+						</thead>
+						<tbody>
+							<tr class="summary-row">
+								<td>其他经典</td>
+								<td><span id="ocTotalBooks"></span></td>
+								<td><span id="ocTotalPages"></span></td>
+								<td><span id="ocTotalWords"></span></td>
+								<td><span id="ocLeather"></span></td>
+								<td><span id="ocEdge"></span></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
                 </div>
             </div>
 
@@ -2208,21 +2274,29 @@
 								<td rowspan="3" style="word-break: break-all;"><span id="osfSeries7"></span></td>
 								<td><span id="osfBook19"></span></td>
 								<td><span id="osfPages19"></span></td>
-								<td rowspan="3"><span id="osfWords19"></span></td>
+								<td><span id="osfWords19"></span></td>
 							</tr>
-							<tr><td><span id="osfBook20"></span></td><td><span id="osfPages20"></span></td></tr>
-							<tr><td><span id="osfBook21"></span></td><td><span id="osfPages21"></span></td></tr>
+							<tr>
+								<td><span id="osfBook20"></span></td>
+								<td><span id="osfPages20"></span></td>
+								<td><span id="osfWords20"></span></td>
+							</tr>
+							<tr>
+								<td><span id="osfBook21"></span></td>
+								<td><span id="osfPages21"></span></td>
+								<td><span id="osfWords21"></span></td>
+							</tr>
 
 							<tr>
 								<td rowspan="5" style="word-break: break-all;"><span id="osfSeries8"></span></td>
 								<td><span id="osfBook22"></span></td>
 								<td><span id="osfPages22"></span></td>
-								<td><span id="osfWords20"></span></td>
+								<td><span id="osfWords22"></span></td>
 							</tr>
-							<tr><td><span id="osfBook23"></span></td><td><span id="osfPages23"></span></td><td><span id="osfWords21"></span></td></tr>
-							<tr><td><span id="osfBook24"></span></td><td><span id="osfPages24"></span></td><td><span id="osfWords22"></span></td></tr>
-							<tr><td><span id="osfBook25"></span></td><td><span id="osfPages25"></span></td><td><span id="osfWords23"></span></td></tr>
-							<tr><td><span id="osfBook26"></span></td><td><span id="osfPages26"></span></td><td><span id="osfWords24"></span></td></tr>
+							<tr><td><span id="osfBook23"></span></td><td><span id="osfPages23"></span></td><td><span id="osfWords23"></span></td></tr>
+							<tr><td><span id="osfBook24"></span></td><td><span id="osfPages24"></span></td><td><span id="osfWords24"></span></td></tr>
+							<tr><td><span id="osfBook25"></span></td><td><span id="osfPages25"></span></td><td><span id="osfWords25"></span></td></tr>
+							<tr><td><span id="osfBook26"></span></td><td><span id="osfPages26"></span></td><td><span id="osfWords26"></span></td></tr>
 						</tbody>
 					</table>
 
