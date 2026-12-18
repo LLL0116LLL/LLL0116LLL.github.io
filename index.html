@@ -118,6 +118,9 @@
 
         /* 分类标签 */
         .category-tabs { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .cat-tab-btn, .ranking-tab-btn { flex: 1; min-width: 150px; padding: 20px 15px; background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 12px; font-size: 1.1rem; font-weight: 500; color: var(--text-main); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .cat-tab-btn:hover, .ranking-tab-btn:hover { border-color: var(--accent-color); transform: translateY(-2px); }
+        .cat-tab-btn.active, .ranking-tab-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); box-shadow: 0 6px 15px rgba(93, 109, 126, 0.3); }
         .cat-tab-btn { flex: 1; min-width: 150px; padding: 20px 15px; background: var(--card-bg); border: 2px solid var(--border-color); border-radius: 12px; font-size: 1.1rem; font-weight: 500; color: var(--text-main); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
         .cat-tab-btn:hover { border-color: var(--accent-color); transform: translateY(-2px); }
         .cat-tab-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); box-shadow: 0 6px 15px rgba(93, 109, 126, 0.3); }
@@ -2327,6 +2330,14 @@
             
             <div class="section-title">🏆 书籍排行榜 (基于《排名》Sheet)</div>
             
+                <div class="category-tabs ranking-category-tabs">
+                    <button class="ranking-tab-btn active" data-rank-cat="all">📊 总排行</button>
+                    <button class="ranking-tab-btn" data-rank-cat="fantasy">🐉 奇幻</button>
+                    <button class="ranking-tab-btn" data-rank-cat="poetry">🖋️ 诗&戏剧&中短篇&书信集</button>
+                    <button class="ranking-tab-btn" data-rank-cat="literature">🏛️ 文学</button>
+                    <button class="ranking-tab-btn" data-rank-cat="scifi">🚀 科幻</button>
+                </div>
+
             <div class="card" style="padding: 15px; background: #fff;">
                 <!-- 提示语 -->
                 <div style="font-size: 0.9rem; color: #888; margin-bottom: 10px;">
@@ -2693,10 +2704,15 @@
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+		
+		// 初始化分类明细，默认显示第一个
+		document.querySelectorAll('.cat-tab-btn').forEach(b => b.classList.remove('active'));
+		const defaultBtn = document.querySelector('.cat-tab-btn[data-cat="cat-fantasy"]');
+		if (defaultBtn) defaultBtn.classList.add('active');
 
         // ----------------- 分类大按钮切换：点哪个显示哪个，其他隐藏 -----------------
-        const catTabBtns = document.querySelectorAll('.cat-tab-btn');
-        const catPanels = document.querySelectorAll('.cat-panel');
+		const catTabBtns = document.querySelectorAll('#categories .cat-tab-btn');
+		const catPanels = document.querySelectorAll('#categories .cat-panel');
         catTabBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 catTabBtns.forEach(b => b.classList.remove('active'));
@@ -2847,6 +2863,46 @@
 
         // ================= 排行榜逻辑 =================
         const rBody = document.getElementById('rankingBody');
+		
+		// ===== 排行榜分类规则 =====
+		const RANK_CATEGORY_RANGES = {
+			all: null,
+			fantasy: [[1, 47]],
+			poetry: [[57, 57], [64, 64], [66, 106], [110, 126], [135, 137], [146, 147]],
+			literature: [
+				[48, 56], [58, 63], [65, 65],
+				[107, 109], [127, 134], [138, 145],
+				[148, 274]
+			],
+			scifi: [[275, 334]]
+		};
+
+		function isInRanges(num, ranges) {
+			if (!ranges) return true;
+			return ranges.some(([start, end]) => num >= start && num <= end);
+		}
+
+		function filterRankingByCategory(data, category) {
+			const ranges = RANK_CATEGORY_RANGES[category];
+			if (!ranges) return data;
+			return data.filter(row => {
+				const no = parseInt(row.no, 10);
+				return !isNaN(no) && isInRanges(no, ranges);
+			});
+		}
+
+		let currentRankCategory = 'all';
+		
+        // ===== 排行榜 5 个模块按钮点击 =====
+        document.querySelectorAll('.ranking-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.ranking-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentRankCategory = btn.dataset.rankCat;
+                applyAllColumnFilters();
+            });
+        });
+
         let allRankingData = [];
 
         function getRowValues(row) {
@@ -2859,8 +2915,9 @@
         }
 
         function renderRanking(data) {
+		const filtered = filterRankingByCategory(data, currentRankCategory);
             if (!rBody) return;
-            rBody.innerHTML = data.map(row => {
+            rBody.innerHTML = filtered.map(row => {
                 const isGreen = String(row.green).toUpperCase() === 'TRUE' || String(row.green) === 'true';
                 const greenClass = isGreen ? 'green-cell' : '';
                 const formatNum = (val) => { const n = parseFloat(val); return isNaN(n) ? val : n; };
@@ -2935,7 +2992,7 @@
             });
         }
 
-        function applyAllColumnFilters() {
+            function applyAllColumnFilters() {
             const selects = document.querySelectorAll('.col-filter');
             const filters = {};
 
@@ -2944,7 +3001,11 @@
                 if (sel.value !== '') filters[colIdx] = sel.value;
             });
 
-            const filtered = allRankingData.filter(row => {
+            // ① 先按当前排行榜大分类过滤
+            const baseData = filterRankingByCategory(allRankingData, currentRankCategory);
+
+            // ② 再按每列下拉框过滤
+            const filtered = baseData.filter(row => {
                 const vals = getRowValues(row);
 
                 return Object.entries(filters).every(([colStr, val]) => {
@@ -2999,12 +3060,14 @@
 				})()
                 }));
                 allRankingData = csvData;
+				window.allRankingData = csvData;   // 如果上面用 window.allRankingData
                 initColumnFilters(csvData);
                 renderRanking(csvData);
             })
             .catch(() => {
                 if (rBody) rBody.innerHTML = `<tr><td colspan="17" style="color:red;">数据加载失败</td></tr>`;
             });
+		
 
         // ================= 鼠标拖拽滑动功能 =================
         const slider = document.getElementById('rankingContainer');
