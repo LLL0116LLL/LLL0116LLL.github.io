@@ -1,0 +1,484 @@
+// LLLLLL的书架：页面交互与数据渲染。数据来自 data.json（tools/build-data.py 生成）。
+        // ----------------- 主导航切换（支持 hash 记忆） -----------------
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function switchTab(target) {
+            navBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+
+            const btn = document.querySelector(`.nav-btn[data-target="${target}"]`);
+            const content = document.getElementById(target);
+            if (btn) btn.classList.add('active');
+            if (content) content.classList.add('active');
+
+            if (location.hash.slice(1) !== target) {
+                history.replaceState(null, '', '#' + target);
+            }
+        }
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.getAttribute('data-target'));
+            });
+        });
+
+        // 页面刷新时按 hash 恢复；没有 hash 才默认 overview
+        (function restoreTab() {
+            const hash = location.hash.slice(1);
+            const ids = Array.from(tabContents).map(c => c.id);
+            switchTab(ids.includes(hash) ? hash : 'overview');
+        })();
+
+        // 首次打开/刷新时不要停在锚点，强制回到顶部
+        window.addEventListener('load', () => {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (location.hash) {
+                history.replaceState(null, '', location.pathname + location.search);
+            }
+        });
+
+        // 总览卡片点击跳转到分类明细
+        function jumpToCategory(panelId) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            const catNavBtn = document.querySelector('.nav-btn[data-target="categories"]');
+            if (catNavBtn) catNavBtn.classList.add('active');
+            document.getElementById('categories').classList.add('active');
+
+            document.querySelectorAll('.cat-tab-btn').forEach(b => {
+                if (b.getAttribute('data-cat') === panelId) b.classList.add('active');
+                else b.classList.remove('active');
+            });
+            document.querySelectorAll('.cat-panel').forEach(p => {
+                if (p.id === panelId) p.style.setProperty('display', 'grid', 'important');
+                else p.style.setProperty('display', 'none', 'important');
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+		// 跳转到书籍排行榜
+		function jumpToRanking() {
+			navBtns.forEach(b => b.classList.remove('active'));
+			tabContents.forEach(c => c.classList.remove('active'));
+
+			const btn = document.querySelector('.nav-btn[data-target="ranking"]');
+			const tab = document.getElementById('ranking');
+			if (btn) btn.classList.add('active');
+			if (tab) tab.classList.add('active');
+
+			history.replaceState(null, '', '#ranking');
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
+
+		// 跳到书籍排行榜，并自动选中某标签维度的「总」（__has__）
+		function jumpToRankingTag(dim) {
+			// 切到排行榜页
+			navBtns.forEach(b => b.classList.remove('active'));
+			tabContents.forEach(c => c.classList.remove('active'));
+
+			const btn = document.querySelector('.nav-btn[data-target="ranking"]');
+			const tab = document.getElementById('ranking');
+			if (btn) btn.classList.add('active');
+			if (tab) tab.classList.add('active');
+
+			history.replaceState(null, '', '#ranking');
+
+			// 设置对应标签下拉为 __has__，并应用筛选
+			const selectAndFilter = () => {
+				// 先清掉其它标签维度筛选，避免残留（可选）
+				document.querySelectorAll('.col-filter[data-tag]').forEach(s => {
+					if (s.dataset.tag !== dim) s.value = '';
+				});
+
+				const sel = document.querySelector(`.col-filter[data-tag="${dim}"]`);
+				if (!sel) return false;
+
+				// 等选项生成（含 __has__）后再选中
+				if (!Array.from(sel.options).some(o => o.value === '__has__')) return false;
+
+				sel.value = '__has__';
+				applyAllColumnFilters();
+				return true;
+			};
+
+			if (!selectAndFilter()) {
+				let tries = 0;
+				const timer = setInterval(() => {
+					if (selectAndFilter() || ++tries > 30) clearInterval(timer);
+				}, 120);
+			}
+
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
+
+        // 初始化分类明细，默认显示第一个
+        document.querySelectorAll('.cat-tab-btn').forEach(b => b.classList.remove('active'));
+        const defaultBtn = document.querySelector('.cat-tab-btn[data-cat="cat-fantasy"]');
+        if (defaultBtn) defaultBtn.classList.add('active');
+
+        // ----------------- 分类大按钮切换 -----------------
+        const catTabBtns = document.querySelectorAll('#categories .cat-tab-btn');
+        const catPanels = document.querySelectorAll('#categories .cat-panel');
+        catTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                catTabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const targetId = btn.getAttribute('data-cat');
+                catPanels.forEach(p => {
+                    if (p.id === targetId) {
+                        p.style.setProperty('display', 'grid', 'important');
+                    } else {
+                        p.style.setProperty('display', 'none', 'important');
+                    }
+                });
+            });
+        });
+
+        // ----------------- 内部折叠：卡片不动，内容显示在下方详情区 -----------------
+        document.querySelectorAll('.cat-panel').forEach(panel => {
+            const detail = document.createElement('div');
+            detail.className = 'cat-detail-panel';
+            panel.appendChild(detail);
+
+            panel.querySelectorAll('.accordion-item').forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const arrow = item.querySelector('.arrow');
+                content.style.setProperty('display', 'none', 'important');
+
+                header.addEventListener('click', () => {
+                    const isOpen = item.classList.contains('active');
+
+                    panel.querySelectorAll('.accordion-item').forEach(it => {
+                        it.classList.remove('active');
+                        const a = it.querySelector('.arrow');
+                        if (a) a.style.transform = '';
+                    });
+
+                    if (isOpen) {
+                        detail.innerHTML = '';
+                        return;
+                    }
+
+                    item.classList.add('active');
+                    if (arrow) arrow.style.transform = 'rotate(180deg)';
+
+                    detail.innerHTML = '';
+                    content.style.setProperty('display', 'block', 'important');
+                    detail.appendChild(content);
+                });
+            });
+        });
+
+        // ================= 排行榜逻辑 =================
+        const rBody = document.getElementById('rankingBody');
+
+        // ===== 排行榜分类规则 =====
+        const RANK_CATEGORY_RANGES = {
+            all: null,
+            fantasy: [[1, 47]],
+            poetry: [[57, 57], [64, 64], [66, 106], [110, 126], [135, 137], [146, 147]],
+            literature: [
+                [48, 56], [58, 63], [65, 65],
+                [107, 109], [127, 134], [138, 145],
+                [148, 274]
+            ],
+            scifi: [[275, 334]]
+        };
+
+        function isInRanges(num, ranges) {
+            if (!ranges) return true;
+            return ranges.some(([start, end]) => num >= start && num <= end);
+        }
+
+        function filterRankingByCategory(data, category) {
+            const ranges = RANK_CATEGORY_RANGES[category];
+            if (!ranges) return data;
+            return data.filter(row => {
+                const no = parseInt(row.no, 10);
+                return !isNaN(no) && isInRanges(no, ranges);
+            });
+        }
+
+        let currentRankCategory = 'all';
+        let allRankingData = [];
+        let sortState = {};
+
+        // ===== 行取值：18 列，含标签列 =====
+        function getRowValues(row) {
+            const tagVal = `${row.edgeType || ''}${row.leatherType || ''}${row.readStatus || ''}`;
+            return [
+                row.no, row.name, row.vol,
+                tagVal,
+                row.nat, row.author,
+                row.words, row.pages, row.price, row.wpp, row.ppw,
+                row.wRatio, row.pRatio, row.prRatio, row.wppRatio, row.ppwRatio,
+                row.total, row.rank
+            ].map(v => v === undefined || v === null ? '' : String(v));
+        }
+
+        // ===== 标签三维度独立取值 =====
+        function getTagValues(row) {
+            return {
+                edge: row.edgeType || '',
+                leather: row.leatherType || '',
+                read: row.readStatus || ''
+            };
+        }
+
+        // ===== 排行榜 5 个模块按钮点击 =====
+        document.querySelectorAll('.ranking-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.ranking-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentRankCategory = btn.dataset.rankCat;
+
+                // 计数跟随当前大分类动态刷新
+                const base = filterRankingByCategory(allRankingData, currentRankCategory);
+                initColumnFilters(base);
+                applyAllColumnFilters();
+            });
+        });
+
+        // ===== 渲染（只负责画表，不再重复过滤大分类） =====
+        function renderRanking(data) {
+            if (!rBody) return;
+            rBody.innerHTML = data.map(row => {
+                const isGreen = row.green === true;
+                const greenClass = isGreen ? 'green-cell' : '';
+                const formatNum = (val) => { const n = parseFloat(val); return isNaN(n) ? val : n; };
+                const formatPercent = (val) => { const n = parseFloat(val); return isNaN(n) ? val : (n * 100).toFixed(4) + '%'; };
+
+                return `
+                    <tr>
+                        <td class="sticky-col col-a ${greenClass}" data-v="${row.no}">${row.no}</td>
+                        <td class="sticky-col col-b" data-v="${row.name}">${row.name}</td>
+                        <td class="sticky-col col-c" data-v="${row.vol}">${row.vol}</td>
+                        <td data-v="${row.edgeType || ''}${row.leatherType || ''}${row.readStatus || ''}">
+                            <div class="tag-list">
+                                ${row.edgeType ? `<span class="tag tag-edge">${row.edgeType}</span>` : ''}
+                                ${row.leatherType ? `<span class="tag tag-leather">${row.leatherType}</span>` : ''}
+                                ${row.readStatus ? `<span class="tag ${row.readStatus === '已读' ? 'tag-read' : 'tag-unread'}">${row.readStatus}</span>` : ''}
+                            </div>
+                        </td>
+                        <td data-v="${row.nat}">${row.nat}</td>
+                        <td data-v="${row.author}">${row.author}</td>
+                        <td data-v="${formatNum(row.words)}">${row.words}</td>
+                        <td data-v="${formatNum(row.pages)}">${row.pages}</td>
+                        <td data-v="${formatNum(row.price)}">${row.price}</td>
+                        <td data-v="${formatNum(row.wpp)}">${row.wpp}</td>
+                        <td data-v="${formatNum(row.ppw)}">${row.ppw}</td>
+                        <td data-v="${formatNum(row.wRatio)}">${formatPercent(row.wRatio)}</td>
+                        <td data-v="${formatNum(row.pRatio)}">${formatPercent(row.pRatio)}</td>
+                        <td data-v="${formatNum(row.prRatio)}">${formatPercent(row.prRatio)}</td>
+                        <td data-v="${formatNum(row.wppRatio)}">${formatPercent(row.wppRatio)}</td>
+                        <td data-v="${formatNum(row.ppwRatio)}">${formatPercent(row.ppwRatio)}</td>
+                        <td data-v="${formatNum(row.total)}">${row.total}</td>
+                        <td data-v="${formatNum(row.rank)}">${row.rank}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ===== 初始化下拉：每个 select 只初始化一次，change 用 onclick 防重复绑定 =====
+        let filtersInitialized = false;
+        function initColumnFilters(data) {
+            const selects = document.querySelectorAll('.col-filter');
+
+            selects.forEach(sel => {
+                const colIdx = parseInt(sel.dataset.col, 10);
+                const tagDim = sel.dataset.tag;
+                const counts = {};
+
+                if (tagDim) {
+					data.forEach(row => {
+						const v = getTagValues(row)[tagDim];
+						if (v) counts[v] = (counts[v] || 0) + 1;
+					});
+					// 该维度「有值」的总数
+					counts['__has__'] = data.filter(row => (getTagValues(row)[tagDim] || '') !== '').length;   // 👈 加这行
+				} else {
+                    data.forEach(row => {
+                        const v = getRowValues(row)[colIdx];
+                        if (v !== '' && v !== undefined && v !== null) {
+                            counts[v] = (counts[v] || 0) + 1;
+                        }
+                    });
+                }
+
+                if (colIdx === 0 && !tagDim) {
+                    counts['__green__'] = data.filter(r => r.green === true).length;
+                    counts['__white__'] = data.filter(r => r.green === false).length;
+                }
+
+                // 保留当前选中值 & 首个「全部」文案
+                const currentVal = sel.value;
+                const firstOpt = sel.querySelector('option');
+                const allText = firstOpt ? firstOpt.textContent : '全部';
+                sel.innerHTML = `<option value="">${allText}</option>`;
+
+                const hasLabel = tagDim === 'edge' ? '刷边总'
+               : tagDim === 'leather' ? '真皮总'
+               : tagDim === 'read' ? '阅读总' : '总';
+
+				Object.keys(counts).sort((a, b) => {
+					if (a === '__has__') return -1;
+					if (b === '__has__') return 1;
+					const order = { '__green__': 0, '__white__': 1 };
+					if (a in order || b in order) {
+						return (a in order ? order[a] : 99) - (b in order ? order[b] : 99);
+					}
+					const na = parseFloat(a), nb = parseFloat(b);
+					return !isNaN(na) && !isNaN(nb) ? na - nb : a.localeCompare(b, 'zh-Hans-CN');
+				}).forEach(v => {
+					const opt = document.createElement('option');
+					opt.value = v;
+					opt.textContent = v === '__has__' ? `${hasLabel} (${counts[v]})`
+									: v === '__green__' ? `绿色行 (${counts[v]})`
+									: v === '__white__' ? `白色行 (${counts[v]})`
+									: `${v} (${counts[v]})`;
+					sel.appendChild(opt);
+				});
+
+                // 尽量恢复原选中值（若仍在选项中）
+                if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
+                    sel.value = currentVal;
+                }
+
+                // 只绑定一次
+                if (!sel.dataset.bound) {
+                    sel.dataset.bound = '1';
+                    sel.addEventListener('change', applyAllColumnFilters);
+                }
+            });
+            filtersInitialized = true;
+        }
+
+        // ===== 应用全部筛选（大分类 + 标签三维度 AND + 其它列） =====
+        function applyAllColumnFilters() {
+            const filters = {};
+            const tagFilters = {};
+
+            document.querySelectorAll('.col-filter').forEach(sel => {
+                const colIdx = parseInt(sel.dataset.col, 10);
+                const tagDim = sel.dataset.tag;
+                if (tagDim) {
+                    if (sel.value !== '') tagFilters[tagDim] = sel.value;
+                } else if (sel.value !== '') {
+                    filters[colIdx] = sel.value;
+                }
+            });
+
+            const baseData = filterRankingByCategory(allRankingData, currentRankCategory);
+            const searchInput = document.getElementById('rankingSearch');
+            const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            const filtered = baseData.filter(row => {
+                if (keyword && !`${row.name} ${row.author}`.toLowerCase().includes(keyword)) return false;
+                const vals = getRowValues(row);
+                const tags = getTagValues(row);
+
+                for (const [dim, val] of Object.entries(tagFilters)) {
+					if (val === '__has__') {
+						if ((tags[dim] || '') === '') return false;
+					} else {
+						if (tags[dim] !== val) return false;
+					}
+				}
+
+                return Object.entries(filters).every(([colStr, val]) => {
+                    const colIdx = Number(colStr);
+                    if (colIdx === 0) {
+                        if (val === '__green__') return row.green === true;
+                        if (val === '__white__') return row.green === false;
+                        return String(vals[0]).trim() === String(val).trim();
+                    }
+                    return String(vals[colIdx]).trim() === String(val).trim();
+                });
+            });
+
+            renderRanking(filtered);
+        }
+
+        // ===== 排序 =====
+        function sortRanking(colIdx) {
+            sortState[colIdx] = sortState[colIdx] === 'asc' ? 'desc' : 'asc';
+            const dir = sortState[colIdx];
+            document.querySelectorAll('#rankingTable thead tr:first-child th').forEach((th, i) => {
+                th.classList.remove('sort-asc', 'sort-desc');
+                if (i === colIdx) th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+            });
+
+            const rows = Array.from(rBody.querySelectorAll('tr'));
+            rows.sort((a, b) => {
+                const va = a.children[colIdx].dataset.v;
+                const vb = b.children[colIdx].dataset.v;
+                const na = parseFloat(va), nb = parseFloat(vb);
+                const res = (!isNaN(na) && !isNaN(nb)) ? (na - nb) : String(va).localeCompare(String(vb), 'zh-Hans-CN');
+                return dir === 'asc' ? res : -res;
+            });
+            rows.forEach(row => rBody.appendChild(row));
+        }
+
+        // ===== 加载 data.json（由 tools/build-data.py 从 书.xlsx / 排名.csv 预先生成） =====
+        const dataStatus = document.getElementById('dataStatus');
+        function showDataStatus(text, isError) {
+            if (!dataStatus) return;
+            dataStatus.textContent = text;
+            dataStatus.style.display = text ? 'block' : 'none';
+            dataStatus.style.color = isError ? '#c0392b' : '#888';
+        }
+        showDataStatus('数据加载中…', false);
+
+        fetch('./data.json')
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(data => {
+                // 总览 / 分类 / 阅读记录等数值（按元素 id 填充）
+                for (const [id, value] of Object.entries(data.values || {})) {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = value;
+                }
+                // 阅读甘特条位置
+                for (const [id, pos] of Object.entries(data.bars || {})) {
+                    const el = document.getElementById(id);
+                    if (el) { el.style.left = pos.left; el.style.width = pos.width; }
+                }
+                // 排行榜
+                allRankingData = data.ranking || [];
+                window.allRankingData = allRankingData;
+                const base = filterRankingByCategory(allRankingData, currentRankCategory);
+                initColumnFilters(base);
+                renderRanking(base);
+                showDataStatus('', false);
+            })
+            .catch(err => {
+                console.error('数据加载失败:', err);
+                showDataStatus('数据加载失败：' + err.message + '，请刷新页面重试。', true);
+                if (rBody) rBody.innerHTML = `<tr><td colspan="18" style="color:red;">数据加载失败：${err.message}</td></tr>`;
+            });
+
+        // 排行榜搜索（书名 / 作者）
+        const rankingSearch = document.getElementById('rankingSearch');
+        if (rankingSearch) {
+            rankingSearch.addEventListener('input', applyAllColumnFilters);
+        }
+
+        // ================= 鼠标拖拽滑动功能 =================
+        const slider = document.getElementById('rankingContainer');
+        let isDown = false; let startX; let scrollLeft;
+        if (slider) {
+            slider.addEventListener('mousedown', (e) => { isDown = true; startX = e.pageX - slider.offsetLeft; scrollLeft = slider.scrollLeft; });
+            slider.addEventListener('mouseleave', () => { isDown = false; });
+            slider.addEventListener('mouseup', () => { isDown = false; });
+            slider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                slider.scrollLeft = scrollLeft - (x - startX) * 1.5;
+            });
+        }
+    
