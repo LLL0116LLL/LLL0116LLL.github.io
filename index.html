@@ -1052,9 +1052,15 @@
             #rankingTable th.col-b select, #rankingTable th.col-c select {
                 visibility: hidden !important; pointer-events: none !important;
             }
-            /* 覆盖层：sticky 贴左，高度为 0 不占位，内部裁剪到前三列宽 */
+            /* 表头/固定列取消 sticky：容器无竖向滚动，sticky+transform 在
+               Safari 会把表头顶出空白带且与覆盖层错位；表头随表走即可 */
+            #rankingTable thead th,
+            #rankingTable th.sticky-col, #rankingTable td.sticky-col {
+                position: static !important;
+            }
+            /* 覆盖层：只 sticky 贴左（不贴顶，竖滚随表走），高度为 0 不占位 */
             .rk-ov {
-                position: sticky; left: 0; top: 0; z-index: 10;
+                position: sticky; left: 0; z-index: 10;
                 width: 144px; height: 0; overflow: visible;
                 pointer-events: none;
             }
@@ -2550,8 +2556,13 @@
             var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
             slide.style.transform = tr;
             table.style.transform = tr;
+            /* 右外边距同步负移：原生横滑到头时表右缘正好贴容器右缘，
+               不留空白（旧 spacer 反而把可滑范围撑大、右侧空出一截） */
+            table.style.marginRight = shift ? shift + 'px' : '';
+            var maxScroll = Math.max(0, table.offsetWidth + shift - container.clientWidth);
+            if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
         }
-        function settleSpacer() { spacer.style.width = (-shift) + 'px'; }
+        function settleSpacer() { spacer.style.width = '0px'; }
         function moveDelta(dx) {
             var target = shift + dx;
             if (target > 0) { /* 书/分册已回位，余量转为表格回滚 */
@@ -2618,6 +2629,11 @@
         }
         var restoring = false, lastScrollLeft = 0;
         container.addEventListener('scroll', function () {
+            /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白 */
+            if (isMobile() && shift < 0) {
+                var maxScroll = Math.max(0, table.offsetWidth + shift - container.clientWidth);
+                if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
+            }
             var wasScrolled = lastScrollLeft > 0;
             lastScrollLeft = container.scrollLeft;
             if (!isMobile() || drag || restoring || shift >= 0 || container.scrollLeft > 0 || !wasScrolled) return;

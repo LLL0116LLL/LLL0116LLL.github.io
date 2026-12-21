@@ -19,7 +19,10 @@
 
         navBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                switchTab(btn.getAttribute('data-target'));
+                const target = btn.getAttribute('data-target');
+                switchTab(target);
+                // 经顶部页签进入排行榜：重置为全部（卡片跳转 jumpToRankingTag 不走这里，保留其自动筛选）
+                if (target === 'ranking') resetRankingToAll();
             });
         });
 
@@ -402,6 +405,33 @@
             });
 
             renderRanking(filtered);
+        }
+
+        // ===== 经顶部页签进入排行榜时重置为全部 =====
+        function resetRankingToAll() {
+            // 大分类回总排行
+            currentRankCategory = 'all';
+            document.querySelectorAll('.ranking-tab-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.rankCat === 'all');
+            });
+            // 所有筛选下拉（含标签三维度）回「全部」
+            document.querySelectorAll('.col-filter').forEach(sel => { sel.value = ''; });
+            // 搜索框清空
+            const searchInput = document.getElementById('rankingSearch');
+            if (searchInput) searchInput.value = '';
+            // 排序恢复默认（原始序号顺序）
+            sortState = {};
+            document.querySelectorAll('#rankingTable thead tr:first-child th').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            // 数据已加载则按全部重渲染（移动端覆盖层克隆随 tbody 变化自动同步）；
+            // 未加载时上面的状态会在 fetch 完成后自然生效
+            if (allRankingData.length) {
+                initColumnFilters(allRankingData);
+                // initColumnFilters 会尽量恢复旧选中值，重置后须再次清零
+                document.querySelectorAll('.col-filter').forEach(sel => { sel.value = ''; });
+                applyAllColumnFilters();
+            }
         }
 
         // ===== 排序 =====
