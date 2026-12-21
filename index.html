@@ -662,6 +662,101 @@
             #rankingTable thead tr:first-child th:nth-child(15),
             #rankingTable thead tr:first-child th:nth-child(16) { padding-left: 1px; padding-right: 1px; }
         }
+
+        /* ===== 2026-12-21 移动端 8 项布局修复（仅 ≤768px，桌面端不动） ===== */
+        @media (max-width: 768px) {
+            /* 防横向溢出：网格/卡片子项允许收缩，宽表只在容器内横滑 */
+            html, body { overflow-x: clip; max-width: 100%; }
+            .content-container, .tab-content, .card, .cat-panel > *, .data-grid > *,
+            .furniture-grid > *, .craft-grid > * { min-width: 0; }
+            .table-responsive, .accordion-content, .ranking-table-container {
+                max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            }
+            .cat-panel > .card, .cat-detail-panel { overflow: hidden; }
+            .accordion-content .real-table, .table-responsive .real-table { min-width: 560px; }
+
+            /* 6) 顶部导航四框一行 */
+            .nav-container { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 14px 12px 4px; }
+            .nav-btn { padding: 10px 0; font-size: 0.86rem; white-space: nowrap; min-width: 0; }
+
+            /* 1) 藏书规模三卡一行；2) 购入成本三卡一行（总支出整行在下） */
+            #overview .data-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+            #overview .data-grid .card { padding: 12px 6px; }
+            #overview .core-card h3 { font-size: 0.82rem; margin-bottom: 4px; white-space: nowrap; }
+            #overview .core-card .number { font-size: 1.55rem; margin-bottom: 8px; white-space: nowrap; }
+            #overview .core-card .unit { font-size: 0.75rem; }
+            #overview .detail-list { font-size: 0.62rem; padding-top: 8px; }
+            #overview .detail-list div { margin-bottom: 5px; gap: 2px; }
+            #overview .detail-list span.value { white-space: nowrap; }
+            #overview .uniform-card { min-height: 0; }
+            #overview .uniform-card h3 { font-size: 0.78rem; white-space: nowrap; margin-bottom: 4px; }
+            #overview .uniform-card .center-content { margin: 6px 0; }
+            #overview .price-info-card .total-price { font-size: 1.32rem; white-space: nowrap; }
+            #overview .price-info-card .total-price .unit { font-size: 0.75rem; }
+            #overview .uniform-card .sub-text { font-size: 0.66rem; white-space: nowrap; padding-top: 8px; }
+            #overview .price-info-card.total-card { grid-column: 1 / -1; }
+
+            /* 3) 书房硬件建设六卡：两行、每行三个 */
+            .furniture-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+            .furniture-card { min-height: 92px; padding: 12px 4px; }
+            .furniture-card h3 { font-size: 0.85rem; white-space: nowrap; }
+            .furniture-card .number-center { font-size: 1.08rem; white-space: nowrap; }
+            .furniture-card .number-center .unit { font-size: 0.72rem; }
+
+            /* 4) 排行榜五按钮：总排行整行，其余四个两行每行两个，长名可两行 */
+            .ranking-category-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+            .ranking-category-tabs .ranking-tab-btn { min-width: 0; min-height: 54px; padding: 10px 6px; font-size: 0.95rem; line-height: 1.35; white-space: normal; word-break: break-word; }
+            .ranking-category-tabs .ranking-tab-btn:first-child { grid-column: 1 / -1; }
+
+            /* 5) 重点：排行榜固定列不挡书列。列宽与 left 严格累加、背景不透明、z 分层 */
+            #rankingTable {
+                --rk-a: 40px; --rk-b: 92px; --rk-c: 100px;
+                border-collapse: separate; border-spacing: 0;
+                table-layout: fixed; width: max-content; min-width: 100%;
+            }
+            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) { width: var(--rk-a) !important; min-width: var(--rk-a) !important; max-width: var(--rk-a) !important; }
+            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) { width: var(--rk-b) !important; min-width: var(--rk-b) !important; max-width: var(--rk-b) !important; }
+            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { width: var(--rk-c) !important; min-width: var(--rk-c) !important; max-width: var(--rk-c) !important; }
+            #rankingTable th.sticky-col, #rankingTable td.sticky-col { position: sticky; background: #fff; }
+            #rankingTable td.col-a { left: 0; z-index: 3; }
+            #rankingTable td.col-b { left: var(--rk-a); z-index: 3; }
+            #rankingTable td.col-c { left: calc(var(--rk-a) + var(--rk-b)); z-index: 3; box-shadow: 8px 0 10px -8px rgba(70,80,90,.45); }
+            #rankingTable tbody tr:nth-child(even) td.sticky-col { background: #faf8f3; }
+            #rankingTable tbody tr:hover td.sticky-col { background: #f1ecdf; }
+            #rankingTable td.green-cell { background: #d9efdf !important; }
+            #rankingTable thead tr:first-child th.sticky-col { background: #e9edee; z-index: 6; }
+            #rankingTable thead tr:first-child th.col-a { left: 0; }
+            #rankingTable thead tr:first-child th.col-b { left: var(--rk-a); }
+            #rankingTable thead tr:first-child th.col-c { left: calc(var(--rk-a) + var(--rk-b)); }
+            #rankingTable #filterRow th.sticky-col { background: #f7f4ec; z-index: 5; }
+            #rankingTable #filterRow th.col-a { left: 0; }
+            #rankingTable #filterRow th.col-b { left: var(--rk-a); }
+            #rankingTable #filterRow th.col-c { left: calc(var(--rk-a) + var(--rk-b)); }
+
+            /* 7) 五个折叠框：第一行 3 个、第二行 2 个，文字完整 */
+            #cat-fantasy { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px; }
+            #cat-fantasy > .accordion-item { min-height: 96px; margin-bottom: 0; }
+            #cat-fantasy .accordion-header { padding: 10px 8px !important; }
+            #cat-fantasy .accordion-title { font-size: 0.8rem !important; line-height: 1.4 !important; -webkit-line-clamp: 4; }
+            #cat-fantasy .arrow { margin-left: 4px; font-size: 0.7rem; }
+
+            /* 8) 阅读四卡两行每行两个（总汇总/2025/2026 同），万字同行 */
+            #reading .data-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+            #reading .core-card { padding: 14px 8px; }
+            #reading .core-card h3 { font-size: 0.88rem; white-space: nowrap; }
+            #reading .core-card .number { font-size: 1.7rem !important; white-space: nowrap; margin-bottom: 4px; }
+            #reading .core-card .word-number { font-size: 1.55rem !important; }
+            #reading .core-card .unit { font-size: 0.85rem; }
+            .mini-table { font-size: 0.72rem; }
+            .mini-table th, .mini-table td { padding: 8px 1px; white-space: nowrap; }
+        }
+        @media (max-width: 480px) {
+            #overview .detail-list { font-size: 0.58rem; }
+            #overview .core-card .number { font-size: 1.4rem; }
+            #overview .price-info-card .total-price { font-size: 1.18rem; }
+            .furniture-card .number-center { font-size: 0.98rem; }
+            .nav-btn { font-size: 0.82rem; }
+        }
     </style>
 </head>
 <body>
