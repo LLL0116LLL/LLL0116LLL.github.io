@@ -965,6 +965,34 @@
             #cat-fantasy > .accordion-item, #cat-writer > .accordion-item { min-height: 54px !important; }
             #cat-fantasy .accordion-header, #cat-writer .accordion-header { padding: 7px 8px !important; }
         }
+
+        /* ===== 2026-12-21 桌面排行榜小修：总比例列留空 + 表头字微微放大（仅 ≥769px） ===== */
+        @media (min-width: 769px) {
+            #rankingTable thead tr:first-child th { font-size: 0.42rem; }
+            #rankingTable .col-b { left: 28.9px; }
+            #rankingTable .col-c { left: 132.9px; }
+            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) { width: 3.206% !important; }
+            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) { width: 11.561% !important; }
+            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { width: 11.178% !important; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 10.124% !important; }
+            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5),
+            #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
+            #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
+            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9),
+            #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
+            #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 3.836% !important; }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 6.129% !important; }
+            #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 5.032% !important; }
+            #rankingTable thead tr:first-child th:nth-child(15), #rankingTable tbody td:nth-child(15), #rankingTable #filterRow th:nth-child(15) { width: 5.567% !important; }
+            #rankingTable thead tr:first-child th:nth-child(16), #rankingTable tbody td:nth-child(16), #rankingTable #filterRow th:nth-child(16) { width: 6.243% !important; }
+            #rankingTable thead tr:first-child th:nth-child(15),
+            #rankingTable thead tr:first-child th:nth-child(16) { padding-left: 1px !important; padding-right: 1px !important; }
+            /* 总比例：列加宽、左右内边距与其他列一致留空，数字不再挨两边 */
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 5.534% !important; padding-left: 3px !important; padding-right: 3px !important; }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 3.695% !important; }
+        }
     </style>
 </head>
 <body>
