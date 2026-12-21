@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2110 · 页面吸顶';
+        ver.textContent = '移动版 v2026.12.21-2120 · 页面级吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3237,7 +3237,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2120</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3302,13 +3302,24 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       var headRow=table.tHead.rows[0];if(!headRow)return;
       var widths=[];
       for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].getBoundingClientRect().width);
-      if(!widths[0])return; /* 页签隐藏时宽度为0，等可见时再建 */
+      if(!widths[0]){checkStuck();return;} /* 页签隐藏时宽度为0，等可见时再建；同时隐藏固定条 */
       var rowHeights=[],headH=0;
       for(var r=0;r<table.tHead.rows.length;r++){
         var h=table.tHead.rows[r].getBoundingClientRect().height;
         rowHeights.push(h);headH+=h;
       }
-      bar.style.display='flex'; /* 先显示再测位，否则 rect 为 0 偏移算错 */
+      /* mobilefix11：移动端吸顶条移到 body 直属（页面级包含块），
+         不再受卡片/wrap 包含块与祖先 overflow/transform 影响；
+         桌面端移回 wrap 内，布局与改前一致。 */
+      var isMob=window.matchMedia('(max-width:768px)').matches;
+      if(isMob){ if(bar.parentNode!==document.body)document.body.appendChild(bar); }
+      else if(bar.parentNode!==wrap){ wrap.insertBefore(bar,container); }
+      bar.style.display='flex';bar.classList.add('rk-show'); /* 先显示再测位，否则 rect 为 0 偏移算错；测完 checkStuck 按吸顶状态显隐 */
+      if(isMob){
+        var cr0=container.getBoundingClientRect();
+        bar.style.left=cr0.left+'px';bar.style.width=cr0.width+'px';bar.style.top='0px';
+        bar.style.marginTop='0px';bar.style.marginBottom='0px';
+      }
       /* 与原表头严格对齐：克隆左/上偏移 = 表格相对克隆条的内偏 */
       var cRect=container.getBoundingClientRect(),tRect=table.getBoundingClientRect();
       var dx=Math.max(0,headRow.cells[0].getBoundingClientRect().left-(window.__rkShift||0)+container.scrollLeft-bar.getBoundingClientRect().left);
@@ -3322,8 +3333,8 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       tables.rest=buildPart(partRest,restCols,restW,rowHeights);
       bar.style.paddingLeft=dx+'px';
       bar.style.height=headH+'px';
-      bar.style.marginTop=dy+'px';
-      bar.style.marginBottom=(-(headH+dy))+'px';
+      if(isMob){bar.style.marginTop='0px';bar.style.marginBottom='0px';}
+      else{bar.style.marginTop=dy+'px';bar.style.marginBottom=(-(headH+dy))+'px';}
       barDy=dy;barHeadH=headH;
       wrap.classList.add('rk-headbar-on');
       built=true;lastMax=null;lastFrom=null;
@@ -3339,6 +3350,9 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
        其余列位移已由 scrollLeft 驱动，rest 基准不能再叠加 shift
        （否则双倍位移、表头标签列与表体错位 60px） */
     var restShift=window.matchMedia('(max-width:768px)').matches?0:shift;
+    /* mobilefix11：inline transform 兜底——滚动驱动动画生效时它覆盖
+       inline 值（同值），动画时间线解析不到（条移 body 后）时靠它同步 */
+    partRest.style.transform='translate3d('+(restBase+restShift-container.scrollLeft)+'px,0,0)';
     if(scrollDriven){
       /* 只在拖动位移/可滚范围变化时更新变量，横滑过程零 JS 干预 */
       var from=restBase+restShift;
@@ -3378,14 +3392,29 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       if(!built)return;
       var mobile=window.matchMedia('(max-width:768px)').matches;
       if(mobile){
-        /* mobilefix10：纯 sticky，不切 fixed。只切换上方遮罩：
-           条贴视口顶时遮罩盖住上方（动态工具栏伸缩也不露行），
-           未吸顶/滚到表格尾部退出时不遮。 */
-        setFixed(false,0);
-        var bRect2=bar.getBoundingClientRect();
+        /* mobilefix11：页面级 fixed 吸顶条（body 直属、top:0）。
+           流内 sticky 条真机停在视口顶下方约 90px、上方露 1-5 行
+           （截图 52CC01FE），包含块/祖先链仍在干扰；fixed 相对
+           视口定位与包含块无关。表格顶越过视口顶且表格未滚完时
+           显示固定条并隐藏原 thead；未越过/滚完/切走页签时隐藏
+           固定条、恢复原 thead。判定同步执行（scroll/touchmove/
+           visualViewport），不排队 rAF。 */
         var cRect2=container.getBoundingClientRect();
-        bar.classList.toggle('rk-stuck',
-          bRect2.top<=0.5&&bRect2.bottom>0&&cRect2.bottom>bRect2.bottom);
+        var rankingVisible=container.offsetParent!==null||cRect2.height>0;
+        var show=rankingVisible&&built&&cRect2.top<=0&&cRect2.bottom>barHeadH;
+        if(show){
+          if(bar.parentNode!==document.body)document.body.appendChild(bar);
+          bar.style.display='flex';bar.classList.add('rk-show');
+          bar.style.left=cRect2.left+'px';
+          bar.style.width=cRect2.width+'px';
+          bar.style.top='0px';
+          bar.classList.add('rk-stuck');
+          wrap.classList.add('rk-headbar-on');
+        }else{
+          bar.style.display='none';bar.classList.remove('rk-show');
+          bar.classList.remove('rk-stuck');
+          wrap.classList.remove('rk-headbar-on');
+        }
         return;
       }
       setFixed(false,0);
@@ -3398,8 +3427,12 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   window.__rkHeadInvalidate=function(){lastMax=null;lastFrom=null;sync();};
   container.addEventListener('scroll',sync,{passive:true});
   window.addEventListener('scroll',function(){if(!built)rebuild();checkStuck();setTimeout(checkStuck,60)},{passive:true});
+  document.addEventListener('touchmove',function(){checkStuck();},{passive:true});
+  document.addEventListener('touchend',function(){checkStuck();setTimeout(checkStuck,60)},{passive:true});
+  /* mobilefix11 兜底：状态恢复/切页签时序竞态下 500ms 内自愈显隐 */
+  setInterval(function(){if(window.matchMedia('(max-width:768px)').matches)checkStuck();},500);
   if(window.visualViewport){visualViewport.addEventListener('resize',checkStuck);visualViewport.addEventListener('scroll',checkStuck);}
-  document.addEventListener('click',function(e){if(e.target.closest('.nav-btn'))setTimeout(rebuild,60)});
+  document.addEventListener('click',function(e){if(e.target.closest('.nav-btn')){setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);setTimeout(checkStuck,450);setTimeout(checkStuck,900);}});
   bar.addEventListener('click',function(e){
     var th=e.target.closest('th');if(!th||e.target.closest('select'))return;
     var row=table.tHead.rows[+th.dataset.row];
@@ -3667,6 +3700,38 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     transform:translateX(var(--rk-shift,0px));visibility:visible!important}
   #rankingTable td.col-c{position:sticky!important;left:86px;z-index:11;
     transform:translateX(var(--rk-shift,0px));visibility:visible!important}
+}
+</style>
+<style id="mobilefix11">
+/* ===== mobilefix11：移动端页面级 fixed 吸顶条（仅 ≤768px，桌面不变） =====
+   真机截图 52CC01FE：流内 sticky 克隆条停在视口顶下方约 90px，
+   上方露出 1-5 行，遮罩因条未贴顶未触发。改架构：吸顶条移到
+   body 直属、position:fixed;top:0，包含块为视口，与卡片/wrap
+   包含块高度、祖先 padding/margin/overflow/transform 全部无关；
+   表格顶越过视口顶时 JS 显示、滚回/滚完/切页签隐藏并恢复原表头。
+   ::before 上方整屏底色遮罩延伸，工具栏伸缩也不露行。
+   条右上角小版本标记 v2120，便于真机确认是新版。 */
+.rk-bar-ver{display:none}
+@media (max-width:768px){
+  body{timeline-scope:--rk-scroll}
+  .rk-headbar{
+    display:none!important;
+    position:fixed!important;top:0!important;z-index:60;
+    margin:0!important;border-radius:0;
+    transform:none!important;will-change:auto!important;
+    box-shadow:0 1px 0 var(--border-color);
+  }
+  .rk-headbar.rk-stuck::before{
+    content:'';position:absolute;left:-50vw;right:-50vw;
+    top:-100vh;height:100vh;background:var(--bg-color,#f5efe3);
+    z-index:-1;pointer-events:none;
+  }
+  .rk-headbar.rk-show{display:flex!important}
+  .rk-bar-ver{
+    display:block;position:absolute;right:2px;top:1px;z-index:5;
+    font-size:8px;line-height:1.4;padding:0 3px;border-radius:3px;
+    color:#f0dfba;background:rgba(51,36,27,.55);pointer-events:none;
+  }
 }
 </style>
 </body>
