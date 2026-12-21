@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2120 · 页面级吸顶';
+        ver.textContent = '移动版 v2026.12.21-2130 · 单表头';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2945,6 +2945,10 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 if (isMobile() && savedScrollLeft > 0 &&
                     Math.abs(container.scrollLeft - savedScrollLeft) > 2) {
                     container.scrollLeft = savedScrollLeft;
+                }
+                if (isMobile() && savedScrollTop > 0 &&
+                    Math.abs(container.scrollTop - savedScrollTop) > 2) {
+                    container.scrollTop = savedScrollTop;
                 }
             }
         }).observe(container);
@@ -3237,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2120</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2130</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3312,12 +3316,12 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
          不再受卡片/wrap 包含块与祖先 overflow/transform 影响；
          桌面端移回 wrap 内，布局与改前一致。 */
       var isMob=window.matchMedia('(max-width:768px)').matches;
-      if(isMob){ if(bar.parentNode!==document.body)document.body.appendChild(bar); }
-      else if(bar.parentNode!==wrap){ wrap.insertBefore(bar,container); }
-      bar.style.display='flex';bar.classList.add('rk-show'); /* 先显示再测位，否则 rect 为 0 偏移算错；测完 checkStuck 按吸顶状态显隐 */
+      /* mobilefix12：移动端单表头——克隆条在流内位于容器正上方（同小程序
+         head-bar），不再 fixed/移到 body、不再显隐切换原表头。 */
+      if(bar.parentNode!==wrap){ wrap.insertBefore(bar,container); }
+      bar.style.display='flex';bar.classList.add('rk-show');
       if(isMob){
-        var cr0=container.getBoundingClientRect();
-        bar.style.left=cr0.left+'px';bar.style.width=cr0.width+'px';bar.style.top='0px';
+        bar.style.left='';bar.style.width='';bar.style.top='';
         bar.style.marginTop='0px';bar.style.marginBottom='0px';
       }
       /* 与原表头严格对齐：克隆左/上偏移 = 表格相对克隆条的内偏 */
@@ -3333,8 +3337,15 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       tables.rest=buildPart(partRest,restCols,restW,rowHeights);
       bar.style.paddingLeft=dx+'px';
       bar.style.height=headH+'px';
-      if(isMob){bar.style.marginTop='0px';bar.style.marginBottom='0px';}
-      else{bar.style.marginTop=dy+'px';bar.style.marginBottom=(-(headH+dy))+'px';}
+      if(isMob){
+        bar.style.marginTop='0px';bar.style.marginBottom='0px';
+        /* 原 thead visibility:hidden 仍占高，整表上移 headH 使首行贴容器顶，
+           只显示流内单表头，物理上不可能双表头/穿行 */
+        table.style.marginTop=(-headH)+'px';
+      }else{
+        table.style.marginTop='';
+        bar.style.marginTop=dy+'px';bar.style.marginBottom=(-(headH+dy))+'px';
+      }
       barDy=dy;barHeadH=headH;
       wrap.classList.add('rk-headbar-on');
       built=true;lastMax=null;lastFrom=null;
@@ -3353,6 +3364,11 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     /* mobilefix11：inline transform 兜底——滚动驱动动画生效时它覆盖
        inline 值（同值），动画时间线解析不到（条移 body 后）时靠它同步 */
     partRest.style.transform='translate3d('+(restBase+restShift-container.scrollLeft)+'px,0,0)';
+    if(window.matchMedia('(max-width:768px)').matches){
+      /* mobilefix12：移动端禁用滚动驱动动画（Safari timeline 解析错位是
+         固定条显示后面列的根源），只用 inline transform 同步 */
+      return;
+    }
     if(scrollDriven){
       /* 只在拖动位移/可滚范围变化时更新变量，横滑过程零 JS 干预 */
       var from=restBase+restShift;
@@ -3392,29 +3408,12 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       if(!built)return;
       var mobile=window.matchMedia('(max-width:768px)').matches;
       if(mobile){
-        /* mobilefix11：页面级 fixed 吸顶条（body 直属、top:0）。
-           流内 sticky 条真机停在视口顶下方约 90px、上方露 1-5 行
-           （截图 52CC01FE），包含块/祖先链仍在干扰；fixed 相对
-           视口定位与包含块无关。表格顶越过视口顶且表格未滚完时
-           显示固定条并隐藏原 thead；未越过/滚完/切走页签时隐藏
-           固定条、恢复原 thead。判定同步执行（scroll/touchmove/
-           visualViewport），不排队 rAF。 */
-        var cRect2=container.getBoundingClientRect();
-        var rankingVisible=container.offsetParent!==null||cRect2.height>0;
-        var show=rankingVisible&&built&&cRect2.top<=0&&cRect2.bottom>barHeadH;
-        if(show){
-          if(bar.parentNode!==document.body)document.body.appendChild(bar);
-          bar.style.display='flex';bar.classList.add('rk-show');
-          bar.style.left=cRect2.left+'px';
-          bar.style.width=cRect2.width+'px';
-          bar.style.top='0px';
-          bar.classList.add('rk-stuck');
-          wrap.classList.add('rk-headbar-on');
-        }else{
-          bar.style.display='none';bar.classList.remove('rk-show');
-          bar.classList.remove('rk-stuck');
-          wrap.classList.remove('rk-headbar-on');
-        }
+        /* mobilefix12：单表头在流内恒显示，原 thead 恒隐藏，无显隐竞态 */
+        if(!built||bar.getBoundingClientRect().height<10)rebuild();
+        if(bar.parentNode!==wrap)wrap.insertBefore(bar,container);
+        bar.style.display='flex';bar.classList.add('rk-show');
+        bar.classList.remove('rk-stuck');
+        wrap.classList.add('rk-headbar-on');
         return;
       }
       setFixed(false,0);
@@ -3424,6 +3423,33 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       bar.classList.toggle('rk-stuck',stuck);
   }
   window.__rkHeadSync=sync;
+  /* mobilefix12：移动端 rAF 持续同步横滑（只在 scrollLeft/shift 变化时写），
+     scroll 事件滞后时表头仍与表体同帧对齐 */
+  /* mobilefix12：页面优先滚动链——表头未到屏幕顶时竖滑先滚页面
+     （表格拉到最上面，同网页版/小程序），表头贴顶后表体容器内滚；
+     表体在顶且表头在屏幕上方时下拉先滚页面回来 */
+  var chainY=null;
+  wrap.addEventListener('touchstart',function(e){
+    chainY=(window.matchMedia('(max-width:768px)').matches&&e.touches.length===1&&
+      !e.target.closest('select,input,button'))?e.touches[0].clientY:null;
+  },{passive:true});
+  wrap.addEventListener('touchmove',function(e){
+    if(chainY===null||e.touches.length!==1)return;
+    var y=e.touches[0].clientY, dy=y-chainY; chainY=y;
+    if(Math.abs(dy)<1)return;
+    var barTop=bar.getBoundingClientRect().top;
+    if(dy<0&&barTop>1){ if(e.cancelable)e.preventDefault(); window.scrollBy(0,Math.min(-dy,barTop)); }
+    else if(dy>0&&barTop<-1&&container.scrollTop<=0){ if(e.cancelable)e.preventDefault(); window.scrollBy(0,-dy); }
+  },{passive:false});
+  wrap.addEventListener('touchend',function(){chainY=null;},{passive:true});
+  wrap.addEventListener('touchcancel',function(){chainY=null;},{passive:true});
+  var lastSyncKey='';
+  (function rafSync(){
+    requestAnimationFrame(rafSync);
+    if(!built||!window.matchMedia('(max-width:768px)').matches)return;
+    var key=container.scrollLeft+'|'+(window.__rkShift||0);
+    if(key!==lastSyncKey){lastSyncKey=key;sync();}
+  })();
   window.__rkHeadInvalidate=function(){lastMax=null;lastFrom=null;sync();};
   container.addEventListener('scroll',sync,{passive:true});
   window.addEventListener('scroll',function(){if(!built)rebuild();checkStuck();setTimeout(checkStuck,60)},{passive:true});
@@ -3440,6 +3466,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     if(src)src.click();
   });
   new MutationObserver(rebuild).observe(table.tHead,{childList:true,subtree:true});
+  if(table.tBodies[0])new MutationObserver(function(){if(!built)rebuild();}).observe(table.tBodies[0],{childList:true});
   window.addEventListener('resize',rebuild);
   if(window.IntersectionObserver)new IntersectionObserver(function(es){
     if(es[0].isIntersecting)rebuild();
@@ -3732,6 +3759,52 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     font-size:8px;line-height:1.4;padding:0 3px;border-radius:3px;
     color:#f0dfba;background:rgba(51,36,27,.55);pointer-events:none;
   }
+}
+</style>
+<style id="mobilefix12">
+/* ===== mobilefix12：移动端单表头（仅 ≤768px，桌面不变） =====
+   与网页版/小程序的区别排查：网页版克隆条 sticky 在流内覆盖原表头、
+   小程序 head-bar sticky 单表头；移动端此前多出 body fixed 克隆条 +
+   原 thead 显隐切换 + 滚动驱动动画，Safari 下动画 timeline 解析错位
+   （条显示后面列）且显隐竞态露出原表头（双表头，截图 36C9D3CA）。
+   根治同小程序：单表头在流内位于表体容器正上方，原 thead 隐藏并
+   整表负移（JS），表体在容器内竖滚（max-height 随内容、少行不留
+   大片空白，overscroll 链式滚动可把表格拉到页面最上面），横滑
+   inline transform 同帧同步，禁用滚动驱动动画。 */
+@media (max-width:768px){
+  .rk-headbar{
+    display:flex!important;position:sticky!important;top:0!important;
+    left:auto!important;width:auto!important;z-index:40;
+    margin:0!important;border-radius:12px 12px 0 0;
+    border:1px solid var(--border-color);border-bottom:none;
+    box-sizing:border-box;transform:none!important;will-change:auto!important;
+    box-shadow:none;
+  }
+  .rk-headbar.rk-stuck::before{display:none!important}
+  .rk-head-rest{animation:none!important}
+  .rk-headbar-on #rankingTable thead{visibility:hidden!important}
+  #rankingContainer{
+    overflow-x:auto!important;overflow-y:auto!important;
+    height:auto!important;min-height:0!important;
+    max-height:calc(100dvh - 48px)!important;
+    overscroll-behavior-x:none!important;overscroll-behavior-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    border-top:none!important;border-radius:0 0 12px 12px;
+    padding:0!important;
+  }
+  .rk-ov,.rk-ov-head,.rk-spacer{display:none!important}
+  #rankingTable thead tr:first-child th,
+  #rankingTable #filterRow th{position:static!important}
+  #rankingTable td.col-a{position:sticky!important;left:0;z-index:12}
+  #rankingTable td.col-b{position:sticky!important;left:34px;z-index:11;
+    transform:translateX(var(--rk-shift,0px));visibility:visible!important}
+  #rankingTable td.col-c{position:sticky!important;left:86px;z-index:11;
+    transform:translateX(var(--rk-shift,0px));visibility:visible!important}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){
+    width:104px!important;min-width:104px!important;max-width:104px!important;
+  }
+  #rankingTable td:nth-child(4) .tag-list{flex-wrap:nowrap!important;gap:2px;justify-content:center}
+  #rankingTable td:nth-child(4) .tag{white-space:nowrap;padding:0 3px;font-size:.48rem}
 }
 </style>
 </body>
