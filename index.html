@@ -2790,7 +2790,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var tbody = document.getElementById('rankingBody');
         if (!container || !table || !tbody) return;
         var MIN_SHIFT = -110, shift = 0, drag = null, suppressClickUntil = 0;
-        var rafId = 0, pendingDx = 0, inertiaV = 0;
+        var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
         var tableW = 0, containerW = 0;
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2006 · 页面滚动';
+        ver.textContent = '移动版 v2026.12.21-2055 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2886,6 +2886,12 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         }
         var rebuildQueued = false;
         function rebuild() {
+            if (isMobile()) { /* mobilefix9 原生吸顶：不建覆盖层克隆 */
+                if (!tableW && table.offsetWidth > 0) {
+                    tableW = table.offsetWidth; containerW = container.clientWidth;
+                }
+                return;
+            }
             if (rebuildQueued) return; rebuildQueued = true;
             requestAnimationFrame(function () {
                 rebuildQueued = false;
@@ -2961,7 +2967,21 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            全表重排、读尺寸再强制同步布局——真机 Safari 特别卡的根源。
            现在尺寸用缓存，margin 只在松手/惯性结束时结算一次。 */
         function applyShift(v) {
+            var oldShift = shift;
             shift = Math.max(MIN_SHIFT, Math.min(0, v));
+            if (isMobile()) {
+                /* mobilefix9：书/分册 sticky left + transform 位移（--rk-shift），
+                   标签列靠容器 scrollLeft 同步贴分册右缘：
+                   拖动全程 scrollLeft + shift = dragBase 恒定，gap 恒 ≤0 无空白；
+                   序号 sticky left:0 不动，书/分册滑到其下被盖住。 */
+                table.style.setProperty('--rk-shift', shift + 'px');
+                var base = (dragBase !== null ? dragBase : container.scrollLeft + oldShift);
+                var targetScroll = Math.max(0, base - shift);
+                if (tableW) targetScroll = Math.min(targetScroll, Math.max(0, tableW - containerW));
+                if (Math.abs(container.scrollLeft - targetScroll) > 0.5) container.scrollLeft = targetScroll;
+                window.__rkShift = shift;
+                return;
+            }
             /* shift=0 时清除 transform：整表常驻合成层在 Safari 会让
                sticky 表头失效（顶部空白）且下滑时右侧瓷砖空白 */
             var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
@@ -2976,6 +2996,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             }
         }
         function settleSpacer() {
+            dragBase = null;
             spacer.style.width = '0px';
             /* 右外边距负移结算：横滑到头表右缘贴容器右缘，不留空白 */
             table.style.marginRight = shift ? shift + 'px' : '';
@@ -2985,7 +3006,10 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         function moveDelta(dx) {
             var target = shift + dx;
             if (target > 0) { /* 书/分册已回位，余量转为表格回滚 */
-                if (container.scrollLeft > 0) container.scrollLeft = Math.max(0, container.scrollLeft - target);
+                if (isMobile()) {
+                    var base = (dragBase !== null ? dragBase : container.scrollLeft + shift);
+                    dragBase = Math.max(0, base - target);
+                } else if (container.scrollLeft > 0) container.scrollLeft = Math.max(0, container.scrollLeft - target);
                 target = 0;
             }
             applyShift(target);
@@ -3016,6 +3040,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
             if (col !== 0 && col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
+            tableW = table.offsetWidth; containerW = container.clientWidth;
+            dragBase = container.scrollLeft + shift;
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0 };
             /* 不再 touchstart 加类上 will-change（整表首次光栅化=起拖顿挫）；
@@ -3057,9 +3083,12 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                注意：其他列右滑回到 scrollLeft=0 时绝不自动恢复书/分册——
                书/分册拖走后保持隐藏，只有手指按在序号/书/分册列上
                向右拖（touchstart col 0/1/2 的 drag 路径）才能带回。 */
-            if (isMobile() && shift < 0 && tableW) {
-                var maxScroll = Math.max(0, tableW + shift - containerW);
-                if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
+            if (isMobile() && shift < 0) {
+                if (container.scrollLeft < -shift) container.scrollLeft = -shift;
+                if (tableW) {
+                    var maxScroll = Math.max(0, tableW - containerW);
+                    if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
+                }
             }
         }, { passive: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
@@ -3259,6 +3288,10 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   }
   var queued=false;
   function rebuild(){
+    if(window.matchMedia('(max-width:768px)').matches){
+      /* mobilefix9：移动端原生 thead 吸顶，彻底弃用克隆吸顶条 */
+      bar.style.display='none';wrap.classList.remove('rk-headbar-on');built=false;return;
+    }
     if(queued)return;queued=true;
     requestAnimationFrame(function(){
       queued=false;
@@ -3296,6 +3329,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   var scrollDriven=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()')&&CSS.supports('timeline-scope: --rk-scroll'));
   var lastFrom=null,lastMax=null;
   function sync(){
+    if(window.matchMedia('(max-width:768px)').matches)return;
     var shift=window.__rkShift||0;
     if(tables.b)tables.b.style.transform='translate3d('+shift+'px,0,0)';
     if(scrollDriven){
@@ -3326,7 +3360,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   function checkStuck(){
     /* 移动端同步判定：iOS Safari 动量滚动期间 rAF 可能暂停，
        吸顶切换若排队 rAF，条会滞后停在视口顶下方、数据行从上方穿出 */
-    if(window.matchMedia('(max-width:768px)').matches){checkStuckNow();return;}
+    if(window.matchMedia('(max-width:768px)').matches)return; /* mobilefix9 原生吸顶，无克隆条 */
     if(stuckQueued)return;stuckQueued=true;
     requestAnimationFrame(function(){
       stuckQueued=false;
@@ -3518,6 +3552,79 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   #rankingTable td:nth-child(4) .tag{
     white-space:nowrap;padding:0 3px;font-size:.48rem;
   }
+}
+</style>
+
+<style id="mobilefix9">
+/* ===== mobilefix9：移动端原生 thead 吸顶（仅 ≤768px，桌面不变） =====
+   克隆 fixed 吸顶条在 iOS Safari 反复穿行，彻底弃用（移动端不建克隆条、
+   不建前三列覆盖层）。新架构：页面整体滚动 + 原生 thead 吸顶。
+   关键：横滚容器 overflow-x:auto + overflow-y:clip——clip 不是滚动容器，
+   thead th 的 sticky top 相对视口生效（overflow-y:hidden/auto 时 sticky
+   只相对容器、随页面滚走，是此前必须克隆的根源）；容器只横滚不竖滚，
+   表格随页面上滑到屏幕最上面，表头贴顶、上方无穿行空间。
+   前三列 sticky left（序号 0 / 书 34 / 分册 86），书/分册拖动隐藏靠
+   transform:translateX(var(--rk-shift)) + 容器 scrollLeft 同步（见 JS），
+   标签列恒贴分册右缘无空白；其余列原生横滑不错位。 */
+@media (max-width:768px){
+  .rk-headbar{display:none!important}
+  .rk-ov,.rk-ov-head,.rk-spacer{display:none!important}
+  .rk-headbar-on #rankingTable thead{visibility:visible!important}
+  #rankingContainer{
+    overflow-x:auto!important;overflow-y:clip!important;
+    height:auto!important;min-height:0!important;
+    overscroll-behavior-x:none!important;overscroll-behavior-y:auto!important;
+  }
+  .rk-stack{display:block;width:auto;min-width:0}
+  #rankingTable{transform:none!important;will-change:auto!important;margin-right:0!important}
+  /* 原生 thead 双行吸顶：表头行 top:0，筛选行 top:表头高(22px) */
+  #rankingTable thead tr:first-child th{
+    position:sticky!important;top:0;z-index:15;height:22px;
+    background:linear-gradient(180deg,#54402f,#3d2b20)!important;color:#f0dfba!important;
+  }
+  #rankingTable #filterRow th{
+    position:sticky!important;top:22px;z-index:14;
+    background:#f3ead9!important;
+  }
+  html[data-theme="dark"] #rankingTable #filterRow th{background:#2e241a!important}
+  /* 前三列 sticky left；书/分册恢复可见（覆盖层已弃用） */
+  #rankingTable th.col-a,#rankingTable td.col-a{
+    position:sticky!important;left:0;z-index:12;touch-action:pan-y;
+  }
+  #rankingTable th.col-b,#rankingTable td.col-b{
+    position:sticky!important;left:34px;z-index:11;
+    visibility:visible!important;pointer-events:auto!important;
+    transform:translateX(var(--rk-shift,0px));will-change:auto;touch-action:pan-y;
+  }
+  #rankingTable th.col-c,#rankingTable td.col-c{
+    position:sticky!important;left:86px;z-index:11;
+    visibility:visible!important;pointer-events:auto!important;
+    transform:translateX(var(--rk-shift,0px));will-change:auto;touch-action:pan-y;
+  }
+  #rankingTable th.col-b select,#rankingTable th.col-c select{
+    visibility:visible!important;pointer-events:auto!important;touch-action:auto;
+  }
+  #rankingTable thead tr:first-child th.col-a{z-index:18}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable thead tr:first-child th.col-c{z-index:17}
+  #rankingTable #filterRow th.col-a{z-index:17}
+  #rankingTable #filterRow th.col-b,
+  #rankingTable #filterRow th.col-c{z-index:16}
+  /* sticky 列不透明底色，横滑时盖住下方其余列 */
+  #rankingTable td.sticky-col{background:#fffdf7}
+  #rankingTable tbody tr:nth-child(even) td.sticky-col{background:#faf5e9}
+  html[data-theme="dark"] #rankingTable td.sticky-col{background:#201913}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td.sticky-col{background:#261d16}
+  /* 标签胶囊一行（保持 mobilefix8） */
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){
+    width:104px!important;min-width:104px!important;max-width:104px!important;
+  }
+  #rankingTable td:nth-child(4) .tag-list{flex-wrap:nowrap!important;gap:2px;justify-content:center}
+  #rankingTable td:nth-child(4) .tag{white-space:nowrap;padding:0 3px;font-size:.48rem}
+  #rankingTable td.col-c,#rankingTable th.col-c{box-shadow:none}
+  .card{transition:none}
+  .card:hover{transform:none!important}
+  .tab-content.active{animation:none}
 }
 </style>
 </body>
