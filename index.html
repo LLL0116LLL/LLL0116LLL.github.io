@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2205</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2212</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3442,8 +3442,17 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
         wrap.classList.add('rk-headbar-on');
         var wRect=wrap.getBoundingClientRect(),cRect=container.getBoundingClientRect();
         var headH=barHeadH||bar.getBoundingClientRect().height;
+        /* mobilefix17：判定提前——真机截图 55DB93A5 表头上方露 1-4 行，
+           sticky/fixed 在 iOS 顶部工具栏下滞后约 110px。表格顶一进入
+           视口顶下方 140px 即锁 fixed top:0，并用 body 独立遮罩盖满
+           表头上方整屏（不依赖 ::before，防祖先裁切/层叠失效）。 */
         var shouldFix=wRect.height>0&&cRect.height>0&&headH>10&&
-          wRect.top<=0.5&&cRect.bottom>headH+2;
+          wRect.top<=140&&cRect.bottom>headH+2;
+        var mask=document.getElementById('rkTopMask17');
+        if(!mask){mask=document.createElement('div');mask.id='rkTopMask17';document.body.appendChild(mask);}
+        mask.style.display=shouldFix?'block':'none';
+        if(shouldFix){var bt=bar.getBoundingClientRect().top;
+          mask.style.height=Math.max(0,Math.min(200,bt))+'px';}
         if(shouldFix){
           if(bar.parentNode!==document.body)document.body.appendChild(bar);
           if(wrap.style.paddingTop!==headH+'px')wrap.style.paddingTop=headH+'px';
@@ -3931,6 +3940,22 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   .rk-headbar,.rk-headbar.rk-fixed14{border-radius:12px 12px 0 0!important}
   .rk-head-a{border-top-left-radius:12px;overflow:hidden}
   .rk-head-stage{border-top-right-radius:12px}
+}
+</style>
+<style id="mobilefix17">
+/* ===== mobilefix17：表头贴屏幕最顶、上方不露行（仅 ≤768px） =====
+   真机截图 55DB93A5：前两行上方露出 1-4 行数据，表头没贴最顶。
+   判定提前（表格顶进视口顶下方 140px 即锁，见 checkStuckNow），
+   表头 fixed top:0 贴屏幕最上面；body 独立遮罩盖满表头上方整屏
+   底色，iOS 工具栏伸缩/滞后只露底色不露行。只用页面大拖条，
+   第一行两角圆角，桌面不变，其他功能不变。 */
+#rkTopMask17{display:none}
+@media (max-width:768px){
+  #rkTopMask17{
+    position:fixed;left:0;right:0;top:0;height:0;
+    background:var(--bg-color,#f5efe3);z-index:59;pointer-events:none;
+  }
+  .rk-headbar.rk-fixed14{top:0!important;border-radius:12px 12px 0 0!important}
 }
 </style>
 </body>
