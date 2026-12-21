@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2248 · 原生吸顶';
+        ver.textContent = '移动版 v2255 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2984,7 +2984,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                    书/分册 668 格；scrollLeft 写入加 applying 标记，滚动
                    钳制处理器跳过自触发事件，不再二次写 scrollLeft。 */
                 if (!dragRule) {
-                    var st = document.getElementById('mobilefix22');
+                    var st = document.getElementById('mobilefix23');
                     if (st && st.sheet) {
                         var rules = st.sheet.cssRules;
                         for (var i = 0; i < rules.length && !dragRule; i++) {
@@ -3281,7 +3281,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2248</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2255</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -4172,6 +4172,39 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable tbody tr:nth-child(even):hover td{background-color:#faf8f3}
   html[data-theme="dark"] #rankingTable tbody tr:hover td{background-color:inherit}
   html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td{background-color:#261d16}
+}
+</style>
+<style id="mobilefix23">
+/* ===== mobilefix23：前两列错位+白块根治（仅 ≤768px，桌面不变） =====
+   错位根源（截图 B1041ED2）：mobilefix22 位移规则选择器
+   #rankingTable th.col-b 特异性低于旧表头规则
+   #rankingTable thead tr:first-child th.col-b / #filterRow th.col-b，
+   旧规则 transform:translateX(var(--rk-shift)) 中变量已不再更新，
+   于是表体书/分册动了、表头两行没动，列对不齐。
+   修法：本规则用与旧表头同等/更高特异性选择器统一表头两行+表体，
+   JS 改写本条规则 transform，四处同帧同值，物理对齐。
+   白块根源：mobilefix22 hover 用 background-color:inherit，
+   深色奇数行继承到白色底。改显式底色，hover 不再变色也不露白。
+   丝滑保持：无模糊阴影、无 hover 重绘、will-change 关闭防 668 格
+   各建合成层、touchmove 同步跟手（mobilefix22 逻辑不变）。 */
+@media (max-width:768px){
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable #filterRow th.col-b,
+  #rankingTable td.col-b,
+  #rankingTable thead tr:first-child th.col-c,
+  #rankingTable #filterRow th.col-c,
+  #rankingTable td.col-c{
+    transform:translate3d(0px,0,0);
+    will-change:auto;
+  }
+  #rankingTable tbody tr:hover td{background-color:transparent}
+  #rankingTable tbody tr:nth-child(even):hover td{background-color:#faf5e9}
+  #rankingTable tbody tr:hover td.sticky-col{background-color:#fffdf7}
+  #rankingTable tbody tr:nth-child(even):hover td.sticky-col{background-color:#faf5e9}
+  html[data-theme="dark"] #rankingTable tbody tr:hover td{background-color:transparent}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td{background-color:#261d16}
+  html[data-theme="dark"] #rankingTable tbody tr:hover td.sticky-col{background-color:#201913}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td.sticky-col{background-color:#261d16}
 }
 </style>
 </body>
