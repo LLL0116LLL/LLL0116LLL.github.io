@@ -2793,15 +2793,16 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
         var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
-        var rightDrag = null, rightInertia = 0, shiftedOn = false;
+        var shiftedOn = false, rkMargin = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         /* mobilefix28：书/分册部分隐藏（shift<0）时给 wrap 加类，
            右列单元格 touch-action 改 pan-y（见 mobilefix28 样式），
            右列横滑改 JS 单写 scrollLeft 并钳制下限 -shift。 */
         function syncShiftedClass() {
-            var on = shift < 0;
-            if (on === shiftedOn) return;
-            shiftedOn = on;
-            wrap.classList.toggle('rk-shifted', on);
+            /* mobilefix30：不再给右列加 rk-shifted（那会关原生横滚、
+               改 JS 接管，是卡顿与带出隐藏列的共同来源）。隐藏状态
+               改由表格负左边距维持（见 settleNative），右列全程原生
+               横滚，scrollLeft 物理下限 0 即隐藏位置，带不出来。 */
+            if (shiftedOn) { shiftedOn = false; wrap.classList.remove('rk-shifted'); }
         }
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
@@ -2830,7 +2831,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0005 · 原生吸顶';
+        ver.textContent = '移动版 v0012 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3008,6 +3009,10 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         function startNativeDrag() {
             if (!drag || drag.native) return;
             drag.native = true;
+            /* mobilefix30：拖动前把负左边距状态等价换回无边距状态
+               （marginLeft 清零、scrollLeft 增加 -shift，各列视觉位置
+               不变），再走原原生拖动逻辑。 */
+            if (rkMargin) { container.scrollLeft -= rkMargin; table.style.removeProperty('--rk-ml'); rkMargin = 0; }
             nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, pinned: null };
             findDragRules();
             if (dragRule) dragRule.style.transform = 'translate3d(' + drag.base + 'px,0,0)';
@@ -3053,7 +3058,15 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
             if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
             wrap.classList.remove('rk-native-drag');
-            table.style.marginRight = shift ? shift + 'px' : '';
+            /* mobilefix30 核心：隐藏量改记在表格负左边距上，
+               scrollLeft 同步减少 -shift（等价换算，各列位置不变）。
+               此后右列原生横滚的物理下限 scrollLeft=0 正好是
+               书/分册隐藏位置，滑右列永远带不出隐藏部分，
+               不再需要 JS 钳制/guard 与原生滚动打架。 */
+            table.style.marginRight = '';
+            if (shift) table.style.setProperty('--rk-ml', shift + 'px'); else table.style.removeProperty('--rk-ml');
+            rkMargin = shift;
+            container.scrollLeft = Math.max(0, container.scrollLeft + shift);
             dragBase = null;
             syncShiftedClass();
         }
@@ -3083,6 +3096,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 if (dragRule) dragRule.style.transform = 'none';
                 if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
                 if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
+                /* mobilefix30：负左边距与 shift 同步等价换算 */
+                container.scrollLeft = Math.max(0, container.scrollLeft + shift - rkMargin);
+                if (shift) table.style.setProperty('--rk-ml', shift + 'px'); else table.style.removeProperty('--rk-ml');
+                table.style.marginRight = '';
+                rkMargin = shift;
                 window.__rkShift = shift;
                 syncShiftedClass();
                 return;
@@ -3104,7 +3122,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             dragBase = null;
             spacer.style.width = '0px';
             /* 右外边距负移结算：横滑到头表右缘贴容器右缘，不留空白 */
-            table.style.marginRight = shift ? shift + 'px' : '';
+            table.style.marginRight = '';
             wrap.classList.remove('rk-dragging');
             if (window.__rkHeadInvalidate) window.__rkHeadInvalidate();
         }
@@ -3112,7 +3130,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var target = shift + dx;
             if (target > 0) { /* 书/分册已回位，余量转为表格回滚 */
                 if (isMobile()) {
-                    var base = (dragBase !== null ? dragBase : container.scrollLeft + shift);
+                    var base = (dragBase !== null ? dragBase : container.scrollLeft + shift - rkMargin);
                     dragBase = Math.max(0, base - target);
                 } else if (container.scrollLeft > 0) container.scrollLeft = Math.max(0, container.scrollLeft - target);
                 target = 0;
@@ -3137,46 +3155,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }
 
-        /* mobilefix28 闪烁根治（视频 0853471a）：书/分册部分隐藏靠
-           sticky left=34+shift/86+shift + scrollLeft≥-shift 维持；
-           手指按右列向右拉越过下限时，原生滚动先把 scrollLeft 带到
-           -shift 以下，sticky 未生效书/分册回到自然位置完全显示，
-           scroll 处理器再把 scrollLeft 钳回 -shift，两边每帧打架=
-           闪烁，松手钳制生效回到隐藏一部分。根治：shift<0 时右列
-           touch-action:pan-y 关原生横滚，横滑由 JS 单写 scrollLeft
-           并钳制在 [-shift, max]，scrollLeft 永不越界，书/分册
-           位置恒定；纵滑仍原生。shift=0 时不介入，原生横滚不变。 */
-        function clampRightScroll(v, max) {
-            return Math.max(-shift, Math.min(max, v));
-        }
-        function rightInertiaStep() {
-            if (!rightDrag || !rightDrag.inertia) return;
-            var d = rightDrag;
-            container.scrollLeft = clampRightScroll(container.scrollLeft - d.vx * 16, d.max);
-            d.vx *= 0.94;
-            if (Math.abs(d.vx) < 0.02 || container.scrollLeft <= -shift + 0.5 ||
-                container.scrollLeft >= d.max - 0.5) { rightDrag = null; return; }
-            requestAnimationFrame(rightInertiaStep);
-        }
-        /* mobilefix29（视频 12ecf13d）：真机 Safari 没按 touch-action:pan-y
-           拦住右列原生横滚——原生滚动把 scrollLeft 带到下限以下，
-           书/分册完全显示（重影），JS 钳制再 snap 回，松手恢复隐藏。
-           修法：右列手势期间动态挂非 passive touchmove，横向意图一出现
-           就 preventDefault 掐断原生滚动，横滑只由 JS 单写 scrollLeft
-           钳制；手势结束立即卸载，书/分册原生拖动与纵滑不受影响。 */
-        function rightMoveGuard(e) {
-            if (!rightDrag || rightDrag.inertia || e.touches.length !== 1) return;
-            var t = e.touches[0];
-            var dx = t.clientX - rightDrag.x, dy = t.clientY - rightDrag.y;
-            if (e.cancelable && (rightDrag.locked ||
-                (Math.abs(dx) >= 2 && Math.abs(dx) >= Math.abs(dy)))) e.preventDefault();
-        }
-        function removeRightGuard() {
-            wrap.removeEventListener('touchmove', rightMoveGuard, { passive: false });
-        }
+        /* mobilefix30：右列横滑 JS 接管（mobilefix28/29 的 rightDrag+
+           guard）整体删除——负左边距架构下右列原生横滚下限即隐藏
+           位置，JS 接管只剩卡顿与和原生滚动打架两个副作用。 */
         wrap.addEventListener('touchstart', function (e) {
             inertiaV = 0;
-            if (rightDrag && rightDrag.inertia) rightDrag = null;
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
             if (e.target.closest('select, input, button')) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; }
             var cell = e.target.closest('th, td');
@@ -3184,14 +3167,6 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (col !== 0 && col !== 1 && col !== 2) {
                 if (nativeState && nativeState.settling) settleNative();
                 drag = null;
-                /* mobilefix28：书/分册部分隐藏时右列横滑 JS 接管钳制 */
-                if (shift < 0 && col >= 3) {
-                    var rt = e.touches[0];
-                    rightDrag = { x: rt.clientX, y: rt.clientY, lastX: rt.clientX,
-                        lastT: performance.now(), vx: 0, locked: false, moved: 0,
-                        inertia: false, max: Math.max(0, container.scrollWidth - container.clientWidth) };
-                    wrap.addEventListener('touchmove', rightMoveGuard, { passive: false });
-                }
                 return;
             } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
@@ -3200,7 +3175,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             /* mobilefix27：新拖动开始前先冻结上一轮原生拖动，避免
                沿用旧 base 在 scrollLeft 已变化时跳位闪烁。 */
             if (nativeState) { syncShiftFromScroll(); settleNative(); }
-            dragBase = container.scrollLeft + shift;
+            dragBase = container.scrollLeft + shift - rkMargin; /* mobilefix30：换算到无边距坐标 */
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0,
                      base: dragBase, native: false };
@@ -3209,26 +3184,6 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         }, { passive: true });
 
         wrap.addEventListener('touchmove', function (e) {
-            if (rightDrag && !rightDrag.inertia && e.touches.length === 1) {
-                var rt2 = e.touches[0];
-                var rdx = rt2.clientX - rightDrag.x, rdy = rt2.clientY - rightDrag.y;
-                rightDrag.moved = Math.max(rightDrag.moved, Math.abs(rdx));
-                if (!rightDrag.locked) {
-                    if (Math.abs(rdy) > 8 && Math.abs(rdy) > Math.abs(rdx) * 1.5) { rightDrag = null; removeRightGuard(); return; }
-                    if (Math.abs(rdx) >= 4 && Math.abs(rdx) >= Math.abs(rdy)) {
-                        rightDrag.locked = true;
-                        rightDrag.lastX = rt2.clientX;
-                        rightDrag.lastT = performance.now();
-                    }
-                    return;
-                }
-                var now = performance.now(), dt = Math.max(1, now - rightDrag.lastT);
-                var step = rt2.clientX - rightDrag.lastX;
-                rightDrag.vx = rightDrag.vx * 0.6 + (step / dt) * 0.4;
-                rightDrag.lastX = rt2.clientX; rightDrag.lastT = now;
-                container.scrollLeft = clampRightScroll(container.scrollLeft - step, rightDrag.max);
-                return;
-            }
             if (!drag || e.touches.length !== 1) return;
             var t = e.touches[0];
             var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
@@ -3239,17 +3194,6 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         }, { passive: true });
 
         function endDrag() {
-            if (rightDrag && !rightDrag.inertia) {
-                removeRightGuard();
-                var rd = rightDrag;
-                if (rd.moved > 8) suppressClickUntil = Date.now() + 350;
-                if (rd.locked && Math.abs(rd.vx) > 0.05 &&
-                    container.scrollLeft > -shift + 0.5 && container.scrollLeft < rd.max - 0.5) {
-                    rd.inertia = true;
-                    requestAnimationFrame(rightInertiaStep);
-                } else rightDrag = null;
-                return;
-            }
             if (!drag) return;
             var d = drag;
             drag = null;
@@ -3258,32 +3202,26 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (d.native) scheduleSettle();
         }
         container.addEventListener('scroll', function () {
-            if (nativeState) { syncShiftFromScroll(); return; } /* mobilefix24：原生拖动中不钳制、不写 scrollLeft */
-            if (applyingShift) return;
-            /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白。
-               注意：其他列右滑回到 scrollLeft=0 时绝不自动恢复书/分册——
-               书/分册拖走后保持隐藏，只有手指按在序号/书/分册列上
-               向右拖（touchstart col 0/1/2 的 drag 路径）才能带回。 */
-            if (isMobile() && shift < 0) {
-                if (container.scrollLeft < -shift - 0.5) container.scrollLeft = -shift;
-                if (tableW) {
-                    var maxScroll = Math.max(0, tableW - containerW);
-                    if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
-                }
-            }
+            if (nativeState) syncShiftFromScroll(); /* 原生拖动中同步 shift/边界钉住 */
+            /* mobilefix30：其余情况不写 scrollLeft、不钳制——负左边距
+               架构下原生下限 0 即隐藏位置，右滑带不出书/分册，
+               原生动量全程由合成器驱动，不卡不闪。 */
         }, { passive: true });
         /* mobilefix21：筛选/搜索重建 tbody 后 Safari 会把容器 scrollLeft
            重置为 0，但 --rk-shift 还在，分册与标签列之间露出大片空白+
            白块（截图 8AC5BED6）。重建后按 shift 恢复 scrollLeft。 */
         if (table.tBodies[0]) new MutationObserver(function () {
-            if (!isMobile() || shift >= 0) return;
+            if (!isMobile()) return;
             requestAnimationFrame(function () {
-                if (isMobile() && shift < 0 && container.scrollLeft < -shift)
-                    container.scrollLeft = -shift;
+                /* mobilefix30：重建后 Safari 把 scrollLeft 重置为 0，
+                   负左边距下 0 正是隐藏位置不会出空白；若用户此前
+                   已滑到右列深处，恢复保存位置。 */
+                if (isMobile() && savedScrollLeft > 2 && container.scrollLeft < savedScrollLeft - 2)
+                    container.scrollLeft = savedScrollLeft;
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; rightDrag = null; removeRightGuard(); inertiaV = 0; if (wasNative) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; inertiaV = 0; if (wasNative) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -4515,6 +4453,27 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-shifted #rankingTable th:nth-child(n+4) *,
   .rk-shifted #rankingTable td:nth-child(n+4) *{touch-action:pan-y!important}
   .rk-shifted #rankingTable th:nth-child(n+4) select{touch-action:auto!important}
+}
+</style>
+<style id="mobilefix30">
+/* ===== mobilefix30：滑右列带出隐藏列+卡顿+小拖条错位（仅 ≤768px） =====
+   ①带出隐藏列：隐藏量改记表格负左边距（见 settleNative），右列
+     原生横滚下限 scrollLeft=0 即隐藏位置，物理上带不出来；
+     rk-shifted 的 pan-y 限制一并解除，右列恢复原生横滑。
+   ②卡顿：右列 JS 接管横滑整体删除，原生动量合成器驱动；
+     scroll 处理器不再写 scrollLeft 钳制。
+   ③右上角小拖条错位：金色拖条是全局 ::-webkit-scrollbar 自定义
+     样式在 iOS Safari 上的渲染，横滑后位置漂移不贴容器右缘。
+     移动端排行榜容器去掉自定义滚动条，恢复系统原生指示条
+     （贴右缘、滚动时出现），桌面自定义滚动条不变。 */
+@media (max-width:768px){
+  .rk-shifted #rankingTable th:nth-child(n+4),
+  .rk-shifted #rankingTable td:nth-child(n+4),
+  .rk-shifted #rankingTable th:nth-child(n+4) *,
+  .rk-shifted #rankingTable td:nth-child(n+4) *{touch-action:pan-x pan-y!important}
+  #rankingTable{margin-left:var(--rk-ml,0px)!important}
+  #rankingContainer{scrollbar-width:none;scrollbar-color:auto}
+  #rankingContainer::-webkit-scrollbar{width:0;height:0;display:none}
 }
 </style>
 </body>
