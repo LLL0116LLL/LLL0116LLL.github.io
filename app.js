@@ -489,6 +489,9 @@
                     const el = document.getElementById(id);
                     if (el) el.textContent = value;
                 }
+                // 硬件总支出卡与书房总投入里的硬件设施投入同值
+                const furnitureTotal = document.getElementById('furnitureTotal');
+                if (furnitureTotal && data.values) furnitureTotal.textContent = data.values.grandHardwareCost || '';
                 // 阅读甘特条位置
                 for (const [id, pos] of Object.entries(data.bars || {})) {
                     const el = document.getElementById(id);

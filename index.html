@@ -1420,6 +1420,25 @@ html:not([data-theme="dark"]) #rankingTable tbody td:first-child,html:not([data-
 html:not([data-theme="dark"]) #rankingTable tbody tr:nth-child(even) td:first-child,html:not([data-theme="dark"]) .rk-ov-a tbody tr:nth-child(even) td{background-color:#faf8f3}
 html:not([data-theme="dark"]) #rankingTable tbody tr:hover td:first-child{background-color:#f1ecdf}
 </style>
+<style id="hardware-total">
+/* 书房硬件总支出：桌面与六项同行共七个；移动端第三行整行（同买书总支出突出卡） */
+.furniture-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.hardware-total-card{background:linear-gradient(135deg,#f2f7ee,#e9f2e2);border-color:#c4d8bc}
+.hardware-total-card h3{white-space:nowrap}
+.hardware-total-card .number-center{white-space:nowrap}
+html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#22301f,#1b281a);border-color:#3f5a3a}
+@media (max-width:900px){
+  .furniture-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hardware-total-card{grid-column:1 / -1}
+}
+@media (max-width:768px){
+  .furniture-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px}
+  .hardware-total-card{grid-column:1 / -1;min-height:92px;padding:14px 6px}
+  .hardware-total-card h3{font-size:.9rem}
+  .hardware-total-card .number-center{font-size:1.55rem}
+  .hardware-total-card .number-center .unit{font-size:.85rem}
+}
+</style>
 </head>
 <body>
 
@@ -1542,6 +1561,7 @@ html:not([data-theme="dark"]) #rankingTable tbody tr:hover td:first-child{backgr
                 <div class="card furniture-card"><h3>书柜上</h3><div class="number-center"><span id="furnitureTop"></span> <span class="unit">元</span></div></div>
                 <div class="card furniture-card"><h3>书柜顶</h3><div class="number-center"><span id="furnitureRoof"></span> <span class="unit">元</span></div></div>
                 <div class="card furniture-card"><h3>灯带</h3><div class="number-center"><span id="furnitureLight"></span> <span class="unit">元</span></div></div>
+                <div class="card furniture-card hardware-total-card"><h3>硬件总支出</h3><div class="number-center"><span id="furnitureTotal"></span> <span class="unit">元</span></div></div>
             </div>
             <div class="grand-total-card">
                 <div class="grand-total-left">
