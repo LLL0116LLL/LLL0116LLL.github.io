@@ -1101,6 +1101,19 @@
         @media (min-width: 769px) {
             .rk-ov, .rk-spacer { display: none !important; }
         }
+        /* 移动端排行榜顶部空白修复：容器顶与表头零间隙 + 禁竖向橡皮筋下拉 */
+        @media (max-width: 768px) {
+            html, body { overscroll-behavior-y: none; }
+            #rankingContainer {
+                padding-top: 0 !important;
+                overflow-y: hidden;
+                /* 只禁横向过冲；竖向保留链式滚动，否则在表格上滑不动页面 */
+                overscroll-behavior-x: none;
+                overscroll-behavior-y: auto;
+            }
+            #rankingTable { margin-top: 0 !important; }
+            .rk-ov { margin: 0 !important; padding: 0 !important; }
+        }
     </style>
 </head>
 <body>
@@ -2656,6 +2669,22 @@
         window.addEventListener('resize', function () {
             if (!isMobile() && shift !== 0) { applyShift(0); settleSpacer(); }
         });
+        /* 防顶部下拉露出空白：页面已在最顶时拦截向下拉的橡皮筋手势
+           （Safari 对 overscroll-behavior 支持不全，JS 兜底；只拦下拉，
+           上滑/横滑/下拉框不受影响） */
+        var pullY = null;
+        document.addEventListener('touchstart', function (e) {
+            pullY = (isMobile() && e.touches.length === 1) ? e.touches[0].clientY : null;
+        }, { passive: true });
+        document.addEventListener('touchmove', function (e) {
+            if (pullY === null || e.touches.length !== 1) return;
+            if (e.cancelable && window.scrollY <= 0 && e.touches[0].clientY > pullY + 2 &&
+                !e.target.closest('select, input, textarea')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+        document.addEventListener('touchend', function () { pullY = null; }, { passive: true });
+        document.addEventListener('touchcancel', function () { pullY = null; }, { passive: true });
     })();
     </script>
 </body>
