@@ -3132,6 +3132,17 @@ html[data-theme="dark"] .rk-headbar select{background-color:#241c16;border-color
 html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-color:#3d2f22}
 @media (max-width:768px){
   .rk-headbar{top:0}
+  /* 移动端吸顶根治（stickyfix5）：iOS Safari 动态工具栏下 sticky 条会
+     滞后于视口顶、停在顶下方几十 px，数据行从条上方穿出（真机截图
+     多次复现，遮罩也救不了——遮罩随条一起滞后且可能被祖先裁切）。
+     改架构：下滑越过表头后 JS 把吸顶条切 position:fixed 锁死视口顶
+     top:0，条上方物理上没有空间露行；::before 再向上延伸整屏底色，
+     工具栏伸缩造成任何偏移都只露底色。未吸顶/滚回时恢复流内 sticky
+     覆盖原表头。桌面端不走 fixed，保持原 sticky 不变。 */
+  .rk-headbar.rk-fixed{position:fixed;top:0;z-index:60;margin:0!important;border-radius:0}
+  /* 卡片 hover 位移在触屏上会粘住，祖先 transform 会让 fixed 相对卡片
+     定位而非视口——移动端禁用卡片 hover 位移 */
+  .card:hover{transform:none}
   .rk-headbar select{background-position:right 2px center;background-size:6px 4px;
     border:1px solid var(--border-color);border-radius:4px;color:inherit}
   .rk-head-a select{background-position:right 1px center;background-size:5px 3px}
@@ -3148,6 +3159,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
+  var barDy=0,barHeadH=0,isFixed=false;
   var tables={},built=false;
   function copyStyle(dst,src,props){
     var cs=getComputedStyle(src);
@@ -3224,9 +3236,10 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       bar.style.height=headH+'px';
       bar.style.marginTop=dy+'px';
       bar.style.marginBottom=(-(headH+dy))+'px';
+      barDy=dy;barHeadH=headH;
       wrap.classList.add('rk-headbar-on');
       built=true;lastMax=null;lastFrom=null;
-      sync();
+      sync();checkStuck();
     });
   }
   var scrollDriven=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()')&&CSS.supports('timeline-scope: --rk-scroll'));
@@ -3247,17 +3260,47 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     }
   }
   var stuckQueued=false;
+  function setFixed(on,topPx){
+    if(on){
+      var wRect=wrap.getBoundingClientRect();
+      bar.style.left=wRect.left+'px';
+      bar.style.width=wRect.width+'px';
+      bar.style.top=topPx+'px';
+      if(!isFixed){bar.classList.add('rk-fixed');isFixed=true;}
+    }else if(isFixed){
+      bar.classList.remove('rk-fixed');isFixed=false;
+      bar.style.left='';bar.style.width='';bar.style.top='';
+    }
+  }
   function checkStuck(){
     if(stuckQueued)return;stuckQueued=true;
     requestAnimationFrame(function(){
       stuckQueued=false;
       if(!built)return;
+      var mobile=window.matchMedia('(max-width:768px)').matches;
+      if(mobile){
+        /* 移动端 fixed 架构：以表格容器顶（+内偏 dy）为吸顶线。
+           容器顶越过视口顶 => 条 fixed 锁 top:0，上方无空间露行；
+           滚到表格尾部时 top 随容器底上移平滑退出；滚回表头上方
+           恢复流内 sticky 覆盖原表头。条在流内净占高为 0
+           （height+marginTop+marginBottom=0），切 fixed 不引起布局跳动。 */
+        var cRect=container.getBoundingClientRect();
+        var naturalTop=cRect.top+barDy;
+        if(cRect.width>0&&naturalTop<=0&&cRect.bottom>0){
+          var topPx=Math.min(0,cRect.bottom-barHeadH);
+          setFixed(true,topPx);
+          /* 遮罩只在条锁顶时生效；退出上移阶段上方应露出滚动行 */
+          bar.classList.toggle('rk-stuck',topPx===0);
+        }else{
+          setFixed(false,0);
+          bar.classList.remove('rk-stuck');
+        }
+        return;
+      }
+      setFixed(false,0);
       var bRect=bar.getBoundingClientRect();
-      var limit=window.matchMedia('(max-width:768px)').matches?0.5:4.5;
-      /* iOS Safari 动态工具栏下 sticky 条会滞后、top 不到 0（真机露行截图），
-         不能只看条 top：表格顶已滚过吸顶线且条还在视口内即视为吸顶，遮罩生效 */
       var stuck=window.scrollY>0&&bRect.bottom>0&&bRect.top<window.innerHeight&&
-        (bRect.top<=limit||container.getBoundingClientRect().top<limit);
+        (bRect.top<=4.5||container.getBoundingClientRect().top<4.5);
       bar.classList.toggle('rk-stuck',stuck);
     });
   }
