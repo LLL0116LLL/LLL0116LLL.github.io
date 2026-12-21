@@ -1165,6 +1165,35 @@
             }
             #rankingTable th.tag-filter-cell { font-size: 0; }
         }
+        /* ===== 2026-12-21 移动端排行榜边框整齐（仅 ≤768px，桌面端不动） =====
+           根源：主表同时带 .real-table 类，单元格四边各 1px 边框，
+           border-collapse:separate 下相邻格边框叠加成 2px 双线灰带；
+           覆盖层克隆只有右/下单线 1px，于是标签列每行灰带比
+           分册列宽一倍、表头顶带（容器内阴影+表边框+格上边框）
+           与分册不一致，分册与标签之间还露白缝。
+           修法：主表与覆盖层统一单线模型——只留右/下 1px 边框，
+           去掉表自身边框与容器内阴影；覆盖层随之左/上各收 1px
+           与主表单元格严格重合，分册右缘的单线即与标签列共用
+           的分界线，不露白；滑动部投影去掉，避免右缘灰带变宽。 */
+        @media (max-width: 768px) {
+            #rankingContainer { box-shadow: none; }
+            #rankingTable {
+                border: none;
+                border-collapse: separate; border-spacing: 0;
+            }
+            #rankingTable th, #rankingTable td {
+                border: none;
+                border-right: 1px solid var(--border-color);
+                border-bottom: 1px solid var(--border-color);
+            }
+            .rk-ov { left: 1px; top: 1px; }
+            .rk-ov-slide { box-shadow: none; }
+            .rk-ov th, .rk-ov td {
+                border: none;
+                border-right: 1px solid var(--border-color);
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
     </style>
 </head>
 <body>
