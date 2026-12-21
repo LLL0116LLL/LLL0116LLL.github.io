@@ -2792,6 +2792,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var MIN_SHIFT = -110, shift = 0, drag = null, suppressClickUntil = 0;
         var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
         var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
+        var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
 
@@ -2819,7 +2820,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2255 · 原生吸顶';
+        ver.textContent = '移动版 v2305 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2970,41 +2971,91 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            旧版每帧还改 marginRight 并读 offsetWidth：margin 触发 334 行
            全表重排、读尺寸再强制同步布局——真机 Safari 特别卡的根源。
            现在尺寸用缓存，margin 只在松手/惯性结束时结算一次。 */
+        function findDragRules() {
+            if (dragRule && leftBRule && leftCRule) return;
+            var st = document.getElementById('mobilefix24');
+            if (!st || !st.sheet) return;
+            var rules = st.sheet.cssRules;
+            for (var i = 0; i < rules.length; i++) {
+                var inner = rules[i].cssRules || [rules[i]];
+                for (var j = 0; j < inner.length; j++) {
+                    var r = inner[j];
+                    if (!r.selectorText) continue;
+                    if (r.style.transform && r.selectorText.indexOf('col-b') >= 0) dragRule = r;
+                    else if (r.style.left && r.selectorText.indexOf('col-b') >= 0 && r.selectorText.indexOf('col-c') < 0) leftBRule = r;
+                    else if (r.style.left && r.selectorText.indexOf('col-c') >= 0 && r.selectorText.indexOf('col-b') < 0) leftCRule = r;
+                }
+            }
+        }
+        /* mobilefix24 原生拖动：手指按书/分册横拖时，临时解除书/分册
+           sticky（表体 static、表头只吸顶不吸左），整表由容器原生
+           横滚驱动——书/分册与标签列同一滚动层同帧移动，物理上
+           不可能出空白带，且是合成器滚动不卡。base=scrollLeft+shift
+           为拖动前标签列相对分册的贴合量，恒定 transform 补齐
+           base 使解除 sticky 不跳位；全程 JS 不写任何样式。
+           松手后等原生动量停稳，再把书/分册冻结回 sticky
+           （left=34+shift/86+shift），其余列之后可独立横滑。 */
+        function startNativeDrag() {
+            if (!drag || drag.native) return;
+            drag.native = true;
+            nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, lastT: drag.base };
+            findDragRules();
+            if (dragRule) dragRule.style.transform = 'translate3d(' + drag.base + 'px,0,0)';
+            wrap.classList.add('rk-native-drag');
+        }
+        function syncShiftFromScroll() {
+            if (!nativeState) return;
+            var raw = nativeState.base - container.scrollLeft;
+            shift = Math.max(MIN_SHIFT, Math.min(0, raw));
+            window.__rkShift = shift;
+            /* 拖过头（书已回原位/已全隐藏）时把书/分册钉住，
+               标签列继续原生滚动，停稳冻结不跳位；正常区间
+               transform 恒为 base 不写样式。 */
+            var t = container.scrollLeft + shift;
+            if (Math.abs(t - nativeState.lastT) > 0.5) {
+                nativeState.lastT = t;
+                findDragRules();
+                if (dragRule) dragRule.style.transform = 'translate3d(' + t + 'px,0,0)';
+            }
+        }
+        function settleNative() {
+            if (!nativeState) return;
+            syncShiftFromScroll();
+            nativeState = null;
+            findDragRules();
+            if (dragRule) dragRule.style.transform = 'translate3d(0px,0,0)';
+            if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
+            if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
+            wrap.classList.remove('rk-native-drag');
+            table.style.marginRight = shift ? shift + 'px' : '';
+            dragBase = null;
+        }
+        function scheduleSettle() {
+            if (!nativeState) return;
+            nativeState.settling = true;
+            nativeState.lastScroll = container.scrollLeft;
+            clearTimeout(settleTimer);
+            settleTimer = setTimeout(function check() {
+                if (!nativeState) return;
+                if (Math.abs(container.scrollLeft - nativeState.lastScroll) > 0.5) {
+                    nativeState.lastScroll = container.scrollLeft;
+                    settleTimer = setTimeout(check, 90);
+                } else settleNative();
+            }, 90);
+        }
         function applyShift(v) {
             var oldShift = shift;
             shift = Math.max(MIN_SHIFT, Math.min(0, v));
             if (isMobile()) {
-                /* mobilefix9：书/分册 sticky left + transform 位移，
-                   标签列靠容器 scrollLeft 同步贴分册右缘：
-                   拖动全程 scrollLeft + shift = dragBase 恒定，gap 恒 ≤0 无空白；
-                   序号 sticky left:0 不动，书/分册滑到其下被盖住。
-                   mobilefix22 丝滑：位移不再写 table 的 CSS 变量 --rk-shift
-                   （变量继承使全表约 6000 个单元格样式失效重算=卡顿根源），
-                   改写 mobilefix22 样式表里一条规则的 transform，只失效
-                   书/分册 668 格；scrollLeft 写入加 applying 标记，滚动
-                   钳制处理器跳过自触发事件，不再二次写 scrollLeft。 */
-                if (!dragRule) {
-                    var st = document.getElementById('mobilefix23');
-                    if (st && st.sheet) {
-                        var rules = st.sheet.cssRules;
-                        for (var i = 0; i < rules.length && !dragRule; i++) {
-                            var inner = rules[i].cssRules || [rules[i]];
-                            for (var j = 0; j < inner.length; j++) {
-                                if (inner[j].selectorText && inner[j].selectorText.indexOf('col-b') >= 0) { dragRule = inner[j]; break; }
-                            }
-                        }
-                    }
-                }
-                if (dragRule) dragRule.style.transform = 'translate3d(' + shift + 'px,0,0)';
-                else table.style.setProperty('--rk-shift', shift + 'px');
-                var base = (dragBase !== null ? dragBase : container.scrollLeft + oldShift);
-                var targetScroll = Math.max(0, base - shift);
-                if (tableW) targetScroll = Math.min(targetScroll, Math.max(0, tableW - containerW));
-                if (Math.abs(container.scrollLeft - targetScroll) > 0.5) {
-                    applyingShift = true;
-                    container.scrollLeft = targetScroll;
-                    applyingShift = false;
-                }
+                /* mobilefix24：书/分册位置只用 sticky left 偏移表示
+                   （34+shift / 86+shift），transform 恒 0，不再程序写
+                   scrollLeft 与 transform 双管线同步——那是空白带
+                   （scrollLeft 没跟上）与卡顿（668 格 transform 重绘+
+                   整表滚动重绘）的共同根源。拖动走原生横滚，见下。 */
+                findDragRules();
+                if (dragRule) dragRule.style.transform = 'translate3d(0px,0,0)';
+                if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
+                if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
                 window.__rkShift = shift;
                 return;
             }
@@ -3061,15 +3112,18 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         wrap.addEventListener('touchstart', function (e) {
             inertiaV = 0;
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
-            if (e.target.closest('select, input, button')) { drag = null; return; }
+            if (e.target.closest('select, input, button')) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; }
             var cell = e.target.closest('th, td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
-            if (col !== 0 && col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
+            if (col !== 0 && col !== 1 && col !== 2) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
             if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
+            clearTimeout(settleTimer);
+            if (nativeState) syncShiftFromScroll();
             dragBase = container.scrollLeft + shift;
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
-                     lastT: performance.now(), vx: 0, horizontal: false, moved: 0 };
+                     lastT: performance.now(), vx: 0, horizontal: false, moved: 0,
+                     base: nativeState ? nativeState.base : dragBase, native: false };
             /* 不再 touchstart 加类上 will-change（整表首次光栅化=起拖顿挫）；
                合成层已由 CSS 常驻预热，起拖零样式变更。 */
         }, { passive: true });
@@ -3078,42 +3132,23 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (!drag || e.touches.length !== 1) return;
             var t = e.touches[0];
             var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
-            if (!drag.horizontal) {
-                if (Math.abs(dyTotal) > 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.5) { drag = null; return; }
-                /* 方向判定阈值最小化：横向位移占优即判定（≥1px），
-                   判定前不吞位移——首次应用从 drag.x 算起，累计量全补齐 */
-                if (Math.abs(dxTotal) < 1) return;
-                if (Math.abs(dyTotal) > Math.abs(dxTotal) && Math.abs(dxTotal) < 4) return;
-                drag.horizontal = true;
-            }
-            e.preventDefault();
-            var now = performance.now();
-            if (now > drag.lastT) drag.vx = (t.clientX - drag.lastX) / (now - drag.lastT);
-            drag.lastX = t.clientX; drag.lastT = now;
             drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
-            /* mobilefix22：同步跟手应用。mobilefix21 的 rAF 合并让位移
-               永远晚一帧，手指与列之间有橡皮筋感=不丝滑；浏览器本身
-               已把 touchmove 合并到帧率，同步应用即同帧跟手。 */
-            moveDelta(t.clientX - (drag.lastAppliedX !== undefined ? drag.lastAppliedX : drag.x));
-            drag.lastAppliedX = t.clientX;
-        }, { passive: false });
+            if (drag.native) return; /* 原生横滚驱动，JS 不介入 */
+            if (Math.abs(dyTotal) > 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.5) { drag = null; if (nativeState) scheduleSettle(); return; }
+            if (Math.abs(dxTotal) >= 2 && Math.abs(dxTotal) >= Math.abs(dyTotal)) startNativeDrag();
+        }, { passive: true });
 
         function endDrag() {
             if (!drag) return;
             var d = drag;
-            if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
-            if (d.pendingX !== undefined) {
-                moveDelta(d.pendingX - (d.lastAppliedX !== undefined ? d.lastAppliedX : d.x));
-                d.lastAppliedX = d.pendingX; d.pendingX = undefined;
-            }
             drag = null;
-            if (!d.horizontal) { wrap.classList.remove('rk-dragging'); return; }
+            if (!d.native) { if (nativeState) scheduleSettle(); return; }
             if (d.moved > 8) suppressClickUntil = Date.now() + 350;
-            if (Math.abs(d.vx) >= 0.15) { inertiaV = d.vx * 16; queueShift(0); }
-            else settleSpacer();
+            if (d.native) scheduleSettle();
         }
         container.addEventListener('scroll', function () {
-            if (applyingShift) return; /* mobilefix22：拖动自触发，跳过钳制二次写 */
+            if (nativeState) { syncShiftFromScroll(); return; } /* mobilefix24：原生拖动中不钳制、不写 scrollLeft */
+            if (applyingShift) return;
             /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白。
                注意：其他列右滑回到 scrollLeft=0 时绝不自动恢复书/分册——
                书/分册拖走后保持隐藏，只有手指按在序号/书/分册列上
@@ -3137,7 +3172,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { drag = null; inertiaV = 0; settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; inertiaV = 0; if (wasNative) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -4205,6 +4240,38 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td{background-color:#261d16}
   html[data-theme="dark"] #rankingTable tbody tr:hover td.sticky-col{background-color:#201913}
   html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td.sticky-col{background-color:#261d16}
+}
+</style>
+<style id="mobilefix24">
+/* ===== mobilefix24：空白带+拖动卡顿根治（仅 ≤768px，桌面不变） =====
+   截图 0F00CD2D：分册与标签间空白带宽度=书/分册左滑距离，标签列
+   没跟过来；拖动很卡。根源：书/分册靠 668 格 transform、标签靠
+   JS 程序写 scrollLeft，两条管线在 iOS Safari 触摸中脱节（程序
+   滚动被原生手势吞掉/滞后），且每帧双重重绘。
+   根治：拖书/分册改容器原生横滚（touch-action 放行 pan-x），
+   拖动中临时解除书/分册 sticky 使其与标签同层移动，JS 全程不写
+   样式；停稳后冻结为 sticky left 偏移。空白带物理不可能出现，
+   原生合成器滚动不卡。前两行原生吸顶、其余功能不变。 */
+@media (max-width:768px){
+  #rankingContainer{background:var(--card-bg)}
+  #rankingTable{background:var(--card-bg)}
+  #rankingTable th.col-a,#rankingTable td.col-a,
+  #rankingTable th.col-b,#rankingTable td.col-b,
+  #rankingTable th.col-c,#rankingTable td.col-c{touch-action:pan-x pan-y}
+  .rk-native-drag #rankingTable td.col-b,.rk-native-drag #rankingTable td.col-c{position:static!important}
+  .rk-native-drag #rankingTable th.col-b,.rk-native-drag #rankingTable th.col-c{left:auto!important}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable #filterRow th.col-b,
+  #rankingTable td.col-b{left:34px}
+  #rankingTable thead tr:first-child th.col-c,
+  #rankingTable #filterRow th.col-c,
+  #rankingTable td.col-c{left:86px}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable #filterRow th.col-b,
+  #rankingTable td.col-b,
+  #rankingTable thead tr:first-child th.col-c,
+  #rankingTable #filterRow th.col-c,
+  #rankingTable td.col-c{transform:translate3d(0px,0,0)}
 }
 </style>
 </body>
