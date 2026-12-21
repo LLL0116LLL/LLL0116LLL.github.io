@@ -3075,9 +3075,12 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
    其余列从下方露出，不留空白（旧版三段横排，左移后段内露白）。
    列宽用 getBoundingClientRect 小数宽，与表体逐列严格对齐不取整错位。 */
 .rk-headbar{position:sticky;top:4px;z-index:30;display:none;box-sizing:border-box;
-  background:#fff;border-radius:12px 12px 0 0}
-.rk-headbar.rk-stuck::before{content:'';position:absolute;left:-80px;right:-80px;
-  top:-240px;height:240px;background:var(--card-bg,#fff);z-index:-1;pointer-events:none}
+  background:#fff;border-radius:12px 12px 0 0;transform:translateZ(0)}
+/* 遮罩盖满吸顶条上方整屏：iOS Safari 动态工具栏下 sticky 会滞后于视口顶，
+   条上方露出滚动数据行（真机截图）——遮罩随条一起移动、高 100vh，
+   无论条滞后多少，上方都只剩页面底色，不露行 */
+.rk-headbar.rk-stuck::before{content:'';position:absolute;left:-50vw;right:-50vw;
+  top:-100vh;height:100vh;background:var(--bg-color,#f5efe3);z-index:-1;pointer-events:none}
 .rk-headbar-on #rankingTable thead{visibility:hidden}
 .rk-headbar-on .rk-ov thead{visibility:hidden}
 .rk-head-a{flex-shrink:0;position:relative;z-index:3;background:#fff}
@@ -3112,12 +3115,15 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
   border:1px solid #ddcda6;color:var(--walnut)}
 .rk-headbar th.tag-filter-cell{font-size:0!important;white-space:nowrap}
 .rk-headbar th.tag-filter-cell .tag-filter{width:calc((100% - 6px)/3)!important;min-width:0!important;
-  max-width:none!important;margin-right:3px;padding:0 8px 0 1px!important;background-position:right 1px center}
+  max-width:none!important;margin-right:3px;padding:0 8px 0 0!important;background-position:right 1px center}
 .rk-headbar th.tag-filter-cell .tag-filter:last-child{margin-right:0}
 @media (min-width:769px){
+  /* 筛选下拉「全部」在箭头左侧空白区居中：左边距清零、只留右侧箭头区，
+     text-align:center 即在空白区（不含箭头）正中 */
+  #rankingTable #filterRow select{padding-left:0!important}
   #rankingTable th.tag-filter-cell{font-size:0}
   #rankingTable th.tag-filter-cell .tag-filter{width:calc((100% - 6px)/3)!important;min-width:0!important;
-    max-width:none!important;margin-right:3px;padding:0 8px 0 1px!important;background-position:right 1px center}
+    max-width:none!important;margin-right:3px;padding:0 8px 0 0!important;background-position:right 1px center}
   #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0}
 }
 html[data-theme="dark"] .rk-headbar,html[data-theme="dark"] .rk-head-a{background:#201913}
@@ -3169,12 +3175,12 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
           var srcSel=srcSels[i];if(!srcSel)return;
           sel.value=srcSel.value;sel.tabIndex=-1;
           copyStyle(sel,srcSel,['fontSize','paddingTop','paddingRight','paddingBottom','paddingLeft']);
-          /* 筛选下拉完整显示+居中：高度贴合行高不被裁，左右内边距对称使文字真居中 */
+          /* 筛选下拉完整显示+居中：高度贴合行高不被裁；左边距清零、
+             只留右侧箭头区，文字在箭头左侧空白区正中（不含箭头） */
           var thCs=getComputedStyle(src);
           var fitH=rowHeights[r]-parseFloat(thCs.paddingTop)-parseFloat(thCs.paddingBottom)-1;
           if(fitH>8){sel.style.height=fitH+'px';sel.style.lineHeight=Math.max(8,fitH-2)+'px';}
-          var pr=parseFloat(sel.style.paddingRight)||0;
-          sel.style.paddingLeft=pr+'px';
+          sel.style.paddingLeft='0px';
           sel.addEventListener('change',function(){
             srcSel.value=sel.value;
             srcSel.dispatchEvent(new Event('change',{bubbles:true}));
@@ -3246,15 +3252,20 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     requestAnimationFrame(function(){
       stuckQueued=false;
       if(!built)return;
-      var top=bar.getBoundingClientRect().top;
+      var bRect=bar.getBoundingClientRect();
       var limit=window.matchMedia('(max-width:768px)').matches?0.5:4.5;
-      bar.classList.toggle('rk-stuck',top<=limit&&window.scrollY>0);
+      /* iOS Safari 动态工具栏下 sticky 条会滞后、top 不到 0（真机露行截图），
+         不能只看条 top：表格顶已滚过吸顶线且条还在视口内即视为吸顶，遮罩生效 */
+      var stuck=window.scrollY>0&&bRect.bottom>0&&bRect.top<window.innerHeight&&
+        (bRect.top<=limit||container.getBoundingClientRect().top<limit);
+      bar.classList.toggle('rk-stuck',stuck);
     });
   }
   window.__rkHeadSync=sync;
   window.__rkHeadInvalidate=function(){lastMax=null;lastFrom=null;sync();};
   container.addEventListener('scroll',sync,{passive:true});
   window.addEventListener('scroll',function(){if(!built)rebuild();checkStuck();setTimeout(checkStuck,60)},{passive:true});
+  if(window.visualViewport){visualViewport.addEventListener('resize',checkStuck);visualViewport.addEventListener('scroll',checkStuck);}
   document.addEventListener('click',function(e){if(e.target.closest('.nav-btn'))setTimeout(rebuild,60)});
   bar.addEventListener('click',function(e){
     var th=e.target.closest('th');if(!th||e.target.closest('select'))return;
