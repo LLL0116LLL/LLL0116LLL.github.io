@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2155 · 锁顶表头';
+        ver.textContent = '移动版 v2026.12.21-2157';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2155</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2157</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3889,6 +3889,19 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     left:-50vw;right:-50vw;top:-100vh;height:100vh;
     background:var(--bg-color,#f5efe3);z-index:-1;pointer-events:none;
   }
+}
+</style>
+<style id="mobilefix15">
+/* ===== mobilefix15：去掉表头与数据之间的版本戳空白（仅 ≤768px，桌面不变） =====
+   真机截图 7BC10105：表头锁顶后，.rk-ver 版本戳行仍在流内夹在
+   固定表头与数据之间，形成一行空白。移动端隐藏该行（不占位），
+   版本只保留表头右上角小标记 v2157；表头+筛选行紧贴数据。 */
+@media (max-width:768px){
+  .rk-ver{display:none!important}
+  /* 表第一行两角保持圆角（锁顶 fixed 时也不变方） */
+  .rk-headbar,.rk-headbar.rk-fixed14{border-radius:12px 12px 0 0!important}
+  .rk-head-a{border-top-left-radius:12px;overflow:hidden}
+  .rk-head-stage{border-top-right-radius:12px}
 }
 </style>
 </body>
