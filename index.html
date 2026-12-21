@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2212</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2220</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3379,6 +3379,19 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   var lastFrom=null,lastMax=null;
   function sync(){
     var shift=window.__rkShift||0;
+    if(window.matchMedia('(max-width:768px)').matches&&built){
+      /* mobilefix18：表头列位移按表体实际位置动态对齐，不再靠缓存
+         列宽+scrollLeft 推算——快速左右滑时推算值与表体脱节错位
+         （截图 92E83822）。书/分册段对齐表体第2列、其余列段对齐
+         表体第4列，同一帧读同一布局，物理上不错位。 */
+      var br=table.tBodies[0]&&table.tBodies[0].rows[0];
+      if(br&&br.cells[3]&&tables.b){
+        var sLeft=stage.getBoundingClientRect().left;
+        tables.b.style.transform='translate3d('+(br.cells[1].getBoundingClientRect().left-sLeft)+'px,0,0)';
+        partRest.style.transform='translate3d('+(br.cells[3].getBoundingClientRect().left-sLeft)+'px,0,0)';
+        return;
+      }
+    }
     if(tables.b)tables.b.style.transform='translate3d('+shift+'px,0,0)';
     /* mobilefix10：移动端拖书/分册时 scrollLeft 与 shift 反向同步，
        其余列位移已由 scrollLeft 驱动，rest 基准不能再叠加 shift
@@ -3442,17 +3455,22 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
         wrap.classList.add('rk-headbar-on');
         var wRect=wrap.getBoundingClientRect(),cRect=container.getBoundingClientRect();
         var headH=barHeadH||bar.getBoundingClientRect().height;
-        /* mobilefix17：判定提前——真机截图 55DB93A5 表头上方露 1-4 行，
-           sticky/fixed 在 iOS 顶部工具栏下滞后约 110px。表格顶一进入
-           视口顶下方 140px 即锁 fixed top:0，并用 body 独立遮罩盖满
-           表头上方整屏（不依赖 ::before，防祖先裁切/层叠失效）。 */
+        /* mobilefix18：取消 mobilefix17 提前 140px 锁定——表头还没到顶
+           就被锁到屏幕顶，与数据分离、搜索框夹在中间（截图 9B9B7756）。
+           改为表头自然位置到顶（wrap.top<=0）才锁 fixed，锁前表头在
+           流内紧贴数据上方，不分离；上方露行改靠 visualViewport 偏移
+           补偿：iOS fixed 相对布局视口，工具栏伸缩时视觉视口偏移，
+           表头 top 取 -offsetTop 贴视觉顶，遮罩盖满其上方。 */
         var shouldFix=wRect.height>0&&cRect.height>0&&headH>10&&
-          wRect.top<=140&&cRect.bottom>headH+2;
+          wRect.top<=0&&cRect.bottom>headH+2;
+        var vvOff=(window.visualViewport?window.visualViewport.offsetTop:0)||0;
         var mask=document.getElementById('rkTopMask17');
         if(!mask){mask=document.createElement('div');mask.id='rkTopMask17';document.body.appendChild(mask);}
         mask.style.display=shouldFix?'block':'none';
-        if(shouldFix){var bt=bar.getBoundingClientRect().top;
-          mask.style.height=Math.max(0,Math.min(200,bt))+'px';}
+        if(shouldFix){
+          mask.style.top=(-vvOff-2)+'px';
+          mask.style.height=(vvOff+4)+'px';
+        }
         if(shouldFix){
           if(bar.parentNode!==document.body)document.body.appendChild(bar);
           if(wrap.style.paddingTop!==headH+'px')wrap.style.paddingTop=headH+'px';
@@ -3460,13 +3478,15 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
           var nl=Math.round(cRect.left*2)/2,nw=Math.round(cRect.width*2)/2;
           if(bar._fxL!==nl){bar._fxL=nl;bar.style.setProperty('--rk-fx-left',nl+'px');}
           if(bar._fxW!==nw){bar._fxW=nw;bar.style.setProperty('--rk-fx-width',nw+'px');}
-          if(bar.style.top!=='0px')bar.style.top='0px';
+          var wantTop=(-vvOff)+'px';
+          if(bar._fxT!==wantTop){bar._fxT=wantTop;bar.style.setProperty('--rk-fx-top',wantTop);}
         }else{
           if(bar.classList.contains('rk-fixed14')){
             bar.classList.remove('rk-fixed14');bar.classList.remove('rk-stuck');
-            wrap.style.paddingTop='';bar._fxL=bar._fxW=null;
+            wrap.style.paddingTop='';bar._fxL=bar._fxW=bar._fxT=null;
             bar.style.left='';bar.style.width='';bar.style.top='';
             bar.style.removeProperty('--rk-fx-left');bar.style.removeProperty('--rk-fx-width');
+            bar.style.removeProperty('--rk-fx-top');
           }
           if(bar.parentNode!==wrap)wrap.insertBefore(bar,container);
         }
@@ -3512,6 +3532,10 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   })();
   window.__rkHeadInvalidate=function(){lastMax=null;lastFrom=null;sync();};
   container.addEventListener('scroll',sync,{passive:true});
+  /* mobilefix18：快速左右滑时 touchmove 同帧同步表头，不等 scroll/rAF */
+  container.addEventListener('touchmove',function(){
+    if(window.matchMedia('(max-width:768px)').matches)sync();
+  },{passive:true});
   window.addEventListener('scroll',function(){if(!built)rebuild();checkStuck();setTimeout(checkStuck,60)},{passive:true});
   document.addEventListener('touchmove',function(){checkStuck();},{passive:true});
   document.addEventListener('touchend',function(){checkStuck();setTimeout(checkStuck,60)},{passive:true});
@@ -3956,6 +3980,21 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     background:var(--bg-color,#f5efe3);z-index:59;pointer-events:none;
   }
   .rk-headbar.rk-fixed14{top:0!important;border-radius:12px 12px 0 0!important}
+}
+</style>
+<style id="mobilefix18">
+/* ===== mobilefix18：三问题修复（仅 ≤768px，桌面不变） =====
+   1) 向下拉分离：取消提前锁定，表头到顶才锁（JS），锁前流内紧贴数据。
+   2) 前两行没固定/上方露行：fixed top 按 visualViewport.offsetTop
+      补偿贴视觉顶，遮罩盖满上方。
+   3) 快速左右滑错位：表头段按表体实际位置动态对齐（JS sync）。
+   只用页面大拖条，第一行两角圆角，其他功能不变。 */
+@media (max-width:768px){
+  .rk-headbar.rk-fixed14{
+    top:var(--rk-fx-top,0px)!important;
+    border-radius:12px 12px 0 0!important;
+  }
+  #rkTopMask17{z-index:59!important}
 }
 </style>
 </body>
