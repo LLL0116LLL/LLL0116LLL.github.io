@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2055 · 原生吸顶';
+        ver.textContent = '移动版 v2026.12.21-2110 · 页面吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2980,6 +2980,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 if (tableW) targetScroll = Math.min(targetScroll, Math.max(0, tableW - containerW));
                 if (Math.abs(container.scrollLeft - targetScroll) > 0.5) container.scrollLeft = targetScroll;
                 window.__rkShift = shift;
+                if (window.__rkHeadSync) window.__rkHeadSync();
                 return;
             }
             /* shift=0 时清除 transform：整表常驻合成层在 Safari 会让
@@ -3288,10 +3289,13 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   }
   var queued=false;
   function rebuild(){
-    if(window.matchMedia('(max-width:768px)').matches){
-      /* mobilefix9：移动端原生 thead 吸顶，彻底弃用克隆吸顶条 */
-      bar.style.display='none';wrap.classList.remove('rk-headbar-on');built=false;return;
-    }
+    /* mobilefix10：移动端恢复克隆吸顶条，但纯 sticky（不切 fixed）；
+       真根源是祖先 .content-container/.tab-content/.card 在移动端被设
+       overflow-x:auto，每层都成滚动容器，sticky 被困在祖先盒内随页面
+       滚走/滞后（原生 thead 同理，且横滚容器 overflow-x:auto 时
+       overflow-y:clip 在 Safari 计算为 hidden，thead sticky 只相对
+       容器）。mobilefix10 样式清除祖先 overflow 后，流内 sticky 克隆条
+       相对视口吸顶，合成器驱动不滞后、上方无穿行空间。 */
     if(queued)return;queued=true;
     requestAnimationFrame(function(){
       queued=false;
@@ -3329,19 +3333,22 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   var scrollDriven=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()')&&CSS.supports('timeline-scope: --rk-scroll'));
   var lastFrom=null,lastMax=null;
   function sync(){
-    if(window.matchMedia('(max-width:768px)').matches)return;
     var shift=window.__rkShift||0;
     if(tables.b)tables.b.style.transform='translate3d('+shift+'px,0,0)';
+    /* mobilefix10：移动端拖书/分册时 scrollLeft 与 shift 反向同步，
+       其余列位移已由 scrollLeft 驱动，rest 基准不能再叠加 shift
+       （否则双倍位移、表头标签列与表体错位 60px） */
+    var restShift=window.matchMedia('(max-width:768px)').matches?0:shift;
     if(scrollDriven){
       /* 只在拖动位移/可滚范围变化时更新变量，横滑过程零 JS 干预 */
-      var from=restBase+shift;
+      var from=restBase+restShift;
       if(from!==lastFrom){lastFrom=from;lastMax=null;bar.style.setProperty('--rk-rest-from',from+'px');}
       if(lastMax===null){
         lastMax=Math.max(0,container.scrollWidth-container.clientWidth);
         bar.style.setProperty('--rk-scroll-max',lastMax+'px');
       }
     }else{
-      partRest.style.transform='translate3d('+(restBase+shift-container.scrollLeft)+'px,0,0)';
+      partRest.style.transform='translate3d('+(restBase+restShift-container.scrollLeft)+'px,0,0)';
     }
   }
   var stuckQueued=false;
@@ -3360,7 +3367,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   function checkStuck(){
     /* 移动端同步判定：iOS Safari 动量滚动期间 rAF 可能暂停，
        吸顶切换若排队 rAF，条会滞后停在视口顶下方、数据行从上方穿出 */
-    if(window.matchMedia('(max-width:768px)').matches)return; /* mobilefix9 原生吸顶，无克隆条 */
+    if(window.matchMedia('(max-width:768px)').matches){checkStuckNow();return;}
     if(stuckQueued)return;stuckQueued=true;
     requestAnimationFrame(function(){
       stuckQueued=false;
@@ -3371,22 +3378,14 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       if(!built)return;
       var mobile=window.matchMedia('(max-width:768px)').matches;
       if(mobile){
-        /* 移动端 fixed 架构：以表格容器顶（+内偏 dy）为吸顶线。
-           容器顶越过视口顶 => 条 fixed 锁 top:0，上方无空间露行；
-           滚到表格尾部时 top 随容器底上移平滑退出；滚回表头上方
-           恢复流内 sticky 覆盖原表头。条在流内净占高为 0
-           （height+marginTop+marginBottom=0），切 fixed 不引起布局跳动。 */
-        var cRect=container.getBoundingClientRect();
-        var naturalTop=cRect.top+barDy;
-        if(cRect.width>0&&naturalTop<=0&&cRect.bottom>0){
-          var topPx=Math.min(0,cRect.bottom-barHeadH);
-          setFixed(true,topPx);
-          /* 遮罩只在条锁顶时生效；退出上移阶段上方应露出滚动行 */
-          bar.classList.toggle('rk-stuck',topPx===0);
-        }else{
-          setFixed(false,0);
-          bar.classList.remove('rk-stuck');
-        }
+        /* mobilefix10：纯 sticky，不切 fixed。只切换上方遮罩：
+           条贴视口顶时遮罩盖住上方（动态工具栏伸缩也不露行），
+           未吸顶/滚到表格尾部退出时不遮。 */
+        setFixed(false,0);
+        var bRect2=bar.getBoundingClientRect();
+        var cRect2=container.getBoundingClientRect();
+        bar.classList.toggle('rk-stuck',
+          bRect2.top<=0.5&&bRect2.bottom>0&&cRect2.bottom>bRect2.bottom);
         return;
       }
       setFixed(false,0);
@@ -3625,6 +3624,49 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   .card{transition:none}
   .card:hover{transform:none!important}
   .tab-content.active{animation:none}
+}
+</style>
+
+<style id="mobilefix10">
+/* ===== mobilefix10：移动端页面吸顶根治（仅 ≤768px，桌面不变） =====
+   真机失败根源（逐层排查）：
+   1) 移动端祖先链 .content-container/.tab-content/.card 被设
+      overflow-x:auto（旧防横溢规则），每层都是滚动容器——sticky 元素
+      被困在最近祖先滚动盒内，页面滚动时随之滚走/滞后，这正是克隆条
+      穿行与原生 thead 完全不吸顶的共同根源。
+   2) 横滚容器 overflow-x:auto + overflow-y:clip 在 Safari 按规范
+      计算为 overflow-y:hidden，容器仍是滚动容器，thead sticky top
+      只相对容器（容器高=表高，无吸顶行程），沙盒 Chromium 支持
+      clip+auto 才误判可行。
+   3) .tab-content fadeIn 动画 transform、.card hover transform、
+      整表 will-change/transform 均已在移动端禁用/清除（保持）。
+   修法：清除排行榜祖先链 overflow（body overflow-x:clip 仍防页面
+   横溢，clip 不建滚动容器）；表头+筛选行用流内克隆条 position:sticky
+   top:0 吸顶（在横滚容器之外、相对视口，合成器驱动），负 margin
+   覆盖原表头，原 thead visibility:hidden；横滑同步走滚动驱动动画/
+   JS sync，前三列 body 仍 sticky left + 拖动位移。 */
+@media (max-width:768px){
+  .content-container,.tab-content,#ranking .card{
+    overflow:visible!important;
+  }
+  .tab-content.active{animation:none!important}
+  #ranking .card{transform:none!important;transition:none!important}
+  .rk-headbar{
+    display:flex!important;position:sticky!important;top:0!important;z-index:40;
+    transform:none!important;will-change:auto!important;
+    border-radius:12px 12px 0 0;
+  }
+  .rk-headbar.rk-fixed{position:sticky!important;top:0!important}
+  /* 原 thead 隐藏（克隆条呈现），不再依赖 thead sticky */
+  .rk-headbar-on #rankingTable thead{visibility:hidden!important}
+  #rankingTable thead tr:first-child th,
+  #rankingTable #filterRow th{position:static!important}
+  /* 前三列 body sticky left 保持（容器内横滑固定），表头段由克隆条呈现 */
+  #rankingTable td.col-a{position:sticky!important;left:0;z-index:12}
+  #rankingTable td.col-b{position:sticky!important;left:34px;z-index:11;
+    transform:translateX(var(--rk-shift,0px));visibility:visible!important}
+  #rankingTable td.col-c{position:sticky!important;left:86px;z-index:11;
+    transform:translateX(var(--rk-shift,0px));visibility:visible!important}
 }
 </style>
 </body>
