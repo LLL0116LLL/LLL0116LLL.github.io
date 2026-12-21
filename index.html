@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2157';
+        ver.textContent = '移动版 v2026.12.21-2205';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2157</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2205</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3481,6 +3481,9 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       !e.target.closest('select,input,button'))?e.touches[0].clientY:null;
   },{passive:true});
   wrap.addEventListener('touchmove',function(e){
+    /* mobilefix16：取消内层竖滚后只剩页面大拖条，竖滑原生滚页面，
+       不再 JS 接管滚动链（接管会杀动量且与页面滚动打架） */
+    return;
     if(chainY===null||e.touches.length!==1)return;
     var y=e.touches[0].clientY, dy=y-chainY; chainY=y;
     if(Math.abs(dy)<1)return;
@@ -3899,6 +3902,32 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
 @media (max-width:768px){
   .rk-ver{display:none!important}
   /* 表第一行两角保持圆角（锁顶 fixed 时也不变方） */
+  .rk-headbar,.rk-headbar.rk-fixed14{border-radius:12px 12px 0 0!important}
+  .rk-head-a{border-top-left-radius:12px;overflow:hidden}
+  .rk-head-stage{border-top-right-radius:12px}
+}
+</style>
+<style id="mobilefix16">
+/* ===== mobilefix16：去掉表格内小拖条，只用页面大拖条（仅 ≤768px） =====
+   用户发现根源（截图 B69165E5）：表格里有内层竖滚小拖条
+   （mobilefix12 容器 max-height:calc(100dvh-48px)+overflow-y:auto），
+   页面外面还有大拖条，两个滚动层互相打架，前两行固定不住。
+   修法：取消内层竖滚——容器不限高、表格全高随页面滚动，只保留
+   横向滚动（overflow-x:auto，纵向 hidden 不产生内层滚动条）；
+   往下滑表格前两行（表头+筛选，单表头条）到页面顶后由
+   mobilefix14 逻辑切 fixed top:0 锁住，页面大拖条继续把数据行
+   往下拉，前两行固定、上方遮罩不露行。第一行两角保持圆角。
+   桌面端不变，其他功能不变。 */
+@media (max-width:768px){
+  #rankingContainer{
+    max-height:none!important;height:auto!important;min-height:0!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    overscroll-behavior-x:none!important;overscroll-behavior-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x pan-y;
+    border-top:none!important;border-radius:0 0 12px 12px;
+    padding:0!important;
+  }
   .rk-headbar,.rk-headbar.rk-fixed14{border-radius:12px 12px 0 0!important}
   .rk-head-a{border-top-left-radius:12px;overflow:hidden}
   .rk-head-stage{border-top-right-radius:12px}
