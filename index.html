@@ -757,6 +757,18 @@
             .furniture-card .number-center { font-size: 0.98rem; }
             .nav-btn { font-size: 0.82rem; }
         }
+
+        /* ===== 2026-12-21 桌面端修复：购入成本「36,703 元」数字与单位同行 ===== */
+        /* 仅 ≥769px：字号微降、单位缩小、左右内边距收窄并禁止换行，移动端不动 */
+        @media (min-width: 769px) {
+            #overview .price-info-card { padding-left: 14px; padding-right: 14px; }
+            #overview .price-info-card .total-price { font-size: 2.5rem; white-space: nowrap; }
+            #overview .price-info-card .total-price .unit { font-size: 1.5rem; }
+        }
+        /* 同类问题：中等桌面宽度下阅读「487.8万字」略溢出卡片，字号微降 */
+        @media (min-width: 769px) and (max-width: 1100px) {
+            #reading .core-card .word-number { font-size: 3.05rem; }
+        }
     </style>
 </head>
 <body>
