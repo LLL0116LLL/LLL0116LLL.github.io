@@ -2820,7 +2820,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2312 · 原生吸顶';
+        ver.textContent = '移动版 v2335 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3154,7 +3154,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                书/分册拖走后保持隐藏，只有手指按在序号/书/分册列上
                向右拖（touchstart col 0/1/2 的 drag 路径）才能带回。 */
             if (isMobile() && shift < 0) {
-                if (container.scrollLeft < -shift) container.scrollLeft = -shift;
+                if (container.scrollLeft < -shift - 0.5) container.scrollLeft = -shift;
                 if (tableW) {
                     var maxScroll = Math.max(0, tableW - containerW);
                     if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
@@ -3186,7 +3186,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            上滑/横滑/下拉框不受影响） */
         var pullY = null;
         document.addEventListener('touchstart', function (e) {
-            pullY = (isMobile() && e.touches.length === 1 &&
+            pullY = (isMobile() && window.scrollY <= 0 && e.touches.length === 1 &&
                      !e.target.closest('select, input, textarea')) ? e.touches[0].clientY : null;
         }, { passive: true });
         document.addEventListener('touchmove', function (e) {
@@ -3614,7 +3614,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     var barTop=bar.getBoundingClientRect().top;
     if(dy<0&&barTop>1){ if(e.cancelable)e.preventDefault(); window.scrollBy(0,Math.min(-dy,barTop)); }
     else if(dy>0&&barTop<-1&&container.scrollTop<=0){ if(e.cancelable)e.preventDefault(); window.scrollBy(0,-dy); }
-  },{passive:false});
+  },{passive:true}); /* mobilefix26：死代码监听改 passive，不挡原生滚动 */
   wrap.addEventListener('touchend',function(){chainY=null;},{passive:true});
   wrap.addEventListener('touchcancel',function(){chainY=null;},{passive:true});
   var lastSyncKey='';
@@ -3630,13 +3630,13 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   container.addEventListener('scroll',sync,{passive:true});
   /* mobilefix18：快速左右滑时 touchmove 同帧同步表头，不等 scroll/rAF */
   container.addEventListener('touchmove',function(){
-    if(window.matchMedia('(max-width:768px)').matches)sync();
+    if(!window.matchMedia('(max-width:768px)').matches)sync(); /* mobilefix26：移动端不做克隆同步 */
   },{passive:true});
   window.addEventListener('scroll',function(){if(!built)rebuild();checkStuck();setTimeout(checkStuck,60)},{passive:true});
-  document.addEventListener('touchmove',function(){checkStuck();},{passive:true});
+  document.addEventListener('touchmove',function(){if(!window.matchMedia('(max-width:768px)').matches)checkStuck();},{passive:true});
   document.addEventListener('touchend',function(){checkStuck();setTimeout(checkStuck,60)},{passive:true});
   /* mobilefix11 兜底：状态恢复/切页签时序竞态下 500ms 内自愈显隐 */
-  setInterval(function(){if(window.matchMedia('(max-width:768px)').matches)checkStuck();},500);
+  setInterval(function(){if(!window.matchMedia('(max-width:768px)').matches)checkStuck();},500);
   if(window.visualViewport){visualViewport.addEventListener('resize',checkStuck);visualViewport.addEventListener('scroll',checkStuck);}
   document.addEventListener('click',function(e){if(e.target.closest('.nav-btn')){
 setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);setTimeout(checkStuck,450);setTimeout(checkStuck,900);}});
@@ -4312,6 +4312,32 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable td.col-c{transform:none;will-change:auto}
   .rk-native-drag #rankingTable td,
   .rk-native-drag #rankingTable th{transition:none!important}
+}
+</style>
+<style id="mobilefix26">
+/* ===== mobilefix26：竖线恢复 + 闪烁/卡顿（仅 ≤768px，桌面不变） =====
+   ①分册/标签中间竖线没了：mobilefix22 把分册 border-right 设 none
+   改用 1px box-shadow，mobilefix25 去阴影治卡顿时线一起没了。
+   恢复 border-right 实线（边框不重绘阴影，成本低）。
+   ②闪烁：视频 48547f2e 中整行白块来回闪——触摸 hover 规则
+   (mobilefix23) 把奇数行 td 背景设 transparent，露白色卡面，
+   手指滑过哪行哪行发白。hover 改与行底同色实色，滑过不变色。
+   ③卡顿：非 passive touchmove 监听挡原生滚动（JS 已改 passive/
+   移动端跳过克隆同步与 checkStuck）；去 tap 高亮闪烁；
+   text-rendering optimizeSpeed 降大表文字光栅成本。 */
+@media (max-width:768px){
+  #rankingTable th.col-c,#rankingTable td.col-c{
+    border-right:1px solid var(--border-color)!important}
+  #rankingContainer,#rankingTable{-webkit-tap-highlight-color:transparent}
+  #rankingTable{text-rendering:optimizeSpeed}
+  #rankingTable tbody tr:hover td:not(.green-cell){background-color:#fffdf7!important}
+  #rankingTable tbody tr:nth-child(even):hover td:not(.green-cell){background-color:#faf5e9!important}
+  html[data-theme="dark"] #rankingTable tbody tr:hover td:not(.green-cell){background-color:#201913!important}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td:not(.green-cell){background-color:#261d16!important}
+  #rankingTable thead tr:first-child th:hover{
+    background:linear-gradient(180deg,#54402f,#3d2b20)!important}
+  #rankingTable #filterRow th:hover{background:#f3ead9!important}
+  html[data-theme="dark"] #rankingTable #filterRow th:hover{background:#2e241a!important}
 }
 </style>
 </body>
