@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2205';
+        ver.textContent = '移动版 v2230 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2225</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2230</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3293,6 +3293,16 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   }
   var queued=false;
   function rebuild(){
+    /* mobilefix20：移动端取消克隆吸顶条——表头与表体同一张表、
+       同一页面滚动容器，原生 thead sticky top 固定前两行，
+       无克隆同步/补偿/遮罩，横滑物理上不错位。桌面保持克隆条。 */
+    if(window.matchMedia('(max-width:768px)').matches){
+      bar.style.display='none';bar.classList.remove('rk-show','rk-fixed14','rk-stuck');
+      wrap.classList.remove('rk-headbar-on');wrap.style.paddingTop='';
+      table.style.marginTop='';
+      var m=document.getElementById('rkTopMask17');if(m)m.style.display='none';
+      return;
+    }
     /* mobilefix10：移动端恢复克隆吸顶条，但纯 sticky（不切 fixed）；
        真根源是祖先 .content-container/.tab-content/.card 在移动端被设
        overflow-x:auto，每层都成滚动容器，sticky 被困在祖先盒内随页面
@@ -3443,7 +3453,8 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   function checkStuckNow(){
       if(!built)return;
       var mobile=window.matchMedia('(max-width:768px)').matches;
-      if(mobile){
+      if(mobile){return; /* mobilefix20：原生吸顶，无需判定/补偿 */
+
         /* mobilefix14：sticky 条在 iOS Safari 动态工具栏下滞后于视口顶
            （真机截图 0E6D8A3C 表头上方露第 9 行）。单表头架构不变，
            但表格顶越过视口顶后把条移到 body 直属 position:fixed;top:0
@@ -3533,6 +3544,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   var lastSyncKey='';
   (function rafSync(){
     requestAnimationFrame(rafSync);
+    return; /* mobilefix20：移动端无克隆条同步 */
     if(!built||!window.matchMedia('(max-width:768px)').matches)return;
     checkStuckNow();
     var key=container.scrollLeft+'|'+(window.__rkShift||0);
@@ -3550,7 +3562,8 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   /* mobilefix11 兜底：状态恢复/切页签时序竞态下 500ms 内自愈显隐 */
   setInterval(function(){if(window.matchMedia('(max-width:768px)').matches)checkStuck();},500);
   if(window.visualViewport){visualViewport.addEventListener('resize',checkStuck);visualViewport.addEventListener('scroll',checkStuck);}
-  document.addEventListener('click',function(e){if(e.target.closest('.nav-btn')){setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);setTimeout(checkStuck,450);setTimeout(checkStuck,900);}});
+  document.addEventListener('click',function(e){if(e.target.closest('.nav-btn')){
+setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);setTimeout(checkStuck,450);setTimeout(checkStuck,900);}});
   bar.addEventListener('click',function(e){
     var th=e.target.closest('th');if(!th||e.target.closest('select'))return;
     var row=table.tHead.rows[+th.dataset.row];
@@ -4017,6 +4030,74 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     border-radius:12px 12px 0 0!important;
   }
   #rkTopMask17{z-index:59!important}
+}
+</style>
+
+<style id="mobilefix20">
+/* ===== mobilefix20：移动端彻底简化——单容器+原生吸顶 =====
+   分析（截图 D3ABA3EB）：克隆 fixed 条停在屏幕顶下方约90px、上方露
+   1-4行，快速横滑表头段与表体错位。根源是架构：表头克隆与表体是
+   两个元素两条管线，靠 JS 每帧补偿 visualViewport/同步横滑，iOS
+   Safari 动量滚动与工具栏伸缩下必然滞后脱节，补丁层层冲突。
+   （页面单滚动容器方案已实测否决：表格撑宽页面使布局视口变宽、
+   整体缩小。）根治同小程序：表头与表体同一张表、同一滚动容器，
+   前两行原生 thead sticky top:0/22px 固定在容器顶（上方是容器边框，
+   物理无空间露行），序号/书/分册 sticky left，书/分册拖走靠
+   --rk-shift+容器 scrollLeft 同步。取消克隆/补偿/遮罩，横滑同容器
+   物理上不错位。容器高随内容、最高 calc(100dvh-48px)，少行不留
+   大片空白；页面下滑可把容器拉到屏幕最上面。桌面不变，第一行圆角。 */
+@media (max-width:768px){
+  .rk-headbar,#rkTopMask17,.rk-ov,.rk-ov-head,.rk-spacer{display:none!important}
+  .content-container,.tab-content,#ranking .card{overflow:visible!important}
+  #ranking.tab-content.active{animation:none!important}
+  #ranking .card{transform:none!important;transition:none!important}
+  .rk-wrap{overflow:visible!important}
+  .rk-ver{display:block!important;text-align:right;padding:2px 2px;
+    font-size:.68rem;line-height:1.5;color:var(--text-light,#7a6a58)}
+  #rankingContainer{
+    overflow-x:auto!important;overflow-y:auto!important;
+    height:auto!important;min-height:0!important;
+    max-height:calc(100dvh - 48px)!important;max-width:100%!important;
+    overscroll-behavior-x:none!important;overscroll-behavior-y:auto!important;
+    -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+    border:1px solid var(--border-color)!important;border-radius:12px!important;
+    padding:0!important;cursor:default}
+  .rk-stack{display:block!important;width:auto;min-width:0}
+  #rankingTable{transform:none!important;will-change:auto!important;margin:0!important}
+  #rankingTable thead{display:table-header-group!important;visibility:visible!important}
+  #rankingTable thead tr:first-child th{
+    position:sticky!important;top:0;z-index:20;height:22px;
+    background:linear-gradient(180deg,#54402f,#3d2b20)!important;color:#f0dfba!important}
+  #rankingTable #filterRow th{
+    position:sticky!important;top:22px;z-index:19;background:#f3ead9!important}
+  html[data-theme="dark"] #rankingTable #filterRow th{background:#2e241a!important}
+  #rankingTable thead tr:first-child th:first-child{border-top-left-radius:12px}
+  #rankingTable thead tr:first-child th:last-child{border-top-right-radius:12px}
+  #rankingTable th.col-a,#rankingTable td.col-a{
+    position:sticky!important;left:0;z-index:15;touch-action:pan-y}
+  #rankingTable th.col-b,#rankingTable td.col-b{
+    position:sticky!important;left:34px;z-index:14;visibility:visible!important;
+    pointer-events:auto!important;transform:translateX(var(--rk-shift,0px));touch-action:pan-y}
+  #rankingTable th.col-c,#rankingTable td.col-c{
+    position:sticky!important;left:86px;z-index:14;visibility:visible!important;
+    pointer-events:auto!important;transform:translateX(var(--rk-shift,0px));touch-action:pan-y;
+    box-shadow:8px 0 10px -8px rgba(70,80,90,.45)}
+  #rankingTable thead tr:first-child th.col-a{z-index:23}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable thead tr:first-child th.col-c{z-index:22}
+  #rankingTable #filterRow th.col-a{z-index:22}
+  #rankingTable #filterRow th.col-b,
+  #rankingTable #filterRow th.col-c{z-index:21}
+  #rankingTable th.col-b select,#rankingTable th.col-c select{
+    visibility:visible!important;pointer-events:auto!important;touch-action:auto}
+  #rankingTable td.sticky-col{background:#fffdf7}
+  #rankingTable tbody tr:nth-child(even) td.sticky-col{background:#faf5e9}
+  html[data-theme="dark"] #rankingTable td.sticky-col{background:#201913}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td.sticky-col{background:#261d16}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){
+    width:104px!important;min-width:104px!important;max-width:104px!important}
+  #rankingTable td:nth-child(4) .tag-list{flex-wrap:nowrap!important;gap:2px;justify-content:center}
+  #rankingTable td:nth-child(4) .tag{white-space:nowrap;padding:0 3px;font-size:.48rem}
 }
 </style>
 </body>
