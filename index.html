@@ -4476,5 +4476,16 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingContainer::-webkit-scrollbar{width:0;height:0;display:none}
 }
 </style>
+<style id="desktopfix-headbar-clip">
+/* ===== desktopfix：桌面端吸顶后页面可横滚（仅 ≥769px，移动端不变） =====
+   根源：吸顶遮罩 .rk-headbar.rk-stuck::before 左右各伸 -50vw，
+   1280 宽时条右缘 1154+640=1794，撑大页面可横滚 514px。
+   修法：桌面端吸顶条 overflow-x:clip，只裁横向溢出；
+   overflow-y 保持 visible，遮罩向上盖整屏不受影响；
+   数据行只在条宽范围内，条外两侧本就是页面底色，裁掉无视觉变化。 */
+@media (min-width:769px){
+  .rk-headbar{overflow-x:clip}
+}
+</style>
 </body>
 </html>
