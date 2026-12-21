@@ -1028,6 +1028,16 @@
             #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 54px !important; min-width: 54px !important; max-width: 54px !important; }
             #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 34px !important; min-width: 34px !important; max-width: 34px !important; }
         }
+
+        /* ===== 2026-12-21 移动端排行榜拖列空白修复（仅 ≤768px，桌面端不动） =====
+           横滑全由脚本接管并钳制两端：到头不能过冲出空白；
+           固定列区与滚动区无缝衔接（脚本保证 scrollLeft ≥ -shift）。 */
+        @media (max-width: 768px) {
+            #rankingContainer { overscroll-behavior-x: none; }
+            /* 所有单元格横滑交脚本，竖滑仍滚页面；筛选下拉保持原生 */
+            #rankingTable th, #rankingTable td { touch-action: pan-y; }
+            #rankingTable #filterRow select { touch-action: auto; }
+        }
     </style>
 </head>
 <body>
@@ -2358,65 +2368,81 @@
     </div><!-- end of .content-container -->
 
     <script>
-    /* 移动端排行榜：手指按在「书/分册」列横滑时，两列随手指左移露出后面列；
-       按在其他列横滑时走原生滚动，书/分册保持固定。桌面端不生效。 */
+    /* 移动端排行榜横滑（桌面端不生效）：
+       - 手指按在「书/分册」列：两列随手指左移、表格同步滚动，标签列紧贴分册右缘；
+       - 手指按在其他列：表格正常横滚，书/分册保持固定；
+       - 全程无空白：始终保持 scrollLeft >= -shift（标签列左缘不离开分册右缘）；
+         向右滚到衔接点后，书/分册随表格一起带回原位，到头钳制、不能过冲。 */
     (function () {
         var container = document.getElementById('rankingContainer');
         var table = document.getElementById('rankingTable');
         if (!container || !table) return;
-        var shift = 0;               /* 书/分册相对固定位置的左移量（≤0） */
-        var MIN_SHIFT = -160;        /* 足够把书+分册完全拖出（30+64+72=166，含序号遮挡） */
+        var shift = 0;               /* 书/分册相对固定位置的左移量（-110..0） */
+        var MIN_SHIFT = -110;        /* 书52+分册58：两列完全藏到序号列后 */
         var drag = null;
         var suppressClickUntil = 0;
-        var rafId = 0, pendingDx = 0, inertiaV = 0;
+        var rafId = 0, pendingDx = 0, pendingFixed = true, inertiaV = 0, inertiaFixed = true;
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
         function applyShift() { table.style.setProperty('--rk-shift', shift + 'px'); }
+        function maxScroll() { return Math.max(0, container.scrollWidth - container.clientWidth); }
 
-        /* dx<0 向左：两列与表格一起左移；dx>0 向右：先把两列带回，再滚表格 */
-        function moveBy(dx) {
+        /* dx<0 向左，dx>0 向右；fixed=手指按在书/分册列。返回实际移动量（到头为0）。 */
+        function moveBy(dx, fixed) {
+            var beforeShift = shift, beforeScroll = container.scrollLeft;
             if (dx < 0) {
-                var room = shift - MIN_SHIFT;
-                var use = Math.min(-dx, Math.max(room, 0));
-                shift -= use;
-                container.scrollLeft += -dx;
+                var delta = Math.min(-dx, maxScroll() - container.scrollLeft);
+                if (delta <= 0) return 0;
+                if (fixed) shift -= Math.min(delta, shift - MIN_SHIFT);
+                container.scrollLeft += delta;
             } else if (dx > 0) {
-                var back = Math.min(dx, -shift, container.scrollLeft);
-                shift += back;
-                container.scrollLeft -= dx;
-                if (container.scrollLeft <= 0 && shift < 0) shift = 0;
+                if (fixed) {
+                    var back = Math.min(dx, -shift);
+                    shift += back;
+                    container.scrollLeft -= back;
+                } else {
+                    /* 先滚表格（书/分册不动），滚到衔接点后两列一起带回，杜绝空白 */
+                    var free = Math.min(dx, container.scrollLeft + shift);
+                    container.scrollLeft -= free;
+                    var rest = Math.min(dx - free, -shift);
+                    shift += rest;
+                    container.scrollLeft -= rest;
+                }
+                if (container.scrollLeft < 0) container.scrollLeft = 0;
+                if (shift > 0) shift = 0;
             }
             applyShift();
+            return Math.abs(shift - beforeShift) + Math.abs(container.scrollLeft - beforeScroll);
         }
 
         /* 触摸事件只累积位移，每帧合并应用一次，避免一卡一卡 */
-        function queueMove(dx) {
-            pendingDx += dx;
+        function queueMove(dx, fixed) {
+            pendingDx += dx; pendingFixed = fixed;
             if (rafId) return;
             rafId = requestAnimationFrame(function () {
                 rafId = 0;
-                var d = pendingDx; pendingDx = 0;
-                if (d) moveBy(d);
+                var d = pendingDx, f = pendingFixed; pendingDx = 0;
+                if (d) moveBy(d, f);
                 if (inertiaV) {
                     inertiaV *= 0.92;
-                    if (Math.abs(inertiaV) < 0.4) { inertiaV = 0; return; }
-                    moveBy(inertiaV);
-                    queueMove(0);
+                    if (Math.abs(inertiaV) < 0.4 || !moveBy(inertiaV, inertiaFixed)) { inertiaV = 0; return; }
+                    queueMove(0, inertiaFixed);
                 }
             });
         }
         function stopInertia() { inertiaV = 0; }
 
         container.addEventListener('touchstart', function (e) {
-            /* 任何新触摸立刻停惯性：改按其他列时书/分册绝对固定不动 */
+            /* 任何新触摸立刻停惯性 */
             stopInertia();
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
             if (e.target.closest('select, input, button')) { drag = null; return; }
             var cell = e.target.closest('th, td');
-            if (!cell || (cell.cellIndex !== 1 && cell.cellIndex !== 2)) { drag = null; return; }
+            if (!cell) { drag = null; return; }
             var t = e.touches[0];
             drag = { x: t.clientX, y: t.clientY, lastX: t.clientX, lastT: performance.now(),
-                     vx: 0, horizontal: false, moved: 0 };
+                     vx: 0, horizontal: false, moved: 0,
+                     fixed: cell.cellIndex === 1 || cell.cellIndex === 2 };
         }, { passive: true });
 
         container.addEventListener('touchmove', function (e) {
@@ -2434,22 +2460,28 @@
             if (now > drag.lastT) drag.vx = dx / (now - drag.lastT); /* px/ms */
             drag.lastX = t.clientX; drag.lastT = now;
             drag.moved += Math.abs(dx);
-            queueMove(dx);
+            queueMove(dx, drag.fixed);
         }, { passive: false });
 
         function endDrag() {
             if (!drag) return;
-            var wasHorizontal = drag.horizontal, vx = drag.vx, moved = drag.moved;
+            var wasHorizontal = drag.horizontal, vx = drag.vx, moved = drag.moved, fixed = drag.fixed;
             drag = null;
             if (!wasHorizontal) return;
             if (moved > 8) suppressClickUntil = Date.now() + 350;
-            /* 轻微惯性（同一 rAF 循环）；新触摸会立刻停掉 */
+            /* 轻微惯性（同一 rAF 循环）；到头自动停，新触摸立刻停 */
             if (Math.abs(vx) < 0.15) return;
-            inertiaV = vx * 16;
-            queueMove(0);
+            inertiaV = vx * 16; inertiaFixed = fixed;
+            queueMove(0, fixed);
         }
         container.addEventListener('touchend', endDrag, { passive: true });
         container.addEventListener('touchcancel', function () { drag = null; stopInertia(); }, { passive: true });
+
+        /* 兜底：任何原生滚动（惯性残余/程序滚动）都不能拉出空白 */
+        container.addEventListener('scroll', function () {
+            if (!isMobile()) return;
+            if (container.scrollLeft < -shift) { shift = -Math.max(0, container.scrollLeft); applyShift(); }
+        }, { passive: true });
 
         /* 拖动后不触发表头排序点击 */
         container.addEventListener('click', function (e) {
