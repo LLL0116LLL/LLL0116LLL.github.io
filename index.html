@@ -2820,7 +2820,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2335 · 原生吸顶';
+        ver.textContent = '移动版 v2343 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2998,7 +2998,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         function startNativeDrag() {
             if (!drag || drag.native) return;
             drag.native = true;
-            nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, lastT: drag.base };
+            nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, pinned: null };
             findDragRules();
             if (dragRule) dragRule.style.transform = 'translate3d(' + drag.base + 'px,0,0)';
             wrap.classList.add('rk-native-drag');
@@ -3008,14 +3008,29 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var raw = nativeState.base - container.scrollLeft;
             shift = Math.max(MIN_SHIFT, Math.min(0, raw));
             window.__rkShift = shift;
-            /* 拖过头（书已回原位/已全隐藏）时把书/分册钉住，
-               标签列继续原生滚动，停稳冻结不跳位；正常区间
-               transform 恒为 base 不写样式。 */
-            var t = container.scrollLeft + shift;
-            if (Math.abs(t - nativeState.lastT) > 0.5) {
-                nativeState.lastT = t;
-                findDragRules();
-                if (dragRule) dragRule.style.transform = 'translate3d(' + t + 'px,0,0)';
+            /* mobilefix27 闪烁根治：拖过头（书已全隐藏/已回原位）后，
+               旧版在每次 scroll 事件里给书/分册 668 格写 transform
+               钉住位置——主线程写样式与合成器原生滚动脱节，整表
+               重影双像来回闪（视频 74aa37da）。改为边界处一次性
+               切回 sticky left 钉住（类切换只发生一次），之后滚动
+               全程 JS 不写任何样式；拖回正常区间再一次性解除。
+               正常区间 transform 恒为 base，同样不写。 */
+            findDragRules();
+            if (raw <= MIN_SHIFT + 0.5 || raw >= -0.5) {
+                var pin = raw <= MIN_SHIFT + 0.5 ? 'min' : 'zero';
+                if (nativeState.pinned !== pin) {
+                    nativeState.pinned = pin;
+                    if (dragRule) dragRule.style.transform = 'none';
+                    if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
+                    if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
+                    wrap.classList.remove('rk-native-drag');
+                }
+            } else if (nativeState.pinned) {
+                if (raw > MIN_SHIFT + 2 && raw < -2) {
+                    nativeState.pinned = null;
+                    if (dragRule) dragRule.style.transform = 'translate3d(' + nativeState.base + 'px,0,0)';
+                    wrap.classList.add('rk-native-drag');
+                }
             }
         }
         function settleNative() {
@@ -3119,11 +3134,13 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var t = e.touches[0];
             if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
             clearTimeout(settleTimer);
-            if (nativeState) syncShiftFromScroll();
+            /* mobilefix27：新拖动开始前先冻结上一轮原生拖动，避免
+               沿用旧 base 在 scrollLeft 已变化时跳位闪烁。 */
+            if (nativeState) { syncShiftFromScroll(); settleNative(); }
             dragBase = container.scrollLeft + shift;
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0,
-                     base: nativeState ? nativeState.base : dragBase, native: false };
+                     base: dragBase, native: false };
             /* 不再 touchstart 加类上 will-change（整表首次光栅化=起拖顿挫）；
                合成层已由 CSS 常驻预热，起拖零样式变更。 */
         }, { passive: true });
@@ -3189,12 +3206,25 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             pullY = (isMobile() && window.scrollY <= 0 && e.touches.length === 1 &&
                      !e.target.closest('select, input, textarea')) ? e.touches[0].clientY : null;
         }, { passive: true });
-        document.addEventListener('touchmove', function (e) {
+        /* mobilefix27：非 passive touchmove 会让 Safari 每次触摸滚动
+           都等主线程 JS，横滑表格时造成重影闪烁。只在页面位于最顶
+           （防下拉空白真正需要时）才挂载，页面一滚下去立即卸载，
+           表格横滑全程零非 passive 监听。 */
+        function pullMove(e) {
             if (pullY === null || e.touches.length !== 1) return;
             if (e.cancelable && e.touches[0].clientY > pullY + 2 && window.scrollY <= 0) {
                 e.preventDefault();
             }
-        }, { passive: false });
+        }
+        var pullGuardOn = false;
+        function syncPullGuard() {
+            var want = isMobile() && window.scrollY <= 0;
+            if (want && !pullGuardOn) { document.addEventListener('touchmove', pullMove, { passive: false }); pullGuardOn = true; }
+            else if (!want && pullGuardOn) { document.removeEventListener('touchmove', pullMove, { passive: false }); pullGuardOn = false; }
+        }
+        window.addEventListener('scroll', syncPullGuard, { passive: true });
+        window.addEventListener('resize', syncPullGuard);
+        syncPullGuard();
         document.addEventListener('touchend', function () { pullY = null; }, { passive: true });
         document.addEventListener('touchcancel', function () { pullY = null; }, { passive: true });
     })();
@@ -4338,6 +4368,26 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     background:linear-gradient(180deg,#54402f,#3d2b20)!important}
   #rankingTable #filterRow th:hover{background:#f3ead9!important}
   html[data-theme="dark"] #rankingTable #filterRow th:hover{background:#2e241a!important}
+}
+</style>
+<style id="mobilefix27">
+/* ===== mobilefix27：横滑重影闪烁根治（仅 ≤768px，桌面不变） =====
+   视频 74aa37da：横滑时整表重影双像来回闪。根源三处叠加：
+   ①书/分册拖过头后 JS 在每次 scroll 事件给 668 格写 transform
+   钉位（已改边界一次性切回 sticky，见 syncShiftFromScroll）；
+   ②document 上常驻非 passive touchmove，Safari 触摸滚动每帧等
+   主线程（已改仅页面最顶时挂载）；
+   ③容器圆角裁切+内阴影、表头渐变在滚动时反复重绘。
+   本层：容器独立合成层+背面隐藏、去阴影、表头实色、
+   overflow-anchor 关滚动锚定跳动。其余功能一概不动。 */
+@media (max-width:768px){
+  #rankingContainer{
+    transform:translateZ(0);
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;
+    box-shadow:none!important;overflow-anchor:none;scroll-behavior:auto}
+  #ranking .card{box-shadow:none}
+  #rankingTable thead tr:first-child th{background:#463325!important}
+  #rankingTable thead tr:first-child th:hover{background:#463325!important}
 }
 </style>
 </body>
