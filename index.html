@@ -2677,24 +2677,15 @@
             if (Math.abs(d.vx) >= 0.15) { inertiaV = d.vx * 16; queueShift(0); }
             else settleSpacer();
         }
-        var restoring = false, lastScrollLeft = 0;
         container.addEventListener('scroll', function () {
-            /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白 */
+            /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白。
+               注意：其他列右滑回到 scrollLeft=0 时绝不自动恢复书/分册——
+               书/分册拖走后保持隐藏，只有手指按在序号/书/分册列上
+               向右拖（touchstart col 0/1/2 的 drag 路径）才能带回。 */
             if (isMobile() && shift < 0 && tableW) {
                 var maxScroll = Math.max(0, tableW + shift - containerW);
                 if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
             }
-            var wasScrolled = lastScrollLeft > 0;
-            lastScrollLeft = container.scrollLeft;
-            if (!isMobile() || drag || restoring || shift >= 0 || container.scrollLeft > 0 || !wasScrolled) return;
-            restoring = true;
-            var step = function () {
-                if (drag || container.scrollLeft > 0) { restoring = false; return; }
-                applyShift(shift + Math.max(4, -shift * 0.18));
-                if (shift < 0) requestAnimationFrame(step);
-                else { restoring = false; settleSpacer(); }
-            };
-            requestAnimationFrame(step);
         }, { passive: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
         wrap.addEventListener('touchcancel', function () { drag = null; inertiaV = 0; settleSpacer(); }, { passive: true });
