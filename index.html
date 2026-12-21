@@ -1058,15 +1058,25 @@
             #rankingTable th.sticky-col, #rankingTable td.sticky-col {
                 position: static !important;
             }
-            /* 覆盖层：只 sticky 贴左（不贴顶，竖滚随表走），高度为 0 不占位 */
+            /* 覆盖层：绝对定位在滚动容器外层包裹上，完全脱离文档流。
+               旧版 sticky 在流内（height:0）——Safari 下 sticky 元素仍参与
+               布局占位/留白，表头上方露出空白带；脱流后物理上不可能推下主表，
+               也不随容器横滑（天然贴左，无需 scroll 同步）。 */
+            .rk-wrap { position: relative; line-height: 0; }
+            #rankingContainer { line-height: 0; }
             .rk-ov {
-                position: sticky; left: 0; z-index: 10;
+                position: absolute; left: 1px; top: 1px; z-index: 10;
                 width: 144px; height: 0; overflow: visible;
-                pointer-events: none;
+                pointer-events: none; margin: 0; padding: 0;
             }
             .rk-ov-clip {
-                position: absolute; left: 0; top: 1px;
+                position: absolute; left: 0; top: 0;
                 width: 144px; overflow: hidden;
+            }
+            /* 拖动期间只合成 transform；离屏行跳过渲染（不支持的浏览器忽略） */
+            .rk-dragging #rankingTable, .rk-dragging .rk-ov-slide { will-change: transform; }
+            #rankingTable tbody tr, .rk-ov tbody tr {
+                content-visibility: auto; contain-intrinsic-size: auto 21px;
             }
             .rk-ov-a { position: absolute; left: 0; top: 0; width: 34px; z-index: 2; }
             .rk-ov-slide {
@@ -1113,6 +1123,16 @@
             }
             #rankingTable { margin-top: 0 !important; }
             .rk-ov { margin: 0 !important; padding: 0 !important; }
+        }
+        /* 移动端作家系列九块加宽：减小间距/内边距，长名最多两行（保持 3×3） */
+        @media (max-width: 768px) {
+            #cat-writer { gap: 4px !important; margin-left: -2px; margin-right: -2px; }
+            #cat-writer .accordion-header { padding: 7px 4px !important; }
+            #cat-writer .accordion-title {
+                font-size: .74rem !important; line-height: 1.3 !important;
+                letter-spacing: -0.02em; -webkit-line-clamp: 2;
+            }
+            #cat-writer .arrow { margin-left: 2px !important; font-size: .6rem !important; }
         }
     </style>
 </head>
@@ -2457,13 +2477,19 @@
         if (!container || !table || !tbody) return;
         var MIN_SHIFT = -110, shift = 0, drag = null, suppressClickUntil = 0;
         var rafId = 0, pendingDx = 0, inertiaV = 0;
+        var tableW = 0, containerW = 0;
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
 
-        /* ---- 覆盖层克隆（前三列） ---- */
+        /* ---- 覆盖层克隆（前三列） ----
+           包裹层 + 绝对定位覆盖层：脱离文档流，不占位、不推主表
+           （旧 sticky 在流内是 Safari 表头上方空白带的成因）。 */
+        var wrap = document.createElement('div'); wrap.className = 'rk-wrap';
+        container.parentNode.insertBefore(wrap, container);
+        wrap.appendChild(container);
         var ov = document.createElement('div'); ov.className = 'rk-ov'; ov.setAttribute('aria-hidden', 'true');
         ov.innerHTML = '<div class="rk-ov-clip"><div class="rk-ov-a"></div><div class="rk-ov-slide"></div></div>';
-        container.insertBefore(ov, table);
+        wrap.appendChild(ov);
         var clip = ov.firstChild, partA = clip.children[0], slide = clip.children[1];
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         container.appendChild(spacer);
@@ -2543,6 +2569,8 @@
                 fillPart(partAData); fillPart(slideData);
                 clip.style.height = table.offsetHeight + 'px';
                 spacer.style.left = table.offsetWidth + 'px';
+                /* 缓存尺寸：拖动帧内禁止读 offsetWidth 触发强制布局 */
+                tableW = table.offsetWidth; containerW = container.clientWidth;
             });
         }
         new MutationObserver(rebuild).observe(tbody, { childList: true });
@@ -2563,19 +2591,26 @@
             if (src) src.click();
         });
 
-        /* ---- 位移：只改两个 transform ---- */
+        /* ---- 位移：拖动帧内只改两个 transform ----
+           旧版每帧还改 marginRight 并读 offsetWidth：margin 触发 334 行
+           全表重排、读尺寸再强制同步布局——真机 Safari 特别卡的根源。
+           现在尺寸用缓存，margin 只在松手/惯性结束时结算一次。 */
         function applyShift(v) {
             shift = Math.max(MIN_SHIFT, Math.min(0, v));
             var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
             slide.style.transform = tr;
             table.style.transform = tr;
-            /* 右外边距同步负移：原生横滑到头时表右缘正好贴容器右缘，
-               不留空白（旧 spacer 反而把可滑范围撑大、右侧空出一截） */
-            table.style.marginRight = shift ? shift + 'px' : '';
-            var maxScroll = Math.max(0, table.offsetWidth + shift - container.clientWidth);
-            if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
+            if (tableW) {
+                var maxScroll = Math.max(0, tableW + shift - containerW);
+                if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
+            }
         }
-        function settleSpacer() { spacer.style.width = '0px'; }
+        function settleSpacer() {
+            spacer.style.width = '0px';
+            /* 右外边距负移结算：横滑到头表右缘贴容器右缘，不留空白 */
+            table.style.marginRight = shift ? shift + 'px' : '';
+            wrap.classList.remove('rk-dragging');
+        }
         function moveDelta(dx) {
             var target = shift + dx;
             if (target > 0) { /* 书/分册已回位，余量转为表格回滚 */
@@ -2602,19 +2637,20 @@
             });
         }
 
-        container.addEventListener('touchstart', function (e) {
+        wrap.addEventListener('touchstart', function (e) {
             inertiaV = 0;
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
             if (e.target.closest('select, input, button')) { drag = null; return; }
             var cell = e.target.closest('th, td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
-            if (col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动 */
+            if (col !== 0 && col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0 };
+            wrap.classList.add('rk-dragging');
         }, { passive: true });
 
-        container.addEventListener('touchmove', function (e) {
+        wrap.addEventListener('touchmove', function (e) {
             if (!drag || e.touches.length !== 1) return;
             var t = e.touches[0];
             var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
@@ -2628,14 +2664,15 @@
             if (now > drag.lastT) drag.vx = (t.clientX - drag.lastX) / (now - drag.lastT);
             drag.lastX = t.clientX; drag.lastT = now;
             drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
-            queueShift(t.clientX - (drag.lastAppliedX !== undefined ? drag.lastAppliedX : drag.x));
+            /* 直接同步应用 transform 跟手（rAF 排队多一帧延迟，手感发滞） */
+            moveDelta(t.clientX - (drag.lastAppliedX !== undefined ? drag.lastAppliedX : drag.x));
             drag.lastAppliedX = t.clientX;
         }, { passive: false });
 
         function endDrag() {
             if (!drag) return;
             var d = drag; drag = null;
-            if (!d.horizontal) return;
+            if (!d.horizontal) { wrap.classList.remove('rk-dragging'); return; }
             if (d.moved > 8) suppressClickUntil = Date.now() + 350;
             if (Math.abs(d.vx) >= 0.15) { inertiaV = d.vx * 16; queueShift(0); }
             else settleSpacer();
@@ -2643,8 +2680,8 @@
         var restoring = false, lastScrollLeft = 0;
         container.addEventListener('scroll', function () {
             /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白 */
-            if (isMobile() && shift < 0) {
-                var maxScroll = Math.max(0, table.offsetWidth + shift - container.clientWidth);
+            if (isMobile() && shift < 0 && tableW) {
+                var maxScroll = Math.max(0, tableW + shift - containerW);
                 if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
             }
             var wasScrolled = lastScrollLeft > 0;
@@ -2659,9 +2696,9 @@
             };
             requestAnimationFrame(step);
         }, { passive: true });
-        container.addEventListener('touchend', endDrag, { passive: true });
-        container.addEventListener('touchcancel', function () { drag = null; inertiaV = 0; settleSpacer(); }, { passive: true });
-        container.addEventListener('click', function (e) {
+        wrap.addEventListener('touchend', endDrag, { passive: true });
+        wrap.addEventListener('touchcancel', function () { drag = null; inertiaV = 0; settleSpacer(); }, { passive: true });
+        wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
             }
@@ -2674,12 +2711,12 @@
            上滑/横滑/下拉框不受影响） */
         var pullY = null;
         document.addEventListener('touchstart', function (e) {
-            pullY = (isMobile() && e.touches.length === 1) ? e.touches[0].clientY : null;
+            pullY = (isMobile() && e.touches.length === 1 &&
+                     !e.target.closest('select, input, textarea')) ? e.touches[0].clientY : null;
         }, { passive: true });
         document.addEventListener('touchmove', function (e) {
             if (pullY === null || e.touches.length !== 1) return;
-            if (e.cancelable && window.scrollY <= 0 && e.touches[0].clientY > pullY + 2 &&
-                !e.target.closest('select, input, textarea')) {
+            if (e.cancelable && window.scrollY <= 0 && e.touches[0].clientY > pullY + 2) {
                 e.preventDefault();
             }
         }, { passive: false });
