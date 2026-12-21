@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2220</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2225</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3463,13 +3463,21 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
            表头 top 取 -offsetTop 贴视觉顶，遮罩盖满其上方。 */
         var shouldFix=wRect.height>0&&cRect.height>0&&headH>10&&
           wRect.top<=0&&cRect.bottom>headH+2;
+        /* mobilefix19：补偿方向纠正。visualViewport.offsetTop 是视觉
+           视口顶在布局视口坐标中的位置，fixed 表头 top 应等于它才贴
+           视觉顶。真机 Safari 工具栏/状态栏区使视觉顶位于布局顶上方
+           约 90px，offsetTop 为负（约 -90）；mobilefix18 取 -offsetTop
+           把表头反向推到视觉顶下方约 90px，上方露出 1-3 行，且遮罩
+           高度 vvOff+4 算成负数失效（截图 D2FAD582）。现 top=offsetTop，
+           遮罩从表头上方 300px 起盖满，任何偏移只露底色。 */
         var vvOff=(window.visualViewport?window.visualViewport.offsetTop:0)||0;
+        if(vvOff<-240)vvOff=-240; if(vvOff>240)vvOff=240;
         var mask=document.getElementById('rkTopMask17');
         if(!mask){mask=document.createElement('div');mask.id='rkTopMask17';document.body.appendChild(mask);}
         mask.style.display=shouldFix?'block':'none';
         if(shouldFix){
-          mask.style.top=(-vvOff-2)+'px';
-          mask.style.height=(vvOff+4)+'px';
+          mask.style.top=(vvOff-300)+'px';
+          mask.style.height='302px';
         }
         if(shouldFix){
           if(bar.parentNode!==document.body)document.body.appendChild(bar);
@@ -3478,7 +3486,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
           var nl=Math.round(cRect.left*2)/2,nw=Math.round(cRect.width*2)/2;
           if(bar._fxL!==nl){bar._fxL=nl;bar.style.setProperty('--rk-fx-left',nl+'px');}
           if(bar._fxW!==nw){bar._fxW=nw;bar.style.setProperty('--rk-fx-width',nw+'px');}
-          var wantTop=(-vvOff)+'px';
+          var wantTop=vvOff+'px';
           if(bar._fxT!==wantTop){bar._fxT=wantTop;bar.style.setProperty('--rk-fx-top',wantTop);}
         }else{
           if(bar.classList.contains('rk-fixed14')){
@@ -3989,6 +3997,20 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       补偿贴视觉顶，遮罩盖满上方。
    3) 快速左右滑错位：表头段按表体实际位置动态对齐（JS sync）。
    只用页面大拖条，第一行两角圆角，其他功能不变。 */
+@media (max-width:768px){
+  .rk-headbar.rk-fixed14{
+    top:var(--rk-fx-top,0px)!important;
+    border-radius:12px 12px 0 0!important;
+  }
+  #rkTopMask17{z-index:59!important}
+}
+</style>
+<style id="mobilefix19">
+/* ===== mobilefix19：表头贴视觉顶（仅 ≤768px，桌面不变） =====
+   根源：visualViewport 补偿方向反了（见 checkStuckNow 注释）。
+   表头 fixed top=visualViewport.offsetTop 贴屏幕最上面，遮罩
+   盖满其上方 300px。只用页面大拖条，第一行两角圆角，
+   快速横滑同步逻辑（mobilefix18）不变，其他功能不变。 */
 @media (max-width:768px){
   .rk-headbar.rk-fixed14{
     top:var(--rk-fx-top,0px)!important;
