@@ -3,7 +3,17 @@
         const navBtns = document.querySelectorAll('.nav-btn');
         const tabContents = document.querySelectorAll('.tab-content');
 
-        function switchTab(target) {
+        // 四界面状态保持：每页独立保存滚动位置，离开再回来恢复原处、状态不刷新
+        const tabScrollPos = {};
+        let currentTab = null;
+        let restoringScroll = false;
+        window.addEventListener('scroll', () => {
+            if (currentTab && !restoringScroll) tabScrollPos[currentTab] = window.scrollY;
+        }, { passive: true });
+
+        function switchTab(target, opts) {
+            opts = opts || {};
+            if (currentTab && currentTab !== target) tabScrollPos[currentTab] = window.scrollY;
             navBtns.forEach(b => b.classList.remove('active'));
             tabContents.forEach(c => c.classList.remove('active'));
 
@@ -11,29 +21,31 @@
             const content = document.getElementById(target);
             if (btn) btn.classList.add('active');
             if (content) content.classList.add('active');
+            currentTab = target;
 
             if (location.hash.slice(1) !== target) {
                 history.replaceState(null, '', '#' + target);
             }
+            // 恢复该页离开时的滚动位置（首次进入为顶部；opts.top 强制回顶部）
+            const y = opts.top ? 0 : (tabScrollPos[target] || 0);
+            if (opts.top) tabScrollPos[target] = 0;
+            restoringScroll = true;
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: y, behavior: 'instant' });
+                requestAnimationFrame(() => { restoringScroll = false; });
+            });
         }
 
         navBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const target = btn.getAttribute('data-target');
-                switchTab(target);
-                // 经顶部页签进入排行榜：重置为全部（卡片跳转 jumpToRankingTag 不走这里，保留其自动筛选）
-                if (target === 'ranking') resetRankingToAll();
+                if (target === currentTab) return; // 点当前页不刷新、不动位置
+                switchTab(target); // 不重置任何状态：筛选/搜索/排序/展开项全保持
             });
         });
 
-        // 页面刷新时按 hash 恢复；没有 hash 才默认 overview
-        (function restoreTab() {
-            const hash = location.hash.slice(1);
-            const ids = Array.from(tabContents).map(c => c.id);
-            switchTab(ids.includes(hash) ? hash : 'overview');
-        })();
-
-        // 首次打开/刷新时不要停在锚点，强制回到顶部
+        // 首次打开/浏览器刷新：初始状态（总览+顶部）；只有刷新才重置
+        switchTab('overview', { top: true });
         window.addEventListener('load', () => {
             window.scrollTo({ top: 0, behavior: 'instant' });
             if (location.hash) {
@@ -43,12 +55,7 @@
 
         // 总览卡片点击跳转到分类明细
         function jumpToCategory(panelId) {
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-            const catNavBtn = document.querySelector('.nav-btn[data-target="categories"]');
-            if (catNavBtn) catNavBtn.classList.add('active');
-            document.getElementById('categories').classList.add('active');
+            switchTab('categories', { top: true });
 
             document.querySelectorAll('.cat-tab-btn').forEach(b => {
                 if (b.getAttribute('data-cat') === panelId) b.classList.add('active');
@@ -59,35 +66,17 @@
                 else p.style.setProperty('display', 'none', 'important');
             });
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
 		// 跳转到书籍排行榜
 		function jumpToRanking() {
-			navBtns.forEach(b => b.classList.remove('active'));
-			tabContents.forEach(c => c.classList.remove('active'));
-
-			const btn = document.querySelector('.nav-btn[data-target="ranking"]');
-			const tab = document.getElementById('ranking');
-			if (btn) btn.classList.add('active');
-			if (tab) tab.classList.add('active');
-
-			history.replaceState(null, '', '#ranking');
-			window.scrollTo({ top: 0, behavior: 'smooth' });
+			switchTab('ranking', { top: true });
 		}
 
 		// 跳到书籍排行榜，并自动选中某标签维度的「总」（__has__）
 		function jumpToRankingTag(dim) {
-			// 切到排行榜页
-			navBtns.forEach(b => b.classList.remove('active'));
-			tabContents.forEach(c => c.classList.remove('active'));
-
-			const btn = document.querySelector('.nav-btn[data-target="ranking"]');
-			const tab = document.getElementById('ranking');
-			if (btn) btn.classList.add('active');
-			if (tab) tab.classList.add('active');
-
-			history.replaceState(null, '', '#ranking');
+			// 切到排行榜页并回顶部看筛选结果；之后离开再回来保持筛选与位置
+			switchTab('ranking', { top: true });
 
 			// 设置对应标签下拉为 __has__，并应用筛选
 			const selectAndFilter = () => {
@@ -114,7 +103,6 @@
 				}, 120);
 			}
 
-			window.scrollTo({ top: 0, behavior: 'smooth' });
 		}
 
         // 初始化分类明细，默认显示第一个
@@ -405,33 +393,6 @@
             });
 
             renderRanking(filtered);
-        }
-
-        // ===== 经顶部页签进入排行榜时重置为全部 =====
-        function resetRankingToAll() {
-            // 大分类回总排行
-            currentRankCategory = 'all';
-            document.querySelectorAll('.ranking-tab-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.rankCat === 'all');
-            });
-            // 所有筛选下拉（含标签三维度）回「全部」
-            document.querySelectorAll('.col-filter').forEach(sel => { sel.value = ''; });
-            // 搜索框清空
-            const searchInput = document.getElementById('rankingSearch');
-            if (searchInput) searchInput.value = '';
-            // 排序恢复默认（原始序号顺序）
-            sortState = {};
-            document.querySelectorAll('#rankingTable thead tr:first-child th').forEach(th => {
-                th.classList.remove('sort-asc', 'sort-desc');
-            });
-            // 数据已加载则按全部重渲染（移动端覆盖层克隆随 tbody 变化自动同步）；
-            // 未加载时上面的状态会在 fetch 完成后自然生效
-            if (allRankingData.length) {
-                initColumnFilters(allRankingData);
-                // initColumnFilters 会尽量恢复旧选中值，重置后须再次清零
-                document.querySelectorAll('.col-filter').forEach(sel => { sel.value = ''; });
-                applyAllColumnFilters();
-            }
         }
 
         // ===== 排序 =====
