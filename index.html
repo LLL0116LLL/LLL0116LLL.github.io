@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2130 · 单表头';
+        ver.textContent = '移动版 v2026.12.21-2145 · 单表头';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3241,11 +3241,11 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2130</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2145</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
-  var tables={},built=false;
+  var tables={},built=false,cachedWidths=null,cachedRowHeights=null,cachedDx=0;
   function copyStyle(dst,src,props){
     var cs=getComputedStyle(src);
     props.forEach(function(p){dst.style[p]=cs[p]});
@@ -3305,13 +3305,28 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       queued=false;
       var headRow=table.tHead.rows[0];if(!headRow)return;
       var widths=[];
-      for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].getBoundingClientRect().width);
-      if(!widths[0]){checkStuck();return;} /* 页签隐藏时宽度为0，等可见时再建；同时隐藏固定条 */
+      /* mobilefix13：列宽按表体首行实测——原 thead display:none 后
+         auto 列宽可能变化，克隆表头必须与表体逐列对齐（标签/国籍/
+         作者错位根源）；表体为空时回退 thead/缓存 */
+      var bodyRow=table.tBodies[0]&&table.tBodies[0].rows[0];
+      var widthSrc=(bodyRow&&bodyRow.cells.length>=headRow.cells.length&&bodyRow.cells[0].getBoundingClientRect().width)?bodyRow:headRow;
+      for(var i=0;i<headRow.cells.length;i++)widths.push(widthSrc.cells[i].getBoundingClientRect().width);
       var rowHeights=[],headH=0;
       for(var r=0;r<table.tHead.rows.length;r++){
         var h=table.tHead.rows[r].getBoundingClientRect().height;
         rowHeights.push(h);headH+=h;
       }
+      /* mobilefix13：移动端原 thead 已 display:none（彻底隐藏），重建时
+         量不到尺寸——用首次构建缓存的列宽/行高；无缓存且量不到
+         （页签隐藏）则等可见时再建 */
+      if(!widths[0]&&cachedWidths)widths=cachedWidths.slice();
+      if(!headH&&cachedRowHeights){
+        rowHeights=cachedRowHeights.slice();
+        headH=rowHeights.reduce(function(a,b){return a+b},0);
+      }
+      if(!widths[0]||!headH){checkStuck();return;}
+      cachedWidths=widths.slice();
+      if(table.tHead.getBoundingClientRect().height)cachedRowHeights=rowHeights.slice();
       /* mobilefix11：移动端吸顶条移到 body 直属（页面级包含块），
          不再受卡片/wrap 包含块与祖先 overflow/transform 影响；
          桌面端移回 wrap 内，布局与改前一致。 */
@@ -3326,8 +3341,14 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       }
       /* 与原表头严格对齐：克隆左/上偏移 = 表格相对克隆条的内偏 */
       var cRect=container.getBoundingClientRect(),tRect=table.getBoundingClientRect();
-      var dx=Math.max(0,headRow.cells[0].getBoundingClientRect().left-(window.__rkShift||0)+container.scrollLeft-bar.getBoundingClientRect().left);
-      var dy=Math.max(0,table.tHead.getBoundingClientRect().top-cRect.top);
+      var dx,dy;
+      var dxSrc=(bodyRow&&bodyRow.cells[0].getBoundingClientRect().width)?bodyRow.cells[0]:headRow.cells[0];
+      if(dxSrc.getBoundingClientRect().width){
+        dx=Math.max(0,dxSrc.getBoundingClientRect().left-(window.__rkShift||0)+container.scrollLeft-bar.getBoundingClientRect().left);
+        if(window.matchMedia('(max-width:768px)').matches)dx=Math.max(0,dx-1);
+        cachedDx=dx;
+      }else dx=cachedDx;
+      dy=Math.max(0,table.tHead.getBoundingClientRect().top-cRect.top);
       partA.style.width=widths[0]+'px';
       partB.style.width=(widths[1]+widths[2])+'px';restBase=widths[1]+widths[2];stage.style.height=headH+'px';partA.style.height=headH+'px';
       tables.a=buildPart(partA,[0],[widths[0]],rowHeights);
@@ -3339,17 +3360,19 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       bar.style.height=headH+'px';
       if(isMob){
         bar.style.marginTop='0px';bar.style.marginBottom='0px';
-        /* 原 thead visibility:hidden 仍占高，整表上移 headH 使首行贴容器顶，
-           只显示流内单表头，物理上不可能双表头/穿行 */
-        table.style.marginTop=(-headH)+'px';
+        /* mobilefix13：原 thead display:none 不再占高，整表负移取消
+           （marginTop=0），首行数据贴容器顶；只显示流内单表头 */
+        table.style.marginTop='0px';
       }else{
         table.style.marginTop='';
         bar.style.marginTop=dy+'px';bar.style.marginBottom=(-(headH+dy))+'px';
       }
       barDy=dy;barHeadH=headH;
+      var wasOn=wrap.classList.contains('rk-headbar-on');
       wrap.classList.add('rk-headbar-on');
       built=true;lastMax=null;lastFrom=null;
       sync();checkStuck();
+      if(isMob&&!wasOn)requestAnimationFrame(rebuild);
     });
   }
   var scrollDriven=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()')&&CSS.supports('timeline-scope: --rk-scroll'));
@@ -3805,6 +3828,22 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   }
   #rankingTable td:nth-child(4) .tag-list{flex-wrap:nowrap!important;gap:2px;justify-content:center}
   #rankingTable td:nth-child(4) .tag{white-space:nowrap;padding:0 3px;font-size:.48rem}
+}
+</style>
+<style id="mobilefix13">
+/* ===== mobilefix13：移动端彻底隐藏原 thead（仅 ≤768px，桌面不变） =====
+   真机截图 D7BBFD8F：单表头下方又露出原表头书/分册行。根源：
+   mobilefix9 给 #rankingTable th.col-b/.col-c 设了
+   visibility:visible!important，覆盖了 thead 的 visibility:hidden
+   （visibility 可被子元素单独改回可见），于是只有书/分册两列露出来。
+   根治：原 thead 改 display:none（子元素无法单独显示），且仅在
+   克隆单表头建成后（.rk-headbar-on）生效，首次构建仍能测量列宽；
+   重建测量改用缓存（见 JS）。整表负移同步取消（thead 不占高）。
+   覆盖层 thead 同样 display:none，双保险。 */
+@media (max-width:768px){
+  .rk-headbar-on #rankingTable thead{display:none!important}
+  .rk-headbar-on .rk-ov thead{display:none!important}
+  #rankingTable{margin-top:0!important}
 }
 </style>
 </body>
