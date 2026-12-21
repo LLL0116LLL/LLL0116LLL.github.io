@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-1936 · 表格内滚动';
+        ver.textContent = '移动版 v2026.12.21-2006 · 页面滚动';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2936,9 +2936,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         if (window.IntersectionObserver) new IntersectionObserver(function (es) {
             if (es[0].isIntersecting) {
                 rebuild();
-                if (isMobile() && savedScrollTop > 0 &&
-                    Math.abs(container.scrollTop - savedScrollTop) > 2) {
-                    container.scrollTop = savedScrollTop;
+                if (isMobile() && savedScrollLeft > 0 &&
+                    Math.abs(container.scrollLeft - savedScrollLeft) > 2) {
                     container.scrollLeft = savedScrollLeft;
                 }
             }
@@ -3083,9 +3082,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         }, { passive: true });
         document.addEventListener('touchmove', function (e) {
             if (pullY === null || e.touches.length !== 1) return;
-            if (e.cancelable && e.touches[0].clientY > pullY + 2 &&
-                ((container.contains(e.target) && container.scrollTop <= 0) ||
-                 (window.scrollY <= 0 && !(container.contains(e.target) && container.scrollTop > 0)))) {
+            if (e.cancelable && e.touches[0].clientY > pullY + 2 && window.scrollY <= 0) {
                 e.preventDefault();
             }
         }, { passive: false });
@@ -3265,10 +3262,6 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     if(queued)return;queued=true;
     requestAnimationFrame(function(){
       queued=false;
-      if(window.matchMedia('(max-width:768px)').matches){
-        /* stickyfix6：移动端改容器内滚动+原生sticky表头，不再建克隆吸顶条 */
-        bar.style.display='none';wrap.classList.remove('rk-headbar-on');built=false;return;
-      }
       var headRow=table.tHead.rows[0];if(!headRow)return;
       var widths=[];
       for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].getBoundingClientRect().width);
@@ -3331,9 +3324,16 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     }
   }
   function checkStuck(){
+    /* 移动端同步判定：iOS Safari 动量滚动期间 rAF 可能暂停，
+       吸顶切换若排队 rAF，条会滞后停在视口顶下方、数据行从上方穿出 */
+    if(window.matchMedia('(max-width:768px)').matches){checkStuckNow();return;}
     if(stuckQueued)return;stuckQueued=true;
     requestAnimationFrame(function(){
       stuckQueued=false;
+      checkStuckNow();
+    });
+  }
+  function checkStuckNow(){
       if(!built)return;
       var mobile=window.matchMedia('(max-width:768px)').matches;
       if(mobile){
@@ -3360,7 +3360,6 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       var stuck=window.scrollY>0&&bRect.bottom>0&&bRect.top<window.innerHeight&&
         (bRect.top<=4.5||container.getBoundingClientRect().top<4.5);
       bar.classList.toggle('rk-stuck',stuck);
-    });
   }
   window.__rkHeadSync=sync;
   window.__rkHeadInvalidate=function(){lastMax=null;lastFrom=null;sync();};
@@ -3477,6 +3476,47 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   html[data-theme="dark"] #rankingTable td.green-cell,
   html[data-theme="dark"] .rk-ov td.green-cell{
     background:#1e4633!important;color:#b9e7c9!important;font-weight:bold;
+  }
+}
+</style>
+<style id="mobilefix8">
+/* ===== mobilefix8：移动端改回页面整体滚动（仅 ≤768px，桌面不变） =====
+   1) 表格随页面上滑到屏幕最上面（像网页版/小程序）：取消独立容器内
+      竖滚（height/min-height 清除、容器只横滚），下方不再大片空白；
+      表头+筛选行由克隆吸顶条 fixed 锁视口顶，上方 ::before 整屏
+      底色遮罩不穿行；吸顶判定改同步执行（见 checkStuck），不再等
+      rAF（iOS 动量滚动期间 rAF 暂停是此前条滞后穿行的根源）。
+      前三列覆盖层恢复绝对定位随页面滚，表头克隆 ov-head 隐藏。
+   2) 标签列胶囊一行：列宽 92→104px、tag-list 不换行、胶囊紧凑，
+      三个筛选下拉随之加宽到 32px。 */
+@media (max-width:768px){
+  #rankingContainer{
+    height:auto!important;min-height:0!important;
+    overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior-x:none!important;overscroll-behavior-y:auto!important;
+  }
+  .rk-stack{display:block;width:auto;min-width:0}
+  .rk-headbar{display:flex!important}
+  #rankingTable thead tr:first-child th,
+  #rankingTable #filterRow th{position:static!important}
+  .rk-ov{position:absolute;left:1px;top:1px}
+  .rk-ov thead{visibility:visible}
+  .rk-headbar-on .rk-ov thead{visibility:hidden}
+  .rk-ov-head{display:none!important}
+  .card{transition:none}
+  .card:hover{transform:none!important}
+  .tab-content.active{animation:none}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){
+    width:104px!important;min-width:104px!important;max-width:104px!important;
+  }
+  #rankingTable th.tag-filter-cell .tag-filter{
+    width:32px!important;min-width:32px!important;max-width:32px!important;
+  }
+  #rankingTable td:nth-child(4) .tag-list{
+    flex-wrap:nowrap!important;gap:2px;justify-content:center;
+  }
+  #rankingTable td:nth-child(4) .tag{
+    white-space:nowrap;padding:0 3px;font-size:.48rem;
   }
 }
 </style>
