@@ -2830,7 +2830,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2351 · 原生吸顶';
+        ver.textContent = '移动版 v0005 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3158,6 +3158,22 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 container.scrollLeft >= d.max - 0.5) { rightDrag = null; return; }
             requestAnimationFrame(rightInertiaStep);
         }
+        /* mobilefix29（视频 12ecf13d）：真机 Safari 没按 touch-action:pan-y
+           拦住右列原生横滚——原生滚动把 scrollLeft 带到下限以下，
+           书/分册完全显示（重影），JS 钳制再 snap 回，松手恢复隐藏。
+           修法：右列手势期间动态挂非 passive touchmove，横向意图一出现
+           就 preventDefault 掐断原生滚动，横滑只由 JS 单写 scrollLeft
+           钳制；手势结束立即卸载，书/分册原生拖动与纵滑不受影响。 */
+        function rightMoveGuard(e) {
+            if (!rightDrag || rightDrag.inertia || e.touches.length !== 1) return;
+            var t = e.touches[0];
+            var dx = t.clientX - rightDrag.x, dy = t.clientY - rightDrag.y;
+            if (e.cancelable && (rightDrag.locked ||
+                (Math.abs(dx) >= 2 && Math.abs(dx) >= Math.abs(dy)))) e.preventDefault();
+        }
+        function removeRightGuard() {
+            wrap.removeEventListener('touchmove', rightMoveGuard, { passive: false });
+        }
         wrap.addEventListener('touchstart', function (e) {
             inertiaV = 0;
             if (rightDrag && rightDrag.inertia) rightDrag = null;
@@ -3174,6 +3190,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                     rightDrag = { x: rt.clientX, y: rt.clientY, lastX: rt.clientX,
                         lastT: performance.now(), vx: 0, locked: false, moved: 0,
                         inertia: false, max: Math.max(0, container.scrollWidth - container.clientWidth) };
+                    wrap.addEventListener('touchmove', rightMoveGuard, { passive: false });
                 }
                 return;
             } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
@@ -3197,7 +3214,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 var rdx = rt2.clientX - rightDrag.x, rdy = rt2.clientY - rightDrag.y;
                 rightDrag.moved = Math.max(rightDrag.moved, Math.abs(rdx));
                 if (!rightDrag.locked) {
-                    if (Math.abs(rdy) > 8 && Math.abs(rdy) > Math.abs(rdx) * 1.5) { rightDrag = null; return; }
+                    if (Math.abs(rdy) > 8 && Math.abs(rdy) > Math.abs(rdx) * 1.5) { rightDrag = null; removeRightGuard(); return; }
                     if (Math.abs(rdx) >= 4 && Math.abs(rdx) >= Math.abs(rdy)) {
                         rightDrag.locked = true;
                         rightDrag.lastX = rt2.clientX;
@@ -3223,6 +3240,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
 
         function endDrag() {
             if (rightDrag && !rightDrag.inertia) {
+                removeRightGuard();
                 var rd = rightDrag;
                 if (rd.moved > 8) suppressClickUntil = Date.now() + 350;
                 if (rd.locked && Math.abs(rd.vx) > 0.05 &&
@@ -3265,7 +3283,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; rightDrag = null; inertiaV = 0; if (wasNative) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; rightDrag = null; removeRightGuard(); inertiaV = 0; if (wasNative) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -4480,6 +4498,23 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-shifted #rankingTable th:nth-child(n+4),
   .rk-shifted #rankingTable td:nth-child(n+4){touch-action:pan-y}
   .rk-shifted #rankingTable th:nth-child(n+4) select{touch-action:auto}
+}
+</style>
+<style id="mobilefix29">
+/* ===== mobilefix29：右拉书/分册弹回全显示根治（仅 ≤768px，桌面不变） =====
+   视频 12ecf13d（v2351 真机）：书/分册隐藏一部分，滑右列划到最右
+   书/分册重影完全显示，松手恢复隐藏。mobilefix28 的 touch-action:pan-y
+   在真机 Safari 未拦住原生横滚。修法：①touch-action 强化到右列
+   单元格及其子元素（标签胶囊等）并加 !important；②JS 右列手势期间
+   动态非 passive touchmove preventDefault 掐断原生滚动（见
+   rightMoveGuard），横滑只由 JS 钳制 scrollLeft≥-shift，书/分册
+   位置恒定不弹回。序号/书/分册原生拖动、纵滑、其余功能不变。 */
+@media (max-width:768px){
+  .rk-shifted #rankingTable th:nth-child(n+4),
+  .rk-shifted #rankingTable td:nth-child(n+4),
+  .rk-shifted #rankingTable th:nth-child(n+4) *,
+  .rk-shifted #rankingTable td:nth-child(n+4) *{touch-action:pan-y!important}
+  .rk-shifted #rankingTable th:nth-child(n+4) select{touch-action:auto!important}
 }
 </style>
 </body>
