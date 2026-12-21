@@ -1194,6 +1194,26 @@
                 border-bottom: 1px solid var(--border-color);
             }
         }
+        /* ===== 2026-12-21 移动端排行榜左上角圆角 + 起拖去顿挫（仅 ≤768px） =====
+           1) 覆盖层在滚动容器外，不被容器圆角裁切，序号表头方角盖住
+              容器左上角圆角而突出。给覆盖层裁切盒左上/左下加与容器
+              内侧一致的圆角（容器 12px - 边框 1px = 11px），overflow:hidden
+              已有，序号格随之裁成圆角；右侧是表内部分界，不加圆角。
+           2) 起拖顿挫根源：旧版 touchstart 才加 .rk-dragging 给整表
+              （334 行）上 will-change，首次合成层光栅化卡在第一帧；
+              松手拆层，下次起拖再顿一次。改常驻合成层：主表与滑动部
+              永久 will-change + translate3d，页面显示时就预热好，
+              起拖只改 transform 数值，第一帧即跟手。 */
+        @media (max-width: 768px) {
+            .rk-ov-clip {
+                border-top-left-radius: 11px;
+                border-bottom-left-radius: 11px;
+            }
+            #rankingTable, .rk-ov-slide {
+                will-change: transform;
+                transform: translate3d(0, 0, 0);
+            }
+        }
     </style>
 </head>
 <body>
@@ -2659,7 +2679,8 @@
            现在尺寸用缓存，margin 只在松手/惯性结束时结算一次。 */
         function applyShift(v) {
             shift = Math.max(MIN_SHIFT, Math.min(0, v));
-            var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
+            /* shift=0 也保留 translate3d：合成层常驻不拆，起拖不顿 */
+            var tr = 'translate3d(' + shift + 'px,0,0)';
             slide.style.transform = tr;
             table.style.transform = tr;
             if (tableW) {
@@ -2709,7 +2730,8 @@
             var t = e.touches[0];
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0 };
-            wrap.classList.add('rk-dragging');
+            /* 不再 touchstart 加类上 will-change（整表首次光栅化=起拖顿挫）；
+               合成层已由 CSS 常驻预热，起拖零样式变更。 */
         }, { passive: true });
 
         wrap.addEventListener('touchmove', function (e) {
@@ -2717,8 +2739,11 @@
             var t = e.touches[0];
             var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
             if (!drag.horizontal) {
-                if (Math.abs(dyTotal) > 10 && Math.abs(dyTotal) > Math.abs(dxTotal)) { drag = null; return; }
-                if (Math.abs(dxTotal) < 3) return;
+                if (Math.abs(dyTotal) > 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.5) { drag = null; return; }
+                /* 方向判定阈值最小化：横向位移占优即判定（≥1px），
+                   判定前不吞位移——首次应用从 drag.x 算起，累计量全补齐 */
+                if (Math.abs(dxTotal) < 1) return;
+                if (Math.abs(dyTotal) > Math.abs(dxTotal) && Math.abs(dxTotal) < 4) return;
                 drag.horizontal = true;
             }
             e.preventDefault();
