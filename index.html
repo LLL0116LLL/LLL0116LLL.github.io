@@ -1029,14 +1029,71 @@
             #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 34px !important; min-width: 34px !important; max-width: 34px !important; }
         }
 
-        /* ===== 2026-12-21 移动端排行榜拖列空白修复（仅 ≤768px，桌面端不动） =====
-           横滑全由脚本接管并钳制两端：到头不能过冲出空白；
-           固定列区与滚动区无缝衔接（脚本保证 scrollLeft ≥ -shift）。 */
+
+        /* ===== 2026-12-21 移动端排行榜丝滑架构（仅 ≤768px，桌面端不动） =====
+           旧架构卡/有缝根源：每帧改 CSS 变量使 668 个 sticky 单元格样式失效重算，
+           will-change 给每格建合成层，且 scrollLeft（主线程重绘）与 transform（合成层）
+           两条管线不同步，真机上分册先走、标签列后到，中间露出空白。
+           新架构：其他列走原生滚动（动量/合成器）；书/分册由单个覆盖层克隆呈现，
+           拖动时只改两个元素的 transform（覆盖层滑动部 + 主表），同帧同管线，
+           标签列与分册右缘恒贴合（gap = -scrollLeft ≤ 0），物理上不可能出空白。 */
         @media (max-width: 768px) {
-            #rankingContainer { overscroll-behavior-x: none; }
-            /* 所有单元格横滑交脚本，竖滑仍滚页面；筛选下拉保持原生 */
-            #rankingTable th, #rankingTable td { touch-action: pan-y; }
+            #rankingContainer { position: relative; overscroll-behavior-x: none; }
+            /* 其他列原生横滑；书/分册横向交脚本（竖滑仍滚页面） */
+            #rankingTable th, #rankingTable td { touch-action: pan-x pan-y; }
+            #rankingTable th.col-b, #rankingTable td.col-b,
+            #rankingTable th.col-c, #rankingTable td.col-c { touch-action: pan-y; }
             #rankingTable #filterRow select { touch-action: auto; }
+            /* 主表书/分册由覆盖层克隆代替呈现（避免 stale sticky 格露出） */
+            #rankingTable th.col-b, #rankingTable td.col-b,
+            #rankingTable th.col-c, #rankingTable td.col-c {
+                visibility: hidden; transform: none; will-change: auto; pointer-events: none;
+            }
+            #rankingTable th.col-b select, #rankingTable th.col-c select {
+                visibility: hidden !important; pointer-events: none !important;
+            }
+            /* 覆盖层：sticky 贴左，高度为 0 不占位，内部裁剪到前三列宽 */
+            .rk-ov {
+                position: sticky; left: 0; top: 0; z-index: 10;
+                width: 144px; height: 0; overflow: visible;
+                pointer-events: none;
+            }
+            .rk-ov-clip {
+                position: absolute; left: 0; top: 1px;
+                width: 144px; overflow: hidden;
+            }
+            .rk-ov-a { position: absolute; left: 0; top: 0; width: 34px; z-index: 2; }
+            .rk-ov-slide {
+                position: absolute; left: 34px; top: 0; width: 110px; z-index: 1;
+                box-shadow: 8px 0 10px -8px rgba(70,80,90,.45);
+            }
+            .rk-ov table {
+                border-collapse: separate; border-spacing: 0;
+                table-layout: fixed; margin: 0;
+            }
+            .rk-ov th, .rk-ov td {
+                box-sizing: border-box; padding: 1px 1px; line-height: 1.2;
+                font-size: .52rem; text-align: center; vertical-align: middle;
+                white-space: normal; word-break: break-word; overflow: hidden;
+                border-bottom: 1px solid var(--border-color);
+                border-right: 1px solid var(--border-color);
+                background: #fff; touch-action: pan-y;
+            }
+            .rk-ov thead tr:first-child th { background: #e9edee; color: #46586a; font-weight: 600; }
+            .rk-ov thead tr:nth-child(2) th { background: #f7f4ec; }
+            .rk-ov tbody tr:nth-child(even) td { background: #faf8f3; }
+            .rk-ov td.green-cell { background: #d9efdf !important; color: #2d6a4f; font-weight: bold; }
+            .rk-ov thead th { pointer-events: auto; cursor: pointer; }
+            .rk-ov td { pointer-events: auto; }
+            .rk-ov select {
+                width: 100%; height: 20px; font-size: .52rem;
+                padding: 0 8px 0 1px; touch-action: auto;
+            }
+            .rk-ov-a select { font-size: .5rem; padding: 0 5px 0 0; text-align: center; }
+            .rk-spacer { position: absolute; top: 0; height: 1px; width: 0; }
+        }
+        @media (min-width: 769px) {
+            .rk-ov, .rk-spacer { display: none !important; }
         }
     </style>
 </head>
@@ -2368,81 +2425,169 @@
     </div><!-- end of .content-container -->
 
     <script>
-    /* 移动端排行榜横滑（桌面端不生效）：
-       - 手指按在「书/分册」列：两列随手指左移、表格同步滚动，标签列紧贴分册右缘；
-       - 手指按在其他列：表格正常横滚，书/分册保持固定；
-       - 全程无空白：始终保持 scrollLeft >= -shift（标签列左缘不离开分册右缘）；
-         向右滚到衔接点后，书/分册随表格一起带回原位，到头钳制、不能过冲。 */
+    /* 移动端排行榜横滑（桌面端不生效）丝滑架构：
+       - 其他列：原生滚动（合成器动量），脚本不拦截；
+       - 书/分册：覆盖层克隆（序号静止 + 书/分册滑动部），拖动只改
+         滑动部与主表两个 transform，同帧移动，标签列恒贴分册右缘；
+       - gap = 标签左缘 - 分册右缘 = -scrollLeft ≤ 0，任何位置无空白；
+         右滑到头原生钳制（overscroll none），不能过冲。 */
     (function () {
         var container = document.getElementById('rankingContainer');
         var table = document.getElementById('rankingTable');
-        if (!container || !table) return;
-        var shift = 0;               /* 书/分册相对固定位置的左移量（-110..0） */
-        var MIN_SHIFT = -110;        /* 书52+分册58：两列完全藏到序号列后 */
-        var drag = null;
-        var suppressClickUntil = 0;
-        var rafId = 0, pendingDx = 0, pendingFixed = true, inertiaV = 0, inertiaFixed = true;
+        var tbody = document.getElementById('rankingBody');
+        if (!container || !table || !tbody) return;
+        var MIN_SHIFT = -110, shift = 0, drag = null, suppressClickUntil = 0;
+        var rafId = 0, pendingDx = 0, inertiaV = 0;
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
-        function applyShift() { table.style.setProperty('--rk-shift', shift + 'px'); }
-        function maxScroll() { return Math.max(0, container.scrollWidth - container.clientWidth); }
 
-        /* dx<0 向左，dx>0 向右；fixed=手指按在书/分册列。返回实际移动量（到头为0）。 */
-        function moveBy(dx, fixed) {
-            var beforeShift = shift, beforeScroll = container.scrollLeft;
-            if (dx < 0) {
-                var delta = Math.min(-dx, maxScroll() - container.scrollLeft);
-                if (delta <= 0) return 0;
-                if (fixed) shift -= Math.min(delta, shift - MIN_SHIFT);
-                container.scrollLeft += delta;
-            } else if (dx > 0) {
-                if (fixed) {
-                    var back = Math.min(dx, -shift);
-                    shift += back;
-                    container.scrollLeft -= back;
-                } else {
-                    /* 先滚表格（书/分册不动），滚到衔接点后两列一起带回，杜绝空白 */
-                    var free = Math.min(dx, container.scrollLeft + shift);
-                    container.scrollLeft -= free;
-                    var rest = Math.min(dx - free, -shift);
-                    shift += rest;
-                    container.scrollLeft -= rest;
-                }
-                if (container.scrollLeft < 0) container.scrollLeft = 0;
-                if (shift > 0) shift = 0;
-            }
-            applyShift();
-            return Math.abs(shift - beforeShift) + Math.abs(container.scrollLeft - beforeScroll);
+        /* ---- 覆盖层克隆（前三列） ---- */
+        var ov = document.createElement('div'); ov.className = 'rk-ov'; ov.setAttribute('aria-hidden', 'true');
+        ov.innerHTML = '<div class="rk-ov-clip"><div class="rk-ov-a"></div><div class="rk-ov-slide"></div></div>';
+        container.insertBefore(ov, table);
+        var clip = ov.firstChild, partA = clip.children[0], slide = clip.children[1];
+        var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
+        container.appendChild(spacer);
+
+        function clonePart(cols, widths) {
+            var t = document.createElement('table');
+            t.style.width = widths.reduce(function (a, b) { return a + b; }, 0) + 'px';
+            var cg = document.createElement('colgroup');
+            widths.forEach(function (w) { var c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); });
+            t.appendChild(cg);
+            var thead = document.createElement('thead'), tb = document.createElement('tbody');
+            t.appendChild(thead); t.appendChild(tb);
+            return { table: t, thead: thead, tbody: tb, cols: cols };
         }
+        var partAData = clonePart([0], [34]);
+        var slideData = clonePart([1, 2], [52, 58]);
+        partA.appendChild(partAData.table); slide.appendChild(slideData.table);
 
-        /* 触摸事件只累积位移，每帧合并应用一次，避免一卡一卡 */
-        function queueMove(dx, fixed) {
-            pendingDx += dx; pendingFixed = fixed;
+        function fillPart(data) {
+            var mainHeadRows = table.tHead ? table.tHead.rows : [];
+            data.thead.innerHTML = '';
+            for (var r = 0; r < mainHeadRows.length; r++) {
+                var tr = document.createElement('tr');
+                tr.style.height = mainHeadRows[r].offsetHeight + 'px';
+                data.cols.forEach(function (ci) {
+                    var src = mainHeadRows[r].cells[ci]; if (!src) return;
+                    var th = document.createElement('th');
+                    th.className = src.className; th.innerHTML = src.innerHTML;
+                    th.dataset.col = ci; th.dataset.row = r;
+                    th.style.height = mainHeadRows[r].offsetHeight + 'px';
+                    var sel = th.querySelector('select'), srcSel = src.querySelector('select');
+                    if (sel && srcSel) {
+                        sel.value = srcSel.value;
+                        sel.addEventListener('change', function () {
+                            srcSel.value = sel.value;
+                            srcSel.dispatchEvent(new Event('change', { bubbles: true }));
+                        });
+                        sel.addEventListener('click', function (e) { e.stopPropagation(); });
+                    }
+                    tr.appendChild(th);
+                });
+                data.thead.appendChild(tr);
+            }
+            data.tbody.innerHTML = '';
+            var rows = tbody.rows, frag = document.createDocumentFragment();
+            for (var i = 0; i < rows.length; i++) {
+                var tr2 = document.createElement('tr');
+                tr2.style.height = rows[i].offsetHeight + 'px';
+                data.cols.forEach(function (ci) {
+                    var src = rows[i].cells[ci];
+                    var td = document.createElement('td');
+                    if (src) { td.className = src.className; td.textContent = src.textContent; }
+                    td.dataset.col = ci; td.style.height = rows[i].offsetHeight + 'px';
+                    tr2.appendChild(td);
+                });
+                frag.appendChild(tr2);
+            }
+            data.tbody.appendChild(frag);
+        }
+        var rebuildQueued = false;
+        function rebuild() {
+            if (rebuildQueued) return; rebuildQueued = true;
+            requestAnimationFrame(function () {
+                rebuildQueued = false;
+                if (!isMobile()) return;
+                var firstRow = tbody.rows[0];
+                if (firstRow && firstRow.cells.length > 2 && firstRow.cells[0].offsetWidth > 0) {
+                    var wa = firstRow.cells[0].offsetWidth, wb = firstRow.cells[1].offsetWidth, wc = firstRow.cells[2].offsetWidth;
+                    partA.style.width = wa + 'px'; slide.style.left = wa + 'px';
+                    slide.style.width = (wb + wc + 1) + 'px'; clip.style.width = (wa + wb + wc + 1) + 'px';
+                    ov.style.width = (wa + wb + wc + 1) + 'px';
+                    partAData.table.style.width = wa + 'px';
+                    slideData.table.style.width = (wb + wc) + 'px';
+                    slideData.table.querySelectorAll('col')[0].style.width = wb + 'px';
+                    slideData.table.querySelectorAll('col')[1].style.width = wc + 'px';
+                }
+                fillPart(partAData); fillPart(slideData);
+                clip.style.height = table.offsetHeight + 'px';
+                spacer.style.left = table.offsetWidth + 'px';
+            });
+        }
+        new MutationObserver(rebuild).observe(tbody, { childList: true });
+        if (table.tHead) new MutationObserver(rebuild).observe(table.tHead, { childList: true, subtree: true });
+        window.addEventListener('resize', rebuild);
+        if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+            if (es[0].isIntersecting) rebuild();
+        }).observe(container);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
+        rebuild();
+
+        /* 覆盖层表头点击转发排序（拖动后抑制） */
+        ov.addEventListener('click', function (e) {
+            if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); return; }
+            var th = e.target.closest('th'); if (!th || e.target.closest('select')) return;
+            var row = table.tHead && table.tHead.rows[+th.dataset.row];
+            var src = row && row.cells[+th.dataset.col];
+            if (src) src.click();
+        });
+
+        /* ---- 位移：只改两个 transform ---- */
+        function applyShift(v) {
+            shift = Math.max(MIN_SHIFT, Math.min(0, v));
+            var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
+            slide.style.transform = tr;
+            table.style.transform = tr;
+        }
+        function settleSpacer() { spacer.style.width = (-shift) + 'px'; }
+        function moveDelta(dx) {
+            var target = shift + dx;
+            if (target > 0) { /* 书/分册已回位，余量转为表格回滚 */
+                if (container.scrollLeft > 0) container.scrollLeft = Math.max(0, container.scrollLeft - target);
+                target = 0;
+            }
+            applyShift(target);
+        }
+        function queueShift(dx) {
+            pendingDx += dx;
             if (rafId) return;
             rafId = requestAnimationFrame(function () {
                 rafId = 0;
-                var d = pendingDx, f = pendingFixed; pendingDx = 0;
-                if (d) moveBy(d, f);
+                if (pendingDx) { moveDelta(pendingDx); pendingDx = 0; }
                 if (inertiaV) {
-                    inertiaV *= 0.92;
-                    if (Math.abs(inertiaV) < 0.4 || !moveBy(inertiaV, inertiaFixed)) { inertiaV = 0; return; }
-                    queueMove(0, inertiaFixed);
+                    var before = shift, beforeScroll = container.scrollLeft;
+                    moveDelta(inertiaV);
+                    inertiaV *= 0.94;
+                    if (Math.abs(inertiaV) < 0.3 || (shift === before && container.scrollLeft === beforeScroll)) {
+                        inertiaV = 0; settleSpacer(); return;
+                    }
+                    queueShift(0);
                 }
             });
         }
-        function stopInertia() { inertiaV = 0; }
 
         container.addEventListener('touchstart', function (e) {
-            /* 任何新触摸立刻停惯性 */
-            stopInertia();
+            inertiaV = 0;
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
             if (e.target.closest('select, input, button')) { drag = null; return; }
             var cell = e.target.closest('th, td');
-            if (!cell) { drag = null; return; }
+            var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
+            if (col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动 */
             var t = e.touches[0];
-            drag = { x: t.clientX, y: t.clientY, lastX: t.clientX, lastT: performance.now(),
-                     vx: 0, horizontal: false, moved: 0,
-                     fixed: cell.cellIndex === 1 || cell.cellIndex === 2 };
+            drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
+                     lastT: performance.now(), vx: 0, horizontal: false, moved: 0 };
         }, { passive: true });
 
         container.addEventListener('touchmove', function (e) {
@@ -2451,45 +2596,49 @@
             var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
             if (!drag.horizontal) {
                 if (Math.abs(dyTotal) > 10 && Math.abs(dyTotal) > Math.abs(dxTotal)) { drag = null; return; }
-                if (Math.abs(dxTotal) < 4) return;
+                if (Math.abs(dxTotal) < 3) return;
                 drag.horizontal = true;
             }
             e.preventDefault();
-            var dx = t.clientX - drag.lastX;
             var now = performance.now();
-            if (now > drag.lastT) drag.vx = dx / (now - drag.lastT); /* px/ms */
+            if (now > drag.lastT) drag.vx = (t.clientX - drag.lastX) / (now - drag.lastT);
             drag.lastX = t.clientX; drag.lastT = now;
-            drag.moved += Math.abs(dx);
-            queueMove(dx, drag.fixed);
+            drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
+            queueShift(t.clientX - (drag.lastAppliedX !== undefined ? drag.lastAppliedX : drag.x));
+            drag.lastAppliedX = t.clientX;
         }, { passive: false });
 
         function endDrag() {
             if (!drag) return;
-            var wasHorizontal = drag.horizontal, vx = drag.vx, moved = drag.moved, fixed = drag.fixed;
-            drag = null;
-            if (!wasHorizontal) return;
-            if (moved > 8) suppressClickUntil = Date.now() + 350;
-            /* 轻微惯性（同一 rAF 循环）；到头自动停，新触摸立刻停 */
-            if (Math.abs(vx) < 0.15) return;
-            inertiaV = vx * 16; inertiaFixed = fixed;
-            queueMove(0, fixed);
+            var d = drag; drag = null;
+            if (!d.horizontal) return;
+            if (d.moved > 8) suppressClickUntil = Date.now() + 350;
+            if (Math.abs(d.vx) >= 0.15) { inertiaV = d.vx * 16; queueShift(0); }
+            else settleSpacer();
         }
-        container.addEventListener('touchend', endDrag, { passive: true });
-        container.addEventListener('touchcancel', function () { drag = null; stopInertia(); }, { passive: true });
-
-        /* 兜底：任何原生滚动（惯性残余/程序滚动）都不能拉出空白 */
+        var restoring = false, lastScrollLeft = 0;
         container.addEventListener('scroll', function () {
-            if (!isMobile()) return;
-            if (container.scrollLeft < -shift) { shift = -Math.max(0, container.scrollLeft); applyShift(); }
+            var wasScrolled = lastScrollLeft > 0;
+            lastScrollLeft = container.scrollLeft;
+            if (!isMobile() || drag || restoring || shift >= 0 || container.scrollLeft > 0 || !wasScrolled) return;
+            restoring = true;
+            var step = function () {
+                if (drag || container.scrollLeft > 0) { restoring = false; return; }
+                applyShift(shift + Math.max(4, -shift * 0.18));
+                if (shift < 0) requestAnimationFrame(step);
+                else { restoring = false; settleSpacer(); }
+            };
+            requestAnimationFrame(step);
         }, { passive: true });
-
-        /* 拖动后不触发表头排序点击 */
+        container.addEventListener('touchend', endDrag, { passive: true });
+        container.addEventListener('touchcancel', function () { drag = null; inertiaV = 0; settleSpacer(); }, { passive: true });
         container.addEventListener('click', function (e) {
-            if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); }
+            if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
+                e.stopPropagation(); e.preventDefault();
+            }
         }, true);
-
         window.addEventListener('resize', function () {
-            if (!isMobile() && shift !== 0) { shift = 0; applyShift(); }
+            if (!isMobile() && shift !== 0) { applyShift(0); settleSpacer(); }
         });
     })();
     </script>
