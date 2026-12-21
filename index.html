@@ -3068,19 +3068,21 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
 
 <style id="sticky-ranking-header">
 /* ===== 排行榜表头+筛选行吸顶（网页端+移动端） =====
-   克隆吸顶条 position:sticky;top:0 负 margin 覆盖原表头，下滑固定在视口顶部。
-   回归修复：克隆逐格复制原表头计算样式（字号/内边距/行高/下拉尺寸），
-   不再写死桌面 40px 行高与 .82rem 字号（原表头仅约18px、.42rem，
-   写死值把筛选行挤出吸顶条被裁掉）；克隆建成后原表头（含移动端覆盖层
-   表头）visibility:hidden，未下滑时克隆与原表头完全重合只显示一份，
-   下滑时原表头不可见，不再出现重复半透明重影。 */
-.rk-headbar{position:sticky;top:0;z-index:30;display:none;overflow:hidden;box-sizing:border-box;
+   克隆吸顶条 sticky 负 margin 覆盖原表头。桌面 top:4px（上方留约1毫米），
+   移动 top:0。吸顶后 ::before 不透明遮罩挡住条上方滚动的数据行。
+   结构：序号静止 | 舞台区内其余列在下、书/分册覆盖在上——书/分册左移时
+   其余列从下方露出，不留空白（旧版三段横排，左移后段内露白）。
+   列宽用 getBoundingClientRect 小数宽，与表体逐列严格对齐不取整错位。 */
+.rk-headbar{position:sticky;top:4px;z-index:30;display:none;box-sizing:border-box;
   background:#fff;border-radius:12px 12px 0 0}
+.rk-headbar.rk-stuck::before{content:'';position:absolute;left:-80px;right:-80px;
+  top:-240px;height:240px;background:var(--card-bg,#fff);z-index:-1;pointer-events:none}
 .rk-headbar-on #rankingTable thead{visibility:hidden}
 .rk-headbar-on .rk-ov thead{visibility:hidden}
-.rk-head-a{flex-shrink:0;position:relative;z-index:2}
-.rk-head-b{flex-shrink:0;overflow:hidden;position:relative;z-index:1}
-.rk-head-rest{flex:1;min-width:0;overflow:hidden}
+.rk-head-a{flex-shrink:0;position:relative;z-index:3;background:#fff}
+.rk-head-stage{flex:1;min-width:0;position:relative;overflow:hidden}
+.rk-head-b{position:absolute;left:0;top:0;z-index:2;overflow:hidden}
+.rk-head-rest{position:absolute;left:0;top:0;z-index:1}
 .rk-headbar table{border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;
   width:auto;min-width:0;will-change:transform}
 .rk-headbar th{position:static !important;box-sizing:border-box;text-align:center;vertical-align:middle;
@@ -3088,20 +3090,22 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
   border:none;border-right:1px solid var(--border-color);border-bottom:1px solid var(--border-color)}
 .rk-headbar tr:first-child th{background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba}
 .rk-headbar tr:nth-child(2) th{background:#f3ead9}
-.rk-headbar select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;
-  border-radius:6px;background-color:#fffdf7;border:1px solid #ddcda6;color:var(--walnut)}
+.rk-headbar select{display:inline-block;vertical-align:middle;width:100%;min-width:0;max-width:100%;
+  box-sizing:border-box;-webkit-appearance:none;-moz-appearance:none;appearance:none;
+  text-align:center;text-align-last:center;border-radius:6px;background-color:#fffdf7;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
+  background-repeat:no-repeat;background-position:right 2px center;background-size:6px 4px;
+  border:1px solid #ddcda6;color:var(--walnut)}
 .rk-headbar th.tag-filter-cell{font-size:0}
 .rk-headbar th.tag-filter-cell .tag-filter{margin-right:3px}
 .rk-headbar th.tag-filter-cell .tag-filter:last-child{margin-right:0}
-html[data-theme="dark"] .rk-headbar{background:#201913}
+html[data-theme="dark"] .rk-headbar,html[data-theme="dark"] .rk-head-a{background:#201913}
 html[data-theme="dark"] .rk-headbar tr:nth-child(2) th{background:#2e241a}
 html[data-theme="dark"] .rk-headbar select{background-color:#241c16;border-color:#4a3a2a;color:#ece2d0}
 html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-color:#3d2f22}
 @media (max-width:768px){
-  .rk-headbar select{-webkit-appearance:none;appearance:none;
-    text-align:center;text-align-last:center;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
-    background-repeat:no-repeat;background-position:right 2px center;background-size:6px 4px;
+  .rk-headbar{top:0}
+  .rk-headbar select{background-position:right 2px center;background-size:6px 4px;
     border:1px solid var(--border-color);border-radius:4px;color:inherit}
   .rk-head-a select{background-position:right 1px center;background-size:5px 3px}
   .rk-headbar th.tag-filter-cell .tag-filter{margin-right:1px}
@@ -3114,9 +3118,9 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-b"></div><div class="rk-head-rest"></div>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div>';
   wrap.insertBefore(bar,container);
-  var partA=bar.children[0],partB=bar.children[1],partRest=bar.children[2];
+  var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var tables={},built=false;
   function copyStyle(dst,src,props){
     var cs=getComputedStyle(src);
@@ -3143,8 +3147,14 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
         sels.forEach(function(sel,i){
           var srcSel=srcSels[i];if(!srcSel)return;
           sel.value=srcSel.value;sel.tabIndex=-1;
-          copyStyle(sel,srcSel,['fontSize','height','paddingTop','paddingRight','paddingBottom','paddingLeft']);
-          if(srcSel.classList.contains('tag-filter'))sel.style.width=srcSel.offsetWidth+'px';
+          copyStyle(sel,srcSel,['fontSize','paddingTop','paddingRight','paddingBottom','paddingLeft']);
+          /* 筛选下拉完整显示+居中：高度贴合行高不被裁，左右内边距对称使文字真居中 */
+          var thCs=getComputedStyle(src);
+          var fitH=rowHeights[r]-parseFloat(thCs.paddingTop)-parseFloat(thCs.paddingBottom)-1;
+          if(fitH>8){sel.style.height=fitH+'px';sel.style.lineHeight=Math.max(8,fitH-2)+'px';}
+          var pr=parseFloat(sel.style.paddingRight)||0;
+          sel.style.paddingLeft=pr+'px';
+          if(srcSel.classList.contains('tag-filter'))sel.style.width=srcSel.getBoundingClientRect().width+'px';
           sel.addEventListener('change',function(){
             srcSel.value=sel.value;
             srcSel.dispatchEvent(new Event('change',{bubbles:true}));
@@ -3165,25 +3175,25 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       queued=false;
       var headRow=table.tHead.rows[0];if(!headRow)return;
       var widths=[];
-      for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].offsetWidth);
+      for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].getBoundingClientRect().width);
       if(!widths[0])return; /* 页签隐藏时宽度为0，等可见时再建 */
       var rowHeights=[],headH=0;
       for(var r=0;r<table.tHead.rows.length;r++){
         var h=table.tHead.rows[r].getBoundingClientRect().height;
         rowHeights.push(h);headH+=h;
       }
-      /* 与原表头严格对齐：克隆左/上偏移 = 表格相对容器边框的内偏 */
+      bar.style.display='flex'; /* 先显示再测位，否则 rect 为 0 偏移算错 */
+      /* 与原表头严格对齐：克隆左/上偏移 = 表格相对克隆条的内偏 */
       var cRect=container.getBoundingClientRect(),tRect=table.getBoundingClientRect();
-      var dx=Math.max(0,tRect.left+container.scrollLeft-cRect.left);
+      var dx=Math.max(0,headRow.cells[0].getBoundingClientRect().left-(window.__rkShift||0)+container.scrollLeft-bar.getBoundingClientRect().left);
       var dy=Math.max(0,table.tHead.getBoundingClientRect().top-cRect.top);
       partA.style.width=widths[0]+'px';
-      partB.style.width=(widths[1]+widths[2])+'px';
+      partB.style.width=(widths[1]+widths[2])+'px';restBase=widths[1]+widths[2];stage.style.height=headH+'px';partA.style.height=headH+'px';
       tables.a=buildPart(partA,[0],[widths[0]],rowHeights);
       tables.b=buildPart(partB,[1,2],[widths[1],widths[2]],rowHeights);
       var restCols=[],restW=[];
       for(var i=3;i<widths.length;i++){restCols.push(i);restW.push(widths[i]);}
       tables.rest=buildPart(partRest,restCols,restW,rowHeights);
-      bar.style.display='flex';
       bar.style.paddingLeft=dx+'px';
       bar.style.height=headH+'px';
       bar.style.marginTop=dy+'px';
@@ -3196,11 +3206,22 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   function sync(){
     var shift=window.__rkShift||0;
     if(tables.b)tables.b.style.transform='translate3d('+shift+'px,0,0)';
-    if(tables.rest)tables.rest.style.transform='translate3d('+(shift-container.scrollLeft)+'px,0,0)';
+    if(tables.rest)tables.rest.style.transform='translate3d('+(restBase+shift-container.scrollLeft)+'px,0,0)';
+  }
+  var stuckQueued=false;
+  function checkStuck(){
+    if(stuckQueued)return;stuckQueued=true;
+    requestAnimationFrame(function(){
+      stuckQueued=false;
+      if(!built)return;
+      var top=bar.getBoundingClientRect().top;
+      var limit=window.matchMedia('(max-width:768px)').matches?0.5:4.5;
+      bar.classList.toggle('rk-stuck',top<=limit&&window.scrollY>0);
+    });
   }
   window.__rkHeadSync=sync;
   container.addEventListener('scroll',sync,{passive:true});
-  window.addEventListener('scroll',function(){if(!built)rebuild()},{passive:true});
+  window.addEventListener('scroll',function(){if(!built)rebuild();checkStuck();setTimeout(checkStuck,60)},{passive:true});
   document.addEventListener('click',function(e){if(e.target.closest('.nav-btn'))setTimeout(rebuild,60)});
   bar.addEventListener('click',function(e){
     var th=e.target.closest('th');if(!th||e.target.closest('select'))return;
