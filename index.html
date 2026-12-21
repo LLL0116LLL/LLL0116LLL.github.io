@@ -2801,12 +2801,26 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var wrap = document.createElement('div'); wrap.className = 'rk-wrap';
         container.parentNode.insertBefore(wrap, container);
         wrap.appendChild(container);
+        /* stickyfix6 架构：移动端表格在容器内竖滚，前三列覆盖层进滚动
+           内容（grid 叠层 + sticky left），表头克隆 sticky left+top，
+           主表 thead 原生 sticky top——固定行上方是容器边框，物理上
+           没有穿行空间，不再依赖页面滚动的 sticky/fixed 吸顶条。
+           桌面 .rk-stack{display:contents}，布局与改前一致。 */
+        var stack = document.createElement('div'); stack.className = 'rk-stack';
+        container.appendChild(stack); stack.appendChild(table);
         var ov = document.createElement('div'); ov.className = 'rk-ov'; ov.setAttribute('aria-hidden', 'true');
         ov.innerHTML = '<div class="rk-ov-clip"><div class="rk-ov-a"></div><div class="rk-ov-slide"></div></div>';
-        wrap.appendChild(ov);
+        stack.appendChild(ov);
         var clip = ov.firstChild, partA = clip.children[0], slide = clip.children[1];
+        var ovHead = document.createElement('div'); ovHead.className = 'rk-ov-head'; ovHead.setAttribute('aria-hidden', 'true');
+        ovHead.innerHTML = '<div class="rk-ov-head-clip"><div class="rk-ov-a"></div><div class="rk-ov-slide"></div></div>';
+        stack.appendChild(ovHead);
+        var headClip = ovHead.firstChild, partAHead = headClip.children[0], slideHead = headClip.children[1];
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
-        container.appendChild(spacer);
+        stack.appendChild(spacer);
+        var ver = document.createElement('div'); ver.className = 'rk-ver';
+        ver.textContent = '移动版 v2026.12.21-1810 · 表格内滚动';
+        wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
             var t = document.createElement('table');
@@ -2821,8 +2835,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var partAData = clonePart([0], [34]);
         var slideData = clonePart([1, 2], [52, 58]);
         partA.appendChild(partAData.table); slide.appendChild(slideData.table);
+        var partAHeadData = clonePart([0], [34]);
+        var slideHeadData = clonePart([1, 2], [52, 58]);
+        partAHead.appendChild(partAHeadData.table); slideHead.appendChild(slideHeadData.table);
 
-        function fillPart(data) {
+        function fillPart(data, headOnly) {
             var mainHeadRows = table.tHead ? table.tHead.rows : [];
             data.thead.innerHTML = '';
             for (var r = 0; r < mainHeadRows.length; r++) {
@@ -2836,6 +2853,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                     th.dataset.col = ci; th.dataset.row = r;
                     th.style.height = hh + 'px';
                     var sel = th.querySelector('select'), srcSel = src.querySelector('select');
+                    if (sel) sel.classList.remove('col-filter'); /* 克隆不参与 app 筛选读取，避免旧值残留卡住重置 */
                     if (sel && srcSel) {
                         sel.value = srcSel.value;
                         sel.addEventListener('change', function () {
@@ -2849,6 +2867,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 data.thead.appendChild(tr);
             }
             data.tbody.innerHTML = '';
+            if (headOnly) return;
             var rows = tbody.rows, frag = document.createDocumentFragment();
             for (var i = 0; i < rows.length; i++) {
                 var tr2 = document.createElement('tr');
@@ -2881,8 +2900,23 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                     slideData.table.style.width = (wb + wc) + 'px';
                     slideData.table.querySelectorAll('col')[0].style.width = wb + 'px';
                     slideData.table.querySelectorAll('col')[1].style.width = wc + 'px';
+                    partAHead.style.width = wa + 'px'; slideHead.style.left = wa + 'px';
+                    slideHead.style.width = (wb + wc) + 'px'; headClip.style.width = (wa + wb + wc) + 'px';
+                    ovHead.style.width = (wa + wb + wc) + 'px';
+                    partAHeadData.table.style.width = wa + 'px';
+                    slideHeadData.table.style.width = (wb + wc) + 'px';
+                    slideHeadData.table.querySelectorAll('col')[0].style.width = wb + 'px';
+                    slideHeadData.table.querySelectorAll('col')[1].style.width = wc + 'px';
                 }
                 fillPart(partAData); fillPart(slideData);
+                fillPart(partAHeadData, true); fillPart(slideHeadData, true);
+                if (table.tHead && table.tHead.rows.length > 1) {
+                    var h1 = table.tHead.rows[0].getBoundingClientRect().height;
+                    var h2 = table.tHead.rows[1].getBoundingClientRect().height;
+                    container.style.setProperty('--rk-h1', h1 + 'px');
+                    ovHead.style.height = (h1 + h2) + 'px';
+                    headClip.style.height = (h1 + h2) + 'px';
+                }
                 clip.style.height = table.getBoundingClientRect().height + 'px';
                 spacer.style.left = table.offsetWidth + 'px';
                 /* 缓存尺寸：拖动帧内禁止读 offsetWidth 触发强制布局 */
@@ -2892,20 +2926,36 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         new MutationObserver(rebuild).observe(tbody, { childList: true });
         if (table.tHead) new MutationObserver(rebuild).observe(table.tHead, { childList: true, subtree: true });
         window.addEventListener('resize', rebuild);
+        var savedScrollTop = 0, savedScrollLeft = 0;
+        container.addEventListener('scroll', function () {
+            if (container.clientHeight > 0) {
+                savedScrollTop = container.scrollTop;
+                savedScrollLeft = container.scrollLeft;
+            }
+        }, { passive: true });
         if (window.IntersectionObserver) new IntersectionObserver(function (es) {
-            if (es[0].isIntersecting) rebuild();
+            if (es[0].isIntersecting) {
+                rebuild();
+                if (isMobile() && savedScrollTop > 0 &&
+                    Math.abs(container.scrollTop - savedScrollTop) > 2) {
+                    container.scrollTop = savedScrollTop;
+                    container.scrollLeft = savedScrollLeft;
+                }
+            }
         }).observe(container);
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(rebuild);
         rebuild();
 
         /* 覆盖层表头点击转发排序（拖动后抑制） */
-        ov.addEventListener('click', function (e) {
+        function ovHeadClick(e) {
             if (Date.now() < suppressClickUntil) { e.stopPropagation(); e.preventDefault(); return; }
             var th = e.target.closest('th'); if (!th || e.target.closest('select')) return;
             var row = table.tHead && table.tHead.rows[+th.dataset.row];
             var src = row && row.cells[+th.dataset.col];
             if (src) src.click();
-        });
+        }
+        ov.addEventListener('click', ovHeadClick);
+        ovHead.addEventListener('click', ovHeadClick);
 
         /* ---- 位移：拖动帧内只改两个 transform ----
            旧版每帧还改 marginRight 并读 offsetWidth：margin 触发 334 行
@@ -2916,6 +2966,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             /* shift=0 也保留 translate3d：合成层常驻不拆，起拖不顿 */
             var tr = 'translate3d(' + shift + 'px,0,0)';
             slide.style.transform = tr;
+            slideHead.style.transform = tr;
             table.style.transform = tr;
             window.__rkShift = shift;
             if (window.__rkHeadSync) window.__rkHeadSync();
@@ -3031,7 +3082,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         }, { passive: true });
         document.addEventListener('touchmove', function (e) {
             if (pullY === null || e.touches.length !== 1) return;
-            if (e.cancelable && window.scrollY <= 0 && e.touches[0].clientY > pullY + 2) {
+            if (e.cancelable && window.scrollY <= 0 && e.touches[0].clientY > pullY + 2 &&
+                !(container.contains(e.target) && container.scrollTop > 0)) {
                 e.preventDefault();
             }
         }, { passive: false });
@@ -3211,6 +3263,10 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
     if(queued)return;queued=true;
     requestAnimationFrame(function(){
       queued=false;
+      if(window.matchMedia('(max-width:768px)').matches){
+        /* stickyfix6：移动端改容器内滚动+原生sticky表头，不再建克隆吸顶条 */
+        bar.style.display='none';wrap.classList.remove('rk-headbar-on');built=false;return;
+      }
       var headRow=table.tHead.rows[0];if(!headRow)return;
       var widths=[];
       for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].getBoundingClientRect().width);
@@ -3325,5 +3381,76 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   rebuild();
 })();
 </script>
+<style id="stickyfix6-mobile-container">
+/* ===== stickyfix6：移动端排行榜换架构（仅 ≤768px，桌面不变） =====
+   多轮补丁（遮罩/fixed锁顶）真机仍穿行，根源是页面滚动下吸顶条
+   与数据行不在同一滚动层。根治：表格改独立容器内竖滚（原生滚动），
+   主表 thead 原生 sticky top 固定在容器顶，前三列覆盖层进滚动内容
+   sticky left、表头克隆 sticky left+top。固定两行上方是容器边框，
+   物理上没有数据行穿出的空间。横滑/书分册拖动逻辑不变。 */
+.rk-stack{display:contents}
+.rk-ov-head{display:none}
+.rk-ver{display:none}
+@media (max-width:768px){
+  .rk-headbar{display:none!important}
+  #rankingContainer{
+    height:calc(100dvh - 175px);min-height:430px;
+    overflow-x:auto;overflow-y:auto;
+    overscroll-behavior-x:none;overscroll-behavior-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .rk-stack{display:grid;width:max-content;min-width:100%}
+  .rk-stack>*{grid-area:1/1}
+  #rankingTable{justify-self:start;align-self:start}
+  /* 主表表头原生 sticky（覆盖旧 static 规则）；前三列仍由覆盖层呈现 */
+  #rankingTable thead tr:first-child th{
+    position:sticky!important;top:0;z-index:15;
+  }
+  #rankingTable #filterRow th{
+    position:sticky!important;top:var(--rk-h1,22px);z-index:15;
+  }
+  /* 前三列覆盖层：进滚动内容，sticky left 贴左、竖向随内容滚 */
+  .rk-ov{
+    position:sticky;left:1px;top:auto;z-index:10;
+    justify-self:start;align-self:start;
+  }
+  .rk-ov thead{visibility:hidden}
+  /* 前三列表头克隆：sticky left+top 固定容器左上 */
+  .rk-ov-head{
+    display:block;position:sticky;left:1px;top:0;z-index:20;
+    width:144px;overflow:visible;pointer-events:none;
+    justify-self:start;align-self:start;margin:0;padding:0;line-height:0;
+  }
+  .rk-ov-head-clip{
+    position:absolute;left:0;top:0;width:144px;overflow:hidden;
+    border-top-left-radius:11px;
+  }
+  .rk-ov-head .rk-ov-a{position:absolute;left:0;top:0;width:34px;z-index:2}
+  .rk-ov-head .rk-ov-slide{position:absolute;left:34px;top:0;width:110px;z-index:1}
+  .rk-ov-head table{border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0}
+  .rk-ov-head th{
+    box-sizing:border-box;padding:1px 1px;line-height:1.2;
+    font-size:.52rem;text-align:center;vertical-align:middle;
+    white-space:normal;word-break:break-word;overflow:hidden;
+    border:none;border-right:1px solid var(--border-color);
+    border-bottom:1px solid var(--border-color);
+    background:#fff;touch-action:pan-y;pointer-events:auto;cursor:pointer;
+  }
+  .rk-ov-head thead tr:first-child th{background:linear-gradient(180deg,#54402f,#3d2b20)!important;color:#f0dfba!important}
+  .rk-ov-head thead tr:nth-child(2) th{background:#f3ead9!important;padding-top:0;padding-bottom:0}
+  html[data-theme="dark"] .rk-ov-head thead tr:nth-child(2) th{background:#2e241a!important}
+  .rk-ov-head select{
+    width:100%;height:18px;font-size:.52rem;padding:0 8px 0 1px;touch-action:auto;
+    -webkit-appearance:none;appearance:none;background-color:#fff;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
+    background-repeat:no-repeat;background-position:right 2px center;background-size:6px 4px;
+    border:1px solid var(--border-color);border-radius:4px;color:inherit;
+    text-align:center;text-align-last:center;line-height:1.4;box-sizing:border-box;
+  }
+  html[data-theme="dark"] .rk-ov-head select{background-color:#241c16;border-color:#4a3a2a;color:#ece2d0}
+  .rk-ov-head .rk-ov-a select{font-size:.5rem;padding:0 5px 0 0;background-position:right 1px center;background-size:5px 3px}
+  .rk-ver{display:block;text-align:right;font-size:.68rem;line-height:1.5;color:var(--text-light,#7a6a58);padding:2px}
+}
+</style>
 </body>
 </html>
