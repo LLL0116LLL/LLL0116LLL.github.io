@@ -1215,6 +1215,208 @@
             }
         }
     </style>
+<style id="beauty-preview">
+
+/* ===== 美化预览层（私人图书馆）: 只改视觉，不改功能/几何 ===== */
+:root{
+  --bg-color:#f5efe3; --text-main:#33291f; --text-light:#7a6a58;
+  --accent-color:#5b4232; --card-bg:#fffdf7; --border-color:#e3d5bd;
+  --highlight:#b8862f; --price-color:#4e7a5a;
+  --walnut:#4a3428; --walnut-deep:#33241b; --gold:#b8862f; --gold-soft:#e8d5a8;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+}
+body{background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 260px);color:var(--text-main)}
+::selection{background:rgba(184,134,47,.28)}
+*{scrollbar-width:thin;scrollbar-color:#c9ab72 transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cdb083;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+button:active{transform:scale(.98)}
+.tab-content.active{animation:fadeIn .45s ease}
+
+/* 页眉：胡桃木 + 暖金衬线 */
+header{position:relative;background:linear-gradient(180deg,#4a3428,#38271d 70%,#2f2018);border-bottom:3px solid var(--gold);padding:46px 20px 30px;box-shadow:0 6px 24px rgba(51,36,27,.25)}
+header h1{font-family:var(--serif);color:#f0dfba;font-weight:600;letter-spacing:6px;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+header p{color:#cdbb98;letter-spacing:4px;font-family:var(--serif)}
+#themeToggle{position:absolute;top:16px;right:16px;background:rgba(255,248,230,.12);color:#f0dfba;border:1px solid rgba(232,213,168,.55);border-radius:999px;padding:7px 14px;font-size:.85rem;cursor:pointer;transition:all .25s}
+#themeToggle:hover{background:rgba(255,248,230,.24)}
+
+/* 导航 */
+.nav-btn{background:rgba(255,253,247,.85);border-color:var(--border-color);color:var(--walnut);font-family:var(--serif);letter-spacing:2px}
+.nav-btn:hover{background:#f3e9d2;border-color:var(--gold-soft)}
+.nav-btn.active{background:linear-gradient(135deg,#5b4232,#3d2b20);color:#f0dfba;border-color:var(--gold);box-shadow:0 6px 16px rgba(74,52,40,.35)}
+
+.section-title{font-family:var(--serif);color:var(--walnut);border-left-color:var(--gold);letter-spacing:2px;font-weight:600}
+.section-title.price-title{border-left-color:var(--price-color)}
+
+/* 卡片：细金边 + 微渐变 + 顶部金线 */
+.card{position:relative;background:linear-gradient(180deg,#fffef9,#fdf8ec);border:1px solid #e6d7b8;border-top-color:#e6d7b8 !important;box-shadow:0 4px 18px rgba(122,90,40,.08)}
+.card::before{content:"";position:absolute;top:0;left:14px;right:14px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card:hover{box-shadow:0 10px 26px rgba(122,90,40,.16)}
+.core-card h3,.uniform-card h3,.furniture-card h3,.craft-detail-card h3{font-family:var(--serif);letter-spacing:1px}
+.core-card .number,.price-info-card .total-price,.grand-total-left .total-price,.furniture-card .number-center{font-family:var(--serif)}
+.detail-list{border-top-color:#e8dcc0}
+.mini-table th{border-bottom-color:var(--gold-soft)}
+.mini-table td{border-bottom-color:#eee2c8}
+.mini-table td:last-child{background:#faf3df;color:var(--gold)}
+.grand-total-card{background:linear-gradient(135deg,#fdf8ec,#f6ecd2);border:1px solid var(--gold-soft);box-shadow:0 6px 22px rgba(122,90,40,.12)}
+.price-info-card.total-card{background:linear-gradient(135deg,#f2f7ee,#e9f2e2);border-color:#c4d8bc}
+#rankingSearch{border:1px solid var(--border-color);background:#fffdf7}
+#rankingSearch:focus{outline:2px solid rgba(184,134,47,.4);border-color:var(--gold) !important}
+
+/* 总览四分类入口 */
+.theme-entries{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:6px 0 4px}
+.theme-entry{border:none;border-radius:16px;padding:22px 14px 18px;cursor:pointer;text-align:center;color:#fff;transition:transform .25s,box-shadow .25s;box-shadow:0 6px 18px rgba(51,36,27,.18)}
+.theme-entry:hover{transform:translateY(-4px)}
+.theme-entry .te-icon{font-size:1.7rem;display:block;margin-bottom:6px}
+.theme-entry .te-name{font-family:var(--serif);font-size:1.12rem;letter-spacing:3px;font-weight:600;display:block}
+.theme-entry .te-sub{font-size:.78rem;opacity:.82;display:block;margin-top:5px;letter-spacing:1px}
+.te-fantasy{background:linear-gradient(150deg,#26543c,#173a29);box-shadow:inset 0 0 0 1px rgba(201,162,39,.65),0 6px 18px rgba(23,58,41,.3)}
+.te-writer{background:linear-gradient(150deg,#7d2735,#571824);box-shadow:inset 0 0 0 1px rgba(217,180,140,.6),0 6px 18px rgba(87,24,36,.3)}
+.te-classic{background:linear-gradient(150deg,#2e425f,#1d2c42);box-shadow:inset 0 0 0 1px rgba(190,200,218,.55),0 6px 18px rgba(29,44,66,.3)}
+.te-scifi{background:linear-gradient(150deg,#16263f,#0b1526);box-shadow:inset 0 0 0 1px rgba(55,200,217,.55),0 6px 18px rgba(11,21,38,.35)}
+.te-scifi .te-name{color:#bdeef5}
+
+/* 四大类型主题变量 */
+#cat-fantasy{--th:#1e4634;--th2:#26543c;--th-soft:#edf3ea;--th-line:#c9a227}
+#cat-writer{--th:#6d1f2c;--th2:#7d2735;--th-soft:#f8eeee;--th-line:#b98a5e}
+#cat-classic{--th:#24344d;--th2:#2e425f;--th-soft:#eceff4;--th-line:#93a5bf}
+#cat-scifi{--th:#12233d;--th2:#16263f;--th-soft:#e9f3f7;--th-line:#37c8d9}
+
+.cat-tab-btn[data-cat="cat-fantasy"]{--th:#1e4634;--th-soft:#edf3ea}
+.cat-tab-btn[data-cat="cat-writer"]{--th:#6d1f2c;--th-soft:#f8eeee}
+.cat-tab-btn[data-cat="cat-classic"]{--th:#24344d;--th-soft:#eceff4}
+.cat-tab-btn[data-cat="cat-scifi"]{--th:#12233d;--th-soft:#e9f3f7}
+.cat-tab-btn{background:linear-gradient(180deg,#fffef9,var(--th-soft));border-color:var(--th);color:var(--th);font-family:var(--serif);letter-spacing:2px}
+.cat-tab-btn:hover{border-color:var(--th);box-shadow:0 8px 20px rgba(51,36,27,.15)}
+.cat-tab-btn.active{background:linear-gradient(150deg,var(--th),#00000055),var(--th);color:#f5ecd7;border-color:var(--th);box-shadow:0 8px 22px rgba(51,36,27,.3)}
+.ranking-tab-btn{font-family:var(--serif);letter-spacing:1px;background:linear-gradient(180deg,#fffef9,#f8f1de);border-color:var(--border-color);color:var(--walnut)}
+.ranking-tab-btn[data-rank-cat="fantasy"]{color:#1e4634;border-color:#9db8a4}
+.ranking-tab-btn[data-rank-cat="poetry"]{color:#6d1f2c;border-color:#cfa3ab}
+.ranking-tab-btn[data-rank-cat="literature"]{color:#24344d;border-color:#a7b4c8}
+.ranking-tab-btn[data-rank-cat="scifi"]{color:#0f3a4a;border-color:#8fc9d6}
+.ranking-tab-btn.active{background:linear-gradient(150deg,#5b4232,#3d2b20);color:#f0dfba;border-color:var(--gold)}
+.ranking-tab-btn[data-rank-cat="fantasy"].active{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba}
+.ranking-tab-btn[data-rank-cat="poetry"].active{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd}
+.ranking-tab-btn[data-rank-cat="literature"].active{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5}
+.ranking-tab-btn[data-rank-cat="scifi"].active{background:linear-gradient(150deg,#16263f,#0b1526);color:#bdeef5}
+
+/* 分类面板内主题化 */
+.cat-panel>.card{background:linear-gradient(180deg,#fffef9,var(--th-soft)) !important;border-color:var(--th-line) !important}
+.cat-panel>.card h3{color:var(--th) !important;font-family:var(--serif);letter-spacing:2px}
+.cat-panel .accordion-item{background:#fffdf7;border-color:#e6d7b8;border-left:4px solid var(--th)}
+.cat-panel .accordion-header{background:linear-gradient(90deg,var(--th-soft),#fffdf7 65%);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 6px,transparent 6px 12px),linear-gradient(90deg,var(--th-soft),#fffdf7 65%)}
+.cat-panel .accordion-header:hover{background-color:var(--th-soft)}
+.cat-panel .accordion-title{color:var(--th);font-family:var(--serif);font-weight:600}
+.cat-panel .accordion-content{background:#fdfaf2;border-top-color:#e8dcc0}
+.cat-panel .real-table th{background-color:var(--th) !important;color:#f5ecd7;border-color:var(--th)}
+.cat-panel .real-table td{border-color:#e8dcc0}
+.cat-panel .real-table tbody tr:nth-child(even) td{background:#faf5e9}
+.cat-panel .real-table tbody tr:hover td{background:var(--th-soft)}
+.cat-panel .summary-row td{background:var(--th-soft) !important;color:var(--th);border-top-color:var(--th-line)}
+.cat-panel .sub-title{color:var(--th);font-family:var(--serif);border-bottom-color:var(--th-line)}
+.real-table th{background:#efe6d0;color:var(--walnut)}
+.accordion-item{border-color:#e6d7b8;background:#fffdf7}
+.accordion-header{background:#fffdf7}
+.accordion-content{background:#fdfaf2}
+
+/* 排行榜：深色表头 / 标签胶囊（只改颜色，序号列保持原样） */
+.ranking-table-container{border-color:var(--gold-soft);box-shadow:0 6px 22px rgba(122,90,40,.1)}
+.ranking-table thead tr:first-child th,.rk-ov thead tr:first-child th{background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba}
+.ranking-table thead tr:first-child th:hover{background:#5f4936 !important}
+.sort-asc::after,.sort-desc::after{color:var(--gold)}
+#filterRow th,.rk-ov thead tr:nth-child(2) th{background:#f3ead9}
+.ranking-table tbody tr:nth-child(even) td,.rk-ov tbody tr:nth-child(even) td{background:#faf5e9}
+.ranking-table tbody tr:hover td{background:#f5ecd9}
+.ranking-table td{border-bottom-color:#eadfc6;border-right-color:#eadfc6}
+.ranking-table th.sticky-col,.ranking-table td.sticky-col{background:#fffdf7}
+.ranking-table thead th.sticky-col{background:linear-gradient(180deg,#54402f,#3d2b20)}
+.tag{border-radius:999px;font-weight:600}
+.tag-edge{background:#fdf0cd;border-color:#e3c878;color:#7a5a10}
+.tag-leather{background:#f6e3e0;border-color:#d8a49b;color:#7d2735}
+.tag-read{background:#e2efe0;border-color:#a9c8a4;color:#2d5a34}
+.tag-unread{background:#f1ece0;border-color:#ddd2ba;color:#8a7a5f}
+#filterRow select,.rk-ov select{background-color:#fffdf7;border-color:#ddcda6;color:var(--walnut)}
+
+/* 阅读甘特 */
+.timeline-gantt-container{background:#fffdf7;border-color:#e6d7b8;box-shadow:0 4px 18px rgba(122,90,40,.07)}
+.gantt-book-col strong{font-family:var(--serif)}
+
+/* ===== 深色模式 ===== */
+html[data-theme="dark"]{--bg-color:#171310;--text-main:#ece2d0;--text-light:#b3a189;--accent-color:#d8bd8a;--card-bg:#241c16;--border-color:#4a3a2a;--highlight:#d8a94e;--price-color:#8fc79b}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#1d1712,#171310 260px)}
+html[data-theme="dark"] header{background:linear-gradient(180deg,#2a1e16,#1c130e);border-bottom-color:#8a6524}
+html[data-theme="dark"] .nav-btn{background:rgba(36,28,22,.9);color:#e6d7b8;border-color:#4a3a2a}
+html[data-theme="dark"] .nav-btn:hover{background:#332619}
+html[data-theme="dark"] .nav-btn.active{background:linear-gradient(135deg,#6b4e33,#4a3428);color:#f7ead0;border-color:var(--gold)}
+html[data-theme="dark"] .section-title{color:#e8d5a8}
+html[data-theme="dark"] .card{background:linear-gradient(180deg,#2a211a,#221a14);border-color:#4a3a2a;border-top-color:#4a3a2a !important;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+html[data-theme="dark"] .detail-list{border-top-color:#4a3a2a}
+html[data-theme="dark"] .mini-table td{border-bottom-color:#3d2f22}
+html[data-theme="dark"] .mini-table td:last-child{background:#332619}
+html[data-theme="dark"] .grand-total-card{background:linear-gradient(135deg,#2e241a,#241b12);border-color:#6b5322}
+html[data-theme="dark"] .price-info-card.total-card{background:linear-gradient(135deg,#22301f,#1b281a);border-color:#3f5a3a}
+html[data-theme="dark"] .grand-total-right p{color:#b3a189}
+html[data-theme="dark"] .uniform-card .sub-text{color:#9a8871;border-top-color:#4a3a2a}
+html[data-theme="dark"] #rankingSearch{background:#241c16;color:#ece2d0;border-color:#4a3a2a}
+html[data-theme="dark"] .cat-tab-btn{background:linear-gradient(180deg,#2a211a,#241c16)}
+html[data-theme="dark"] .ranking-tab-btn{background:linear-gradient(180deg,#2a211a,#241c16);border-color:#4a3a2a;color:#e6d7b8}
+html[data-theme="dark"] .cat-panel{--th-soft:#2a211a}
+html[data-theme="dark"] .cat-panel>.card{background:linear-gradient(180deg,#2a211a,#221a14) !important}
+html[data-theme="dark"] .cat-panel>.card h3{color:#e8d5a8 !important}
+html[data-theme="dark"] .cat-panel .accordion-item{background:#241c16;border-color:#4a3a2a}
+html[data-theme="dark"] .cat-panel .accordion-header{background:linear-gradient(90deg,#332619,#241c16 65%)}
+html[data-theme="dark"] .cat-panel .accordion-title{color:#e8d5a8}
+html[data-theme="dark"] .cat-panel .accordion-content{background:#1e1712;border-top-color:#4a3a2a}
+html[data-theme="dark"] .cat-panel .real-table td,html[data-theme="dark"] .real-table td{border-color:#3d2f22;background:#221a14;color:#ece2d0}
+html[data-theme="dark"] .cat-panel .real-table tbody tr:nth-child(even) td,html[data-theme="dark"] .real-table tbody tr:nth-child(even) td{background:#2a211a}
+html[data-theme="dark"] .cat-panel .real-table tbody tr:hover td{background:#332619}
+html[data-theme="dark"] .cat-panel .summary-row td{background:#332619 !important;color:#e8d5a8}
+html[data-theme="dark"] .real-table{background:#221a14}
+html[data-theme="dark"] .real-table th{background:#332619;color:#e8d5a8;border-color:#4a3a2a}
+html[data-theme="dark"] .accordion-item{background:#241c16;border-color:#4a3a2a}
+html[data-theme="dark"] .accordion-header{background:#241c16}
+html[data-theme="dark"] .accordion-title{color:#ece2d0}
+html[data-theme="dark"] .accordion-content{background:#1e1712;border-top-color:#4a3a2a}
+html[data-theme="dark"] .ranking-table-container{border-color:#4a3a2a;background:#201913}
+html[data-theme="dark"] .ranking-table td,html[data-theme="dark"] .rk-ov td{background:#201913;color:#ece2d0;border-bottom-color:#3d2f22;border-right-color:#3d2f22}
+html[data-theme="dark"] .ranking-table tbody tr:nth-child(even) td,html[data-theme="dark"] .rk-ov tbody tr:nth-child(even) td{background:#261d16}
+html[data-theme="dark"] .ranking-table tbody tr:hover td{background:#332619}
+html[data-theme="dark"] .ranking-table th.sticky-col,html[data-theme="dark"] .ranking-table td.sticky-col{background:#201913}
+html[data-theme="dark"] #filterRow th,html[data-theme="dark"] .rk-ov thead tr:nth-child(2) th{background:#2e241a}
+html[data-theme="dark"] #filterRow select,html[data-theme="dark"] .rk-ov select{background-color:#241c16;border-color:#4a3a2a;color:#ece2d0}
+html[data-theme="dark"] .tag-unread{background:#33291d;border-color:#55452f;color:#c4b294}
+html[data-theme="dark"] .timeline-gantt-container{background:#241c16;border-color:#4a3a2a}
+html[data-theme="dark"] .gantt-book-col strong{color:#ece2d0}
+html[data-theme="dark"] .gantt-label{color:#b3a189}
+html[data-theme="dark"] .gantt-timeline{background-image:linear-gradient(to right,#3d2f22 1px,transparent 1px)}
+
+@media (max-width:768px){
+  .theme-entries{grid-template-columns:1fr 1fr;gap:10px}
+  .theme-entry{padding:16px 10px 13px}
+  header h1{letter-spacing:3px}
+  #themeToggle{top:10px;right:10px;padding:5px 10px;font-size:.78rem}
+}
+
+</style>
+
+<style id="beauty-preview-2">
+#rankingTable thead tr:first-child th,#rankingTable thead tr:first-child th.sticky-col,.rk-ov thead tr:first-child th{background:linear-gradient(180deg,#54402f,#3d2b20) !important;color:#f0dfba !important}
+#rankingTable thead tr:first-child th:hover{background:#5f4936 !important}
+#rankingTable #filterRow th,#rankingTable #filterRow th.sticky-col,.rk-ov thead tr:nth-child(2) th{background:#f3ead9 !important}
+#rankingTable tbody tr:nth-child(even) td{background-color:#faf5e9}
+#rankingTable tbody tr:hover td{background-color:#f5ecd9}
+html[data-theme="dark"] #rankingTable #filterRow th,html[data-theme="dark"] #rankingTable #filterRow th.sticky-col,html[data-theme="dark"] .rk-ov thead tr:nth-child(2) th{background:#2e241a !important}
+html[data-theme="dark"] #rankingTable tbody td{background-color:#201913;color:#ece2d0}
+html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td{background-color:#261d16}
+html[data-theme="dark"] #rankingTable tbody tr:hover td{background-color:#332619}
+html[data-theme="dark"] #rankingTable th.sticky-col,html[data-theme="dark"] #rankingTable td.sticky-col{background-color:#201913}
+html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td.sticky-col{background-color:#261d16}
+/* 序号列颜色保持原样（用户要求不动）：奇数白/偶数#faf8f3/悬停#f1ecdf，绿色标记由green-cell !important保留 */
+html:not([data-theme="dark"]) #rankingTable tbody td:first-child,html:not([data-theme="dark"]) .rk-ov-a tbody td{background-color:#fff}
+html:not([data-theme="dark"]) #rankingTable tbody tr:nth-child(even) td:first-child,html:not([data-theme="dark"]) .rk-ov-a tbody tr:nth-child(even) td{background-color:#faf8f3}
+html:not([data-theme="dark"]) #rankingTable tbody tr:hover td:first-child{background-color:#f1ecdf}
+</style>
 </head>
 <body>
 
@@ -1270,6 +1472,15 @@
                         <div style="visibility: hidden;"><span>占位</span> <span class="value">占位</span></div>
                     </div>
                 </div>
+            </div>
+
+            
+            <h2 class="section-title">🗂️ 四大藏书</h2>
+            <div class="theme-entries">
+                <button class="theme-entry te-fantasy" onclick="jumpToCategory('cat-fantasy')"><span class="te-icon">🐉</span><span class="te-name">奇幻</span><span class="te-sub">奇幻 · 漫画 · 英文</span></button>
+                <button class="theme-entry te-writer" onclick="jumpToCategory('cat-writer')"><span class="te-icon">✒️</span><span class="te-name">作家系列</span><span class="te-sub">以作家为纲</span></button>
+                <button class="theme-entry te-classic" onclick="jumpToCategory('cat-classic')"><span class="te-icon">🏛️</span><span class="te-name">文学经典</span><span class="te-sub">历久弥新</span></button>
+                <button class="theme-entry te-scifi" onclick="jumpToCategory('cat-scifi')"><span class="te-icon">🚀</span><span class="te-name">科幻小说</span><span class="te-sub">星辰大海</span></button>
             </div>
 
             <h2 class="section-title">✨ 装帧工艺</h2>
@@ -2802,5 +3013,22 @@
         document.addEventListener('touchcancel', function () { pullY = null; }, { passive: true });
     })();
     </script>
+
+<script>
+(function(){
+  var KEY='bookshelf-theme';
+  try{ if(localStorage.getItem(KEY)==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){}
+  var btn=document.createElement('button'); btn.id='themeToggle'; btn.type='button';
+  function label(){ btn.textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️ 浅色' : '🌙 深色'; }
+  label();
+  btn.addEventListener('click',function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    if(dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme','dark');
+    try{ localStorage.setItem(KEY, dark?'light':'dark'); }catch(e){}
+    label();
+  });
+  document.querySelector('header').appendChild(btn);
+})();
+</script>
 </body>
 </html>
