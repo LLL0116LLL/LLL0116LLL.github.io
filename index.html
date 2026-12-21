@@ -3068,45 +3068,43 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
 
 <style id="sticky-ranking-header">
 /* ===== 排行榜表头+筛选行吸顶（网页端+移动端） =====
-   原表头 sticky 相对横滑容器，容器高度=整表高，页面下滑时不吸顶；
-   且移动端表头被覆盖层架构设为 static。故加克隆吸顶条：
-   position:sticky;top:0 负 margin 覆盖原表头，下滑时固定在视口顶部，
-   横向与主表同步（序号静止、书/分册随拖动位移、其余列随横滑）。
-   不改变任何现有滚动/拖动/筛选/排序逻辑，克隆下拉与点击转发回原表头。 */
-.rk-headbar{position:sticky;top:0;z-index:30;display:flex;overflow:hidden;box-sizing:border-box;
-  background:#fff;border:1px solid var(--border-color);border-radius:12px 12px 0 0;
-  font-size:.82rem;line-height:1.45}
+   克隆吸顶条 position:sticky;top:0 负 margin 覆盖原表头，下滑固定在视口顶部。
+   回归修复：克隆逐格复制原表头计算样式（字号/内边距/行高/下拉尺寸），
+   不再写死桌面 40px 行高与 .82rem 字号（原表头仅约18px、.42rem，
+   写死值把筛选行挤出吸顶条被裁掉）；克隆建成后原表头（含移动端覆盖层
+   表头）visibility:hidden，未下滑时克隆与原表头完全重合只显示一份，
+   下滑时原表头不可见，不再出现重复半透明重影。 */
+.rk-headbar{position:sticky;top:0;z-index:30;display:none;overflow:hidden;box-sizing:border-box;
+  background:#fff;border-radius:12px 12px 0 0}
+.rk-headbar-on #rankingTable thead{visibility:hidden}
+.rk-headbar-on .rk-ov thead{visibility:hidden}
 .rk-head-a{flex-shrink:0;position:relative;z-index:2}
 .rk-head-b{flex-shrink:0;overflow:hidden;position:relative;z-index:1}
 .rk-head-rest{flex:1;min-width:0;overflow:hidden}
 .rk-headbar table{border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;
-  width:auto;min-width:0;font-size:inherit;will-change:transform}
+  width:auto;min-width:0;will-change:transform}
 .rk-headbar th{position:static !important;box-sizing:border-box;text-align:center;vertical-align:middle;
-  white-space:nowrap;overflow:hidden;cursor:pointer;padding:7px 8px;
+  white-space:nowrap;overflow:hidden;cursor:pointer;
   border:none;border-right:1px solid var(--border-color);border-bottom:1px solid var(--border-color)}
-.rk-headbar tr:first-child th{height:40px;background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba;font-weight:600}
-.rk-headbar tr:nth-child(2) th{background:#f3ead9;padding:5px 4px}
-.rk-headbar select{width:100%;min-width:0;max-width:100%;height:30px;font-size:.78rem;
-  padding:0 14px 0 4px;border-radius:6px;background-color:#fffdf7;border:1px solid #ddcda6;color:var(--walnut)}
+.rk-headbar tr:first-child th{background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba}
+.rk-headbar tr:nth-child(2) th{background:#f3ead9}
+.rk-headbar select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+  border-radius:6px;background-color:#fffdf7;border:1px solid #ddcda6;color:var(--walnut)}
 .rk-headbar th.tag-filter-cell{font-size:0}
-.rk-headbar th.tag-filter-cell .tag-filter{width:44px;min-width:44px;max-width:44px;margin-right:3px;font-size:.76rem;padding:0 12px 0 2px}
+.rk-headbar th.tag-filter-cell .tag-filter{margin-right:3px}
 .rk-headbar th.tag-filter-cell .tag-filter:last-child{margin-right:0}
-html[data-theme="dark"] .rk-headbar{background:#201913;border-color:#4a3a2a}
+html[data-theme="dark"] .rk-headbar{background:#201913}
 html[data-theme="dark"] .rk-headbar tr:nth-child(2) th{background:#2e241a}
 html[data-theme="dark"] .rk-headbar select{background-color:#241c16;border-color:#4a3a2a;color:#ece2d0}
 html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-color:#3d2f22}
 @media (max-width:768px){
-  .rk-headbar{font-size:.52rem;line-height:1.2}
-  .rk-headbar th{padding:1px 1px}
-  .rk-headbar tr:first-child th{height:22px}
-  .rk-headbar tr:nth-child(2) th{padding-top:0;padding-bottom:0}
-  .rk-headbar select{-webkit-appearance:none;appearance:none;height:18px;font-size:.52rem;
-    padding:0 8px 0 1px;text-align:center;text-align-last:center;line-height:1.4;
+  .rk-headbar select{-webkit-appearance:none;appearance:none;
+    text-align:center;text-align-last:center;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
     background-repeat:no-repeat;background-position:right 2px center;background-size:6px 4px;
     border:1px solid var(--border-color);border-radius:4px;color:inherit}
-  .rk-head-a select{font-size:.5rem;padding:0 5px 0 0;background-position:right 1px center;background-size:5px 3px}
-  .rk-headbar th.tag-filter-cell .tag-filter{width:26px;min-width:26px;max-width:26px;margin-right:1px;font-size:.5rem;padding:0 7px 0 1px}
+  .rk-head-a select{background-position:right 1px center;background-size:5px 3px}
+  .rk-headbar th.tag-filter-cell .tag-filter{margin-right:1px}
 }
 </style>
 <script>
@@ -3119,7 +3117,11 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-b"></div><div class="rk-head-rest"></div>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],partB=bar.children[1],partRest=bar.children[2];
-  var tables={};
+  var tables={},built=false;
+  function copyStyle(dst,src,props){
+    var cs=getComputedStyle(src);
+    props.forEach(function(p){dst.style[p]=cs[p]});
+  }
   function buildPart(el,cols,widths,rowHeights){
     el.innerHTML='';
     var t=document.createElement('table');
@@ -3136,10 +3138,13 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
         var th=document.createElement('th');
         th.className=src.className;th.innerHTML=src.innerHTML;
         th.dataset.col=ci;th.dataset.row=r;th.style.height=rowHeights[r]+'px';
+        copyStyle(th,src,['fontSize','fontWeight','lineHeight','paddingTop','paddingRight','paddingBottom','paddingLeft','textAlign']);
         var sels=th.querySelectorAll('select'),srcSels=src.querySelectorAll('select');
         sels.forEach(function(sel,i){
           var srcSel=srcSels[i];if(!srcSel)return;
           sel.value=srcSel.value;sel.tabIndex=-1;
+          copyStyle(sel,srcSel,['fontSize','height','paddingTop','paddingRight','paddingBottom','paddingLeft']);
+          if(srcSel.classList.contains('tag-filter'))sel.style.width=srcSel.offsetWidth+'px';
           sel.addEventListener('change',function(){
             srcSel.value=sel.value;
             srcSel.dispatchEvent(new Event('change',{bubbles:true}));
@@ -3161,12 +3166,16 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       var headRow=table.tHead.rows[0];if(!headRow)return;
       var widths=[];
       for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].offsetWidth);
-      if(!widths[0])return; /* 页签隐藏时宽度为0，等IntersectionObserver再建 */
+      if(!widths[0])return; /* 页签隐藏时宽度为0，等可见时再建 */
       var rowHeights=[],headH=0;
       for(var r=0;r<table.tHead.rows.length;r++){
         var h=table.tHead.rows[r].getBoundingClientRect().height;
         rowHeights.push(h);headH+=h;
       }
+      /* 与原表头严格对齐：克隆左/上偏移 = 表格相对容器边框的内偏 */
+      var cRect=container.getBoundingClientRect(),tRect=table.getBoundingClientRect();
+      var dx=Math.max(0,tRect.left+container.scrollLeft-cRect.left);
+      var dy=Math.max(0,table.tHead.getBoundingClientRect().top-cRect.top);
       partA.style.width=widths[0]+'px';
       partB.style.width=(widths[1]+widths[2])+'px';
       tables.a=buildPart(partA,[0],[widths[0]],rowHeights);
@@ -3174,8 +3183,13 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       var restCols=[],restW=[];
       for(var i=3;i<widths.length;i++){restCols.push(i);restW.push(widths[i]);}
       tables.rest=buildPart(partRest,restCols,restW,rowHeights);
-      bar.style.height=(headH+1)+'px';
-      bar.style.marginBottom=(-(headH+1))+'px';
+      bar.style.display='flex';
+      bar.style.paddingLeft=dx+'px';
+      bar.style.height=headH+'px';
+      bar.style.marginTop=dy+'px';
+      bar.style.marginBottom=(-(headH+dy))+'px';
+      wrap.classList.add('rk-headbar-on');
+      built=true;
       sync();
     });
   }
@@ -3186,6 +3200,8 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   }
   window.__rkHeadSync=sync;
   container.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('scroll',function(){if(!built)rebuild()},{passive:true});
+  document.addEventListener('click',function(e){if(e.target.closest('.nav-btn'))setTimeout(rebuild,60)});
   bar.addEventListener('click',function(e){
     var th=e.target.closest('th');if(!th||e.target.closest('select'))return;
     var row=table.tHead.rows[+th.dataset.row];
