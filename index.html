@@ -993,6 +993,41 @@
             #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 5.534% !important; padding-left: 3px !important; padding-right: 3px !important; }
             #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 3.695% !important; }
         }
+
+        /* ===== 2026-12-21 移动端排行榜再紧凑2：书/分册字号与其他列一致、序号完整、列宽贴合（仅 ≤768px） ===== */
+        @media (max-width: 768px) {
+            #rankingTable { --rk-a: 34px; --rk-b: 52px; --rk-c: 58px; font-size: .52rem; }
+            /* 正文全部同字号（含书/分册/序号/标签），内边距最小 */
+            #rankingTable tbody td { font-size: .52rem !important; padding: 1px 1px; line-height: 1.2; }
+            #rankingTable thead tr:first-child th {
+                height: 22px; font-size: .52rem; padding: 1px 0; line-height: 1.2;
+            }
+            #rankingTable thead tr:first-child th.col-a { font-size: .52rem; padding: 1px 0; }
+            #rankingTable #filterRow th { top: 22px; padding: 1px 1px; }
+            #rankingTable #filterRow select { height: 20px; font-size: .52rem; padding: 0 8px 0 1px; }
+            #rankingTable #filterRow th.col-a select { font-size: .5rem; padding: 0 6px 0 0; }
+            #rankingTable th.tag-filter-cell .tag-filter {
+                width: 26px !important; min-width: 26px !important; max-width: 26px !important;
+                margin-right: 1px; font-size: .5rem; padding: 0 7px 0 1px;
+            }
+            #rankingTable .tag { font-size: .5rem; padding: 0 3px; }
+            /* 列宽贴合内容、两边尽量不留空白 */
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 84px !important; min-width: 84px !important; max-width: 84px !important; }
+            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) { width: 34px !important; min-width: 34px !important; max-width: 34px !important; }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 68px !important; min-width: 68px !important; max-width: 68px !important; padding-left: 1px; padding-right: 1px; }
+            #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
+            #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
+            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) { width: 38px !important; min-width: 38px !important; max-width: 38px !important; }
+            #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 58px !important; min-width: 58px !important; max-width: 58px !important; }
+            #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
+            #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 48px !important; min-width: 48px !important; max-width: 48px !important; }
+            #rankingTable th:nth-child(15), #rankingTable td:nth-child(15) { width: 62px !important; min-width: 62px !important; max-width: 62px !important; }
+            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) { width: 68px !important; min-width: 68px !important; max-width: 68px !important; }
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 54px !important; min-width: 54px !important; max-width: 54px !important; }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 34px !important; min-width: 34px !important; max-width: 34px !important; }
+        }
     </style>
 </head>
 <body>
