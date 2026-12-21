@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-2145 · 单表头';
+        ver.textContent = '移动版 v2026.12.21-2155 · 锁顶表头';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3241,7 +3241,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2145</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2155</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3333,9 +3333,9 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       var isMob=window.matchMedia('(max-width:768px)').matches;
       /* mobilefix12：移动端单表头——克隆条在流内位于容器正上方（同小程序
          head-bar），不再 fixed/移到 body、不再显隐切换原表头。 */
-      if(bar.parentNode!==wrap){ wrap.insertBefore(bar,container); }
+      if(bar.parentNode!==wrap&&!bar.classList.contains('rk-fixed14')){ wrap.insertBefore(bar,container); }
       bar.style.display='flex';bar.classList.add('rk-show');
-      if(isMob){
+      if(isMob&&!bar.classList.contains('rk-fixed14')){
         bar.style.left='';bar.style.width='';bar.style.top='';
         bar.style.marginTop='0px';bar.style.marginBottom='0px';
       }
@@ -3431,12 +3431,36 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       if(!built)return;
       var mobile=window.matchMedia('(max-width:768px)').matches;
       if(mobile){
-        /* mobilefix12：单表头在流内恒显示，原 thead 恒隐藏，无显隐竞态 */
+        /* mobilefix14：sticky 条在 iOS Safari 动态工具栏下滞后于视口顶
+           （真机截图 0E6D8A3C 表头上方露第 9 行）。单表头架构不变，
+           但表格顶越过视口顶后把条移到 body 直属 position:fixed;top:0
+           锁死屏幕最上面（包含块=视口，与卡片 padding/祖先无关），
+           wrap 加等高 padding 占位防容器跳动；滚回上方/滚完/切页签
+           恢复流内。::before 遮罩向上延伸整屏，工具栏伸缩不露行。 */
         if(!built||bar.getBoundingClientRect().height<10)rebuild();
-        if(bar.parentNode!==wrap)wrap.insertBefore(bar,container);
         bar.style.display='flex';bar.classList.add('rk-show');
-        bar.classList.remove('rk-stuck');
         wrap.classList.add('rk-headbar-on');
+        var wRect=wrap.getBoundingClientRect(),cRect=container.getBoundingClientRect();
+        var headH=barHeadH||bar.getBoundingClientRect().height;
+        var shouldFix=wRect.height>0&&cRect.height>0&&headH>10&&
+          wRect.top<=0.5&&cRect.bottom>headH+2;
+        if(shouldFix){
+          if(bar.parentNode!==document.body)document.body.appendChild(bar);
+          if(wrap.style.paddingTop!==headH+'px')wrap.style.paddingTop=headH+'px';
+          bar.classList.add('rk-fixed14');bar.classList.add('rk-stuck');
+          var nl=Math.round(cRect.left*2)/2,nw=Math.round(cRect.width*2)/2;
+          if(bar._fxL!==nl){bar._fxL=nl;bar.style.setProperty('--rk-fx-left',nl+'px');}
+          if(bar._fxW!==nw){bar._fxW=nw;bar.style.setProperty('--rk-fx-width',nw+'px');}
+          if(bar.style.top!=='0px')bar.style.top='0px';
+        }else{
+          if(bar.classList.contains('rk-fixed14')){
+            bar.classList.remove('rk-fixed14');bar.classList.remove('rk-stuck');
+            wrap.style.paddingTop='';bar._fxL=bar._fxW=null;
+            bar.style.left='';bar.style.width='';bar.style.top='';
+            bar.style.removeProperty('--rk-fx-left');bar.style.removeProperty('--rk-fx-width');
+          }
+          if(bar.parentNode!==wrap)wrap.insertBefore(bar,container);
+        }
         return;
       }
       setFixed(false,0);
@@ -3470,6 +3494,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   (function rafSync(){
     requestAnimationFrame(rafSync);
     if(!built||!window.matchMedia('(max-width:768px)').matches)return;
+    checkStuckNow();
     var key=container.scrollLeft+'|'+(window.__rkShift||0);
     if(key!==lastSyncKey){lastSyncKey=key;sync();}
   })();
@@ -3844,6 +3869,26 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   .rk-headbar-on #rankingTable thead{display:none!important}
   .rk-headbar-on .rk-ov thead{display:none!important}
   #rankingTable{margin-top:0!important}
+}
+</style>
+<style id="mobilefix14">
+/* ===== mobilefix14：移动端表头锁顶（仅 ≤768px，桌面不变） =====
+   真机截图 0E6D8A3C：sticky 单表头停在视口顶下方，上方露出第 9 行。
+   表格顶越过视口顶后 JS 把条切 body 直属 fixed top:0（见 checkStuckNow），
+   上方物理无空间露行；遮罩再向上延伸整屏底色，iOS 工具栏伸缩/
+   visualViewport 偏移也只露底色。未锁顶时仍流内单表头。 */
+@media (max-width:768px){
+  .rk-headbar.rk-fixed14{
+    position:fixed!important;top:0!important;z-index:60!important;
+    left:var(--rk-fx-left,28px)!important;width:var(--rk-fx-width,334px)!important;
+    margin:0!important;border-radius:0!important;
+    box-shadow:0 1px 0 var(--border-color);
+  }
+  .rk-headbar.rk-fixed14::before{
+    display:block!important;content:'';position:absolute;
+    left:-50vw;right:-50vw;top:-100vh;height:100vh;
+    background:var(--bg-color,#f5efe3);z-index:-1;pointer-events:none;
+  }
 }
 </style>
 </body>
