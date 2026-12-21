@@ -2791,7 +2791,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         if (!container || !table || !tbody) return;
         var MIN_SHIFT = -110, shift = 0, drag = null, suppressClickUntil = 0;
         var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
-        var tableW = 0, containerW = 0;
+        var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
 
         function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
 
@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2241 · 原生吸顶';
+        ver.textContent = '移动版 v2248 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2974,17 +2974,38 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var oldShift = shift;
             shift = Math.max(MIN_SHIFT, Math.min(0, v));
             if (isMobile()) {
-                /* mobilefix9：书/分册 sticky left + transform 位移（--rk-shift），
+                /* mobilefix9：书/分册 sticky left + transform 位移，
                    标签列靠容器 scrollLeft 同步贴分册右缘：
                    拖动全程 scrollLeft + shift = dragBase 恒定，gap 恒 ≤0 无空白；
-                   序号 sticky left:0 不动，书/分册滑到其下被盖住。 */
-                table.style.setProperty('--rk-shift', shift + 'px');
+                   序号 sticky left:0 不动，书/分册滑到其下被盖住。
+                   mobilefix22 丝滑：位移不再写 table 的 CSS 变量 --rk-shift
+                   （变量继承使全表约 6000 个单元格样式失效重算=卡顿根源），
+                   改写 mobilefix22 样式表里一条规则的 transform，只失效
+                   书/分册 668 格；scrollLeft 写入加 applying 标记，滚动
+                   钳制处理器跳过自触发事件，不再二次写 scrollLeft。 */
+                if (!dragRule) {
+                    var st = document.getElementById('mobilefix22');
+                    if (st && st.sheet) {
+                        var rules = st.sheet.cssRules;
+                        for (var i = 0; i < rules.length && !dragRule; i++) {
+                            var inner = rules[i].cssRules || [rules[i]];
+                            for (var j = 0; j < inner.length; j++) {
+                                if (inner[j].selectorText && inner[j].selectorText.indexOf('col-b') >= 0) { dragRule = inner[j]; break; }
+                            }
+                        }
+                    }
+                }
+                if (dragRule) dragRule.style.transform = 'translate3d(' + shift + 'px,0,0)';
+                else table.style.setProperty('--rk-shift', shift + 'px');
                 var base = (dragBase !== null ? dragBase : container.scrollLeft + oldShift);
                 var targetScroll = Math.max(0, base - shift);
                 if (tableW) targetScroll = Math.min(targetScroll, Math.max(0, tableW - containerW));
-                if (Math.abs(container.scrollLeft - targetScroll) > 0.5) container.scrollLeft = targetScroll;
+                if (Math.abs(container.scrollLeft - targetScroll) > 0.5) {
+                    applyingShift = true;
+                    container.scrollLeft = targetScroll;
+                    applyingShift = false;
+                }
                 window.__rkShift = shift;
-                if (window.__rkHeadSync) window.__rkHeadSync();
                 return;
             }
             /* shift=0 时清除 transform：整表常驻合成层在 Safari 会让
@@ -3045,7 +3066,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
             if (col !== 0 && col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
-            tableW = table.offsetWidth; containerW = container.clientWidth;
+            if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
             dragBase = container.scrollLeft + shift;
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0 };
@@ -3070,19 +3091,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (now > drag.lastT) drag.vx = (t.clientX - drag.lastX) / (now - drag.lastT);
             drag.lastX = t.clientX; drag.lastT = now;
             drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
-            /* mobilefix21：touchmove 事件频率高于帧率，逐事件改 CSS 变量+
-               scrollLeft 使 334 行反复重排=卡顿。合并到每帧一次，
-               用最新绝对位置应用，不累积延迟。 */
-            drag.pendingX = t.clientX;
-            if (!drag.raf) {
-                var d0 = drag;
-                d0.raf = requestAnimationFrame(function () {
-                    d0.raf = 0;
-                    if (drag !== d0 || d0.pendingX === undefined) return;
-                    moveDelta(d0.pendingX - (d0.lastAppliedX !== undefined ? d0.lastAppliedX : d0.x));
-                    d0.lastAppliedX = d0.pendingX; d0.pendingX = undefined;
-                });
-            }
+            /* mobilefix22：同步跟手应用。mobilefix21 的 rAF 合并让位移
+               永远晚一帧，手指与列之间有橡皮筋感=不丝滑；浏览器本身
+               已把 touchmove 合并到帧率，同步应用即同帧跟手。 */
+            moveDelta(t.clientX - (drag.lastAppliedX !== undefined ? drag.lastAppliedX : drag.x));
+            drag.lastAppliedX = t.clientX;
         }, { passive: false });
 
         function endDrag() {
@@ -3100,6 +3113,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             else settleSpacer();
         }
         container.addEventListener('scroll', function () {
+            if (applyingShift) return; /* mobilefix22：拖动自触发，跳过钳制二次写 */
             /* 横滑到头钳制：任何位置表右缘不越过容器右缘留空白。
                注意：其他列右滑回到 scrollLeft=0 时绝不自动恢复书/分册——
                书/分册拖走后保持隐藏，只有手指按在序号/书/分册列上
@@ -3267,7 +3281,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2241</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2248</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -4134,6 +4148,30 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    背景空白。改 none 禁止过冲，其他一概不动。 */
 @media (max-width:768px){
   #rankingContainer{overscroll-behavior:none!important}
+}
+</style>
+<style id="mobilefix22">
+/* ===== mobilefix22：分册/标签白缝 + 书/分册拖动丝滑（仅 ≤768px） =====
+   白缝根源：书/分册靠 transform、标签列靠容器 scrollLeft，两条管线
+   在 Safari 动量/取整下错开约 1px，缝里露出浅色底。修法：分册列
+   右缘用 1px 无模糊实色阴影（边框色）向右补满，错开 1px 也只见
+   正常分界线不见白；同时去掉 mobilefix20 的 8px 模糊阴影——334 格
+   每帧重绘模糊阴影是拖动卡顿的大头。位移 transform 由 JS 写本条
+   规则（见 applyShift），不再写 CSS 变量失效全表样式。 */
+@media (max-width:768px){
+  #rankingTable th.col-b,#rankingTable td.col-b,
+  #rankingTable th.col-c,#rankingTable td.col-c{
+    transform:translate3d(0px,0,0);
+  }
+  #rankingTable th.col-c,#rankingTable td.col-c{
+    border-right:none;
+    box-shadow:1px 0 0 0 var(--border-color);
+  }
+  /* 触摸 hover 粘滞会让整行反复重绘，移动端取消行 hover 变色 */
+  #rankingTable tbody tr:hover td{background-color:inherit}
+  #rankingTable tbody tr:nth-child(even):hover td{background-color:#faf8f3}
+  html[data-theme="dark"] #rankingTable tbody tr:hover td{background-color:inherit}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even):hover td{background-color:#261d16}
 }
 </style>
 </body>
