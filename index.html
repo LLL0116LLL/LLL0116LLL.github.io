@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2026.12.21-1810 · 表格内滚动';
+        ver.textContent = '移动版 v2026.12.21-1936 · 表格内滚动';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2963,8 +2963,9 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            现在尺寸用缓存，margin 只在松手/惯性结束时结算一次。 */
         function applyShift(v) {
             shift = Math.max(MIN_SHIFT, Math.min(0, v));
-            /* shift=0 也保留 translate3d：合成层常驻不拆，起拖不顿 */
-            var tr = 'translate3d(' + shift + 'px,0,0)';
+            /* shift=0 时清除 transform：整表常驻合成层在 Safari 会让
+               sticky 表头失效（顶部空白）且下滑时右侧瓷砖空白 */
+            var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
             slide.style.transform = tr;
             slideHead.style.transform = tr;
             table.style.transform = tr;
@@ -3082,8 +3083,9 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         }, { passive: true });
         document.addEventListener('touchmove', function (e) {
             if (pullY === null || e.touches.length !== 1) return;
-            if (e.cancelable && window.scrollY <= 0 && e.touches[0].clientY > pullY + 2 &&
-                !(container.contains(e.target) && container.scrollTop > 0)) {
+            if (e.cancelable && e.touches[0].clientY > pullY + 2 &&
+                ((container.contains(e.target) && container.scrollTop <= 0) ||
+                 (window.scrollY <= 0 && !(container.contains(e.target) && container.scrollTop > 0)))) {
                 e.preventDefault();
             }
         }, { passive: false });
@@ -3450,6 +3452,32 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   html[data-theme="dark"] .rk-ov-head select{background-color:#241c16;border-color:#4a3a2a;color:#ece2d0}
   .rk-ov-head .rk-ov-a select{font-size:.5rem;padding:0 5px 0 0;background-position:right 1px center;background-size:5px 3px}
   .rk-ver{display:block;text-align:right;font-size:.68rem;line-height:1.5;color:var(--text-light,#7a6a58);padding:2px}
+}
+</style>
+<style id="mobilefix7">
+/* ===== mobilefix7：移动端新架构三问题（仅 ≤768px，桌面不变） =====
+   1) 表格拉不到最上面/顶部大片空白：容器 overscroll 改 none 禁橡皮筋，
+      表格贴容器顶零间隙；整表常驻 will-change/transform 已在 JS 清除
+      （transform 祖先会让 Safari sticky 表头失效）。
+   2) 右侧列下滑空白：content-visibility:auto 在 Safari 快速下滑时
+      右侧行来不及渲染露空白，取消；整表合成层瓷砖空白同上清除。
+   3) 深色序号绿格：浅绿底+浅字看不清，深色改深绿底+浅绿字；
+      浅色模式序号颜色不动。 */
+@media (max-width:768px){
+  #rankingContainer{
+    overscroll-behavior:none!important;
+    padding:0!important;
+    scroll-padding-top:0;
+  }
+  .rk-stack{margin:0!important;padding:0!important}
+  #rankingTable{margin:0!important;will-change:auto!important;transform:none}
+  #rankingTable tbody tr,.rk-ov tbody tr{
+    content-visibility:visible!important;contain-intrinsic-size:none!important;
+  }
+  html[data-theme="dark"] #rankingTable td.green-cell,
+  html[data-theme="dark"] .rk-ov td.green-cell{
+    background:#1e4633!important;color:#b9e7c9!important;font-weight:bold;
+  }
 }
 </style>
 </body>
