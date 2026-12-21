@@ -2819,7 +2819,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2230 · 原生吸顶';
+        ver.textContent = '移动版 v2241 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3070,14 +3070,30 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (now > drag.lastT) drag.vx = (t.clientX - drag.lastX) / (now - drag.lastT);
             drag.lastX = t.clientX; drag.lastT = now;
             drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
-            /* 直接同步应用 transform 跟手（rAF 排队多一帧延迟，手感发滞） */
-            moveDelta(t.clientX - (drag.lastAppliedX !== undefined ? drag.lastAppliedX : drag.x));
-            drag.lastAppliedX = t.clientX;
+            /* mobilefix21：touchmove 事件频率高于帧率，逐事件改 CSS 变量+
+               scrollLeft 使 334 行反复重排=卡顿。合并到每帧一次，
+               用最新绝对位置应用，不累积延迟。 */
+            drag.pendingX = t.clientX;
+            if (!drag.raf) {
+                var d0 = drag;
+                d0.raf = requestAnimationFrame(function () {
+                    d0.raf = 0;
+                    if (drag !== d0 || d0.pendingX === undefined) return;
+                    moveDelta(d0.pendingX - (d0.lastAppliedX !== undefined ? d0.lastAppliedX : d0.x));
+                    d0.lastAppliedX = d0.pendingX; d0.pendingX = undefined;
+                });
+            }
         }, { passive: false });
 
         function endDrag() {
             if (!drag) return;
-            var d = drag; drag = null;
+            var d = drag;
+            if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
+            if (d.pendingX !== undefined) {
+                moveDelta(d.pendingX - (d.lastAppliedX !== undefined ? d.lastAppliedX : d.x));
+                d.lastAppliedX = d.pendingX; d.pendingX = undefined;
+            }
+            drag = null;
             if (!d.horizontal) { wrap.classList.remove('rk-dragging'); return; }
             if (d.moved > 8) suppressClickUntil = Date.now() + 350;
             if (Math.abs(d.vx) >= 0.15) { inertiaV = d.vx * 16; queueShift(0); }
@@ -3096,6 +3112,16 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 }
             }
         }, { passive: true });
+        /* mobilefix21：筛选/搜索重建 tbody 后 Safari 会把容器 scrollLeft
+           重置为 0，但 --rk-shift 还在，分册与标签列之间露出大片空白+
+           白块（截图 8AC5BED6）。重建后按 shift 恢复 scrollLeft。 */
+        if (table.tBodies[0]) new MutationObserver(function () {
+            if (!isMobile() || shift >= 0) return;
+            requestAnimationFrame(function () {
+                if (isMobile() && shift < 0 && container.scrollLeft < -shift)
+                    container.scrollLeft = -shift;
+            });
+        }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
         wrap.addEventListener('touchcancel', function () { drag = null; inertiaV = 0; settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
@@ -3241,7 +3267,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   if(!container||!table||!table.tHead)return;
   var wrap=container.parentNode;
   var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
-  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2230</span>';
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-stage"><div class="rk-head-rest"></div><div class="rk-head-b"></div></div><span class="rk-bar-ver">v2241</span>';
   wrap.insertBefore(bar,container);
   var partA=bar.children[0],stage=bar.children[1],partRest=stage.children[0],partB=stage.children[1];var restBase=0;
   var barDy=0,barHeadH=0,isFixed=false;
@@ -3388,6 +3414,7 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   var scrollDriven=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline: scroll()')&&CSS.supports('timeline-scope: --rk-scroll'));
   var lastFrom=null,lastMax=null;
   function sync(){
+    if(window.matchMedia('(max-width:768px)').matches)return; /* mobilefix21：移动端无克隆条，sync 的 rect 读取只会强制重排、拖书列卡顿 */
     var shift=window.__rkShift||0;
     if(window.matchMedia('(max-width:768px)').matches&&built){
       /* mobilefix18：表头列位移按表体实际位置动态对齐，不再靠缓存
@@ -4098,6 +4125,15 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     width:104px!important;min-width:104px!important;max-width:104px!important}
   #rankingTable td:nth-child(4) .tag-list{flex-wrap:nowrap!important;gap:2px;justify-content:center}
   #rankingTable td:nth-child(4) .tag{white-space:nowrap;padding:0 3px;font-size:.48rem}
+}
+</style>
+<style id="mobilefix21">
+/* ===== mobilefix21：只修向下拉露出空白（仅 ≤768px，桌面不变） =====
+   真机截图 08806028：基本完美，仅向下拉时表头上方能拉出空白带。
+   根源：容器 overscroll-behavior-y:auto 允许橡皮筋下拉，露出容器
+   背景空白。改 none 禁止过冲，其他一概不动。 */
+@media (max-width:768px){
+  #rankingContainer{overscroll-behavior:none!important}
 }
 </style>
 </body>
