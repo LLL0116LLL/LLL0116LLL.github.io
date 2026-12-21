@@ -1134,6 +1134,37 @@
             }
             #cat-writer .arrow { margin-left: 2px !important; font-size: .6rem !important; }
         }
+        /* ===== 2026-12-21 移动端排行榜细微四改（仅 ≤768px，桌面端不动） =====
+           1) 覆盖层「全部」下拉此前没套主表 select 样式，Safari 原生灰底药丸；
+              现与主表一致：白底、细边框、小箭头、居中。
+           2) 标签列 84px 装不下三个 26px 下拉+间距（实测溢出约 2.3px），加宽到 92px。
+           3) 筛选行上下留白缩减：行高 24px → 约 19px（下拉 20→18px、单元格上下内边距 0）。
+           4) 两道缝根源：主表有 1px 边框、单元格实际在容器内 (2,2) 处，
+              覆盖层却定位在 (1,1)，整体左偏/上偏各 1px——竖向在分册与标签列间
+              露白缝，横向表头底边错开露灰缝。覆盖层改 left/top 2px 与主表单元格
+              严格重合；行高改用小数高度复制，避免取整逐行漂移。 */
+        @media (max-width: 768px) {
+            .rk-ov { left: 2px; top: 2px; }
+            .rk-ov select {
+                -webkit-appearance: none; appearance: none;
+                background-color: #fff;
+                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
+                background-repeat: no-repeat;
+                background-position: right 2px center;
+                background-size: 6px 4px;
+                border: 1px solid var(--border-color); border-radius: 4px;
+                color: inherit; text-align: center; text-align-last: center;
+                line-height: 1.4; box-sizing: border-box; height: 18px;
+            }
+            .rk-ov-a select { background-position: right 1px center; background-size: 5px 3px; }
+            .rk-ov thead tr:nth-child(2) th { padding-top: 0; padding-bottom: 0; }
+            #rankingTable #filterRow th { padding-top: 0; padding-bottom: 0; }
+            #rankingTable #filterRow select { height: 18px; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {
+                width: 92px !important; min-width: 92px !important; max-width: 92px !important;
+            }
+            #rankingTable th.tag-filter-cell { font-size: 0; }
+        }
     </style>
 </head>
 <body>
@@ -2513,13 +2544,14 @@
             data.thead.innerHTML = '';
             for (var r = 0; r < mainHeadRows.length; r++) {
                 var tr = document.createElement('tr');
-                tr.style.height = mainHeadRows[r].offsetHeight + 'px';
+                var hh = mainHeadRows[r].getBoundingClientRect().height;
+                tr.style.height = hh + 'px';
                 data.cols.forEach(function (ci) {
                     var src = mainHeadRows[r].cells[ci]; if (!src) return;
                     var th = document.createElement('th');
                     th.className = src.className; th.innerHTML = src.innerHTML;
                     th.dataset.col = ci; th.dataset.row = r;
-                    th.style.height = mainHeadRows[r].offsetHeight + 'px';
+                    th.style.height = hh + 'px';
                     var sel = th.querySelector('select'), srcSel = src.querySelector('select');
                     if (sel && srcSel) {
                         sel.value = srcSel.value;
@@ -2537,12 +2569,13 @@
             var rows = tbody.rows, frag = document.createDocumentFragment();
             for (var i = 0; i < rows.length; i++) {
                 var tr2 = document.createElement('tr');
-                tr2.style.height = rows[i].offsetHeight + 'px';
+                var rh = rows[i].getBoundingClientRect().height;
+                tr2.style.height = rh + 'px';
                 data.cols.forEach(function (ci) {
                     var src = rows[i].cells[ci];
                     var td = document.createElement('td');
                     if (src) { td.className = src.className; td.textContent = src.textContent; }
-                    td.dataset.col = ci; td.style.height = rows[i].offsetHeight + 'px';
+                    td.dataset.col = ci; td.style.height = rh + 'px';
                     tr2.appendChild(td);
                 });
                 frag.appendChild(tr2);
@@ -2559,15 +2592,15 @@
                 if (firstRow && firstRow.cells.length > 2 && firstRow.cells[0].offsetWidth > 0) {
                     var wa = firstRow.cells[0].offsetWidth, wb = firstRow.cells[1].offsetWidth, wc = firstRow.cells[2].offsetWidth;
                     partA.style.width = wa + 'px'; slide.style.left = wa + 'px';
-                    slide.style.width = (wb + wc + 1) + 'px'; clip.style.width = (wa + wb + wc + 1) + 'px';
-                    ov.style.width = (wa + wb + wc + 1) + 'px';
+                    slide.style.width = (wb + wc) + 'px'; clip.style.width = (wa + wb + wc) + 'px';
+                    ov.style.width = (wa + wb + wc) + 'px';
                     partAData.table.style.width = wa + 'px';
                     slideData.table.style.width = (wb + wc) + 'px';
                     slideData.table.querySelectorAll('col')[0].style.width = wb + 'px';
                     slideData.table.querySelectorAll('col')[1].style.width = wc + 'px';
                 }
                 fillPart(partAData); fillPart(slideData);
-                clip.style.height = table.offsetHeight + 'px';
+                clip.style.height = table.getBoundingClientRect().height + 'px';
                 spacer.style.left = table.offsetWidth + 'px';
                 /* 缓存尺寸：拖动帧内禁止读 offsetWidth 触发强制布局 */
                 tableW = table.offsetWidth; containerW = container.clientWidth;
