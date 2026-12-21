@@ -9,6 +9,9 @@
     <meta property="og:description" content="奇幻文学、英文原版与漫画藏书统计：总览、排行榜、分类明细与阅读记录。">
     <meta property="og:type" content="website">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    <meta name="color-scheme" content="light dark">
+    <script>/* 首帧即按系统深/浅色渲染，避免闪烁；完整逻辑见页尾 themeToggle */
+    try{ if(window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme','dark'); }catch(e){}</script>
     <script src="app.js" defer></script>
 
 
@@ -3016,17 +3019,27 @@ html:not([data-theme="dark"]) #rankingTable tbody tr:hover td:first-child{backgr
 
 <script>
 (function(){
-  var KEY='bookshelf-theme';
-  try{ if(localStorage.getItem(KEY)==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){}
+  /* 深色模式：默认跟随系统 prefers-color-scheme，系统切换实时跟随；
+     按钮三档循环 自动→浅色→深色，手动选择仅本次会话有效，
+     刷新后恢复跟随系统。旧版 localStorage 偏好一并清除。 */
+  try{ localStorage.removeItem('bookshelf-theme'); }catch(e){}
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  var mode='auto'; /* auto | light | dark */
   var btn=document.createElement('button'); btn.id='themeToggle'; btn.type='button';
-  function label(){ btn.textContent = document.documentElement.getAttribute('data-theme')==='dark' ? '☀️ 浅色' : '🌙 深色'; }
-  label();
+  function apply(){
+    var dark = mode==='dark' || (mode==='auto' && mq.matches);
+    if(dark) document.documentElement.setAttribute('data-theme','dark');
+    else document.documentElement.removeAttribute('data-theme');
+    btn.textContent = mode==='auto' ? '🌓 自动' : (mode==='light' ? '☀️ 浅色' : '🌙 深色');
+    btn.title = mode==='auto' ? '深色模式跟随系统，点击切换' : '手动' + (mode==='light'?'浅色':'深色') + '（刷新后恢复跟随系统）';
+  }
   btn.addEventListener('click',function(){
-    var dark=document.documentElement.getAttribute('data-theme')==='dark';
-    if(dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme','dark');
-    try{ localStorage.setItem(KEY, dark?'light':'dark'); }catch(e){}
-    label();
+    mode = mode==='auto' ? 'light' : (mode==='light' ? 'dark' : 'auto');
+    apply();
   });
+  if(mq.addEventListener) mq.addEventListener('change',function(){ if(mode==='auto') apply(); });
+  else if(mq.addListener) mq.addListener(function(){ if(mode==='auto') apply(); });
+  apply();
   document.querySelector('header').appendChild(btn);
 })();
 </script>
