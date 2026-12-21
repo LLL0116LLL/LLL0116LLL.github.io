@@ -2820,7 +2820,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v2305 · 原生吸顶';
+        ver.textContent = '移动版 v2312 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -2973,7 +2973,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            现在尺寸用缓存，margin 只在松手/惯性结束时结算一次。 */
         function findDragRules() {
             if (dragRule && leftBRule && leftCRule) return;
-            var st = document.getElementById('mobilefix24');
+            var st = document.getElementById('mobilefix25');
             if (!st || !st.sheet) return;
             var rules = st.sheet.cssRules;
             for (var i = 0; i < rules.length; i++) {
@@ -2981,7 +2981,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 for (var j = 0; j < inner.length; j++) {
                     var r = inner[j];
                     if (!r.selectorText) continue;
-                    if (r.style.transform && r.selectorText.indexOf('col-b') >= 0) dragRule = r;
+                    if (r.selectorText.indexOf('col-b') >= 0 && r.selectorText.indexOf('col-c') >= 0) dragRule = r;
                     else if (r.style.left && r.selectorText.indexOf('col-b') >= 0 && r.selectorText.indexOf('col-c') < 0) leftBRule = r;
                     else if (r.style.left && r.selectorText.indexOf('col-c') >= 0 && r.selectorText.indexOf('col-b') < 0) leftCRule = r;
                 }
@@ -3023,7 +3023,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             syncShiftFromScroll();
             nativeState = null;
             findDragRules();
-            if (dragRule) dragRule.style.transform = 'translate3d(0px,0,0)';
+            if (dragRule) dragRule.style.transform = 'none';
             if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
             if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
             wrap.classList.remove('rk-native-drag');
@@ -3053,7 +3053,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                    （scrollLeft 没跟上）与卡顿（668 格 transform 重绘+
                    整表滚动重绘）的共同根源。拖动走原生横滚，见下。 */
                 findDragRules();
-                if (dragRule) dragRule.style.transform = 'translate3d(0px,0,0)';
+                if (dragRule) dragRule.style.transform = 'none';
                 if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
                 if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
                 window.__rkShift = shift;
@@ -4272,6 +4272,46 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable thead tr:first-child th.col-c,
   #rankingTable #filterRow th.col-c,
   #rankingTable td.col-c{transform:translate3d(0px,0,0)}
+}
+</style>
+<style id="mobilefix25">
+/* ===== mobilefix25：拖动卡顿/闪烁 + 表头字完整（仅 ≤768px，桌面不变） =====
+   视频 a358cd1a：书/分册左右滑卡顿，滑动中整行白块来回闪烁（重影）。
+   根源：①书/分册 668 格常驻 transform:translate3d(0)（mobilefix22/23/24），
+   Safari 给每格建合成层，横滚时层太多瓦片来不及光栅化，露出未画的
+   白色瓦片并来回闪；②奇数行单元格背景透明，瓦片未画时透出白色；
+   ③分册列 1px box-shadow 每帧重绘；④克隆吸顶条的 scroll-timeline
+   动画移动端虽隐藏仍挂在容器上。修法：书/分册默认 transform:none
+   不建层（仅原生拖动/拖过头钉住时 JS 临时写 translate，停稳恢复
+   none）、奇/偶行实色底、去阴影、移动端关 scroll-timeline。
+   表头字完整：第一行字号 .52rem→.45rem、字距收紧、内边距清零，
+   最长「每个字价格占比 ↕」在 62px 列内完整显示不省略。 */
+@media (max-width:768px){
+  #rankingContainer{scroll-timeline-name:none}
+  .rk-head-rest{animation:none!important}
+  #rankingTable thead tr:first-child th{
+    font-size:.45rem!important;letter-spacing:-.03em;
+    padding-left:0!important;padding-right:0!important;
+    white-space:nowrap;text-overflow:clip}
+  #rankingTable tbody td{background-color:#fffdf7}
+  #rankingTable tbody tr:nth-child(even) td{background-color:#faf5e9}
+  html[data-theme="dark"] #rankingTable tbody td{background-color:#201913}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td{background-color:#261d16}
+  #rankingTable th.col-c,#rankingTable td.col-c{box-shadow:none!important}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable #filterRow th.col-b,
+  #rankingTable td.col-b{left:34px}
+  #rankingTable thead tr:first-child th.col-c,
+  #rankingTable #filterRow th.col-c,
+  #rankingTable td.col-c{left:86px}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable #filterRow th.col-b,
+  #rankingTable td.col-b,
+  #rankingTable thead tr:first-child th.col-c,
+  #rankingTable #filterRow th.col-c,
+  #rankingTable td.col-c{transform:none;will-change:auto}
+  .rk-native-drag #rankingTable td,
+  .rk-native-drag #rankingTable th{transition:none!important}
 }
 </style>
 </body>
