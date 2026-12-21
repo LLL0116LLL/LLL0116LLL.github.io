@@ -6,6 +6,31 @@
         // 四界面状态保持：每页独立保存滚动位置，离开再回来恢复原处、状态不刷新
         const tabScrollPos = {};
         let currentTab = null;
+
+        // 刷新行为：点标题=整体刷新（回总览初始）；浏览器刷新=只刷当前界面，
+        // 仍停留在当前界面且该页状态重置，其他界面状态/滚动位置保持（sessionStorage 快照）
+        const REFRESH_KEY = 'llllll-refresh-state-v1';
+        const OVERALL_KEY = 'llllll-overall-refresh';
+        const VALID_TABS = ['overview', 'ranking', 'categories', 'reading'];
+        let overallRefresh = false;
+        let overallResetting = false;
+        let reloadSnapshot = null;
+        try {
+            overallRefresh = sessionStorage.getItem(OVERALL_KEY) === '1';
+            if (overallRefresh) sessionStorage.removeItem(OVERALL_KEY);
+            const navType = ((performance.getEntriesByType('navigation')[0] || {}).type) || 'navigate';
+            if (!overallRefresh && navType === 'reload') {
+                reloadSnapshot = JSON.parse(sessionStorage.getItem(REFRESH_KEY) || 'null');
+                if (!reloadSnapshot || !VALID_TABS.includes(reloadSnapshot.currentTab)) reloadSnapshot = null;
+            }
+            if (overallRefresh || navType !== 'reload') sessionStorage.removeItem(REFRESH_KEY);
+        } catch (e) { reloadSnapshot = null; }
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        const initialTab = reloadSnapshot ? reloadSnapshot.currentTab : 'overview';
+        if (reloadSnapshot && reloadSnapshot.scroll) {
+            // 其他界面滚动位置保持；当前界面刷新后回顶部
+            VALID_TABS.forEach(t => { if (t !== initialTab) tabScrollPos[t] = reloadSnapshot.scroll[t] || 0; });
+        }
         let restoringScroll = false;
         window.addEventListener('scroll', () => {
             if (currentTab && !restoringScroll) tabScrollPos[currentTab] = window.scrollY;
@@ -44,13 +69,27 @@
             });
         });
 
-        // 首次打开/浏览器刷新：初始状态（总览+顶部）；只有刷新才重置
-        switchTab('overview', { top: true });
+        // 首次打开/点标题整体刷新：总览+顶部初始；浏览器刷新：停留在当前界面、回该页顶部
+        switchTab(initialTab, { top: true });
         window.addEventListener('load', () => {
             window.scrollTo({ top: 0, behavior: 'instant' });
-            if (location.hash) {
+            if (!reloadSnapshot && location.hash) {
                 history.replaceState(null, '', location.pathname + location.search);
             }
+        });
+
+        // 点页眉标题区（标题+副标题）= 整体刷新：清快照后重载，回总览初始状态
+        document.querySelectorAll('header h1, header p').forEach(el => {
+            el.style.cursor = 'pointer';
+            el.title = '点击整体刷新';
+            el.addEventListener('click', () => {
+                overallResetting = true;
+                try {
+                    sessionStorage.removeItem(REFRESH_KEY);
+                    sessionStorage.setItem(OVERALL_KEY, '1');
+                } catch (e) {}
+                location.reload();
+            });
         });
 
         // 总览卡片点击跳转到分类明细
@@ -165,6 +204,21 @@
             });
         });
 
+        // 浏览器刷新且当前界面不是分类明细时，恢复分类明细的页签与展开项（当前页则保持默认重置）
+        if (reloadSnapshot && initialTab !== 'categories' && reloadSnapshot.categories) {
+            const cs = reloadSnapshot.categories;
+            catTabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-cat') === cs.activeCat));
+            catPanels.forEach(p => {
+                p.style.setProperty('display', p.id === cs.activeCat ? 'grid' : 'none', 'important');
+                const idx = cs.expanded ? cs.expanded[p.id] : -1;
+                if (idx >= 0) {
+                    const item = p.querySelectorAll('.accordion-item')[idx];
+                    const hdr = item && item.querySelector('.accordion-header');
+                    if (hdr) hdr.click();
+                }
+            });
+        }
+
         // ================= 排行榜逻辑 =================
         const rBody = document.getElementById('rankingBody');
 
@@ -198,6 +252,7 @@
         let currentRankCategory = 'all';
         let allRankingData = [];
         let sortState = {};
+        let lastSortCol = null;
 
         // ===== 行取值：18 列，含标签列 =====
         function getRowValues(row) {
@@ -397,6 +452,7 @@
 
         // ===== 排序 =====
         function sortRanking(colIdx) {
+            lastSortCol = colIdx;
             sortState[colIdx] = sortState[colIdx] === 'asc' ? 'desc' : 'asc';
             const dir = sortState[colIdx];
             document.querySelectorAll('#rankingTable thead tr:first-child th').forEach((th, i) => {
@@ -441,9 +497,31 @@
                 // 排行榜
                 allRankingData = data.ranking || [];
                 window.allRankingData = allRankingData;
+                // 浏览器刷新且当前界面不是排行榜时，恢复排行榜的分类/筛选/搜索/排序（当前页则默认重置）
+                const rs = (reloadSnapshot && initialTab !== 'ranking') ? reloadSnapshot.ranking : null;
+                if (rs && rs.cat) {
+                    currentRankCategory = rs.cat;
+                    document.querySelectorAll('.ranking-tab-btn').forEach(b =>
+                        b.classList.toggle('active', b.dataset.rankCat === rs.cat));
+                }
                 const base = filterRankingByCategory(allRankingData, currentRankCategory);
                 initColumnFilters(base);
-                renderRanking(base);
+                if (rs) {
+                    document.querySelectorAll('.col-filter').forEach((sel, i) => {
+                        const v = (rs.filters || [])[i] || '';
+                        if (v && Array.from(sel.options).some(o => o.value === v)) sel.value = v;
+                    });
+                    const si = document.getElementById('rankingSearch');
+                    if (si) si.value = rs.search || '';
+                    applyAllColumnFilters();
+                    if (rs.sortCol !== null && rs.sortCol !== undefined && rs.sortState && rs.sortState[rs.sortCol]) {
+                        sortState = { ...rs.sortState };
+                        sortState[rs.sortCol] = rs.sortState[rs.sortCol] === 'asc' ? 'desc' : 'asc';
+                        sortRanking(rs.sortCol);
+                    }
+                } else {
+                    renderRanking(base);
+                }
                 showDataStatus('', false);
             })
             .catch(err => {
@@ -473,3 +551,33 @@
             });
         }
     
+
+        // 离开/刷新前保存四界面状态快照（点标题整体刷新时不保存）
+        function captureRefreshState() {
+            if (overallResetting || !currentTab) return;
+            tabScrollPos[currentTab] = window.scrollY;
+            const expanded = {};
+            document.querySelectorAll('.cat-panel').forEach(p => {
+                expanded[p.id] = Array.from(p.querySelectorAll('.accordion-item'))
+                    .findIndex(i => i.classList.contains('active'));
+            });
+            const activeCatBtn = document.querySelector('.cat-tab-btn.active');
+            const snap = {
+                currentTab,
+                scroll: { ...tabScrollPos },
+                ranking: {
+                    cat: currentRankCategory,
+                    search: rankingSearch ? rankingSearch.value : '',
+                    filters: Array.from(document.querySelectorAll('.col-filter')).map(sel => sel.value),
+                    sortState: { ...sortState },
+                    sortCol: lastSortCol
+                },
+                categories: {
+                    activeCat: activeCatBtn ? activeCatBtn.getAttribute('data-cat') : 'cat-fantasy',
+                    expanded
+                }
+            };
+            try { sessionStorage.setItem(REFRESH_KEY, JSON.stringify(snap)); } catch (e) {}
+        }
+        window.addEventListener('beforeunload', captureRefreshState);
+        window.addEventListener('pagehide', captureRefreshState);
