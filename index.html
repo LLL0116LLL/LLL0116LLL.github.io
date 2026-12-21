@@ -2917,6 +2917,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var tr = 'translate3d(' + shift + 'px,0,0)';
             slide.style.transform = tr;
             table.style.transform = tr;
+            window.__rkShift = shift;
+            if (window.__rkHeadSync) window.__rkHeadSync();
             if (tableW) {
                 var maxScroll = Math.max(0, tableW + shift - containerW);
                 if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
@@ -3061,6 +3063,142 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
   else if(mq.addListener) mq.addListener(function(){ if(mode==='auto') apply(); });
   apply();
   document.querySelector('header').appendChild(btn);
+})();
+</script>
+
+<style id="sticky-ranking-header">
+/* ===== 排行榜表头+筛选行吸顶（网页端+移动端） =====
+   原表头 sticky 相对横滑容器，容器高度=整表高，页面下滑时不吸顶；
+   且移动端表头被覆盖层架构设为 static。故加克隆吸顶条：
+   position:sticky;top:0 负 margin 覆盖原表头，下滑时固定在视口顶部，
+   横向与主表同步（序号静止、书/分册随拖动位移、其余列随横滑）。
+   不改变任何现有滚动/拖动/筛选/排序逻辑，克隆下拉与点击转发回原表头。 */
+.rk-headbar{position:sticky;top:0;z-index:30;display:flex;overflow:hidden;box-sizing:border-box;
+  background:#fff;border:1px solid var(--border-color);border-radius:12px 12px 0 0;
+  font-size:.82rem;line-height:1.45}
+.rk-head-a{flex-shrink:0;position:relative;z-index:2}
+.rk-head-b{flex-shrink:0;overflow:hidden;position:relative;z-index:1}
+.rk-head-rest{flex:1;min-width:0;overflow:hidden}
+.rk-headbar table{border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0;
+  width:auto;min-width:0;font-size:inherit;will-change:transform}
+.rk-headbar th{position:static !important;box-sizing:border-box;text-align:center;vertical-align:middle;
+  white-space:nowrap;overflow:hidden;cursor:pointer;padding:7px 8px;
+  border:none;border-right:1px solid var(--border-color);border-bottom:1px solid var(--border-color)}
+.rk-headbar tr:first-child th{height:40px;background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba;font-weight:600}
+.rk-headbar tr:nth-child(2) th{background:#f3ead9;padding:5px 4px}
+.rk-headbar select{width:100%;min-width:0;max-width:100%;height:30px;font-size:.78rem;
+  padding:0 14px 0 4px;border-radius:6px;background-color:#fffdf7;border:1px solid #ddcda6;color:var(--walnut)}
+.rk-headbar th.tag-filter-cell{font-size:0}
+.rk-headbar th.tag-filter-cell .tag-filter{width:44px;min-width:44px;max-width:44px;margin-right:3px;font-size:.76rem;padding:0 12px 0 2px}
+.rk-headbar th.tag-filter-cell .tag-filter:last-child{margin-right:0}
+html[data-theme="dark"] .rk-headbar{background:#201913;border-color:#4a3a2a}
+html[data-theme="dark"] .rk-headbar tr:nth-child(2) th{background:#2e241a}
+html[data-theme="dark"] .rk-headbar select{background-color:#241c16;border-color:#4a3a2a;color:#ece2d0}
+html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-color:#3d2f22}
+@media (max-width:768px){
+  .rk-headbar{font-size:.52rem;line-height:1.2}
+  .rk-headbar th{padding:1px 1px}
+  .rk-headbar tr:first-child th{height:22px}
+  .rk-headbar tr:nth-child(2) th{padding-top:0;padding-bottom:0}
+  .rk-headbar select{-webkit-appearance:none;appearance:none;height:18px;font-size:.52rem;
+    padding:0 8px 0 1px;text-align:center;text-align-last:center;line-height:1.4;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
+    background-repeat:no-repeat;background-position:right 2px center;background-size:6px 4px;
+    border:1px solid var(--border-color);border-radius:4px;color:inherit}
+  .rk-head-a select{font-size:.5rem;padding:0 5px 0 0;background-position:right 1px center;background-size:5px 3px}
+  .rk-headbar th.tag-filter-cell .tag-filter{width:26px;min-width:26px;max-width:26px;margin-right:1px;font-size:.5rem;padding:0 7px 0 1px}
+}
+</style>
+<script>
+(function(){
+  var container=document.getElementById('rankingContainer');
+  var table=document.getElementById('rankingTable');
+  if(!container||!table||!table.tHead)return;
+  var wrap=container.parentNode;
+  var bar=document.createElement('div');bar.className='rk-headbar';bar.setAttribute('aria-hidden','true');
+  bar.innerHTML='<div class="rk-head-a"></div><div class="rk-head-b"></div><div class="rk-head-rest"></div>';
+  wrap.insertBefore(bar,container);
+  var partA=bar.children[0],partB=bar.children[1],partRest=bar.children[2];
+  var tables={};
+  function buildPart(el,cols,widths,rowHeights){
+    el.innerHTML='';
+    var t=document.createElement('table');
+    var total=widths.reduce(function(a,b){return a+b},0);
+    t.style.width=total+'px';
+    var cg=document.createElement('colgroup');
+    widths.forEach(function(w){var c=document.createElement('col');c.style.width=w+'px';cg.appendChild(c)});
+    t.appendChild(cg);
+    var thead=document.createElement('thead');
+    for(var r=0;r<table.tHead.rows.length;r++){
+      var tr=document.createElement('tr');tr.style.height=rowHeights[r]+'px';
+      cols.forEach(function(ci){
+        var src=table.tHead.rows[r].cells[ci];if(!src)return;
+        var th=document.createElement('th');
+        th.className=src.className;th.innerHTML=src.innerHTML;
+        th.dataset.col=ci;th.dataset.row=r;th.style.height=rowHeights[r]+'px';
+        var sels=th.querySelectorAll('select'),srcSels=src.querySelectorAll('select');
+        sels.forEach(function(sel,i){
+          var srcSel=srcSels[i];if(!srcSel)return;
+          sel.value=srcSel.value;sel.tabIndex=-1;
+          sel.addEventListener('change',function(){
+            srcSel.value=sel.value;
+            srcSel.dispatchEvent(new Event('change',{bubbles:true}));
+          });
+          sel.addEventListener('click',function(e){e.stopPropagation()});
+        });
+        tr.appendChild(th);
+      });
+      thead.appendChild(tr);
+    }
+    t.appendChild(thead);el.appendChild(t);
+    return t;
+  }
+  var queued=false;
+  function rebuild(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){
+      queued=false;
+      var headRow=table.tHead.rows[0];if(!headRow)return;
+      var widths=[];
+      for(var i=0;i<headRow.cells.length;i++)widths.push(headRow.cells[i].offsetWidth);
+      if(!widths[0])return; /* 页签隐藏时宽度为0，等IntersectionObserver再建 */
+      var rowHeights=[],headH=0;
+      for(var r=0;r<table.tHead.rows.length;r++){
+        var h=table.tHead.rows[r].getBoundingClientRect().height;
+        rowHeights.push(h);headH+=h;
+      }
+      partA.style.width=widths[0]+'px';
+      partB.style.width=(widths[1]+widths[2])+'px';
+      tables.a=buildPart(partA,[0],[widths[0]],rowHeights);
+      tables.b=buildPart(partB,[1,2],[widths[1],widths[2]],rowHeights);
+      var restCols=[],restW=[];
+      for(var i=3;i<widths.length;i++){restCols.push(i);restW.push(widths[i]);}
+      tables.rest=buildPart(partRest,restCols,restW,rowHeights);
+      bar.style.height=(headH+1)+'px';
+      bar.style.marginBottom=(-(headH+1))+'px';
+      sync();
+    });
+  }
+  function sync(){
+    var shift=window.__rkShift||0;
+    if(tables.b)tables.b.style.transform='translate3d('+shift+'px,0,0)';
+    if(tables.rest)tables.rest.style.transform='translate3d('+(shift-container.scrollLeft)+'px,0,0)';
+  }
+  window.__rkHeadSync=sync;
+  container.addEventListener('scroll',sync,{passive:true});
+  bar.addEventListener('click',function(e){
+    var th=e.target.closest('th');if(!th||e.target.closest('select'))return;
+    var row=table.tHead.rows[+th.dataset.row];
+    var src=row&&row.cells[+th.dataset.col];
+    if(src)src.click();
+  });
+  new MutationObserver(rebuild).observe(table.tHead,{childList:true,subtree:true});
+  window.addEventListener('resize',rebuild);
+  if(window.IntersectionObserver)new IntersectionObserver(function(es){
+    if(es[0].isIntersecting)rebuild();
+  }).observe(container);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rebuild);
+  rebuild();
 })();
 </script>
 </body>
