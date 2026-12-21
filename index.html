@@ -653,6 +653,15 @@
             #rankingTable .tag { font-size: 0.36rem; padding: 0 3px; border-radius: 3px; }
             #rankingTable .tag-list { gap: 2px; flex-wrap: nowrap; }
         }
+
+        /* ===== 2026-12-21 修复：书/分册列居中 + 表头第一行字号减小完整显示 ===== */
+        #rankingTable th:nth-child(2), #rankingTable td:nth-child(2),
+        #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { text-align: center; }
+        @media (min-width: 769px) {
+            #rankingTable thead tr:first-child th { font-size: 0.38rem; }
+            #rankingTable thead tr:first-child th:nth-child(15),
+            #rankingTable thead tr:first-child th:nth-child(16) { padding-left: 1px; padding-right: 1px; }
+        }
     </style>
 </head>
 <body>
