@@ -5333,5 +5333,32 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   }
 }
 </style>
+<style id="desktopfix-headbar-corner19">
+/* ===== desktopfix19：桌面圆角按移动端/小程序样子（仅 ≥769px） =====
+   用户明确：按移动端和小程序的样子把圆角做出来。移动端做法是
+   白卡片内留 15px 边、搜索框独立圆角、表格容器 12px 圆角裁切
+   深色表头，弧外是白卡片；吸顶时弧外是页面底色。corner16-18
+   为去空隙带把表格贴卡边、搜索框与表格融合、前两行背景扩满，
+   结果两角变方、与移动端完全不像。本轮撤销 corner16-18 的
+   几何：恢复卡片内留边与搜索框下 10px 间距、搜索框独立
+   10px 圆角全边框、容器四角 12px 圆角、克隆条恢复方形不透明
+   底板（未吸顶白/吸顶页面底色）+内层段 10px 弧+覆盖层边框弧，
+   与移动端同构。列宽/横滑/吸顶/筛选/排序/搜索/移动端不动。 */
+@media (min-width:769px){
+  #ranking .card>div:nth-child(2),.rk-headbar,#rankingContainer{
+    width:auto!important;margin-left:0!important;margin-right:0!important;
+  }
+  #ranking .card>div:nth-child(2){margin-bottom:10px!important}
+  #rankingContainer{margin-bottom:0!important;max-width:100%;border-radius:12px!important}
+  #rankingSearch{border-radius:10px!important;border:1px solid var(--border-color)!important}
+  .rk-headbar{background:#fff!important;border-radius:0!important}
+  html[data-theme="dark"] .rk-headbar{background:var(--card-bg)!important}
+  .rk-headbar.rk-stuck,html[data-theme="dark"] .rk-headbar.rk-stuck{background:var(--bg-color)!important}
+  .rk-headbar .rk-head-a{border-top-left-radius:10px!important}
+  .rk-headbar .rk-head-stage{border-top-right-radius:10px!important}
+  #rankingTable thead tr:first-child th:first-child{border-top-left-radius:12px!important}
+  #rankingTable thead tr:first-child th:last-child{border-top-right-radius:12px!important}
+}
+</style>
 </body>
 </html>
