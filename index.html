@@ -2801,6 +2801,24 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            不触发 scroll 事件、不解除 668 格 sticky；松手/惯性结束时
            commitTransform 一次性换算回 scrollLeft+负边距结算。 */
         var transformState = null, tdragTableRule = null, tdragARule = null;
+        /* mobilefix35 可见切片克隆（v0017）：v0016 真机仍卡的根源——
+           整表 transform 的合成层约 942×7000px、内含约 1000 个 sticky
+           格（前三列 334×3 + 前两行），且每帧改两条 CSS 规则，其中
+           序号规则匹配 334 格，每次 touchmove（ProMotion 可达 120Hz、
+           无 rAF 合并）都触发整批样式失效重算；整表层横移时新露出的
+           瓦片还要现栅格化，快慢滑都超帧预算而顿住。
+           新方案：touchstart 时离屏克隆「表头两行 + 当前可见行」的
+           切片（约 45 行），横向锁定后切片盖住容器、真表 visibility
+           隐藏，拖动/惯性每帧只写切片滑动层一个元素的 transform
+           （rAF 合并 touchmove），序号层静止不动。层面积从整表降到
+           视口大小、无 sticky、无规则失效。松手同任务内撤切片并按
+           原逻辑结算 scrollLeft+负边距，右列原生横滑/带不出隐藏列/
+           吸顶圆角/筛选排序状态全部不变。克隆表沿用 id=rankingTable
+           使全部既有样式（含深色/绿格/标签/下拉）逐像素一致；克隆
+           只在手指按下期间存在且 pointer-events:none，下拉去掉
+           col-filter 类，不参与筛选/排序/状态保存。克隆失败时回退
+           v0016 整表 transform 路径。 */
+        var slice = null, pendingSlice = null, dragRaf = 0, pendingDxTotal = null;
         function findTdragRules() {
             if (tdragTableRule && tdragARule) return;
             var st = document.getElementById('mobilefix34');
@@ -2816,12 +2834,155 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 }
             }
         }
+        function fixSliceClone(root, srcSelects) {
+            var ids = root.querySelectorAll('[id]');
+            for (var i = 0; i < ids.length; i++) {
+                /* 保留克隆表 id=rankingTable 与筛选行 id=filterRow，
+                   既有样式靠它们命中；其余 id 去掉防重复 */
+                if (ids[i].tagName !== 'TR' && ids[i].tagName !== 'TABLE')
+                    ids[i].removeAttribute('id');
+            }
+            var sels = root.querySelectorAll('select');
+            for (var j = 0; j < sels.length; j++) {
+                sels[j].classList.remove('col-filter');
+                sels[j].tabIndex = -1;
+                if (srcSelects && srcSelects[j]) sels[j].value = srcSelects[j].value;
+            }
+        }
+        function buildSlice() {
+            var rows = tbody.rows, headRows = table.tHead ? table.tHead.rows : null;
+            if (!rows.length || !headRows || !headRows.length) return null;
+            var cRect = container.getBoundingClientRect(), wRect = wrap.getBoundingClientRect();
+            if (cRect.width < 50 || cRect.height < 50) return null;
+            var i, r, widths = [], headH = 0, headRowH = [];
+            for (i = 0; i < headRows[0].cells.length; i++)
+                widths.push(headRows[0].cells[i].getBoundingClientRect().width);
+            for (r = 0; r < headRows.length; r++) {
+                var hh = headRows[r].getBoundingClientRect().height;
+                headRowH.push(hh); headH += hh;
+            }
+            var viewTop = cRect.top + headH, viewBottom = cRect.bottom;
+            var start = Math.max(0, Math.min(rows.length - 1, Math.floor(container.scrollTop / 20) - 2));
+            while (start > 0 && rows[start].getBoundingClientRect().bottom > viewTop) start--;
+            while (start < rows.length - 1 && rows[start].getBoundingClientRect().bottom <= viewTop) start++;
+            var end = start;
+            while (end < rows.length - 1 && rows[end].getBoundingClientRect().top < viewBottom) end++;
+            if (start > 0) start--;
+            if (end < rows.length - 1) end++;
+            var rowH = [], firstTop = rows[start].getBoundingClientRect().top - cRect.top;
+            for (i = start; i <= end; i++) rowH.push(rows[i].getBoundingClientRect().height);
+            var totalW = widths.reduce(function (a, b) { return a + b; }, 0);
+            function makeTable(cols) {
+                var t = document.createElement('table');
+                t.id = 'rankingTable'; t.className = 'real-table ranking-table';
+                var w = 0, cg = document.createElement('colgroup');
+                cols.forEach(function (ci) {
+                    var c = document.createElement('col');
+                    c.style.width = widths[ci] + 'px'; cg.appendChild(c); w += widths[ci];
+                });
+                t.appendChild(cg);
+                t.style.width = w + 'px'; t.style.minWidth = '0';
+                t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px */
+                return t;
+            }
+            function makeLayer(cols, srcSelects) {
+                var layer = document.createElement('div');
+                var headT = makeTable(cols), thead = document.createElement('thead');
+                for (var hr = 0; hr < headRows.length; hr++) {
+                    var tr;
+                    if (cols.length < widths.length) {
+                        tr = document.createElement('tr');
+                        tr.className = headRows[hr].className;
+                        if (headRows[hr].id) tr.id = headRows[hr].id;
+                        cols.forEach(function (ci) {
+                            tr.appendChild(headRows[hr].cells[ci].cloneNode(true));
+                        });
+                    } else tr = headRows[hr].cloneNode(true);
+                    tr.style.height = headRowH[hr] + 'px';
+                    thead.appendChild(tr);
+                }
+                headT.appendChild(thead);
+                var bodyT = makeTable(cols), tb = document.createElement('tbody');
+                if (start % 2 === 1) { /* 奇偶行底色与真表对齐 */
+                    var dummy = document.createElement('tr');
+                    dummy.style.display = 'none'; tb.appendChild(dummy);
+                }
+                for (var ri = start; ri <= end; ri++) {
+                    var btr;
+                    if (cols.length < widths.length) {
+                        btr = document.createElement('tr');
+                        btr.className = rows[ri].className;
+                        cols.forEach(function (ci) {
+                            btr.appendChild(rows[ri].cells[ci].cloneNode(true));
+                        });
+                    } else btr = rows[ri].cloneNode(true);
+                    btr.style.height = rowH[ri - start] + 'px';
+                    tb.appendChild(btr);
+                }
+                bodyT.appendChild(tb);
+                bodyT.style.top = (firstTop - container.clientTop) + 'px';
+                headT.style.top = '0px';
+                layer.appendChild(bodyT); layer.appendChild(headT);
+                fixSliceClone(layer, srcSelects);
+                return layer;
+            }
+            var allCols = widths.map(function (_, ci) { return ci; });
+            /* 三层：其余列层（自然位，transform=dx-anchorScroll）、
+               书/分册层（sticky 静止位与自然位差 scrollLeft，须单独
+               一层 transform=dx+shift，否则已横滚时拖动错位）、
+               序号层静止。层序 其余<书分册<序号，隐藏时书/分册滑到
+               序号下、其余列滑到书/分册下，与真表 sticky 层序一致。 */
+            var restLayer = makeLayer(allCols, table.tHead.querySelectorAll('select'));
+            restLayer.className = 'rk-slice-rest';
+            restLayer.style.width = totalW + 'px';
+            var bcSelects = [];
+            if (headRows[1]) [1, 2].forEach(function (ci) {
+                headRows[1].cells[ci].querySelectorAll('select').forEach(function (s) { bcSelects.push(s); });
+            });
+            var bcLayer = makeLayer([0, 1, 2], bcSelects);
+            bcLayer.className = 'rk-slice-bc';
+            bcLayer.style.width = (widths[0] + widths[1] + widths[2]) + 'px';
+            var aLayer = makeLayer([0], headRows[1] ? headRows[1].cells[0].querySelectorAll('select') : null);
+            aLayer.className = 'rk-slice-a';
+            aLayer.style.width = widths[0] + 'px';
+            var el = document.createElement('div');
+            el.className = 'rk-slice'; el.setAttribute('aria-hidden', 'true');
+            el.style.left = (cRect.left - wRect.left + container.clientLeft) + 'px';
+            el.style.top = (cRect.top - wRect.top + container.clientTop) + 'px';
+            el.style.width = container.clientWidth + 'px';
+            el.style.height = container.clientHeight + 'px';
+            el.appendChild(restLayer); el.appendChild(bcLayer); el.appendChild(aLayer);
+            return { el: el, rest: restLayer, bc: bcLayer, bcBase: 0 };
+        }
+        function showSlice(anchorScroll) {
+            if (slice) return true;
+            if (!pendingSlice) { try { pendingSlice = buildSlice(); } catch (e) { pendingSlice = null; } }
+            if (!pendingSlice) return false;
+            slice = pendingSlice; pendingSlice = null;
+            slice.bcBase = shift;
+            slice.rest.style.transform = 'translate3d(' + (-anchorScroll) + 'px,0,0)';
+            slice.bc.style.transform = 'translate3d(' + slice.bcBase + 'px,0,0)';
+            wrap.appendChild(slice.el);
+            container.classList.add('rk-slice-on');
+            return true;
+        }
+        function removeSlice() {
+            if (slice && slice.el.parentNode) slice.el.parentNode.removeChild(slice.el);
+            slice = null; pendingSlice = null;
+            container.classList.remove('rk-slice-on');
+        }
         function applyTransformDx(dx) {
+            if (slice && transformState) {
+                slice.rest.style.transform = 'translate3d(' + (dx - transformState.anchorScroll) + 'px,0,0)';
+                slice.bc.style.transform = 'translate3d(' + (dx + slice.bcBase) + 'px,0,0)';
+                return;
+            }
             findTdragRules();
             if (tdragTableRule) tdragTableRule.style.setProperty('transform', 'translate3d(' + dx + 'px,0,0)', 'important');
             if (tdragARule) tdragARule.style.transform = 'translate3d(' + (-dx) + 'px,0,0)';
         }
         function clearTransformDx() {
+            removeSlice();
             findTdragRules();
             if (tdragTableRule) tdragTableRule.style.setProperty('transform', 'none', 'important');
             if (tdragARule) tdragARule.style.transform = 'none';
@@ -2878,7 +3039,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0016 · 原生吸顶';
+        ver.textContent = '移动版 v0017 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3250,6 +3411,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (!drag.locked) {
                 if (Math.abs(dyTotal) >= 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.2) {
                     drag.locked = 'v';
+                    pendingSlice = null; /* 竖滑原生，丢弃预克隆切片 */
                     wrap.removeEventListener('touchmove', onDragMove);
                     return;
                 }
@@ -3272,16 +3434,32 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 transformState = { base: drag.base, dx: 0,
                     anchorScroll: container.scrollLeft - rkMargin, maxScroll: maxScroll };
                 drag.anchorDx = dxTotal > 0 ? 6 : -6;
-                wrap.classList.add('rk-tdragging');
+                /* mobilefix35：优先显示可见切片克隆（只 transform 视口
+                   大小的一层）；克隆失败才回退整表 transform。 */
+                if (!showSlice(transformState.anchorScroll))
+                    wrap.classList.add('rk-tdragging');
             }
             e.preventDefault(); /* 横拖已锁定，掐断竖直原生滚动 */
             if (!transformState) return;
+            /* mobilefix35：touchmove 只记最新位移，rAF 每帧最多写一次
+               transform——120Hz touchmove 不再逐个触发样式重算。 */
+            pendingDxTotal = dxTotal;
+            if (!dragRaf) dragRaf = requestAnimationFrame(applyDragFrame);
+        }
+        function applyDragFrame() {
+            dragRaf = 0;
+            if (!drag || !transformState || pendingDxTotal === null) return;
+            var dxTotal = pendingDxTotal; pendingDxTotal = null;
             var dx = Math.max(transformState.anchorScroll - transformState.maxScroll,
                 Math.min(transformState.anchorScroll, dxTotal - drag.anchorDx));
             if (Math.abs(dx - transformState.dx) > 0.01) {
                 transformState.dx = dx;
                 applyTransformDx(dx);
             }
+        }
+        function flushDragFrame() {
+            if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+            applyDragFrame();
         }
         function startJsInertia(vx) {
             /* mobilefix34：惯性同样走 transform 衰减（合成器移动），
@@ -3314,6 +3492,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             /* mobilefix34：手指落下先把上一段 transform 惯性在当前位置
                一次结算（按住即停），再按结算后状态起新拖动。 */
             if (jsInertiaRaf) { cancelJsInertia(); commitTransform(); }
+            pendingSlice = null;
             if (e.target.closest('select, input, button')) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; }
             var cell = e.target.closest('th, td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
@@ -3339,15 +3518,21 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             /* mobilefix34：touchstart 不再做任何转换（不解除 sticky、
                不改 scrollLeft/负边距、不读 scrollWidth 强制布局），
                点按/竖滑完全原生零干预；横向锁定后才启动 transform
-               拖动（见 onDragMove）。 */
+               拖动（见 onDragMove）。
+               mobilefix35：手指落下时离屏预克隆可见切片（只 cloneNode
+               不入文档、无布局重排），横向锁定帧直接盖上，避免锁定
+               瞬间建克隆的顿挫；竖滑/点按则丢弃，真表全程不动。 */
+            try { pendingSlice = buildSlice(); } catch (err) { pendingSlice = null; }
             wrap.addEventListener('touchmove', onDragMove, { passive: false });
         }, { passive: true });
 
         function endDrag() {
             wrap.removeEventListener('touchmove', onDragMove);
-            if (!drag) { if (nativeState && !jsInertiaRaf) scheduleSettle(); return; }
+            flushDragFrame(); /* 松手前把最后一帧位移落到切片上 */
+            if (!drag) { pendingSlice = null; if (nativeState && !jsInertiaRaf) scheduleSettle(); return; }
             var d = drag;
             drag = null;
+            pendingSlice = null;
             if (d.moved > 8) suppressClickUntil = Date.now() + 350;
             if (d.locked === 'h' && transformState) {
                 /* 停顿后松手不续滑：末次移动距今久则速度作废 */
@@ -3376,7 +3561,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); drag = null; inertiaV = 0; if (transformState) commitTransform(); else if (nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); flushDragFrame(); drag = null; pendingSlice = null; inertiaV = 0; if (transformState) commitTransform(); else if (nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -4802,6 +4987,53 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   }
 }
 </style>
+<style id="desktopfix-headbar-corner7">
+/* ===== desktopfix7：桌面端前两行边框与表体同色（仅 ≥769px，移动端不变） =====
+   量像素（1280 浅色）：表体左侧三层线 x=容器边框 1px #e8d5a8（--gold-soft）
+   + 表边框 1px #e3d5bd（--border-color）+ 首列单元格左边框 1px #e3d5bd，
+   右侧镜像（末列右边框+表边框+容器边框），顶部同理三行；克隆条 corner6
+   去边框后两侧 2px 是底板色（未吸顶纯白/吸顶页面底色）、顶边无线，
+   与表体边框色不一致（用户红框）。且克隆单元格比原表头高 1px
+   （desktopfix2 的 translateY(-1px) 在 corner6 去边框后未撤）。
+   修法：条身仍是不透明方形底板（弧外露底板同色、无矩形线，corner6
+   架构不变），但整体上移 1px 使条顶与容器顶齐平、padding-top 2px
+   使单元格回到原表头位置（与表体列/行逐像素对齐、底边与首行数据
+   无缝）；两侧/顶部边框用条内现成的 .rk-bar-ver span 做覆盖层复刻
+   表体三层线：span 本身 1px 容器边框色+12px 圆角（与容器同几何），
+   span::before 内缩 1px、1px 表边框色+11px 圆角，首列/首行单元格
+   补 1px 左/上边框（原表头本有、克隆 th 此前被清零）。三层弧与内层
+   序号段/舞台段 10px 弧同心（弧心同为距条角 12px），弧外只露底板
+   同色，不重新引入矩形线。底板色：未吸顶恒卡片白（深色亦然，弧外
+   对着白卡片）、吸顶恒页面底色（弧外对着遮罩），深色吸顶此前被
+   corner5 深色规则压过底色规则、两侧露 #201913，一并纠正。
+   列宽/横滑/吸顶判定/遮罩/盖条/筛选一概不动，移动端逐像素不变。 */
+@media (min-width:769px){
+  .rk-headbar{
+    padding-top:2px;
+    transform:translate3d(0,-2px,0);
+    background:#fff!important;
+  }
+  html[data-theme="dark"] .rk-headbar{background:#fff!important}
+  .rk-headbar.rk-stuck,
+  html[data-theme="dark"] .rk-headbar.rk-stuck{background:var(--bg-color)!important}
+  .rk-headbar .rk-bar-ver{
+    display:block;position:absolute;inset:0;z-index:4;pointer-events:none;
+    box-sizing:border-box;border:1px solid var(--gold-soft,#e8d5a8);
+    border-bottom:none;border-radius:12px 12px 0 0;
+    color:transparent;font-size:0;line-height:0;
+  }
+  .rk-headbar .rk-bar-ver::before{
+    content:'';position:absolute;inset:0;box-sizing:border-box;
+    border:1px solid var(--border-color);border-bottom:none;
+    border-radius:11px 11px 0 0;
+  }
+  html[data-theme="dark"] .rk-headbar .rk-bar-ver{border-color:#4a3a2a}
+  .rk-headbar .rk-head-a th{border-left:1px solid var(--border-color)}
+  .rk-headbar tr:first-child th{border-top:1px solid var(--border-color)}
+  html[data-theme="dark"] .rk-headbar .rk-head-a th{border-left-color:#3d2f22}
+  html[data-theme="dark"] .rk-headbar tr:first-child th{border-top-color:#3d2f22}
+}
+</style>
 <style id="mobilefix34">
 /* ===== mobilefix34：书/分册快滑顿住换 transform 架构（仅 ≤768px） =====
    根源见 JS onDragMove 注释：逐帧写 scrollLeft 使 Safari 主线程
@@ -4815,6 +5047,33 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-tdragging #rankingTable th.col-a,
   .rk-tdragging #rankingTable td.col-a{transform:none}
   .rk-tdragging #rankingTable td,.rk-tdragging #rankingTable th{transition:none!important}
+}
+</style>
+<style id="mobilefix35">
+/* ===== mobilefix35：书/分册拖动改可见切片克隆（仅 ≤768px） =====
+   v0016 整表 transform 层约 942×7000px+约1000个 sticky 格、每帧
+   改匹配 334 格的序号规则，真机 Safari 样式重算+瓦片重栅格超帧
+   预算，快慢滑都顿。改拖动期间只 transform 视口大小的可见切片
+   克隆（表头+可见行，序号层静止、滑动层一层），真表隐藏不绘制；
+   松手撤切片按原逻辑结算。克隆沿用 id=rankingTable 复用全部
+   既有样式逐像素一致，只在按下期间存在、不接收触摸。 */
+@media (max-width:768px){
+  .rk-slice{position:absolute;z-index:30;overflow:hidden;border-radius:11px;
+    background:var(--card-bg);pointer-events:none;contain:layout paint}
+  .rk-slice-rest{position:absolute;left:0;top:0;height:100%;will-change:transform}
+  .rk-slice-bc{position:absolute;left:0;top:0;height:100%;z-index:1;overflow:hidden;will-change:transform}
+  .rk-slice-a{position:absolute;left:0;top:0;height:100%;z-index:2;overflow:hidden}
+  .rk-slice table{position:absolute;left:0;table-layout:fixed;
+    border-collapse:separate;border-spacing:0}
+  .rk-slice #rankingTable{margin:0!important}
+  .rk-slice #rankingTable thead tr th,.rk-slice #rankingTable tbody tr td{
+    position:static!important;transform:none!important;
+    left:auto!important;top:auto!important;transition:none!important}
+  .rk-slice-rest th.col-a,.rk-slice-rest td.col-a,
+  .rk-slice-rest th.col-b,.rk-slice-rest td.col-b,
+  .rk-slice-rest th.col-c,.rk-slice-rest td.col-c,
+  .rk-slice-bc th.col-a,.rk-slice-bc td.col-a{visibility:hidden}
+  #rankingContainer.rk-slice-on #rankingTable{visibility:hidden}
 }
 </style>
 </body>
