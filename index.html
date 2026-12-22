@@ -5199,5 +5199,23 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   }
 }
 </style>
+<style id="desktopfix-headbar-corner14">
+/* ===== desktopfix14：只填外框与前两行之间白色空隙（仅 ≥769px） =====
+   用户截图 982F16EC 并明确：表格整体外框与前两行之间有一圈白色
+   空隙，只把这个空隙填充掉，其他不动。这圈空隙是克隆条内 2px 环
+   （padding-left/top 各 2px，外框覆盖层与首行/首列单元格之间），
+   corner13 把它填成浅米色 bg-color，看着仍是白空隙。修法：仅条身
+   底色改边框米色 var(--border-color)，空隙与边框线同色连成一片；
+   条外 U 形区（::before，表格外区域）保持 corner13 的浅米色与
+   周围一致，不再像 corner12 那样整圈深米色。吸顶同理只填环，
+   弧外仍透遮罩浅米色。深色 border-color 自动跟随。圆角/边框线/
+   列宽/横滑/吸顶/筛选/移动端一概不动。 */
+@media (min-width:769px){
+  .rk-headbar,html[data-theme="dark"] .rk-headbar,
+  .rk-headbar.rk-stuck,html[data-theme="dark"] .rk-headbar.rk-stuck{
+    background:var(--border-color)!important;
+  }
+}
+</style>
 </body>
 </html>
