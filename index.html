@@ -2831,7 +2831,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0012 · 原生吸顶';
+        ver.textContent = '移动版 v0013 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3013,9 +3013,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                （marginLeft 清零、scrollLeft 增加 -shift，各列视觉位置
                不变），再走原原生拖动逻辑。 */
             if (rkMargin) { container.scrollLeft -= rkMargin; table.style.removeProperty('--rk-ml'); rkMargin = 0; }
-            nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, pinned: null };
+            nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, lastTop: container.scrollTop, pinned: null };
             findDragRules();
-            if (dragRule) dragRule.style.transform = 'translate3d(' + drag.base + 'px,0,0)';
+            /* mobilefix31：base=0（最常见起拖位）不写 transform，
+               书/分册 static 自然位即正确位置，少 668 格建合成层。 */
+            if (dragRule) dragRule.style.transform = drag.base ? 'translate3d(' + drag.base + 'px,0,0)' : 'none';
             wrap.classList.add('rk-native-drag');
         }
         function syncShiftFromScroll() {
@@ -3042,9 +3044,9 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                     wrap.classList.remove('rk-native-drag');
                 }
             } else if (nativeState.pinned) {
-                if (raw > MIN_SHIFT + 2 && raw < -2) {
+                if (raw > MIN_SHIFT + 1 && raw < -1) {
                     nativeState.pinned = null;
-                    if (dragRule) dragRule.style.transform = 'translate3d(' + nativeState.base + 'px,0,0)';
+                    if (dragRule) dragRule.style.transform = nativeState.base ? 'translate3d(' + nativeState.base + 'px,0,0)' : 'none';
                     wrap.classList.add('rk-native-drag');
                 }
             }
@@ -3074,11 +3076,17 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             if (!nativeState) return;
             nativeState.settling = true;
             nativeState.lastScroll = container.scrollLeft;
+            nativeState.lastTop = container.scrollTop;
             clearTimeout(settleTimer);
             settleTimer = setTimeout(function check() {
                 if (!nativeState) return;
-                if (Math.abs(container.scrollLeft - nativeState.lastScroll) > 0.5) {
+                /* mobilefix31：横竖双轴都停稳才结算。起拖即转换后，
+                   从书/分册起手的竖滑也带 nativeState，只看 scrollLeft
+                   会在竖滑惯性中写 margin/scrollLeft 杀惯性。 */
+                if (Math.abs(container.scrollLeft - nativeState.lastScroll) > 0.5 ||
+                    Math.abs(container.scrollTop - nativeState.lastTop) > 0.5) {
                     nativeState.lastScroll = container.scrollLeft;
+                    nativeState.lastTop = container.scrollTop;
                     settleTimer = setTimeout(check, 90);
                 } else settleNative();
             }, 90);
@@ -3172,15 +3180,32 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var t = e.touches[0];
             if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
             clearTimeout(settleTimer);
-            /* mobilefix27：新拖动开始前先冻结上一轮原生拖动，避免
-               沿用旧 base 在 scrollLeft 已变化时跳位闪烁。 */
-            if (nativeState) { syncShiftFromScroll(); settleNative(); }
-            dragBase = container.scrollLeft + shift - rkMargin; /* mobilefix30：换算到无边距坐标 */
+            /* mobilefix31 起拖顿挫+右拉跳变根治（视频 f4a5def）：
+               旧版等 touchmove 累计 ≥2px 才 startNativeDrag 做状态
+               转换（负边距→scrollLeft、书/分册 sticky→static、写
+               transform）。但 Safari 原生 pan 在转换前已开始：向左
+               时右列已跟手、书/分册还 sticky 钉着不动，转换瞬间
+               书/分册一次性追上累计位移+整表样式失效重排=起拖卡
+               一下；向右拉时 scrollLeft 被下限 0 钳住、整表纹丝
+               不动，转换后 Safari 把已累计的手指位移一次性加到
+               新 scrollLeft 上=先卡着不动、然后一下子全滑出来。
+               修法：转换提前到 touchstart、手指还没动时做完（等价
+               换算、各列位置不变），原生 pan 从第 1px 起就带着
+               整表（含书/分册）匀速跟手，全程 JS 不再写样式。
+               上一轮动量未停稳又按住时直接复用 nativeState，
+               不再 settle+重转换双重重排。 */
+            var reuseNative = !!nativeState;
+            if (reuseNative) {
+                nativeState.settling = false;
+                syncShiftFromScroll();
+                dragBase = nativeState.base;
+            } else {
+                dragBase = container.scrollLeft + shift - rkMargin; /* mobilefix30：换算到无边距坐标 */
+            }
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, horizontal: false, moved: 0,
-                     base: dragBase, native: false };
-            /* 不再 touchstart 加类上 will-change（整表首次光栅化=起拖顿挫）；
-               合成层已由 CSS 常驻预热，起拖零样式变更。 */
+                     base: dragBase, native: reuseNative };
+            if (!reuseNative) startNativeDrag();
         }, { passive: true });
 
         wrap.addEventListener('touchmove', function (e) {
@@ -3188,13 +3213,14 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var t = e.touches[0];
             var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
             drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
-            if (drag.native) return; /* 原生横滚驱动，JS 不介入 */
-            if (Math.abs(dyTotal) > 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.5) { drag = null; if (nativeState) scheduleSettle(); return; }
-            if (Math.abs(dxTotal) >= 2 && Math.abs(dxTotal) >= Math.abs(dyTotal)) startNativeDrag();
+            if (drag.native) return; /* mobilefix31：touchstart 已转换，原生横滚驱动，JS 不介入；
+               竖滑也不取消拖动——中途 settle 写 margin/scrollLeft 正是跳变来源，
+               松手后双轴停稳再结算。 */
+            if (Math.abs(dxTotal) >= 2 && Math.abs(dxTotal) >= Math.abs(dyTotal)) startNativeDrag(); /* 兜底 */
         }, { passive: true });
 
         function endDrag() {
-            if (!drag) return;
+            if (!drag) { if (nativeState) scheduleSettle(); return; }
             var d = drag;
             drag = null;
             if (!d.native) { if (nativeState) scheduleSettle(); return; }
@@ -3221,7 +3247,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; inertiaV = 0; if (wasNative) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; inertiaV = 0; if (wasNative || nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -3233,10 +3259,12 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         /* 防顶部下拉露出空白：页面已在最顶时拦截向下拉的橡皮筋手势
            （Safari 对 overscroll-behavior 支持不全，JS 兜底；只拦下拉，
            上滑/横滑/下拉框不受影响） */
-        var pullY = null;
+        var pullY = null, pullX = null;
         document.addEventListener('touchstart', function (e) {
-            pullY = (isMobile() && window.scrollY <= 0 && e.touches.length === 1 &&
-                     !e.target.closest('select, input, textarea')) ? e.touches[0].clientY : null;
+            var ok = isMobile() && window.scrollY <= 0 && e.touches.length === 1 &&
+                     !e.target.closest('select, input, textarea');
+            pullY = ok ? e.touches[0].clientY : null;
+            pullX = ok ? e.touches[0].clientX : null;
         }, { passive: true });
         /* mobilefix27：非 passive touchmove 会让 Safari 每次触摸滚动
            都等主线程 JS，横滑表格时造成重影闪烁。只在页面位于最顶
@@ -3244,7 +3272,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
            表格横滑全程零非 passive 监听。 */
         function pullMove(e) {
             if (pullY === null || e.touches.length !== 1) return;
-            if (e.cancelable && e.touches[0].clientY > pullY + 2 && window.scrollY <= 0) {
+            /* mobilefix31：只拦竖直下拉意图。旧版手指横拖时只要
+               向下漂移 >2px 就 preventDefault，页面在最顶时横拖
+               起手会被掐住（起拖卡顿的叠加因素）。 */
+            var dy = e.touches[0].clientY - pullY, dx = e.touches[0].clientX - pullX;
+            if (e.cancelable && dy > 2 && dy > Math.abs(dx) && window.scrollY <= 0) {
                 e.preventDefault();
             }
         }
@@ -3257,8 +3289,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         window.addEventListener('scroll', syncPullGuard, { passive: true });
         window.addEventListener('resize', syncPullGuard);
         syncPullGuard();
-        document.addEventListener('touchend', function () { pullY = null; }, { passive: true });
-        document.addEventListener('touchcancel', function () { pullY = null; }, { passive: true });
+        document.addEventListener('touchend', function () { pullY = null; pullX = null; }, { passive: true });
+        document.addEventListener('touchcancel', function () { pullY = null; pullX = null; }, { passive: true });
     })();
     </script>
 
@@ -3651,8 +3683,12 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
       }
       setFixed(false,0);
       var bRect=bar.getBoundingClientRect();
+      /* desktopfix3：吸顶样式判定提前到条顶≤14.5px——用户把表格刚拉到
+         最上面、条还没真正吸住（top 4px）时，遮罩/两侧盖条已生效，
+         两角不再被白卡片边距包成方框；此时搜索框底已出视口，
+         遮罩盖住的只是卡片白边，不挡内容。移动端上方已 return，不受影响。 */
       var stuck=window.scrollY>0&&bRect.bottom>0&&bRect.top<window.innerHeight&&
-        (bRect.top<=4.5||container.getBoundingClientRect().top<4.5);
+        (bRect.top<=14.5||container.getBoundingClientRect().top<14.5);
       bar.classList.toggle('rk-stuck',stuck);
   }
   window.__rkHeadSync=sync;
@@ -4520,6 +4556,32 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar.rk-stuck{background:var(--bg-color)!important}
   .rk-head-a{border-top-left-radius:10px;overflow:hidden}
   .rk-head-stage{border-top-right-radius:10px}
+}
+</style>
+<style id="desktopfix-headbar-corner3">
+/* ===== desktopfix3：桌面端吸顶两角方框根治（仅 ≥769px，移动端不变） =====
+   用户截图复现（放大看像素）：深色表头本身的 10px 弧一直都在，方的是
+   它外面那圈白框——吸顶条左右各有 16px 白色卡片边距（卡片 padding，
+   各宽度实测恒 16px），上方遮罩是页面米色，遮罩横切白边距，在条的
+   左右上角形成白色方框角；tan 边框弧对着米色又太淡，于是两角看上去
+   是方角。前两轮只改条自身圆角/遮罩宽度，没动这圈白边距，沙盒只看
+   深色弧就误判好了。刚拉到最上面、条还没吸住时上方也是白卡片，
+   同理（判定提前见 checkStuckNow desktopfix3 注释）。
+   修法：吸顶时 ::after 用左右两条 18px 页面底色边框盖住白边距
+   （18>16，连卡片边框一起盖；中间透明不挡表体，高 100vh 盖满
+   可见表体两侧，不在条下方留白条台阶）；序号段白底改透明，
+   左上角弧外不再留白缺口（右角本就是条底色）；边框弧色略加深，
+   对米色底也能看清弧线。列宽/横滑/吸顶位置/遮罩一概不动。 */
+@media (min-width:769px){
+  .rk-headbar.rk-stuck::after{
+    content:'';position:absolute;top:0;left:-18px;right:-18px;height:100vh;
+    box-sizing:border-box;z-index:-1;pointer-events:none;
+    border-left:18px solid var(--bg-color);
+    border-right:18px solid var(--bg-color);
+  }
+  .rk-headbar.rk-stuck .rk-head-a{background:transparent}
+  .rk-headbar.rk-stuck{border-color:#dcc79e}
+  html[data-theme="dark"] .rk-headbar.rk-stuck{border-color:#5a4632}
 }
 </style>
 </body>
