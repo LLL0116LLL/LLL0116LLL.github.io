@@ -2794,6 +2794,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
         var shiftedOn = false, rkMargin = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
+        var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
+        function cancelJsInertia() { if (jsInertiaRaf) { cancelAnimationFrame(jsInertiaRaf); jsInertiaRaf = 0; } }
         /* mobilefix28：书/分册部分隐藏（shift<0）时给 wrap 加类，
            右列单元格 touch-action 改 pan-y（见 mobilefix28 样式），
            右列横滑改 JS 单写 scrollLeft 并钳制下限 -shift。 */
@@ -2831,7 +2833,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0013 · 原生吸顶';
+        ver.textContent = '移动版 v0014 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3052,6 +3054,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             }
         }
         function settleNative() {
+            cancelJsInertia();
             if (!nativeState) return;
             syncShiftFromScroll();
             nativeState = null;
@@ -3165,7 +3168,78 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
 
         /* mobilefix30：右列横滑 JS 接管（mobilefix28/29 的 rightDrag+
            guard）整体删除——负左边距架构下右列原生横滚下限即隐藏
-           位置，JS 接管只剩卡顿与和原生滚动打架两个副作用。 */
+           位置，JS 接管只剩卡顿与和原生滚动打架两个副作用。
+           mobilefix32：序号/书/分册横拖改 JS 单写 scrollLeft（见下），
+           右列与竖滑仍全程原生，不受影响。 */
+        /* mobilefix32 右拉先卡后全弹根源（v0013 真机：左拖好、右拉坏）：
+           逐帧看两种起拖状态——左拖隐藏从全显起步（shift=0、
+           rkMargin=0、scrollLeft=L），touchstart 转换不改 scrollLeft，
+           Safari 原生 pan 锁定的起始偏移与 JS 状态一致，故跟手；
+           右拉显现从隐藏起步（shift=-s、负边距 -s、scrollLeft=0
+           正贴下限），转换必须把 scrollLeft 由 0 改到 s。但 Safari
+           原生 pan 的起始偏移/边缘可滚方向在触摸落下时已按转换前
+           状态锁定（scrollLeft=0 向右无可滚量），touchstart 里 JS
+           改 scrollLeft 赶不上这把锁：手指先走一段整表不动（卡），
+           pan 重新认领后把累计位移一次性套到锁定偏移 0 上并钳到
+           下限，书/分册一帧全弹出来。转换提前到 touchstart（31）
+           只治了左拖的 sticky 解除时序，治不了右拉这把起始锁——
+           只要显现靠原生 pan+起拖改 scrollLeft，时序上必输。
+           根治：序号/书/分册横拖不再用原生 pan。touch-action 改
+           pan-y（mobilefix32 样式）掐断原生横 pan，横向锁定后 JS
+           每帧按手指绝对位移单写 scrollLeft（唯一写者、无双管线、
+           不写 transform/margin），Safari 锁什么都不影响结果；
+           转换推迟到横向锁定那一帧与首个绝对写同帧完成，锁定前
+           不动任何状态（竖滑/点按完全原生、零转换），锚点补偿
+           锁定阈值位移使锁定瞬间位置不变、之后严格 1:1 跟手。
+           松手 JS 惯性续滑后走原 settle 结算回负边距状态，右列
+           原生横滚下限仍是隐藏位置、带不出书/分册。 */
+        function onDragMove(e) {
+            if (!drag || e.touches.length !== 1) return;
+            var t = e.touches[0];
+            var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
+            drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
+            var now = performance.now(), dt = now - drag.lastT;
+            if (dt > 0) drag.vx = drag.vx * 0.7 + ((t.clientX - drag.lastX) / dt) * 0.3;
+            drag.lastX = t.clientX; drag.lastT = now;
+            if (drag.locked === 'v') return; /* 竖滑原生，JS 不介入 */
+            if (!drag.locked) {
+                if (Math.abs(dyTotal) >= 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.2) {
+                    drag.locked = 'v';
+                    wrap.removeEventListener('touchmove', onDragMove);
+                    return;
+                }
+                if (Math.abs(dxTotal) < 6 || Math.abs(dxTotal) < Math.abs(dyTotal)) return;
+                drag.locked = 'h';
+                if (!drag.native) startNativeDrag(); /* 转换与首写同帧 */
+                drag.anchorScroll = container.scrollLeft;
+                drag.anchorDx = dxTotal; /* 补偿锁定阈值，锁定瞬间不跳 */
+            }
+            e.preventDefault(); /* 横拖已锁定，掐断竖直原生滚动 */
+            var maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+            var target = Math.max(0, Math.min(maxScroll,
+                drag.anchorScroll - (dxTotal - drag.anchorDx)));
+            if (Math.abs(target - container.scrollLeft) > 0.01) container.scrollLeft = target;
+        }
+        function startJsInertia(vx) {
+            /* vx=手指速度 px/ms；scrollLeft 速度取反，逐帧衰减续滑 */
+            if (!nativeState) return;
+            nativeState.settling = true;
+            clearTimeout(settleTimer);
+            var v = -vx * 16.7; /* px/帧 */
+            (function step() {
+                var maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+                var next = container.scrollLeft + v;
+                if (next <= 0 || next >= maxScroll || Math.abs(v) < 0.4) {
+                    container.scrollLeft = Math.max(0, Math.min(maxScroll, next));
+                    jsInertiaRaf = 0;
+                    scheduleSettle();
+                    return;
+                }
+                container.scrollLeft = next;
+                v *= 0.94;
+                jsInertiaRaf = requestAnimationFrame(step);
+            })();
+        }
         wrap.addEventListener('touchstart', function (e) {
             inertiaV = 0;
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
@@ -3180,20 +3254,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var t = e.touches[0];
             if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
             clearTimeout(settleTimer);
-            /* mobilefix31 起拖顿挫+右拉跳变根治（视频 f4a5def）：
-               旧版等 touchmove 累计 ≥2px 才 startNativeDrag 做状态
-               转换（负边距→scrollLeft、书/分册 sticky→static、写
-               transform）。但 Safari 原生 pan 在转换前已开始：向左
-               时右列已跟手、书/分册还 sticky 钉着不动，转换瞬间
-               书/分册一次性追上累计位移+整表样式失效重排=起拖卡
-               一下；向右拉时 scrollLeft 被下限 0 钳住、整表纹丝
-               不动，转换后 Safari 把已累计的手指位移一次性加到
-               新 scrollLeft 上=先卡着不动、然后一下子全滑出来。
-               修法：转换提前到 touchstart、手指还没动时做完（等价
-               换算、各列位置不变），原生 pan 从第 1px 起就带着
-               整表（含书/分册）匀速跟手，全程 JS 不再写样式。
-               上一轮动量未停稳又按住时直接复用 nativeState，
-               不再 settle+重转换双重重排。 */
+            cancelJsInertia(); /* 按住即停惯性，复用当前 nativeState */
             var reuseNative = !!nativeState;
             if (reuseNative) {
                 nativeState.settling = false;
@@ -3202,30 +3263,28 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             } else {
                 dragBase = container.scrollLeft + shift - rkMargin; /* mobilefix30：换算到无边距坐标 */
             }
+            /* mobilefix32：touchstart 不做任何状态转换（不改 scrollLeft/
+               margin/sticky），只记录；横向锁定帧才转换+首写。非 passive
+               touchmove 只在序号/书/分册起手时临时挂载，右列手势不挂、
+               原生滚动不等主线程。 */
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
-                     lastT: performance.now(), vx: 0, horizontal: false, moved: 0,
-                     base: dragBase, native: reuseNative };
-            if (!reuseNative) startNativeDrag();
-        }, { passive: true });
-
-        wrap.addEventListener('touchmove', function (e) {
-            if (!drag || e.touches.length !== 1) return;
-            var t = e.touches[0];
-            var dxTotal = t.clientX - drag.x, dyTotal = t.clientY - drag.y;
-            drag.moved = Math.max(drag.moved, Math.abs(dxTotal));
-            if (drag.native) return; /* mobilefix31：touchstart 已转换，原生横滚驱动，JS 不介入；
-               竖滑也不取消拖动——中途 settle 写 margin/scrollLeft 正是跳变来源，
-               松手后双轴停稳再结算。 */
-            if (Math.abs(dxTotal) >= 2 && Math.abs(dxTotal) >= Math.abs(dyTotal)) startNativeDrag(); /* 兜底 */
+                     lastT: performance.now(), vx: 0, locked: null, moved: 0,
+                     base: dragBase, native: reuseNative, anchorScroll: 0, anchorDx: 0 };
+            wrap.addEventListener('touchmove', onDragMove, { passive: false });
         }, { passive: true });
 
         function endDrag() {
-            if (!drag) { if (nativeState) scheduleSettle(); return; }
+            wrap.removeEventListener('touchmove', onDragMove);
+            if (!drag) { if (nativeState && !jsInertiaRaf) scheduleSettle(); return; }
             var d = drag;
             drag = null;
-            if (!d.native) { if (nativeState) scheduleSettle(); return; }
             if (d.moved > 8) suppressClickUntil = Date.now() + 350;
-            if (d.native) scheduleSettle();
+            if (d.locked === 'h' && d.native) {
+                /* 停顿后松手不续滑：末次移动距今久则速度作废 */
+                var vx = (performance.now() - d.lastT > 80) ? 0 : d.vx;
+                if (Math.abs(vx) > 0.25) startJsInertia(vx);
+                else scheduleSettle();
+            } else if (nativeState && !jsInertiaRaf) scheduleSettle();
         }
         container.addEventListener('scroll', function () {
             if (nativeState) syncShiftFromScroll(); /* 原生拖动中同步 shift/边界钉住 */
@@ -3247,7 +3306,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { var wasNative = drag && drag.native; drag = null; inertiaV = 0; if (wasNative || nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); var wasNative = drag && drag.locked === 'h'; drag = null; inertiaV = 0; if (wasNative || nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -4510,6 +4569,23 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable{margin-left:var(--rk-ml,0px)!important}
   #rankingContainer{scrollbar-width:none;scrollbar-color:auto}
   #rankingContainer::-webkit-scrollbar{width:0;height:0;display:none}
+}
+</style>
+<style id="mobilefix32">
+/* ===== mobilefix32：右拉先卡后全弹根治（仅 ≤768px，桌面不变） =====
+   根源见 JS mobilefix32 注释：右拉显现起拖时 scrollLeft=0 贴下限，
+   Safari 原生 pan 起始偏移/边缘方向在触摸落下时已锁定，touchstart
+   改 scrollLeft 赶不上，先卡后把累计位移一次性钳到下限全弹；左拖
+   从全显起步不改 scrollLeft 故无此问题。修法：序号/书/分册
+   touch-action 改 pan-y 掐断原生横 pan，横拖由 JS 单写 scrollLeft
+   绝对跟手（转换在横向锁定帧同帧完成、锚点补偿阈值不跳变）；
+   竖滑仍原生 pan-y，右列仍 pan-x pan-y 原生横滚且下限即隐藏
+   位置带不出书/分册，筛选下拉 touch-action auto 不变。 */
+@media (max-width:768px){
+  #rankingTable th.col-a,#rankingTable td.col-a,
+  #rankingTable th.col-b,#rankingTable td.col-b,
+  #rankingTable th.col-c,#rankingTable td.col-c{touch-action:pan-y!important}
+  #rankingTable th.col-b select,#rankingTable th.col-c select{touch-action:auto!important}
 }
 </style>
 <style id="desktopfix-headbar-clip">
