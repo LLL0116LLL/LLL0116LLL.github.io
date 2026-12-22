@@ -2833,7 +2833,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0014 · 原生吸顶';
+        ver.textContent = '移动版 v0015 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3215,7 +3215,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 drag.anchorDx = dxTotal; /* 补偿锁定阈值，锁定瞬间不跳 */
             }
             e.preventDefault(); /* 横拖已锁定，掐断竖直原生滚动 */
-            var maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+            var maxScroll = drag.maxScroll; /* mobilefix33：上限在起手时缓存，拖动帧内不读 scrollWidth 强制布局 */
             var target = Math.max(0, Math.min(maxScroll,
                 drag.anchorScroll - (dxTotal - drag.anchorDx)));
             if (Math.abs(target - container.scrollLeft) > 0.01) container.scrollLeft = target;
@@ -3226,8 +3226,8 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             nativeState.settling = true;
             clearTimeout(settleTimer);
             var v = -vx * 16.7; /* px/帧 */
+            var maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
             (function step() {
-                var maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
                 var next = container.scrollLeft + v;
                 if (next <= 0 || next >= maxScroll || Math.abs(v) < 0.4) {
                     container.scrollLeft = Math.max(0, Math.min(maxScroll, next));
@@ -3263,13 +3263,22 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             } else {
                 dragBase = container.scrollLeft + shift - rkMargin; /* mobilefix30：换算到无边距坐标 */
             }
-            /* mobilefix32：touchstart 不做任何状态转换（不改 scrollLeft/
-               margin/sticky），只记录；横向锁定帧才转换+首写。非 passive
-               touchmove 只在序号/书/分册起手时临时挂载，右列手势不挂、
-               原生滚动不等主线程。 */
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, locked: null, moved: 0,
-                     base: dragBase, native: reuseNative, anchorScroll: 0, anchorDx: 0 };
+                     base: dragBase, native: reuseNative, anchorScroll: 0, anchorDx: 0, maxScroll: 0 };
+            /* mobilefix33 左右都卡后弹根源（v0014 真机）：转换推迟到
+               横向锁定帧，锁定瞬间切 rk-native-drag 使书/分册 668 格
+               sticky→static 整表重排，主线程冻结期间手指继续走、列
+               纹丝不动，重排完 JS 按手指当前位移一帧追上=弹出来；
+               左拖右拉同理（v0013 转换在 touchstart 故左拖跟手，
+               只有右拉输给原生 pan 起始锁）。修法保留 v0014 的 JS
+               单写 scrollLeft（不输原生锁），但转换提前回 touchstart：
+               重排冻结发生在手指刚落下、还没移动时，并主动读一次
+               scrollWidth 把重排在起手帧内付清、缓存横滚上限，
+               之后每帧只写 scrollLeft 不读布局，严格跟手。点按/竖滑
+               起手也转换，松手走原 settle 结算，与 v0013 一致。 */
+            if (!drag.native) startNativeDrag();
+            drag.maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
             wrap.addEventListener('touchmove', onDragMove, { passive: false });
         }, { passive: true });
 
@@ -4687,6 +4696,29 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   }
   .rk-headbar.rk-stuck::before,.rk-headbar.rk-stuck::after{z-index:0}
   #ranking .card:hover{transform:none}
+}
+</style>
+<style id="desktopfix-headbar-corner5">
+/* ===== desktopfix5：桌面端圆角后矩形角根治（仅 ≥769px，移动端不变） =====
+   用户猜对了：前两行确是克隆条覆盖原表头。矩形角不是弧本身，
+   是 corner4 常开的左右 18px 米色盖条——盖条顶边是平的、与条顶
+   齐平，上方是白卡片/搜索框，米色盖条与白底的水平分界正落在
+   圆弧外侧，拼出矩形角；条底色恒米色同理在弧外留米色方块。
+   修法：未吸顶时条底色恢复卡片白、盖条关闭，弧外缺口与白卡片
+   同色即自然圆角；吸顶时条底色米色、盖条只在吸顶时出现且向上
+   延伸 100vh 与吸顶遮罩同色连成整片，盖条顶边推到视口外，
+   弧外上下左右全是同一片米色，不再有任何矩形分界。 */
+@media (min-width:769px){
+  .rk-headbar{background:#fff!important}
+  html[data-theme="dark"] .rk-headbar{background:#201913!important}
+  .rk-headbar.rk-stuck{background:var(--bg-color)!important}
+  .rk-headbar::after{content:none!important}
+  .rk-headbar.rk-stuck::after{
+    content:''!important;position:absolute;top:-100vh;left:-18px;right:-18px;
+    height:200vh;box-sizing:border-box;z-index:0;pointer-events:none;
+    border-left:18px solid var(--bg-color);
+    border-right:18px solid var(--bg-color);
+  }
 }
 </style>
 </body>
