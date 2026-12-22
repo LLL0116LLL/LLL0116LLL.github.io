@@ -5151,5 +5151,35 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   html[data-theme="dark"] .rk-headbar tr:first-child th{border-top-color:#3d2f22}
 }
 </style>
+<style id="desktopfix-headbar-corner11">
+/* ===== desktopfix11：桌面端外框内侧白色填充米色（仅 ≥769px） =====
+   用户截图 11CDE80E：外框（卡片边框+表框）有了，但框内侧一圈
+   （卡片左右各15px内边距+搜索框与表格之间一条）还是白色。
+   量像素：该圈为页面底色 #f5efe3(245,239,227)，与表格边框米色
+   #e3d5bd/#e8d5a8 不一致，看着发白；corner8/9 把卡片/容器/底板
+   改页面底色只堵了纯白、没填成边框米色。修法只动桌面端：
+   排行榜卡片内侧、表格容器、序号段/舞台段底色全部填边框米色
+   var(--border-color)（深色自动 #4a3a2a）；克隆条未吸顶底板同步
+   米色与卡片内侧同色，吸顶时底板仍页面底色使圆角弧外对着遮罩
+   不留米色方角，框内2px环由覆盖层内阴影填米色；吸顶两侧盖条
+   改米色且只从条顶向下盖（宽16px恰为卡片边框+内边距，不再
+   向上延伸、不超出卡片两侧）。提示文字在米色上加深、深色提亮；
+   搜索框仍白底。列宽/横滑/吸顶/筛选/移动端一概不动。 */
+@media (min-width:769px){
+  #ranking .card{background:var(--border-color)!important}
+  #ranking .card>div:first-of-type{color:#6b5a44!important}
+  html[data-theme="dark"] #ranking .card>div:first-of-type{color:#d8c9ae!important}
+  #rankingContainer{background:var(--border-color)!important}
+  .rk-headbar,html[data-theme="dark"] .rk-headbar{background:var(--border-color)!important}
+  .rk-headbar.rk-stuck,html[data-theme="dark"] .rk-headbar.rk-stuck{background:var(--bg-color)!important}
+  .rk-headbar .rk-head-a,.rk-headbar .rk-head-stage{background:var(--border-color)!important}
+  .rk-headbar .rk-bar-ver{box-shadow:inset 0 0 0 3px var(--border-color)}
+  .rk-headbar.rk-stuck::after{
+    top:0!important;left:-16px!important;right:-16px!important;height:100vh!important;
+    border-left:16px solid var(--border-color)!important;
+    border-right:16px solid var(--border-color)!important;
+  }
+}
+</style>
 </body>
 </html>
