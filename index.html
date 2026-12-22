@@ -5217,5 +5217,41 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   }
 }
 </style>
+<style id="desktopfix-headbar-corner15">
+/* ===== desktopfix15：桌面端前两行与移动端同款外观（仅 ≥769px） =====
+   量像素定位（1280 沙盒 + 用户图1/图2/图4）：
+   ①未吸顶左/上「空隙」不止条内 2px 环：卡片内边距左 16px、搜索框
+     下边距上 10px、corner12 的 ::before U 形盖带左/右 15px 上 10px，
+     三层叠成一圈浅米色带；移动端同为 15px 内边距+间距，但卡片是
+     白底、与搜索框同白，这圈带子融进卡片看不见，只剩表格自身的
+     tan 边框线贴着深色表头（图4完美圆角）。桌面 corner8 把卡片
+     改成页面米色后，这圈带子与白搜索框对照成显眼的米色框。
+   ②拉到最顶两角突出：corner12 给克隆条加回 border-radius:12px，
+     圆角切口透明，透出条正下方容器的直边框竖线（x=条左缘金线+
+     表边框线直通到条顶）与滚动中的表体浅色行（沙盒吸顶左上角
+     (129,4)=#faf8f3 白行、右上角镜像），拼成图2的突出方角；
+     corner6 的方形不透明底板架构被 corner12 的圆角撤销了。
+   修法（只动桌面端外观层，列宽/横滑/吸顶/筛选/排序/移动端不动）：
+   卡片恢复移动端同款白底（深色 var(--card-bg)），左/上带子与
+   搜索框/卡片同色融为一体、表格外颜色一致；克隆条恢复方形
+   不透明底板（border-radius:0），未吸顶底板白与卡片同色、吸顶
+   底板页面底色与遮罩/两侧盖条同色，弧外只露底板同色，不再
+   透出下层竖线与白行，两角是覆盖层边框弧+内层段 10px 弧的
+   干净圆弧（同图4）；去掉 ::before U 形盖带（白卡上无须盖）；
+   序号段/舞台段改透明，弧外不再叠一层米色。边框线仍是覆盖层
+   金线+米线+单元格边框，与表体三层线同色同序。 */
+@media (min-width:769px){
+  #ranking .card{background:#fff!important}
+  html[data-theme="dark"] #ranking .card{background:var(--card-bg)!important}
+  #rankingContainer{background:var(--card-bg)!important}
+  .rk-headbar{background:#fff!important;border-radius:0!important}
+  html[data-theme="dark"] .rk-headbar{background:var(--card-bg)!important}
+  .rk-headbar.rk-stuck,html[data-theme="dark"] .rk-headbar.rk-stuck{
+    background:var(--bg-color)!important;
+  }
+  .rk-headbar:not(.rk-stuck)::before{content:none!important}
+  .rk-headbar .rk-head-a,.rk-headbar .rk-head-stage{background:transparent!important}
+}
+</style>
 </body>
 </html>
