@@ -3777,9 +3777,13 @@ html[data-theme="dark"] .rk-headbar th{border-right-color:#3d2f22;border-bottom-
   var queued=false;
   function rebuild(){
     /* mobilefix20：移动端取消克隆吸顶条——表头与表体同一张表、
-       同一页面滚动容器，原生 thead sticky top 固定前两行，
-       无克隆同步/补偿/遮罩，横滑物理上不错位。桌面保持克隆条。 */
-    if(window.matchMedia('(max-width:768px)').matches){
+       同一滚动容器，原生 thead sticky top 固定前两行，
+       无克隆同步/补偿/遮罩，横滑物理上不错位。
+       desktopfix23：桌面端同样取消克隆（见文件末尾样式注释）——
+       克隆条与表体是两个元素两条管线，靠 JS 量宽+负 margin 覆盖，
+       用户浏览器/缩放下左右总露一截、盖不严，补丁多轮无效；
+       改单表原生吸顶后物理上不存在「没盖住」。 */
+    if(true){
       bar.style.display='none';bar.classList.remove('rk-show','rk-fixed14','rk-stuck');
       wrap.classList.remove('rk-headbar-on');wrap.style.paddingTop='';
       table.style.marginTop='';
@@ -5464,6 +5468,61 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar .rk-head-a{position:relative;z-index:3}
   .rk-headbar-on #rankingTable thead,
   .rk-headbar-on #rankingTable thead th{visibility:hidden!important}
+}
+</style>
+<style id="desktopfix-native-header-corner23">
+/* ===== desktopfix23：桌面端换架构——取消克隆条，单表原生吸顶（仅 ≥769px） =====
+   用户截图 7BB87E9E 红框左右并明确：上面的克隆前两行没完全盖在
+   下面的表格上、没挡住，左右露出下面一截；corner22 提层/同宽
+   后仍是这个问题。根源不在某一层 z-index 或几 px 偏移，而是架构：
+   前两行是 JS 量列宽拼出的克隆条（序号段+舞台段+其余列段，
+   负 margin 覆盖原表头），与表体是两个元素、两条绘制管线；
+   沙盒 Chromium 量测克隆与容器同宽同 x、逐列偏差 0，用户浏览器
+   （缩放/分数像素/滚动条差异）下却左右各露一截——靠覆盖对齐的
+   方案在另一台机器上必然反复错位，corner3–22 叠了二十层补丁
+   （盖条/遮罩/渐变环/提层）仍盖不严，证明此路不通。
+   换思路根治（同移动端 mobilefix20、小程序同构）：桌面端也取消
+   克隆条（JS rebuild 已停建，见该函数注释），表头与表体回到
+   同一张表、同一个滚动容器——容器限高 calc(100dvh-48px) 内滚，
+   前两行原生 thead sticky top:0/18px 固定在容器顶，前三列
+   sticky left 冻结（既有 left 28.9/132.9px 与列宽吻合，不动）。
+   单表物理上不存在「上面没盖住下面」：左右边缘就是表格自身
+   边框，列对齐由浏览器同一次布局保证，任何缩放/浏览器一致。
+   圆角：容器 12px 圆角+overflow 裁切，第一行首/末格 12px 弧
+   （corner19 已设），与移动端一致。筛选下拉/排序点击回到原表头
+   本身（此前克隆转发），搜索/筛选/排序/列宽/数据一概不动；
+   少行时容器随内容收高不留空白，滚到底继续滚页面。
+   移动端逐像素不变（本块仅 ≥769px，JS 停建对移动端本就如此）。 */
+@media (min-width:769px){
+  .rk-headbar{display:none!important}
+  #rankingContainer{
+    overflow-x:auto!important;overflow-y:auto!important;
+    height:auto!important;min-height:0!important;
+    max-height:calc(100dvh - 48px)!important;max-width:100%!important;
+    overscroll-behavior-x:none!important;overscroll-behavior-y:auto!important;
+    border-radius:12px!important;cursor:default;
+    scrollbar-width:thin;scrollbar-color:#d8c9a8 transparent;
+  }
+  #rankingContainer::-webkit-scrollbar{width:10px;height:10px}
+  #rankingContainer::-webkit-scrollbar-thumb{background:#d8c9a8;border-radius:5px}
+  #rankingContainer::-webkit-scrollbar-track{background:transparent}
+  #rankingTable thead{display:table-header-group!important;visibility:visible!important}
+  #rankingTable thead th{visibility:visible!important}
+  #rankingTable thead tr:first-child th{
+    position:sticky!important;top:0;z-index:20;height:18px;
+  }
+  #rankingTable #filterRow th{
+    position:sticky!important;top:18px;z-index:19;
+  }
+  #rankingTable th.col-a,#rankingTable td.col-a{z-index:15}
+  #rankingTable th.col-b,#rankingTable td.col-b,
+  #rankingTable th.col-c,#rankingTable td.col-c{z-index:14}
+  #rankingTable thead tr:first-child th.col-a{z-index:23}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable thead tr:first-child th.col-c{z-index:22}
+  #rankingTable #filterRow th.col-a{z-index:22}
+  #rankingTable #filterRow th.col-b,
+  #rankingTable #filterRow th.col-c{z-index:21}
 }
 </style>
 </body>
