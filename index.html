@@ -5126,5 +5126,30 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar tr:first-child th{border-top-color:var(--bg-color)}
 }
 </style>
+<style id="desktopfix-headbar-corner10">
+/* ===== desktopfix10：桌面端左/上边框线与表体同色（仅 ≥769px） =====
+   用户截图 BB57C031：左/上还是没和表格其他位置颜色一致。
+   量像素（1179/1280 沙盒 + 用户截图）：表体左缘三层线为
+   #e8d5a8(232,213,168)+#e3d5bd(227,213,189)×2，前两行右缘同为
+   这组米色边框线；唯独左缘/顶边三层线被 corner9 涂成页面底色
+   #f5efe3(245,239,227)，线消失、只剩一条浅色带，与右缘/表体
+   的米色边框不一致——用户说的「米色」是边框色、不是页面底色，
+   corner9 涂底色是改错方向。corner9 真正有效的部分是容器底色
+   改米色（堵住容器纯白底在缩放/分数像素下露白），保留。
+   修法只动桌面端：左/上三层线恢复与右缘/表体完全同色同序
+   （覆盖层外框金色、内框+首列/首行边框米色），深色同理恢复
+   #4a3a2a/#3d2f22。底板/卡片/容器米色、圆角、列宽/横滑/吸顶/
+   筛选/移动端一概不动。 */
+@media (min-width:769px){
+  .rk-headbar .rk-bar-ver{border-left-color:var(--gold-soft,#e8d5a8);border-top-color:var(--gold-soft,#e8d5a8)}
+  .rk-headbar .rk-bar-ver::before{border-left-color:var(--border-color);border-top-color:var(--border-color)}
+  .rk-headbar .rk-head-a th{border-left-color:var(--border-color)}
+  .rk-headbar tr:first-child th{border-top-color:var(--border-color)}
+  html[data-theme="dark"] .rk-headbar .rk-bar-ver{border-left-color:#4a3a2a;border-top-color:#4a3a2a}
+  html[data-theme="dark"] .rk-headbar .rk-bar-ver::before{border-left-color:#3d2f22;border-top-color:#3d2f22}
+  html[data-theme="dark"] .rk-headbar .rk-head-a th{border-left-color:#3d2f22}
+  html[data-theme="dark"] .rk-headbar tr:first-child th{border-top-color:#3d2f22}
+}
+</style>
 </body>
 </html>
