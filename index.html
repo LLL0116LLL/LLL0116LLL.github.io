@@ -5429,5 +5429,42 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar.rk-stuck::before{left:0!important;right:0!important;background:var(--card-bg)!important}
 }
 </style>
+<style id="desktopfix-headbar-corner22">
+/* ===== desktopfix22：克隆前两行完全盖住下面表格（仅 ≥769px） =====
+   用户截图 7BB87E9E 红框左右并纠正：上面的克隆前两行没完全盖在
+   下面的表格上、没挡住，左右露出下面一截。量几何（1179 沙盒）：
+   克隆条与容器同宽同 x、18 列与表体逐列偏差 0，但克隆单元格距条
+   左/右各内缩 2px（padding-left=dx=2、末列距条右 2px），这圈
+   2px 环靠 .rk-bar-ver 两行底色渐变层填满到条边缘（corner20）；
+   该层 z-index:-1 压在条身方形白底板之下——部分浏览器/缩放下
+   负 z 层被底板盖住，渐变环不绘制，左右就露出下面表格的边框/
+   白截（红框），克隆看上去比下表窄一截。且克隆条底比原表头底
+   高 2px（条底 163.75 vs 原表头底/首行数据顶 165.75），下方
+   另有一条 2px 露出带。修法只动覆盖层与宽度保证：
+   ①覆盖层提层：.rk-bar-ver z-index:-1→0，恒在条身底板之上、
+     单元格之下（序号段 z3、舞台段补 z1），渐变环必绘制到条
+     左右边缘，克隆深色/筛选行与下表同宽、完全盖住；覆盖层
+     高度向下补 2px（bottom:-2px）盖住原表头底露出带，底边与
+     首行数据顶齐平。圆角 12px 裁切与金线弧不变，弧外仍条身
+     方形底板同周围色（未吸顶白卡/吸顶卡片色，corner21）。
+   ②同宽保证：搜索框行/rk-wrap/克隆条/容器显式 width:100%+
+     box-sizing:border-box+左右 margin 0+align-self:stretch，
+     不再靠 flex 拉伸推算，任何浏览器/缩放下克隆与下表严格同宽。
+   ③原表头子元素强制 visibility:hidden，防子元素单独改回可见
+     从克隆左右/下方露出（visibility 可被子元素覆盖）。
+   单元格几何一像素不动，列对齐/横滑/吸顶/筛选/排序/搜索/移动端
+   一概不动。 */
+@media (min-width:769px){
+  #ranking .card>div:nth-child(2),.rk-wrap,.rk-headbar,#rankingContainer{
+    width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+    margin-left:0!important;margin-right:0!important;align-self:stretch!important;
+  }
+  .rk-headbar .rk-bar-ver{z-index:0!important;bottom:-2px!important}
+  .rk-headbar .rk-head-stage{position:relative;z-index:1}
+  .rk-headbar .rk-head-a{position:relative;z-index:3}
+  .rk-headbar-on #rankingTable thead,
+  .rk-headbar-on #rankingTable thead th{visibility:hidden!important}
+}
+</style>
 </body>
 </html>
