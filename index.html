@@ -5176,5 +5176,28 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   }
 }
 </style>
+<style id="desktopfix-headbar-corner13">
+/* ===== desktopfix13：表格外颜色一致、表格边框颜色一致（仅 ≥769px） =====
+   用户截图 87621BAA 量像素：红框内整圈空白 (227,212,189) 正是
+   corner12 填的边框色 var(--border-color)=#e3d5bd；红框外卡片/
+   页面是浅米色 (245,239,227)=var(--bg-color)=#f5efe3，表体两侧
+   卡片内边距同为浅米色。corner12 把「边框色」填满了整圈空白，
+   形成一条与周围不一致的深米色带——搞错了。用户明确：表格外
+   的颜色一致，表格的边框颜色一致。即空白区（条身 2px 环+条外
+   U 形区）应与表格外周围同色（浅米色 bg-color，深色自动跟随
+   卡片/容器底色），只有边框线本身（覆盖层外框金色 #e8d5a8、
+   内框/首列左边框/首行上边框 border-color，corner7/10 已与
+   表体三层线同色同序）保持边框色。修法：corner12 两处填充
+   由 border-color 改 bg-color，其余（圆角、边框线、吸顶、
+   列宽/横滑/筛选/移动端）一概不动。 */
+@media (min-width:769px){
+  .rk-headbar,html[data-theme="dark"] .rk-headbar{
+    background:var(--bg-color)!important;
+  }
+  .rk-headbar:not(.rk-stuck)::before{
+    background:var(--bg-color);
+  }
+}
+</style>
 </body>
 </html>
