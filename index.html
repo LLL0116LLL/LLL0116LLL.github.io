@@ -5525,5 +5525,33 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable #filterRow th.col-c{z-index:21}
 }
 </style>
+<style id="desktopfix-page-scroll-corner24">
+/* ===== desktopfix24：桌面端恢复整页滚动吸顶，无右侧滚动条（仅 ≥769px） =====
+   用户明确不接受 corner23 的容器内滚动：右面不要有滚动条，要在
+   原页面上滚动。保留 corner23 的单表架构（克隆条已取消，表头与
+   表体同一张表，左右边缘就是表格自身边框，物理上不存在克隆没
+   盖住下面、左右露一截），只把滚动方式改回整页：
+   ①容器不再限高内滚：overflow visible、max-height none，高度随
+     334 行内容撑开，整页滚动；容器滚动条彻底去掉（页面自身
+     滚动条在浏览器最右，是原页面滚动，不算表格右面滚动条）。
+   ②前两行原生 thead sticky top:0/18px，相对视口吸顶（祖先无
+     overflow 滚动容器，body overflow-x:clip 不建滚动容器，
+     sticky 正常工作）；吸顶时表头左右与表体同列同宽，不露。
+   ③表格 width:100%+min-width:0 始终贴合容器宽（原 min-width:
+     900px 在窄桌面/175% 缩放下会撑出容器、逼出横滚）；列宽为
+     百分比随表宽缩放，18 列对齐由同一次布局保证。
+   筛选/排序/搜索/列宽比例/数据/移动端一概不动。 */
+@media (min-width:769px){
+  #rankingContainer{
+    overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+    height:auto!important;max-height:none!important;min-height:0!important;
+    scrollbar-width:none!important;cursor:default!important;
+  }
+  #rankingContainer::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+  #rankingTable{width:100%!important;min-width:0!important;max-width:100%!important}
+  #rankingTable thead tr:first-child th{position:sticky!important;top:0!important}
+  #rankingTable #filterRow th{position:sticky!important;top:18px!important}
+}
+</style>
 </body>
 </html>
