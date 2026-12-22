@@ -5270,5 +5270,38 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingContainer{margin-left:-15px;margin-right:-15px;margin-bottom:-15px;max-width:none}
 }
 </style>
+<style id="desktopfix-headbar-corner17">
+/* ===== desktopfix17：桌面端左/上/右真正贴合（仅 ≥769px） =====
+   量几何（1179 沙盒，corner16 版）：表格容器与卡片左右各差 1px
+   （卡片边框）、顶与搜索框 0 间隙，表格本身已贴卡边；没贴合的
+   是搜索框——它仍在卡片内边距里，比表格左右各窄 15px，交界处
+   两侧各留 15px 台阶 + 表格顶角圆弧外的白角，左/上/右看上去
+   一圈没贴上。修法只动这圈几何：搜索框与克隆条/容器同宽
+   （显式 width:calc(100%+30px)+左右负边距 15px，不再只靠 flex
+   stretch+负边距，不同浏览器表现一致），三者左右边缘严格对齐、
+   贴卡片边框内侧；搜索框下边与表格上边 0 间隙，交界改方角
+   （搜索框下圆角/下边框去掉、容器与表头顶圆角去掉），不再有
+   白角缺口。吸顶时克隆条顶角恢复 10px 圆弧（拉到最顶仍是
+   完美圆角）。提示文字、列宽/横滑/吸顶/筛选/排序/搜索逻辑、
+   移动端一概不动。 */
+@media (min-width:769px){
+  #ranking .card>div:nth-child(2),
+  .rk-headbar,
+  #rankingContainer{
+    width:calc(100% + 30px)!important;
+    margin-left:-15px!important;margin-right:-15px!important;
+    box-sizing:border-box;
+  }
+  #ranking .card>div:nth-child(2){margin-bottom:0!important}
+  #rankingSearch{border-radius:12px 12px 0 0!important;border-bottom:none!important}
+  #rankingContainer{border-radius:0 0 12px 12px!important}
+  #rankingTable thead tr:first-child th:first-child{border-top-left-radius:0!important}
+  #rankingTable thead tr:first-child th:last-child{border-top-right-radius:0!important}
+  .rk-headbar:not(.rk-stuck) .rk-head-a{border-top-left-radius:0!important}
+  .rk-headbar:not(.rk-stuck) .rk-head-stage{border-top-right-radius:0!important}
+  .rk-headbar.rk-stuck .rk-head-a{border-top-left-radius:10px!important}
+  .rk-headbar.rk-stuck .rk-head-stage{border-top-right-radius:10px!important}
+}
+</style>
 </body>
 </html>
