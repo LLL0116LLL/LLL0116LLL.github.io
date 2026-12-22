@@ -5253,5 +5253,22 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar .rk-head-a,.rk-headbar .rk-head-stage{background:transparent!important}
 }
 </style>
+<style id="desktopfix-headbar-corner16">
+/* ===== desktopfix16：桌面端去掉表格周围空隙带（仅 ≥769px） =====
+   用户截图 D507987C/535C678E 并明确：不要有空隙带，别的功能都好
+   不要改。量几何（1179 沙盒）：空隙带是卡片 padding 左右各 15px
+   + 搜索框下边距 10px + 卡片下 padding 15px，在白卡上围着表格
+   一圈白带（左/上/右红框，底部同理）。修法只动这圈几何：克隆条
+   与表格容器左右各负边距 15px 吃掉卡片内边距，表格外框贴卡片
+   边框内侧（只剩卡片自身 1px 边框）；搜索框下边距清零，表头
+   顶边贴搜索框下边；容器下负边距 15px 贴卡片底边。提示文字、
+   搜索框位置宽度、列宽测量（JS 按实测列宽建克隆条）、横滑、
+   吸顶、筛选/排序/搜索、移动端一概不动。 */
+@media (min-width:769px){
+  #ranking .card>div:nth-child(2){margin-bottom:0!important}
+  .rk-headbar{margin-left:-15px!important;margin-right:-15px!important}
+  #rankingContainer{margin-left:-15px;margin-right:-15px;margin-bottom:-15px;max-width:none}
+}
+</style>
 </body>
 </html>
