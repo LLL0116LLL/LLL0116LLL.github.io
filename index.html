@@ -5576,5 +5576,29 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable tbody tr:last-child td:last-child{border-bottom-right-radius:12px}
 }
 </style>
+<style id="desktopfix-corner-mask-corner26">
+/* ===== desktopfix26：吸顶时圆角弧外遮盖滚动数据（仅 ≥769px） =====
+   用户截图 9651DE6E：不在最上面时圆角已改好（corner25 边框随
+   行圆角贴合），但表格拉到最上面吸顶后，圆角外面显示了应被
+   遮盖的表格数据穿过去。根源：第一行首/末格 12px 圆角的弧外
+   三角区是透明的，整页滚动时表体行从吸顶表头下方穿过，正好
+   从这两个透明三角露出来（量像素：三角区出现行边框色
+   #e3d5bd、行底色、绿色标记行色）。
+   改法：首/末格各加一层与卡片同色的 box-shadow 向外上斜移
+   6px（浅色 #fff、深色 var(--card-bg)，同 #ranking .card
+   底色）。影子画在单元格背景之下、滚动行之上，只从弧外透明
+   三角露出并盖严数据；伸到格外的部分落在卡片留白上（上伸
+   6px < 搜索框下 10px 间距，不碰搜索框），与卡片同色看不出。
+   未吸顶时弧外本就是卡片色，外观与 corner25 完全一致；圆角
+   弧与边框线一像素不动。整页滚动/吸顶/列宽/筛选/排序/移动端
+   一概不动。（::before 径向渐变遮罩试过：th overflow:hidden
+   会把弧外三角裁掉，故用影子。） */
+@media (min-width:769px){
+  #rankingTable thead tr:first-child th:first-child{box-shadow:-6px -6px 0 #fff}
+  #rankingTable thead tr:first-child th:last-child{box-shadow:6px -6px 0 #fff}
+  html[data-theme="dark"] #rankingTable thead tr:first-child th:first-child{box-shadow:-6px -6px 0 var(--card-bg)}
+  html[data-theme="dark"] #rankingTable thead tr:first-child th:last-child{box-shadow:6px -6px 0 var(--card-bg)}
+}
+</style>
 </body>
 </html>
