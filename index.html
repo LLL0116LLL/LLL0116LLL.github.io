@@ -5303,5 +5303,35 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar.rk-stuck .rk-head-stage{border-top-right-radius:10px!important}
 }
 </style>
+<style id="desktopfix-headbar-corner18">
+/* ===== desktopfix18：前两行放大贴合外圈圆弧、列对齐不变（仅 ≥769px） =====
+   用户想法：前两行放大点，与表格前两行外圈（带圆弧）贴合；
+   并明确前两行要和其余行列对齐。量几何（1179/1280/769/1600）：
+   克隆条外框与容器/卡片边框内侧齐平，单元格距条左/上各 2px、
+   末列距条右 2px，这圈 2px 环此前是条身白/页面底色+三层边框线，
+   深色表头缩在外圈圆弧里面一圈。直接放大/平移单元格会让全部
+   列分隔线与表体错位 2px，违反列对齐。更好办法：单元格几何
+   一像素不动，只把克隆条自身背景按两行底色扩满整条——上带
+   沿表头渐变向上外推 2px（#574231→#54402f→#3d2b20，与单元格
+   渐变在接缝处同色连续），下带为筛选行底色 #f3ead9（深色
+   #2e241a），分界在距条顶 19.77px=2px 环+首行高 17.77px，
+   与行间分隔线齐平；条身 border-radius:12px 使背景只填外圈
+   圆弧内侧，弧外仍透搜索框白（未吸顶）/页面底色遮罩（吸顶），
+   外框覆盖层金线+米线弧（.rk-bar-ver）照常压在最上层。
+   效果即前两行背景放大贴合外圈带弧的外框，而每列左右边与
+   表体逐列偏差仍为 0。列宽/横滑/吸顶/筛选/排序/搜索/移动端
+   一概不动。 */
+@media (min-width:769px){
+  .rk-headbar,html[data-theme="dark"] .rk-headbar,
+  .rk-headbar.rk-stuck,html[data-theme="dark"] .rk-headbar.rk-stuck{
+    background:linear-gradient(180deg,#574231 0,#54402f 2px,#3d2b20 19.77px,#f3ead9 19.77px,#f3ead9 100%)!important;
+    border-radius:12px 12px 0 0!important;
+  }
+  html[data-theme="dark"] .rk-headbar,
+  html[data-theme="dark"] .rk-headbar.rk-stuck{
+    background:linear-gradient(180deg,#574231 0,#54402f 2px,#3d2b20 19.77px,#2e241a 19.77px,#2e241a 100%)!important;
+  }
+}
+</style>
 </body>
 </html>
