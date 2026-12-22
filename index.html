@@ -5396,5 +5396,38 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar,.rk-headbar.rk-stuck,.rk-headbar.rk-fixed14{border-radius:0!important}
 }
 </style>
+<style id="desktopfix-headbar-corner21">
+/* ===== desktopfix21：未吸顶矩形角突出 + 吸顶左侧重叠带（仅 ≥769px） =====
+   用户截图 899CA510（没拉顶）/9894936E（拉到顶），175% 放大亦然。
+   量像素/几何（1179 沙盒）：①没拉顶第一行矩形角突出圆角——
+   corner17 的 .rk-headbar:not(.rk-stuck) .rk-head-a/stage 圆角 0
+   特异性 (0,3,0) 高于 corner19 的 (0,2,0)，未吸顶时序号段/舞台段
+   圆角实际计算值恒为 0（吸顶时 corner17 给 10px 故吸顶弧正常）；
+   单元格距条左/上/右各 2px，方角顶点距外框 12px 弧心
+   sqrt(10^2+10^2)=14.14px>12px，方角必然突出弧外。修法：两状态
+   都给段裁切且特异性对齐 corner17——序号段盒内缩 2px、10px 弧
+   与外框 12px 弧同心；舞台段右缘与条右缘齐平（未内缩），用
+   椭圆弧 12px/10px 使弧心同为距条角 (12,12)，裁切曲线恒在
+   外框圆弧内侧，弧与裁切之间由 corner20 的 .rk-bar-ver 两行
+   底色渐变填满，深色贴弧、无矩形角突出。单元格几何不动、列对齐不变。
+   ②拉到顶红框重叠——corner5 的吸顶 ::after 两侧 18px 页面底色
+   盖条压在白卡片 16px 内边距上、高 200vh 向下延伸，沿表体左侧
+   形成一条页面色重叠带（截图红框，量测 x=条左-18..条左）。
+   修法：撤掉两侧盖条；吸顶外观与未吸顶完全一致（条底板恒卡片色，
+   弧外/两侧恒卡片内边距白、深色随 --card-bg），吸顶不再变色；
+   上方遮罩 ::before 由左右各伸 50vw 收窄到条宽、改卡片色——只挡
+   条上方滚动的数据行，不再压卡片内边距。物理上即白卡片内表格
+   吸顶，左/上/右全是同一片卡片色，无重叠带、无颜色跳变。
+   列宽/横滑/吸顶判定/筛选/排序/搜索/移动端一概不动。 */
+@media (min-width:769px){
+  .rk-headbar:not(.rk-stuck) .rk-head-a,
+  .rk-headbar.rk-stuck .rk-head-a{border-top-left-radius:10px!important;overflow:hidden!important}
+  .rk-headbar:not(.rk-stuck) .rk-head-stage,
+  .rk-headbar.rk-stuck .rk-head-stage{border-top-right-radius:12px 10px!important;overflow:hidden!important}
+  .rk-headbar.rk-stuck::after{content:none!important}
+  .rk-headbar.rk-stuck,html[data-theme="dark"] .rk-headbar.rk-stuck{background:var(--card-bg)!important}
+  .rk-headbar.rk-stuck::before{left:0!important;right:0!important;background:var(--card-bg)!important}
+}
+</style>
 </body>
 </html>
