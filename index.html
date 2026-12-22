@@ -5360,5 +5360,41 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable thead tr:first-child th:last-child{border-top-right-radius:12px!important}
 }
 </style>
+<style id="desktopfix-headbar-corner20">
+/* ===== desktopfix20：前两行贴合外圈圆弧、无空隙带、弧外不露白（仅 ≥769px） =====
+   用户截图 F5C828DB/7E5688CE：没拉顶时第一行是矩形、没和圆角边
+   贴合；拉到最顶空隙带还在、圆角外面还有白色。量像素（1179 沙盒）：
+   克隆条方形底板（corner19，未吸顶白/吸顶页面底色），单元格距条
+   左/上/右各 2px，深色表头缩在外框圆弧里面一圈，2px 环就是空隙带；
+   吸顶时条身又被 corner12 的 12px 圆角裁切，弧外透明透出下方
+   白卡片/白行成白色三角。修法：条身保持方形不透明底板（弧外恒为
+   周围色：未吸顶白卡片、吸顶页面底色，不露白）；现成覆盖层
+   .rk-bar-ver 改压到单元格下方（z-index:-1，仍在条身底板之上），
+   背景按两行底色扩满整条并以 12px 圆角裁切——上带沿表头渐变
+   外推（#574231→#54402f→#3d2b20，接缝同色）、下带筛选行底色，
+   分界 19.77px 与行间分隔线齐平。深色表头/筛选行由此贴合外框
+   圆弧，2px 环消失；单元格几何一像素不动，列与表体仍逐列对齐；
+   覆盖层原金线+米线边框弧保留。列宽/横滑/吸顶/筛选/排序/搜索/
+   移动端一概不动。 */
+@media (min-width:769px){
+  .rk-headbar .rk-bar-ver{
+    z-index:-1;
+    background:linear-gradient(180deg,#574231 0,#54402f 2px,#3d2b20 19.77px,#f3ead9 19.77px,#f3ead9 100%);
+  }
+  html[data-theme="dark"] .rk-headbar .rk-bar-ver{
+    background:linear-gradient(180deg,#574231 0,#54402f 2px,#3d2b20 19.77px,#2e241a 19.77px,#2e241a 100%);
+  }
+  /* 三层边框线（外框金+内框米+单元格上/左边框）叠成 3px 米色带，
+     正是深色行与圆弧之间的空隙带；按移动端只留外框 1px 金线弧，
+     内框与首行上/首列左/末列右边框去掉，深色直接贴到金线弧内侧 */
+  .rk-headbar .rk-bar-ver::before{border:none}
+  .rk-headbar tr:first-child th{border-top-color:transparent}
+  .rk-headbar .rk-head-a th{border-left-color:transparent}
+  .rk-headbar .rk-head-stage tr:first-child th:last-child{border-right-color:transparent}
+  /* 吸顶时 corner12 的条身 12px 圆角会裁掉方形底板、弧外透白，
+     两状态都强制方形底板，弧外恒为周围色 */
+  .rk-headbar,.rk-headbar.rk-stuck,.rk-headbar.rk-fixed14{border-radius:0!important}
+}
+</style>
 </body>
 </html>
