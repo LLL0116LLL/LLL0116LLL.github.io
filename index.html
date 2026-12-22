@@ -5553,5 +5553,28 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable #filterRow th{position:sticky!important;top:18px!important}
 }
 </style>
+<style id="desktopfix-round-border-corner25">
+/* ===== desktopfix25：外边框跟行圆角贴合（仅 ≥769px） =====
+   用户截图 D9ACDE0C 红框左右：深色第一行两角已是圆弧，但外面
+   一圈边（容器 1px 边框+inset 阴影）是矩形角，方框伸在弧外、
+   与行圆角不贴合。根源：边框画在容器上（overflow visible 后
+   不裁切），行圆角画在首/末格上，两者不是同一条线。
+   改法：容器边框/内阴影去掉、背景透明；外边线改画到表格自身
+   首/末列单元格上——第一行首/末格上+左/右边框随其 12px 圆角
+   走弧，筛选行与表体首/末列左右边框续上，末行下边框+下圆角
+   收尾。边与行同为一条线，物理贴合；吸顶时弧外透明透页面底。
+   整页滚动/吸顶/列宽/筛选/排序/移动端一概不动。 */
+@media (min-width:769px){
+  #rankingContainer{border:none!important;box-shadow:none!important;background:transparent!important}
+  #rankingTable{border:none!important}
+  #rankingTable thead tr:first-child th{border-top:1px solid var(--border-color)}
+  #rankingTable thead tr:first-child th:first-child{border-left:1px solid var(--border-color);border-top-left-radius:12px!important}
+  #rankingTable thead tr:first-child th:last-child{border-right:1px solid var(--border-color);border-top-right-radius:12px!important}
+  #rankingTable #filterRow th:first-child,#rankingTable tbody td:first-child{border-left:1px solid var(--border-color)}
+  #rankingTable #filterRow th:last-child{border-right:1px solid var(--border-color)}
+  #rankingTable tbody tr:last-child td:first-child{border-bottom-left-radius:12px}
+  #rankingTable tbody tr:last-child td:last-child{border-bottom-right-radius:12px}
+}
+</style>
 </body>
 </html>
