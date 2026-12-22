@@ -4480,11 +4480,19 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 /* ===== desktopfix：桌面端吸顶后页面可横滚（仅 ≥769px，移动端不变） =====
    根源：吸顶遮罩 .rk-headbar.rk-stuck::before 左右各伸 -50vw，
    1280 宽时条右缘 1154+640=1794，撑大页面可横滚 514px。
-   修法：桌面端吸顶条 overflow-x:clip，只裁横向溢出；
-   overflow-y 保持 visible，遮罩向上盖整屏不受影响；
-   数据行只在条宽范围内，条外两侧本就是页面底色，裁掉无视觉变化。 */
+   原修法给吸顶条 overflow-x:clip 有副作用（用户截图）：遮罩被裁到
+   条宽，吸顶后条上方只剩一条与条同宽的底色矩形，它的两侧竖边
+   正落在条的左右边缘、与条下方卡片白边拼成方角，把条本身的
+   12px 圆角弧包在方框里，两边看上去就不是圆角（未吸顶时无遮罩、
+   圆角正常，吸顶后才方，正是此因；内层段 10px 圆弧本身一直生效）。
+   改法：clip 从吸顶条移到 html——遮罩恢复全宽盖满条上方整屏，
+   圆角弧直接对着整片底色、恢复未吸顶时的圆角观感；html
+   overflow-x:clip 不建滚动容器（body 已有同规则但单独不够，
+   遮罩溢出仍撑大文档），页面仍不能横滚，sticky 吸顶不受影响。
+   沙盒 Chromium 1280 实测：文档宽 1280、scrollTo 横向不动、
+   吸顶条 top 保持。 */
 @media (min-width:769px){
-  .rk-headbar{overflow-x:clip}
+  html{overflow-x:clip}
 }
 </style>
 <style id="desktopfix-headbar-style">
