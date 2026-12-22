@@ -5102,5 +5102,29 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-slice #rankingTable thead tr:first-child th{border-radius:0!important}
 }
 </style>
+<style id="desktopfix-headbar-corner9">
+/* ===== desktopfix9：桌面端左侧+最上行白色改米色（仅 ≥769px） =====
+   用户截图 0841EBB7：右侧已与别处同为米色，左侧竖条与最上行
+   横条仍是白色。量像素：白条正落在克隆条左/上内缩区（padding
+   2px+三层边框线），右侧同区被 corner5 米色盖条+卡片米色内边距
+   盖住故正常；左侧/顶部没有盖条，露出的是表格容器纯白底
+   （.ranking-table-container background:#fff，全站排行榜区唯一
+   纯白大面）与左/上三层浅色边框线，叠看成白条。沙盒 Chromium
+   条与容器严丝合缝时只见 tan 线、看不到白底，他浏览器缩放/分数
+   像素下条与容器错开几 px 白底即露成 L 形白条。
+   修法只动桌面端：容器底色改页面米色 var(--bg-color)（表体行/
+   表头各有底色，只影响边缘缝隙；深色自动跟随）；序号段/舞台段
+   底色同步米色；克隆条左/上三层边框线（覆盖层外框/内框、首列
+   左边框、首行上边框）改米色，与右侧米色条完全一致。右侧边框
+   线、列宽/横滑/吸顶/筛选/移动端一概不动。 */
+@media (min-width:769px){
+  #rankingContainer{background:var(--bg-color)!important}
+  .rk-headbar .rk-head-a,.rk-headbar .rk-head-stage{background:var(--bg-color)!important}
+  .rk-headbar .rk-bar-ver{border-left-color:var(--bg-color);border-top-color:var(--bg-color)}
+  .rk-headbar .rk-bar-ver::before{border-left-color:var(--bg-color);border-top-color:var(--bg-color)}
+  .rk-headbar .rk-head-a th{border-left-color:var(--bg-color)}
+  .rk-headbar tr:first-child th{border-top-color:var(--bg-color)}
+}
+</style>
 </body>
 </html>
