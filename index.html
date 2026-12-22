@@ -4660,5 +4660,34 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   html[data-theme="dark"] .rk-headbar.rk-stuck{border-color:#5a4632}
 }
 </style>
+<style id="desktopfix-headbar-corner4">
+/* ===== desktopfix4：桌面端两角圆角与吸顶状态解耦（仅 ≥769px，移动端不变） =====
+   用户新截图像素量测（1179x71）：深色表头弧一直在（左缘 x66→62），
+   方的是外圈——表头上方是搜索框白底、左右紧邻各约16px纯白卡片边距、
+   再往外才是页面米色，与沙盒「未吸顶/距顶30px」状态逐像素同构；
+   而 corner3 的米色盖条/透明序号段/条底色只在 .rk-stuck 时生效，
+   沙盒只验吸顶后状态，故看着好、用户在刚拉到表头附近（判定未触发
+   或缓存旧版）仍见白方框。另一叠加因素：.card:hover 上浮 -5px，
+   鼠标停在卡片上滚动时吸顶条被抬到 top≈-2px，圆弧顶被视口裁掉。
+   修法：圆角外观常开、不再依赖 rk-stuck——条底色恒为页面底色、
+   序号段恒透明、两侧18px米色盖条恒显示（高100vh，条在视口内时
+   盖满可见表体两侧）；盖条与吸顶遮罩层级由 z-index:-1 抬到 0，
+   不再有被卡片白底盖住的可能（两者只占条外区域，不挡单元格）；
+   排行榜卡片禁用 hover 上浮，吸顶条顶边不再被裁。列宽/横滑/
+   吸顶位置/判定/筛选排序一概不动，移动端逐像素不变。 */
+@media (min-width:769px){
+  .rk-headbar{background:var(--bg-color)!important;border-color:#dcc79e}
+  html[data-theme="dark"] .rk-headbar{border-color:#5a4632}
+  .rk-headbar .rk-head-a{background:transparent!important}
+  .rk-headbar::after{
+    content:'';position:absolute;top:0;left:-18px;right:-18px;height:100vh;
+    box-sizing:border-box;z-index:0;pointer-events:none;
+    border-left:18px solid var(--bg-color);
+    border-right:18px solid var(--bg-color);
+  }
+  .rk-headbar.rk-stuck::before,.rk-headbar.rk-stuck::after{z-index:0}
+  #ranking .card:hover{transform:none}
+}
+</style>
 </body>
 </html>
