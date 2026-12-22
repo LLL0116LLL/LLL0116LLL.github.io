@@ -3039,7 +3039,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0017 · 原生吸顶';
+        ver.textContent = '移动版 v0018 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -5074,6 +5074,32 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-slice-rest th.col-c,.rk-slice-rest td.col-c,
   .rk-slice-bc th.col-a,.rk-slice-bc td.col-a{visibility:hidden}
   #rankingContainer.rk-slice-on #rankingTable{visibility:hidden}
+}
+</style>
+<style id="desktopfix-headbar-corner8">
+/* ===== desktopfix8：桌面排行榜卡片两侧白条改米色（仅 ≥769px） =====
+   用户红框量测：白的不是前两行边框，而是表格左右各约15px的卡片
+   内边距——卡片内联 background:#fff，未吸顶时整条露白，与表格
+   米色边框/页面米色底不一致；吸顶时 corner5 盖条盖住故沙盒吸顶
+   截图看着米色，用户在未吸顶/刚拉到顶时仍见白条。修法：桌面端
+   排行榜卡片底色改页面米色 var(--bg-color)（深色自动跟随），
+   克隆条未吸顶底板同步改米色，弧外/两侧/顶边全程同色；
+   搜索框仍白底、表格与列宽/横滑/吸顶一概不动，移动端不变。 */
+@media (min-width:769px){
+  #ranking .card{background:var(--bg-color)!important}
+  .rk-headbar,html[data-theme="dark"] .rk-headbar{background:var(--bg-color)!important}
+}
+</style>
+<style id="mobilefix36">
+/* ===== mobilefix36：切片克隆第一行前三列圆角空白（仅 ≤768px） =====
+   根源：切片三层各是一张独立表，序号层只有1列、书/分册层只有
+   3列，原表 thead 首行 th:first-child/:last-child 的 12px 顶圆角
+   在克隆里命中序号列右上角与分册列右上角，弧外露出切片白底，
+   拖动时第一行前三列出现圆角空白（真机截图 v0017）。外层圆角
+   本由 .rk-slice 的 border-radius:11px+overflow:hidden 裁切，
+   切片内所有表头格一律方角即可，序号左上/末列右上仍由外层裁。 */
+@media (max-width:768px){
+  .rk-slice #rankingTable thead tr:first-child th{border-radius:0!important}
 }
 </style>
 </body>
