@@ -2795,6 +2795,51 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
         var shiftedOn = false, rkMargin = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
+        /* mobilefix34：书/分册横拖改 transform 架构（见 onDragMove 注释）。
+           transformState={base,dx,anchorScroll,maxScroll}，拖动/惯性期间
+           只写整表+序号列两条 CSS 规则的 transform，不写 scrollLeft、
+           不触发 scroll 事件、不解除 668 格 sticky；松手/惯性结束时
+           commitTransform 一次性换算回 scrollLeft+负边距结算。 */
+        var transformState = null, tdragTableRule = null, tdragARule = null;
+        function findTdragRules() {
+            if (tdragTableRule && tdragARule) return;
+            var st = document.getElementById('mobilefix34');
+            if (!st || !st.sheet) return;
+            var rules = st.sheet.cssRules;
+            for (var i = 0; i < rules.length; i++) {
+                var inner = rules[i].cssRules || [rules[i]];
+                for (var j = 0; j < inner.length; j++) {
+                    var r = inner[j];
+                    if (!r.selectorText) continue;
+                    if (r.selectorText.indexOf('col-a') >= 0) tdragARule = r;
+                    else if (r.selectorText === '.rk-tdragging #rankingTable') tdragTableRule = r;
+                }
+            }
+        }
+        function applyTransformDx(dx) {
+            findTdragRules();
+            if (tdragTableRule) tdragTableRule.style.setProperty('transform', 'translate3d(' + dx + 'px,0,0)', 'important');
+            if (tdragARule) tdragARule.style.transform = 'translate3d(' + (-dx) + 'px,0,0)';
+        }
+        function clearTransformDx() {
+            findTdragRules();
+            if (tdragTableRule) tdragTableRule.style.setProperty('transform', 'none', 'important');
+            if (tdragARule) tdragARule.style.transform = 'none';
+            wrap.classList.remove('rk-tdragging');
+        }
+        function commitTransform() {
+            if (!transformState) return;
+            var ts = transformState; transformState = null;
+            var equiv = Math.max(0, Math.min(ts.maxScroll, ts.anchorScroll - ts.dx));
+            nativeState = { base: ts.base, settling: false, lastScroll: equiv, lastTop: container.scrollTop, pinned: null };
+            /* 同一任务内清 transform+负边距并写等价 scrollLeft，浏览器
+               只画最终帧，各列位置与 transform 末帧逐像素一致不跳变；
+               随后 settleNative 把隐藏量结算回负边距状态。 */
+            clearTransformDx();
+            if (rkMargin) { table.style.removeProperty('--rk-ml'); rkMargin = 0; }
+            container.scrollLeft = equiv;
+            settleNative();
+        }
         function cancelJsInertia() { if (jsInertiaRaf) { cancelAnimationFrame(jsInertiaRaf); jsInertiaRaf = 0; } }
         /* mobilefix28：书/分册部分隐藏（shift<0）时给 wrap 加类，
            右列单元格 touch-action 改 pan-y（见 mobilefix28 样式），
@@ -2833,7 +2878,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0015 · 原生吸顶';
+        ver.textContent = '移动版 v0016 · 原生吸顶';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -3210,32 +3255,55 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
                 }
                 if (Math.abs(dxTotal) < 6 || Math.abs(dxTotal) < Math.abs(dyTotal)) return;
                 drag.locked = 'h';
-                if (!drag.native) startNativeDrag(); /* 转换与首写同帧 */
-                drag.anchorScroll = container.scrollLeft;
-                drag.anchorDx = dxTotal; /* 补偿锁定阈值，锁定瞬间不跳 */
+                /* mobilefix34 快滑顿根源与换架构：v0015 每帧 JS 写
+                   scrollLeft，Safari 程序滚动在主线程同步触发约1000个
+                   sticky 格（前三列+前两行）重定位与整表瓦片重绘，
+                   慢滑小步距瓦片缓存跟得上、快滑大步距每帧新瓦片
+                   光栅化超过帧预算就顿住再追上；touchstart 解除
+                   668 格 sticky 的整表重排也冻结起手。改 transform：
+                   横向锁定才启动，整表 translate3d(dx) 由合成器移动
+                   （书/分册/其余列同移），序号列一条规则反向
+                   translate3d(-dx) 净位移为零仍固定；全程不写
+                   scrollLeft、不触发 scroll 事件、不读布局、不解除
+                   sticky。锚点只补偿 6px 锁定阈值（快滑首帧大位移
+                   不被整段吞掉），之后严格 1:1 跟手。 */
+                var maxScroll = (tableW && containerW) ? Math.max(0, tableW - containerW)
+                    : Math.max(0, container.scrollWidth - container.clientWidth);
+                transformState = { base: drag.base, dx: 0,
+                    anchorScroll: container.scrollLeft - rkMargin, maxScroll: maxScroll };
+                drag.anchorDx = dxTotal > 0 ? 6 : -6;
+                wrap.classList.add('rk-tdragging');
             }
             e.preventDefault(); /* 横拖已锁定，掐断竖直原生滚动 */
-            var maxScroll = drag.maxScroll; /* mobilefix33：上限在起手时缓存，拖动帧内不读 scrollWidth 强制布局 */
-            var target = Math.max(0, Math.min(maxScroll,
-                drag.anchorScroll - (dxTotal - drag.anchorDx)));
-            if (Math.abs(target - container.scrollLeft) > 0.01) container.scrollLeft = target;
+            if (!transformState) return;
+            var dx = Math.max(transformState.anchorScroll - transformState.maxScroll,
+                Math.min(transformState.anchorScroll, dxTotal - drag.anchorDx));
+            if (Math.abs(dx - transformState.dx) > 0.01) {
+                transformState.dx = dx;
+                applyTransformDx(dx);
+            }
         }
         function startJsInertia(vx) {
-            /* vx=手指速度 px/ms；scrollLeft 速度取反，逐帧衰减续滑 */
-            if (!nativeState) return;
-            nativeState.settling = true;
+            /* mobilefix34：惯性同样走 transform 衰减（合成器移动），
+               停稳/撞界时 commitTransform 一次结算，不再逐帧写
+               scrollLeft 重绘 sticky 大表。vx=手指速度 px/ms。 */
+            if (!transformState) { if (nativeState) scheduleSettle(); return; }
             clearTimeout(settleTimer);
-            var v = -vx * 16.7; /* px/帧 */
-            var maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+            var v = vx * 16.7; /* dx px/帧，与手指同向 */
             (function step() {
-                var next = container.scrollLeft + v;
-                if (next <= 0 || next >= maxScroll || Math.abs(v) < 0.4) {
-                    container.scrollLeft = Math.max(0, Math.min(maxScroll, next));
+                if (!transformState) { jsInertiaRaf = 0; return; }
+                var lo = transformState.anchorScroll - transformState.maxScroll;
+                var hi = transformState.anchorScroll;
+                var next = transformState.dx + v;
+                if (next <= lo || next >= hi || Math.abs(v) < 0.4) {
+                    transformState.dx = Math.max(lo, Math.min(hi, next));
+                    applyTransformDx(transformState.dx);
                     jsInertiaRaf = 0;
-                    scheduleSettle();
+                    commitTransform();
                     return;
                 }
-                container.scrollLeft = next;
+                transformState.dx = next;
+                applyTransformDx(next);
                 v *= 0.94;
                 jsInertiaRaf = requestAnimationFrame(step);
             })();
@@ -3243,6 +3311,9 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
         wrap.addEventListener('touchstart', function (e) {
             inertiaV = 0;
             if (!isMobile() || e.touches.length !== 1) { drag = null; return; }
+            /* mobilefix34：手指落下先把上一段 transform 惯性在当前位置
+               一次结算（按住即停），再按结算后状态起新拖动。 */
+            if (jsInertiaRaf) { cancelJsInertia(); commitTransform(); }
             if (e.target.closest('select, input, button')) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; }
             var cell = e.target.closest('th, td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
@@ -3254,7 +3325,6 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var t = e.touches[0];
             if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
             clearTimeout(settleTimer);
-            cancelJsInertia(); /* 按住即停惯性，复用当前 nativeState */
             var reuseNative = !!nativeState;
             if (reuseNative) {
                 nativeState.settling = false;
@@ -3266,19 +3336,10 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, locked: null, moved: 0,
                      base: dragBase, native: reuseNative, anchorScroll: 0, anchorDx: 0, maxScroll: 0 };
-            /* mobilefix33 左右都卡后弹根源（v0014 真机）：转换推迟到
-               横向锁定帧，锁定瞬间切 rk-native-drag 使书/分册 668 格
-               sticky→static 整表重排，主线程冻结期间手指继续走、列
-               纹丝不动，重排完 JS 按手指当前位移一帧追上=弹出来；
-               左拖右拉同理（v0013 转换在 touchstart 故左拖跟手，
-               只有右拉输给原生 pan 起始锁）。修法保留 v0014 的 JS
-               单写 scrollLeft（不输原生锁），但转换提前回 touchstart：
-               重排冻结发生在手指刚落下、还没移动时，并主动读一次
-               scrollWidth 把重排在起手帧内付清、缓存横滚上限，
-               之后每帧只写 scrollLeft 不读布局，严格跟手。点按/竖滑
-               起手也转换，松手走原 settle 结算，与 v0013 一致。 */
-            if (!drag.native) startNativeDrag();
-            drag.maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
+            /* mobilefix34：touchstart 不再做任何转换（不解除 sticky、
+               不改 scrollLeft/负边距、不读 scrollWidth 强制布局），
+               点按/竖滑完全原生零干预；横向锁定后才启动 transform
+               拖动（见 onDragMove）。 */
             wrap.addEventListener('touchmove', onDragMove, { passive: false });
         }, { passive: true });
 
@@ -3288,11 +3349,11 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             var d = drag;
             drag = null;
             if (d.moved > 8) suppressClickUntil = Date.now() + 350;
-            if (d.locked === 'h' && d.native) {
+            if (d.locked === 'h' && transformState) {
                 /* 停顿后松手不续滑：末次移动距今久则速度作废 */
                 var vx = (performance.now() - d.lastT > 80) ? 0 : d.vx;
                 if (Math.abs(vx) > 0.25) startJsInertia(vx);
-                else scheduleSettle();
+                else commitTransform();
             } else if (nativeState && !jsInertiaRaf) scheduleSettle();
         }
         container.addEventListener('scroll', function () {
@@ -3315,7 +3376,7 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); var wasNative = drag && drag.locked === 'h'; drag = null; inertiaV = 0; if (wasNative || nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); drag = null; inertiaV = 0; if (transformState) commitTransform(); else if (nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
@@ -4719,6 +4780,41 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     border-left:18px solid var(--bg-color);
     border-right:18px solid var(--bg-color);
   }
+}
+</style>
+<style id="desktopfix-headbar-corner6">
+/* ===== desktopfix6：桌面端两角矩形线根治（仅 ≥769px，移动端不变） =====
+   量像素定位（1280 宽吸顶态）：深色弧一直在，矩形线是克隆条自身
+   12px 圆角边框的弧外切口——border-radius 把条的边框/底色裁成
+   圆角，切口处透明，透出正下方容器的直边框线（x=条左缘）与
+   表格边框/内阴影竖线，竖线穿过弧外与条顶边拼成矩形角。此前
+   盖条/遮罩都在条外区域，盖不到切口内这条线，故多轮无效。
+   换架构：克隆条去掉边框/圆角/内阴影，条身做不透明矩形底板
+   （未吸顶卡片白、吸顶页面底色，沿用 corner5 配色），圆角只留
+   内层序号段/舞台段的 10px 弧；弧外切口露出的是条身底板同色，
+   容器直边框被底板整段盖住，两角只有深色弧、无任何矩形线。
+   几何补偿：左边框去掉后 padding-left 由 1px 改 2px，单元格
+   左缘与表体逐像素不变；吸顶位置/列宽/横滑/遮罩/盖条不动。 */
+@media (min-width:769px){
+  .rk-headbar{
+    border:none!important;box-shadow:none!important;border-radius:0!important;
+    padding-left:2px!important;
+  }
+}
+</style>
+<style id="mobilefix34">
+/* ===== mobilefix34：书/分册快滑顿住换 transform 架构（仅 ≤768px） =====
+   根源见 JS onDragMove 注释：逐帧写 scrollLeft 使 Safari 主线程
+   同步重定位约1000个 sticky 格并重绘大表瓦片，快滑大步距超帧
+   预算而顿。拖动/惯性期间整表一条规则 translate3d(dx) 合成器
+   移动、序号列一条规则反向 translate3d(-dx) 保持固定，JS 只改
+   这两条规则的 transform 值；松手一次换算回 scrollLeft+负边距
+   结算（右列原生横滚下限仍是隐藏位置、带不出书/分册）。 */
+@media (max-width:768px){
+  .rk-tdragging #rankingTable{transform:none!important;will-change:transform}
+  .rk-tdragging #rankingTable th.col-a,
+  .rk-tdragging #rankingTable td.col-a{transform:none}
+  .rk-tdragging #rankingTable td,.rk-tdragging #rankingTable th{transition:none!important}
 }
 </style>
 </body>
