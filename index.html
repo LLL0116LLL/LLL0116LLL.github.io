@@ -4487,5 +4487,32 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-headbar{overflow-x:clip}
 }
 </style>
+<style id="desktopfix-headbar-style">
+/* ===== desktopfix2：桌面端前两行样式与表体一致（仅 ≥769px，移动端不变） =====
+   根源：桌面克隆吸顶条无边框、底色纯白，单元格距条左右边缘各 2px
+   （容器边框 1px + 主表边框 1px，JS 以 padding-left 对齐），这 2px
+   露出白底竖条；表体两侧则是容器/主表两道 tan 色边框线。且条虽有
+   12px 圆角，内层序号/末列单元格是方角，盖住圆角成直角。
+   修法：给克隆条补 1px 边框（色同容器边框）+ 左右各 1px 内阴影
+   （色同主表边框），两侧复刻表体的双线；序号段/舞台段顶部裁 10px
+   圆角（容器 12px 内缩 2px 的内侧弧）。几何补偿：左边框占 1px，
+   padding-left 由 JS 的 2px 改 1px，单元格左缘不变；上边框占 1px，
+   整条上移 1px，单元格上缘不变、条顶边框恰落在主表上边框线上。
+   列宽/横滑/吸顶/遮罩逻辑一概不动。 */
+@media (min-width:769px){
+  .rk-headbar{
+    border:1px solid var(--gold-soft,#e8d5a8);border-bottom:none;
+    box-shadow:inset 1px 0 0 var(--border-color),inset -1px 0 0 var(--border-color);
+    padding-left:1px!important;
+    transform:translate3d(0,-1px,0);
+  }
+  html[data-theme="dark"] .rk-headbar{border-color:#4a3a2a}
+  /* 吸顶后圆角外露的条底色与页面/遮罩同色，不留白缺口（未吸顶时
+     条在白卡片上，保持原白底） */
+  .rk-headbar.rk-stuck{background:var(--bg-color)!important}
+  .rk-head-a{border-top-left-radius:10px;overflow:hidden}
+  .rk-head-stage{border-top-right-radius:10px}
+}
+</style>
 </body>
 </html>
