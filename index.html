@@ -5615,5 +5615,34 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   html[data-theme="dark"] #rankingTable thead tr:first-child th:last-child{box-shadow:6px -6px 0 var(--card-bg)}
 }
 </style>
+<style id="desktopfix-filter-align27">
+/* ===== desktopfix27：书/分册/标签三列筛选下拉与列对齐（仅 ≥769px） =====
+   用户截图红框：筛选行书/分册/标签三列下拉与列不对齐。量几何
+   （1179/1280 沙盒）：表头/筛选/表体单元格本身逐列对齐（偏差 0），
+   错的是下拉框宽度——桌面规则 #rankingTable #filterRow select
+   {width:auto!important}（双 ID 特异性）使书/分册下拉按最长选项
+   自适应（130/125px，列宽仅 118.7/114.7px），右缘与箭头被单元格
+   overflow:hidden 裁到列外、文字中心右移；第 5 列起有
+   nth-child(n+4) 的 width:100% 高特异性规则故正常，唯独书/分册
+   不在 n+4 内、标签列被 :not(.tag-filter-cell) 排除。标签三下拉
+   本有 calc((100%-6px)/3) 三等分规则，但单 ID 特异性低于双 ID 的
+   width:auto!important，被压过后按内容宽 65/47/47px 排开，
+   总宽远超标签列 103.9px，第三个「阅读」被挤出列外裁掉。
+   修法只动桌面端这三列下拉宽度，特异性对齐双 ID 规则：
+   书/分册 width:100% 与其余列一致贴合列内宽；标签恢复三等分
+   calc((100%-6px)/3)（含 2×3px 间距恰满列内宽）。列宽/列位置/
+   整页滚动/前两行吸顶/圆角/筛选排序逻辑/移动端一概不动。 */
+@media (min-width:769px){
+  #rankingTable #filterRow th.col-b select,
+  #rankingTable #filterRow th.col-c select{
+    width:100%!important;max-width:100%!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell .tag-filter{
+    width:calc((100% - 6px)/3)!important;min-width:0!important;
+    max-width:none!important;margin-right:3px;
+  }
+  #rankingTable #filterRow th.tag-filter-cell .tag-filter:last-child{margin-right:0}
+}
+</style>
 </body>
 </html>
