@@ -1439,6 +1439,21 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
   .hardware-total-card .number-center .unit{font-size:.85rem}
 }
 </style>
+<style id="cat-table-rounded">
+/* 分类明细所有表格圆角（网页+移动端）：collapse无法圆角，改separate+四角单元格 */
+#categories .real-table{border-collapse:separate;border-spacing:0;border:none;border-radius:12px;overflow:hidden}
+#categories .real-table th,#categories .real-table td{border:none;border-right:1px solid #e8dcc0;border-bottom:1px solid #e8dcc0}
+#categories .real-table th:first-child,#categories .real-table td:first-child{border-left:1px solid #e8dcc0}
+#categories .real-table thead th{border-right-color:var(--th);border-bottom-color:var(--th)}
+#categories .real-table thead th:first-child{border-left-color:var(--th)}
+#categories .real-table thead tr:first-child th{border-top:1px solid var(--th)}
+#categories .real-table thead tr:first-child th:first-child{border-top-left-radius:12px}
+#categories .real-table thead tr:first-child th:last-child{border-top-right-radius:12px}
+#categories .real-table tbody tr:last-child td:first-child{border-bottom-left-radius:12px}
+#categories .real-table tbody tr:last-child td:last-child{border-bottom-right-radius:12px}
+html[data-theme="dark"] #categories .real-table th,html[data-theme="dark"] #categories .real-table td{border-right-color:#3d2f22;border-bottom-color:#3d2f22}
+html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="dark"] #categories .real-table td:first-child{border-left-color:#3d2f22}
+</style>
 </head>
 <body>
 
