@@ -119,18 +119,15 @@
 
 			// 设置对应标签下拉为 __has__，并应用筛选
 			const selectAndFilter = () => {
-				// 先清掉其它标签维度筛选，避免残留（可选）
-				document.querySelectorAll('.col-filter[data-tag]').forEach(s => {
-					if (s.dataset.tag !== dim) s.value = '';
-				});
-
-				const sel = document.querySelector(`.col-filter[data-tag="${dim}"]`);
+				const sel = document.querySelector(`#rankingTable .col-filter[data-tag="${dim}"]`);
 				if (!sel) return false;
-
-				// 等选项生成（含 __has__）后再选中
 				if (!Array.from(sel.options).some(o => o.value === '__has__')) return false;
-
-				sel.value = '__has__';
+				// 装帧单选互斥：点刷边只筛刷边、点真皮只筛真皮。
+				// 真表与吸顶克隆条的三个标签下拉全部同步，清掉另两个维度，
+				// 避免克隆条残留旧值显示双选、或被筛选读取叠加成 AND。
+				document.querySelectorAll('select[data-tag]').forEach(s => {
+					s.value = s.dataset.tag === dim ? '__has__' : '';
+				});
 				applyAllColumnFilters();
 				return true;
 			};
@@ -333,7 +330,7 @@
         // ===== 初始化下拉：每个 select 只初始化一次，change 用 onclick 防重复绑定 =====
         let filtersInitialized = false;
         function initColumnFilters(data) {
-            const selects = document.querySelectorAll('.col-filter');
+            const selects = document.querySelectorAll('#rankingTable .col-filter');
 
             selects.forEach(sel => {
                 const colIdx = parseInt(sel.dataset.col, 10);
@@ -409,7 +406,7 @@
             const filters = {};
             const tagFilters = {};
 
-            document.querySelectorAll('.col-filter').forEach(sel => {
+            document.querySelectorAll('#rankingTable .col-filter').forEach(sel => {
                 const colIdx = parseInt(sel.dataset.col, 10);
                 const tagDim = sel.dataset.tag;
                 if (tagDim) {
@@ -510,7 +507,7 @@
                 const base = filterRankingByCategory(allRankingData, currentRankCategory);
                 initColumnFilters(base);
                 if (rs) {
-                    document.querySelectorAll('.col-filter').forEach((sel, i) => {
+                    document.querySelectorAll('#rankingTable .col-filter').forEach((sel, i) => {
                         const v = (rs.filters || [])[i] || '';
                         if (v && Array.from(sel.options).some(o => o.value === v)) sel.value = v;
                     });
@@ -571,7 +568,7 @@
                 ranking: {
                     cat: currentRankCategory,
                     search: rankingSearch ? rankingSearch.value : '',
-                    filters: Array.from(document.querySelectorAll('.col-filter')).map(sel => sel.value),
+                    filters: Array.from(document.querySelectorAll('#rankingTable .col-filter')).map(sel => sel.value),
                     sortState: { ...sortState },
                     sortCol: lastSortCol
                 },
