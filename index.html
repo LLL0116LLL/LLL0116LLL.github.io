@@ -1454,6 +1454,30 @@ html[data-theme="dark"] .hardware-total-card{background:linear-gradient(135deg,#
 html[data-theme="dark"] #categories .real-table th,html[data-theme="dark"] #categories .real-table td{border-right-color:#3d2f22;border-bottom-color:#3d2f22}
 html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="dark"] #categories .real-table td:first-child{border-left-color:#3d2f22}
 </style>
+<style id="reading-cards-miniapp">
+/* 阅读统计四卡改小程序样子（2026-12-24用户要求，移动端+网页版）：
+   衬线标题/数字、顶部细彩线（去4px粗顶边+金线双层）、卡高紧凑。
+   只作用#reading三组四卡（总汇总/2025/2026），其他卡不动 */
+#reading .core-card{padding:18px 14px 16px;border-radius:14px;border-top:1px solid #e6d7b8 !important}
+#reading .core-card::before{height:3px;left:14px;right:14px}
+#reading .data-grid>.core-card:nth-child(1)::before{background:linear-gradient(90deg,transparent,var(--accent-color),transparent)}
+#reading .data-grid>.core-card:nth-child(2)::before{background:linear-gradient(90deg,transparent,#81b29a,transparent)}
+#reading .data-grid>.core-card:nth-child(3)::before{background:linear-gradient(90deg,transparent,var(--highlight),transparent)}
+#reading .data-grid>.core-card:nth-child(4)::before{background:linear-gradient(90deg,transparent,#e07a5f,transparent)}
+#reading .core-card h3{font-family:var(--serif);font-size:.95rem;letter-spacing:1px;margin:0 0 6px;line-height:1.4}
+#reading .core-card .number{font-family:var(--serif);font-size:2.2rem !important;font-weight:700;line-height:1.1;margin:0;white-space:nowrap}
+#reading .core-card .word-number{font-size:2.05rem !important}
+#reading .core-card .unit{font-family:var(--serif);font-size:.95rem;font-weight:400}
+#reading .core-card .sub-text{font-family:var(--serif);margin-top:4px !important;line-height:1.4}
+html[data-theme="dark"] #reading .core-card{border-top-color:#4a3a2a !important}
+@media (max-width:768px){
+  #reading .core-card{padding:14px 8px 12px}
+  #reading .core-card h3{font-size:.88rem;margin-bottom:4px}
+  #reading .core-card .number{font-size:1.7rem !important}
+  #reading .core-card .word-number{font-size:1.55rem !important}
+  #reading .core-card .unit{font-size:.85rem}
+}
+</style>
 </head>
 <body>
 
