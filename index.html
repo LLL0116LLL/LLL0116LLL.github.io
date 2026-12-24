@@ -1500,6 +1500,24 @@ html[data-theme="dark"] #reading .core-card{border-top-color:#4a3a2a !important}
 .cat-panel .summary-row td{border-top-color:var(--th)}
 .cat-panel .sub-title{border-bottom-color:var(--th)}
 </style>
+<style id="catborder-align-20261224">
+/* 2026-12-24两条（只改样式）：
+   1分类明细表格单元格边框改相应分类主题色：此前只有表头边框是--th，
+     正文td仍#e8dcc0（深色#3d2f22）；--th在四面板上定义并继承，
+     奇幻#1e4634/作家#6d1f2c/文学#24344d/科幻#3b2f63，50张real-table全在面板内。
+     border-color四边同设，只影响已有1px实线的右/下/首列左/表头上边，不改线宽圆角。
+   2移动端总本数/年度总本数（含2026年7本，三组data-grid第3卡）数字+本偏上：
+     根源不在number/unit——四卡number同27px/行高1.1、unit同13.5px基线对齐；
+     是同行平均每天卡多一行sub-text（13.5px*1.6+上边距5px=26.6px）撑高整行，
+     总本数卡内容顶对齐、底部多26.6px空白。标题保持与平均卡对齐，
+     只把number上边距10px加半个副行高13.3px=23.3px，数字行在卡内居中，
+     同总阅读量行（无副行、内容居中）的基线位置口径。 */
+#categories .cat-panel .real-table th,#categories .cat-panel .real-table td{border-color:var(--th)}
+html[data-theme="dark"] #categories .cat-panel .real-table th,html[data-theme="dark"] #categories .cat-panel .real-table td{border-color:var(--th)}
+@media (max-width:768px){
+  #reading .data-grid>.core-card:nth-child(3) .number{margin-top:23.3px}
+}
+</style>
 </head>
 <body>
 
