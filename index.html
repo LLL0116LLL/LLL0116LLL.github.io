@@ -2617,6 +2617,17 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
                 <div style="margin-bottom: 10px;">
                     <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 8px 12px; font-size: 0.9rem; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
                 </div>
+                <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <button type="button" id="rkColBtn" style="padding:7px 14px;border-radius:10px;border:1px solid var(--border-color);background:var(--card-bg,#fff);color:var(--text-main);font-size:.9rem;cursor:pointer">列显示 <span id="rkColCount"></span> ▾</button>
+                    <span style="font-size:.82rem;color:#888">勾选要显示的列，序号/书/分册常显</span>
+                </div>
+                <div id="rkColPanel" hidden style="margin-bottom:10px;padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--card-bg,#fff)">
+                    <div id="rkColList" style="display:flex;flex-wrap:wrap;gap:8px 16px"></div>
+                    <div style="margin-top:10px;display:flex;gap:8px">
+                        <button type="button" id="rkColAll" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);cursor:pointer">全部显示</button>
+                        <button type="button" id="rkColDone" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);cursor:pointer">完成</button>
+                    </div>
+                </div>
 
                 <div class="ranking-table-container" id="rankingContainer">
                     <table class="real-table ranking-table" id="rankingTable">
@@ -5644,5 +5655,71 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable #filterRow th.tag-filter-cell .tag-filter:last-child{margin-right:0}
 }
 </style>
+
+<style>
+/* 列显示/隐藏（2026-12-24）：只隐藏第4列起，序号/书/分册固定列常显，
+   nth-child计数不受display:none影响，其余列宽/吸顶/横滑逻辑不变 */
+#rankingTable.rk-hide-4 th:nth-child(4),#rankingTable.rk-hide-4 td:nth-child(4),
+#rankingTable.rk-hide-5 th:nth-child(5),#rankingTable.rk-hide-5 td:nth-child(5),
+#rankingTable.rk-hide-6 th:nth-child(6),#rankingTable.rk-hide-6 td:nth-child(6),
+#rankingTable.rk-hide-7 th:nth-child(7),#rankingTable.rk-hide-7 td:nth-child(7),
+#rankingTable.rk-hide-8 th:nth-child(8),#rankingTable.rk-hide-8 td:nth-child(8),
+#rankingTable.rk-hide-9 th:nth-child(9),#rankingTable.rk-hide-9 td:nth-child(9),
+#rankingTable.rk-hide-10 th:nth-child(10),#rankingTable.rk-hide-10 td:nth-child(10),
+#rankingTable.rk-hide-11 th:nth-child(11),#rankingTable.rk-hide-11 td:nth-child(11),
+#rankingTable.rk-hide-12 th:nth-child(12),#rankingTable.rk-hide-12 td:nth-child(12),
+#rankingTable.rk-hide-13 th:nth-child(13),#rankingTable.rk-hide-13 td:nth-child(13),
+#rankingTable.rk-hide-14 th:nth-child(14),#rankingTable.rk-hide-14 td:nth-child(14),
+#rankingTable.rk-hide-15 th:nth-child(15),#rankingTable.rk-hide-15 td:nth-child(15),
+#rankingTable.rk-hide-16 th:nth-child(16),#rankingTable.rk-hide-16 td:nth-child(16),
+#rankingTable.rk-hide-17 th:nth-child(17),#rankingTable.rk-hide-17 td:nth-child(17),
+#rankingTable.rk-hide-18 th:nth-child(18),#rankingTable.rk-hide-18 td:nth-child(18){display:none!important}
+#rkColList label{display:inline-flex;align-items:center;gap:5px;font-size:.9rem;color:var(--text-main);cursor:pointer;padding:4px 2px}
+#rkColList input{width:17px;height:17px;accent-color:#8a5a1e}
+</style>
+<script>
+(function(){
+ var KEY='llllll-rk-hidden-cols';
+ function init(){
+  var table=document.getElementById('rankingTable'),btn=document.getElementById('rkColBtn'),
+      panel=document.getElementById('rkColPanel'),list=document.getElementById('rkColList'),
+      count=document.getElementById('rkColCount');
+  if(!table||!btn||!panel||!list)return;
+  var heads=table.querySelectorAll('thead tr:first-child th');
+  var hidden=[];
+  try{hidden=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){hidden=[]}
+  if(!Array.isArray(hidden))hidden=[];
+  hidden=hidden.filter(function(n){return n>=4&&n<=heads.length});
+  function apply(){
+   for(var n=4;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
+   count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
+   try{localStorage.setItem(KEY,JSON.stringify(hidden))}catch(e){}
+   // 隐藏后横滑范围自适应：若已滑过新右界，钳回不留空白
+   var c=document.getElementById('rankingContainer');
+   if(c){var max=Math.max(0,c.scrollWidth-c.clientWidth);if(c.scrollLeft>max)c.scrollLeft=max;}
+   window.dispatchEvent(new Event('resize'));
+  }
+  for(var n=4;n<=heads.length;n++)(function(n){
+   var name=(heads[n-1].textContent||'').replace(/[↕↑↓]/g,'').trim();
+   var lab=document.createElement('label');
+   var cb=document.createElement('input');cb.type='checkbox';cb.checked=hidden.indexOf(n)<0;
+   cb.addEventListener('change',function(){
+    if(cb.checked)hidden=hidden.filter(function(x){return x!==n});
+    else if(hidden.indexOf(n)<0)hidden.push(n);
+    apply();
+   });
+   lab.appendChild(cb);lab.appendChild(document.createTextNode(name));
+   list.appendChild(lab);
+  })(n);
+  btn.addEventListener('click',function(){panel.hidden=!panel.hidden});
+  document.getElementById('rkColDone').addEventListener('click',function(){panel.hidden=true});
+  document.getElementById('rkColAll').addEventListener('click',function(){
+   hidden=[];list.querySelectorAll('input').forEach(function(cb){cb.checked=true});apply();
+  });
+  apply();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
