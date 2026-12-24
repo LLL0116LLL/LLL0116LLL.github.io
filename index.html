@@ -6203,218 +6203,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-ldragging #rankingTable th.col-a,.rk-ldragging #rankingTable td.col-a{transform:translate3d(calc(-1 * var(--rk-ldx,0px)),0,0)}
 }
 </style>
-<script>
-(function(){
-  /* ===== 横屏排行榜换架构 headfix7（2026-12-24）=====
-     旧架构（负左边距结算 + 可见切片克隆三层 + 整表/表头 transform）
-     在 Chromium 沙盒全过、Safari 真机仍错位/重叠/双份列影：克隆层与
-     真表是两条绘制管线，Safari 的 sticky+transform 合成、分数像素
-     取整与 Chromium 不同，覆盖对齐必然反复差几 px；且横屏同时命中
-     桌面 min-width:769 百分比列宽规则，15/16 列 td 的高特异性
-     百分比宽压过横屏 px 宽，表宽被压时 Safari 单元格长数字溢出
-     叠字（Chromium 以 ellipsis 裁切掩盖）。
-     新架构：单一滚动所有者 = 容器原生横滚，单表无克隆。
-       h = 书/分册隐藏量(px)，base = 右列独立横滚量
-       container.scrollLeft = base + h        （右列左移 h）
-       书/分册 transform = translate3d(-h)    （冻结列左移 h，滑到序号下）
-       序号 sticky left:0 不动；表头/筛选/表体同一张表，物理对齐。
-     列宽唯一权威 = JS 显式 colgroup（单元格 width:auto，见文末样式）：
-       可见列自然宽 S，s0 = S<容器宽 ? 容器宽/S : 1（列少占满）
-       序号/书/分册宽 = base*s0；右列总宽 = R*s0 + h（隐藏多少右列
-       补多少，恒占满且表宽 = max(S,容器宽)+h，永不小于自然宽，
-       右列永不压缩重叠）。全部单元格 overflow:hidden，长数字裁切。
-     拖动帧只写 scrollLeft（原生合成滚动）+ 可见行冻结格 transform
-     （约50格），不改列宽不重排；舞台层 .rk-lstage 拖动时预宽
-     maxH 提供横滚量（只改舞台宽不重排表），松手一次结算列宽。
-     右列区不进 JS：原生横滚，scroll 守卫钳 scrollLeft>=h，
-     右拖到头停住不拉出书/分册、不带动冻结列。 */
-  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
-  var container=document.getElementById('rankingContainer');
-  var table=document.getElementById('rankingTable');
-  if(!container||!table||!table.tHead)return;
-  var wrap=container.parentNode;
-  var BASE=[34,52,58,104,34,68,44,38,38,58,58,48,48,48,62,68,54,34];
-  var h=0,base=0,drag=null,suppressClickUntil=0,lastW=window.innerWidth;
-  var stage=null,colgroup=null,cols=[],hideSig='',active=false,guard=false,rafId=0,pendingH=null;
-  window.__rkLandscapeShift=function(){return -h;};
-  function curHideSig(){return (table.className.match(/rk-hide-\d+/g)||[]).join(' ');}
-  function visible(i){return !table.classList.contains('rk-hide-'+(i+1));}
-  function metrics(){
-    var S=0,R=0,i;
-    for(i=0;i<18;i++){if(!visible(i))continue;S+=BASE[i];if(i>=3)R+=BASE[i];}
-    var cw=container.clientWidth;
-    var s0=(S>0&&S<cw)?cw/S:1;
-    var frozenW=((visible(1)?BASE[1]:0)+(visible(2)?BASE[2]:0))*s0;
-    return {S:S,R:R,cw:cw,s0:s0,frozenW:frozenW,baseMax:Math.max(0,S-cw)};
-  }
-  function ensureStage(){
-    if(stage&&stage.parentNode)return;
-    stage=document.createElement('div');stage.className='rk-lstage';
-    table.parentNode.insertBefore(stage,table);stage.appendChild(table);
-    colgroup=document.createElement('colgroup');cols=[];
-    for(var i=0;i<18;i++){var c=document.createElement('col');colgroup.appendChild(c);cols.push(c);}
-    table.insertBefore(colgroup,table.firstChild);
-  }
-  function layout(){
-    if(!mq.matches){teardown();return;}
-    var m=metrics();
-    if(m.cw<50){return;} /* 排行榜页签未显示，等可见时再排 */
-    ensureStage();active=true;
-    if(h>m.frozenW)h=m.frozenW;
-    base=Math.max(0,Math.min(m.baseMax,base));
-    var restScale=m.R>0?(m.R*m.s0+h)/m.R:1;
-    /* display:none 的格不占表格网格：可见格依次吃 colgroup 前 N 列，
-       故 colgroup 只按可见列顺序写宽，隐藏列不留占位（否则总比例/
-       排名吃到隐藏列的 0 宽、分册结算后变 0 宽错位） */
-    var vi=0;
-    for(var i=0;i<18;i++){
-      if(!visible(i))continue;
-      cols[vi++].style.width=((i<3?BASE[i]*m.s0:BASE[i]*restScale))+'px';
-    }
-    for(;vi<18;vi++)cols[vi].style.width='0px';
-    var tw=Math.max(m.S,m.cw)+h;
-    table.style.setProperty('width',tw+'px','important');
-    table.style.setProperty('max-width','none','important');
-    table.style.setProperty('margin-left','0px','important');
-    table.style.setProperty('margin-right','0px','important');
-    stage.style.width=tw+'px';
-    table.style.setProperty('--rk-lb',(BASE[0]*m.s0)+'px');
-    table.style.setProperty('--rk-lc',((BASE[0]+(visible(1)?BASE[1]:0))*m.s0)+'px');
-    table.style.setProperty('--rk-h',h+'px');
-    table.classList.toggle('rk-lh',h>0);
-    guard=true;container.scrollLeft=base+h;guard=false;
-    hideSig=curHideSig();
-  }
-  function teardown(){
-    if(!active&&!stage)return;
-    active=false;h=0;base=0;drag=null;
-    if(colgroup&&colgroup.parentNode)colgroup.parentNode.removeChild(colgroup);
-    colgroup=null;cols=[];
-    if(stage&&stage.parentNode){stage.parentNode.insertBefore(table,stage);stage.parentNode.removeChild(stage);}
-    stage=null;
-    table.classList.remove('rk-lh');
-    ['width','max-width','margin-left','margin-right','--rk-lb','--rk-lc','--rk-h','transform','visibility'].forEach(function(p){table.style.removeProperty(p);});
-    clearInlineTransforms();
-    container.scrollLeft=0;
-  }
-  function clearInlineTransforms(){
-    var cells=table.querySelectorAll('th.col-b,td.col-b,th.col-c,td.col-c');
-    for(var i=0;i<cells.length;i++)cells[i].style.transform='';
-  }
-  function collectVisibleFrozen(){
-    var cells=[],rows=[],i;
-    for(i=0;i<table.tHead.rows.length;i++)rows.push(table.tHead.rows[i]);
-    var cr=container.getBoundingClientRect(),body=table.tBodies[0].rows;
-    /* 从 scrollTop 估起始行，避免逐行量 334 行 */
-    var start=Math.max(0,Math.floor(container.scrollTop/20)-4);
-    for(i=start;i<body.length;i++){
-      var r=body[i].getBoundingClientRect();
-      if(r.bottom<cr.top)continue;
-      if(r.top>cr.bottom+40)break;
-      rows.push(body[i]);
-    }
-    rows.forEach(function(tr){
-      if(visible(1)&&tr.cells[1])cells.push(tr.cells[1]);
-      if(visible(2)&&tr.cells[2])cells.push(tr.cells[2]);
-    });
-    return cells;
-  }
-  function applyDragFrame(){
-    rafId=0;
-    if(!drag||pendingH===null)return;
-    h=pendingH;
-    var v='translate3d('+(-h)+'px,0,0)';
-    for(var i=0;i<drag.cells.length;i++)drag.cells[i].style.transform=v;
-    guard=true;container.scrollLeft=drag.base+h;guard=false;
-  }
-  function onMove(e){
-    if(!drag||e.touches.length!==1)return;
-    var t=e.touches[0],dx=t.clientX-drag.x,dy=t.clientY-drag.y;
-    drag.moved=Math.max(drag.moved,Math.abs(dx));
-    if(drag.locked==='v')return;
-    if(!drag.locked){
-      if(Math.abs(dy)>=8&&Math.abs(dy)>Math.abs(dx)*1.2){
-        drag.locked='v';wrap.removeEventListener('touchmove',onMove);return;
-      }
-      if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
-      if(dx>0&&drag.startH<=0)return;          /* 已全显右拖：无位移，不锁定 */
-      if(dx<0&&drag.startH>=drag.maxH-0.5)return; /* 已全隐藏左拖：无位移 */
-      drag.locked='h';
-      drag.cells=collectVisibleFrozen();
-      /* 舞台预宽 maxH 提供横滚量，只改舞台不重排表 */
-      var m=metrics();
-      if(stage)stage.style.width=(Math.max(m.S,m.cw)+drag.maxH)+'px';
-    }
-    e.preventDefault();
-    pendingH=Math.max(0,Math.min(drag.maxH,drag.startH-dx));
-    if(!rafId)rafId=requestAnimationFrame(applyDragFrame);
-  }
-  function endDrag(){
-    wrap.removeEventListener('touchmove',onMove);
-    if(!drag)return;
-    var d=drag;drag=null;
-    if(d.moved>8)suppressClickUntil=Date.now()+350;
-    if(d.locked==='h'){
-      if(rafId){cancelAnimationFrame(rafId);rafId=0;}
-      if(pendingH!==null)h=pendingH;
-      pendingH=null;base=d.base;
-      clearInlineTransforms();
-      layout(); /* 松手一次结算列宽+舞台宽，停在松手位置 */
-    }
-  }
-  wrap.addEventListener('touchstart',function(e){
-    if(!mq.matches||e.touches.length!==1){drag=null;return;}
-    if(e.target.closest('select,input,button')){drag=null;return;}
-    var cell=e.target.closest('th,td');
-    if(!cell||cell.cellIndex>2){drag=null;return;} /* 右列区：原生横滚，不进 JS */
-    if(!visible(1)&&!visible(2)){drag=null;return;}
-    if(hideSig!==curHideSig()){h=0;base=0;layout();}
-    var m=metrics();
-    if(m.cw<50){drag=null;return;}
-    /* base 以当前 scrollLeft 为准（右列可能已原生横滚） */
-    base=Math.max(0,Math.min(m.baseMax,container.scrollLeft-h));
-    var t=e.touches[0];
-    drag={x:t.clientX,y:t.clientY,startH:h,base:base,maxH:m.frozenW,locked:null,moved:0,cells:[]};
-    pendingH=null;
-    wrap.addEventListener('touchmove',onMove,{passive:false});
-  },{passive:true});
-  wrap.addEventListener('touchend',endDrag,{passive:true});
-  wrap.addEventListener('touchcancel',endDrag,{passive:true});
-  wrap.addEventListener('click',function(e){
-    if(Date.now()<suppressClickUntil){e.stopPropagation();e.preventDefault();}
-  },true);
-  /* 右列原生横滚守卫：scrollLeft 不得小于 h（右拖到头停住，
-     不拉出书/分册、不露空白），不得超过 h+baseMax */
-  container.addEventListener('scroll',function(){
-    if(guard||drag||!mq.matches||!active)return;
-    var m=metrics(),sl=container.scrollLeft;
-    if(sl<h-0.5){guard=true;container.scrollLeft=h;guard=false;}
-    else if(sl>h+m.baseMax+0.5){guard=true;container.scrollLeft=h+m.baseMax;guard=false;}
-    else base=sl-h;
-  },{passive:true});
-  window.addEventListener('resize',function(){
-    if(!mq.matches){teardown();lastW=window.innerWidth;return;}
-    if(window.innerWidth!==lastW){lastW=window.innerWidth;h=0;base=0;}
-    if(hideSig&&hideSig!==curHideSig()){h=0;base=0;}
-    layout();
-  });
-  if(mq.addEventListener)mq.addEventListener('change',function(){h=0;base=0;layout();});
-  /* 列显隐变化（fitWidth 会清表宽）：观察 class 后重排 */
-  if(window.MutationObserver){
-    new MutationObserver(function(){
-      if(!mq.matches)return;
-      if(hideSig!==curHideSig()){h=0;base=0;layout();}
-    }).observe(table,{attributes:true,attributeFilter:['class']});
-  }
-  /* 排行榜页签切到可见时容器才有宽 */
-  document.addEventListener('click',function(e){
-    if(e.target.closest('.nav-btn')&&mq.matches)setTimeout(layout,60);
-  });
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',layout);
-  layout();
-  window.addEventListener('load',layout);
-})();
-</script>
+<!-- headfix7 单表脚本已由 headfix8 双窗格替代 -->
 
 <style id="landscape-headfix5-20261224">
 /* 横屏续修(截图22:55):1第一行移不到最上面还差一点 2拖动卡顿。
@@ -6467,32 +6256,408 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-lslice #rankingTable.rk-hide-18 th:nth-child(18),.rk-lslice #rankingTable.rk-hide-18 td:nth-child(18){display:table-cell!important;visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border:none!important}
 }
 </style>
-<style id="landscape-headfix7-20261224">
-/* 横屏换架构 headfix7：单表原生横滚，列宽唯一权威=显式colgroup。
-   压过桌面min-width:769百分比列宽与15/16列高特异性规则：
-   单元格width:auto，全部overflow:hidden，长数字只裁切不溢出叠字。
-   冻结列transform=-h（JS变量），序号z最高盖住滑入的书/分册。 */
+<style id="landscape-headfix8-20261224">
+/* 横屏双窗格 headfix8（2026-12-24）：连续多版单表 sticky+transform+
+   scrollLeft 守卫在 Chromium 沙盒对齐、Safari 真机错位/空白/重叠，
+   停止补丁。经典双窗格四象限：
+     表头行: 左表头窗格(序号+书+分册克隆) | 右表头窗格(其余列克隆,横滚同步)
+     表体行: 左表体窗格(克隆,overflow hidden裁剪) | 右表体(原表,原生双向滚动)
+   原表完整保留在右表体(前3列+表头CSS隐藏)，排序/筛选/搜索/列显隐
+   逻辑零改动；克隆表头筛选下拉同步回原表 select 触发原逻辑。
+   隐藏量 h 只改左窗格宽度+内层 translateX，序号覆盖层永显；
+   右窗格横拖是原生滚动，物理上带不出书/分册、无守卫无耦合。
+   竖滚唯一所有者=右表体，scroll 事件同步左表体 scrollTop 与
+   右表头 scrollLeft；左表体竖滑原生滚动反向同步右表体。
+   行高左右实测取大同步。仅手机横屏，竖屏/桌面/小程序不动。 */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
-  .rk-lslice{display:none!important}
-  .rk-lstage{position:relative}
-  #rankingContainer{overscroll-behavior:none!important;-webkit-overflow-scrolling:touch}
-  #rankingTable{table-layout:fixed!important;min-width:0!important;margin:0!important;transform:none!important;border-collapse:separate!important;border-spacing:0!important}
-  #rankingTable th,#rankingTable td{
+  #rankingContainer.rk-lpane-mode{
+    display:flex!important;flex-direction:column!important;
+    overflow:hidden!important;padding:0!important;
+  }
+  .rk-lheadrow,.rk-lbodyrow{display:flex;flex:0 0 auto;min-height:0;width:100%}
+  .rk-lbodyrow{flex:1 1 auto}
+  .rk-lpane{
+    flex:0 0 auto;overflow:hidden;position:relative;z-index:5;
+    background:var(--card-bg,#fffdf7);
+    box-shadow:4px 0 6px -4px rgba(60,40,20,.45);
+  }
+  html[data-theme="dark"] .rk-lpane{background:#201913}
+  .rk-lbody-pane{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none}
+  .rk-lbody-pane::-webkit-scrollbar{display:none}
+  .rk-lhead-pane{touch-action:pan-y}
+  .rk-linner{position:relative;will-change:transform}
+  .rk-lseq{position:absolute;left:0;top:0;z-index:6;background:var(--card-bg,#fffdf7)}
+  html[data-theme="dark"] .rk-lseq{background:#201913}
+  .rk-rhead{flex:1 1 auto;min-width:0;overflow:hidden}
+  .rk-rbody{
+    flex:1 1 auto;min-width:0;overflow:auto;
+    overscroll-behavior:none;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .rk-rbody::-webkit-scrollbar{display:none}
+  /* 原表在右表体：表头与前3列隐藏（由克隆窗格呈现） */
+  .rk-lpane-mode #rankingTable thead{display:none!important}
+  .rk-lpane-mode #rankingTable th:nth-child(-n+3),
+  .rk-lpane-mode #rankingTable td:nth-child(-n+3){display:none!important}
+  .rk-lpane-mode #rankingTable{
+    table-layout:fixed!important;min-width:0!important;margin:0!important;
+    transform:none!important;border-collapse:separate!important;border-spacing:0!important;
+  }
+  /* 克隆表与原表同几何：列宽唯一权威=JS colgroup，单元格 width:auto */
+  .rk-clone{
+    table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;
+    margin:0!important;font-size:.52rem!important;width:auto;min-width:0!important;border:none!important;
+  }
+  .rk-lpane-mode #rankingTable th,.rk-lpane-mode #rankingTable td,
+  .rk-clone th,.rk-clone td{
     width:auto!important;min-width:0!important;max-width:none!important;
-    overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important;
+    padding:1px 1px!important;line-height:1.2!important;font-size:.52rem!important;
+    white-space:nowrap;text-align:center;box-sizing:border-box!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+    position:static!important;left:auto!important;top:auto!important;
+    transform:none!important;visibility:visible!important;
   }
-  #rankingTable th.col-a,#rankingTable td.col-a{left:0!important}
-  #rankingTable th.col-b,#rankingTable td.col-b{left:var(--rk-lb,34px)!important}
-  #rankingTable th.col-c,#rankingTable td.col-c{left:var(--rk-lc,86px)!important}
-  #rankingTable.rk-lh th.col-b,#rankingTable.rk-lh td.col-b,
-  #rankingTable.rk-lh th.col-c,#rankingTable.rk-lh td.col-c{
-    transform:translate3d(calc(-1 * var(--rk-h,0px)),0,0);
+  .rk-clone td.col-b,.rk-clone td.col-c,
+  .rk-lpane-mode #rankingTable td:nth-child(6){
+    white-space:normal!important;word-break:break-word;
   }
-  #rankingTable th.col-a,#rankingTable td.col-a,
-  #rankingTable th.col-b,#rankingTable td.col-b,
-  #rankingTable th.col-c,#rankingTable td.col-c{touch-action:pan-y}
-  #rankingTable th:nth-child(n+4),#rankingTable td:nth-child(n+4){touch-action:pan-x pan-y}
+  .rk-clone thead tr:first-child th{
+    height:22px!important;min-height:22px!important;max-height:22px!important;
+    font-size:.45rem!important;line-height:20px!important;padding:1px 0!important;
+    background:linear-gradient(180deg,#54402f,#3d2b20)!important;color:#f0dfba!important;
+    vertical-align:middle!important;
+  }
+  .rk-clone thead tr:nth-child(2) th{
+    background:#f3ead9!important;vertical-align:middle!important;padding:0 1px!important;
+  }
+  html[data-theme="dark"] .rk-clone thead tr:nth-child(2) th{background:#2e241a!important}
+  .rk-clone thead select{
+    width:100%!important;min-width:0!important;height:18px!important;
+    font-size:.52rem!important;padding:0 8px 0 1px!important;box-sizing:border-box!important;
+    -webkit-appearance:none;appearance:none;
+    background-color:var(--card-bg,#fff);color:var(--text-main);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'><path d='M0 0 L3 4 L6 0 Z' fill='%23666'/></svg>");
+    background-repeat:no-repeat;background-position:right 2px center;background-size:6px 4px;
+    border:1px solid var(--border-color);border-radius:3px;
+    text-align:center;text-align-last:center;
+  }
+  html[data-theme="dark"] .rk-clone thead select{background-color:#2e241a;color:#ece2d0;border-color:#4a3a2a}
+  .rk-clone th.tag-filter-cell .tag-filter{
+    width:32px!important;min-width:32px!important;max-width:32px!important;margin-right:1px!important;
+  }
+  .rk-clone .tag{font-size:.5rem!important;padding:0 3px!important}
+  .rk-clone td.sticky-col{background:#fffdf7}
+  html[data-theme="dark"] .rk-clone td.sticky-col{background:#201913}
+  html[data-theme="dark"] .rk-clone tbody tr:nth-child(even) td{background:#261d16}
+  .rk-clone tbody tr:nth-child(even) td{background:#faf8f3}
+  .rk-clone td.green-cell{background:#d4edda!important;color:#2d6a4f;font-weight:bold}
+  html[data-theme="dark"] .rk-clone td.green-cell{background:#1e4630!important;color:#8fd0a8}
+  .rk-lheadrow .rk-lpane{border-top-left-radius:12px}
+  .rk-rhead{border-top-right-radius:12px}
 }
 </style>
+<script>
+(function(){
+  /* ===== 横屏双窗格 headfix8 ===== */
+  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  var container=document.getElementById('rankingContainer');
+  var table=document.getElementById('rankingTable');
+  if(!container||!table||!table.tHead)return;
+  var BASE=[34,52,58,104,34,68,44,38,38,58,58,48,48,48,62,68,54,34];
+  var h=0,drag=null,active=false,guard=false,rafId=0,pendingH=null;
+  var suppressClickUntil=0,lastW=window.innerWidth,hideSig='',rebuildTimer=0;
+  var headRow,bodyRow,lHead,lBody,rHead,rBody,lHeadInner,lBodyInner,lHeadSeq,lBodySeq;
+  var lt,ht,rht,stH,stB;
+  window.__rkLandscapeShift=function(){return -h;};
+  function curHideSig(){return (table.className.match(/rk-hide-\d+/g)||[]).join(' ');}
+  function visible(i){return !table.classList.contains('rk-hide-'+(i+1));}
+  function leftCols(){var c=[0];if(visible(1))c.push(1);if(visible(2))c.push(2);return c;}
+  function rightCols(){var c=[];for(var i=3;i<18;i++)if(visible(i))c.push(i);return c;}
+  function metrics(){
+    var S=0,R=0,i;
+    for(i=0;i<18;i++){if(!visible(i))continue;S+=BASE[i];if(i>=3)R+=BASE[i];}
+    var cw=container.clientWidth;
+    var s0=(S>0&&S<cw)?cw/S:1;
+    var frozenW=((visible(1)?BASE[1]:0)+(visible(2)?BASE[2]:0))*s0;
+    return {S:S,R:R,cw:cw,s0:s0,frozenW:frozenW,leftW:BASE[0]*s0+frozenW};
+  }
+  function cloneTable(cols,headOnly,bodyOnly){
+    var t=document.createElement('table');
+    t.className='real-table ranking-table rk-clone';
+    if(!bodyOnly){
+      var thead=document.createElement('thead');
+      for(var r=0;r<table.tHead.rows.length;r++){
+        var tr=document.createElement('tr');
+        if(r===1)tr.className='rk-clone-filter';
+        cols.forEach(function(i){tr.appendChild(table.tHead.rows[r].cells[i].cloneNode(true));});
+        thead.appendChild(tr);
+      }
+      t.appendChild(thead);
+    }
+    if(!headOnly){
+      var tb=document.createElement('tbody');
+      var rows=table.tBodies[0].rows;
+      for(var k=0;k<rows.length;k++){
+        var tr2=document.createElement('tr');
+        cols.forEach(function(i){tr2.appendChild(rows[k].cells[i].cloneNode(true));});
+        tb.appendChild(tr2);
+      }
+      t.appendChild(tb);
+    }
+    /* 克隆筛选下拉：去掉 col-filter 防 app 重复读取，变更同步回原表 */
+    var sels=t.querySelectorAll('select.col-filter');
+    for(var s=0;s<sels.length;s++)(function(sel){
+      sel.classList.remove('col-filter');
+      sel.classList.add('rk-clone-filter-sel');
+      var orig=origSelect(sel);
+      if(orig)sel.value=orig.value;
+      sel.addEventListener('change',function(){
+        var o=origSelect(sel);
+        if(o&&o.value!==sel.value){
+          o.value=sel.value;
+          o.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+      });
+    })(sels[s]);
+    return t;
+  }
+  function origSelect(sel){
+    var q='#rankingTable .col-filter[data-col="'+sel.getAttribute('data-col')+'"]';
+    var tag=sel.getAttribute('data-tag');
+    if(tag)q+='[data-tag="'+tag+'"]';
+    return table.querySelector(q.replace('#rankingTable ',''));
+  }
+  function setCols(t,widths){
+    var g=t.querySelector('colgroup');
+    if(!g||g.children.length!==widths.length){
+      if(g)g.parentNode.removeChild(g);
+      g=document.createElement('colgroup');
+      widths.forEach(function(w){
+        var c=document.createElement('col');c.style.width=w+'px';g.appendChild(c);
+      });
+      t.insertBefore(g,t.firstChild);
+    }else{
+      widths.forEach(function(w,i){g.children[i].style.width=w+'px';});
+    }
+    t.style.setProperty('width',widths.reduce(function(a,b){return a+b;},0)+'px','important');
+  }
+  function buildPanes(){
+    headRow=document.createElement('div');headRow.className='rk-lheadrow';
+    bodyRow=document.createElement('div');bodyRow.className='rk-lbodyrow';
+    lHead=document.createElement('div');lHead.className='rk-lpane rk-lhead-pane';
+    lBody=document.createElement('div');lBody.className='rk-lpane rk-lbody-pane';
+    rHead=document.createElement('div');rHead.className='rk-rhead';
+    rBody=document.createElement('div');rBody.className='rk-rbody';
+    lHeadInner=document.createElement('div');lHeadInner.className='rk-linner';
+    lBodyInner=document.createElement('div');lBodyInner.className='rk-linner';
+    lHeadSeq=document.createElement('div');lHeadSeq.className='rk-lseq';
+    lBodySeq=document.createElement('div');lBodySeq.className='rk-lseq';
+    lHead.appendChild(lHeadInner);lHead.appendChild(lHeadSeq);
+    lBody.appendChild(lBodyInner);lBody.appendChild(lBodySeq);
+    headRow.appendChild(lHead);headRow.appendChild(rHead);
+    bodyRow.appendChild(lBody);bodyRow.appendChild(rBody);
+    container.appendChild(headRow);container.appendChild(bodyRow);
+    rBody.appendChild(table);
+    container.classList.add('rk-lpane-mode');
+    /* 竖滚同步：右表体为所有者，左表体竖滑反向同步 */
+    rBody.addEventListener('scroll',function(){
+      if(guard)return;guard=true;
+      lBody.scrollTop=rBody.scrollTop;
+      rHead.scrollLeft=rBody.scrollLeft;
+      guard=false;
+    },{passive:true});
+    lBody.addEventListener('scroll',function(){
+      if(guard)return;guard=true;
+      rBody.scrollTop=lBody.scrollTop;
+      guard=false;
+    },{passive:true});
+    [lHead,lBody].forEach(function(pane){
+      pane.addEventListener('touchstart',onTouchStart,{passive:true});
+      pane.addEventListener('touchend',endDrag,{passive:true});
+      pane.addEventListener('touchcancel',endDrag,{passive:true});
+      pane.addEventListener('click',function(e){
+        if(Date.now()<suppressClickUntil){e.stopPropagation();e.preventDefault();}
+      },true);
+    });
+  }
+  function rebuildClones(){
+    lt=cloneTable(leftCols(),false,true);
+    ht=cloneTable(leftCols(),true,false);
+    rht=cloneTable(rightCols(),true,false);
+    stH=cloneTable([0],true,false);
+    stB=cloneTable([0],false,true);
+    lBodyInner.innerHTML='';lBodyInner.appendChild(lt);
+    lHeadInner.innerHTML='';lHeadInner.appendChild(ht);
+    rHead.innerHTML='';rHead.appendChild(rht);
+    lHeadSeq.innerHTML='';lHeadSeq.appendChild(stH);
+    lBodySeq.innerHTML='';lBodySeq.appendChild(stB);
+    hideSig=curHideSig();
+  }
+  function syncRows(){
+    /* 先清旧高再实测取大，避免旧高撑住新内容 */
+    var a=lt.tBodies[0].rows,b=table.tBodies[0].rows,i,hs=[];
+    for(i=0;i<b.length;i++)b[i].style.height='';
+    for(i=0;i<a.length&&i<b.length;i++)
+      hs.push(Math.max(a[i].offsetHeight,b[i].offsetHeight));
+    for(i=0;i<hs.length;i++){
+      a[i].style.height=hs[i]+'px';
+      b[i].style.height=hs[i]+'px';
+      if(stB.tBodies[0].rows[i])stB.tBodies[0].rows[i].style.height=hs[i]+'px';
+    }
+    var ha=ht.tHead.rows,hb=rht.tHead.rows;
+    for(i=0;i<ha.length&&i<hb.length;i++){
+      var hh=Math.max(ha[i].offsetHeight,hb[i].offsetHeight);
+      ha[i].style.height=hh+'px';hb[i].style.height=hh+'px';
+      if(stH.tHead.rows[i])stH.tHead.rows[i].style.height=hh+'px';
+    }
+  }
+  function layout(sync){
+    if(!mq.matches){teardown();return;}
+    if(container.clientWidth<50)return; /* 页签未显示，等可见 */
+    if(!active){buildPanes();active=true;rebuildClones();sync=true;}
+    else if(lt&&hideSig!==curHideSig()){rebuildClones();sync=true;}
+    var m=metrics();
+    if(h>m.frozenW)h=m.frozenW;
+    var restScale=m.R>0?(m.R*m.s0+h)/m.R:1;
+    var rw=rightCols().map(function(i){return BASE[i]*restScale;});
+    var lw=leftCols().map(function(i){return BASE[i]*m.s0;});
+    setCols(table,rw);setCols(rht,rw);
+    setCols(lt,lw);setCols(ht,lw);
+    setCols(stH,[BASE[0]*m.s0]);setCols(stB,[BASE[0]*m.s0]);
+    applyH(m);
+    if(sync)syncRows();
+    hideSig=curHideSig();
+    /* 保持滚动同步位置 */
+    guard=true;
+    lBody.scrollTop=rBody.scrollTop;
+    rHead.scrollLeft=rBody.scrollLeft;
+    guard=false;
+  }
+  function applyH(m){
+    m=m||metrics();
+    var w=(m.leftW-h)+'px';
+    lHead.style.width=w;lBody.style.width=w;
+    var v='translateX('+(-h)+'px)';
+    lHeadInner.style.transform=v;lBodyInner.style.transform=v;
+  }
+  function teardown(){
+    if(!active)return;
+    active=false;h=0;drag=null;
+    var cg=table.querySelector('colgroup');
+    if(cg)cg.parentNode.removeChild(cg);
+    table.style.removeProperty('width');
+    var rows=table.tBodies[0].rows;
+    for(var i=0;i<rows.length;i++)rows[i].style.height='';
+    container.appendChild(table);
+    if(headRow)headRow.parentNode.removeChild(headRow);
+    if(bodyRow)bodyRow.parentNode.removeChild(bodyRow);
+    headRow=bodyRow=lHead=lBody=rHead=rBody=null;
+    lt=ht=rht=stH=stB=null;
+    container.classList.remove('rk-lpane-mode');
+    container.scrollLeft=0;container.scrollTop=0;
+  }
+  var rebuilding=false;
+  function scheduleRebuild(){
+    if(!active||!mq.matches||rebuilding)return;
+    rebuilding=true;
+    try{
+      var st=rBody.scrollTop,sl=rBody.scrollLeft;
+      rebuildClones();
+      layout(true);
+      guard=true;rBody.scrollTop=st;rBody.scrollLeft=sl;
+      lBody.scrollTop=st;rHead.scrollLeft=sl;guard=false;
+    }finally{rebuilding=false;}
+  }
+  /* 原表 tbody 重建/排序重排、表头筛选选项变化 -> 克隆同步 */
+  if(window.MutationObserver){
+    new MutationObserver(scheduleRebuild)
+      .observe(table.tBodies[0],{childList:true});
+    new MutationObserver(scheduleRebuild)
+      .observe(table.tHead,{childList:true,subtree:true});
+    new MutationObserver(function(){
+      if(!mq.matches)return;
+      if(hideSig!==curHideSig()){h=0;scheduleRebuild();}
+    }).observe(table,{attributes:true,attributeFilter:['class']});
+  }
+  function onTouchStart(e){
+    if(!mq.matches||!active||e.touches.length!==1){drag=null;return;}
+    if(e.target.closest('select,input,button')){drag=null;return;}
+    var m=metrics();
+    if(m.frozenW<=0){drag=null;return;}
+    var t=e.touches[0];
+    drag={x:t.clientX,y:t.clientY,startH:h,maxH:m.frozenW,locked:null,moved:0};
+    pendingH=null;
+    e.currentTarget.addEventListener('touchmove',onMove,{passive:false});
+  }
+  function onMove(e){
+    if(!drag||e.touches.length!==1)return;
+    var t=e.touches[0],dx=t.clientX-drag.x,dy=t.clientY-drag.y;
+    drag.moved=Math.max(drag.moved,Math.abs(dx));
+    if(drag.locked==='v')return;
+    if(!drag.locked){
+      if(Math.abs(dy)>=8&&Math.abs(dy)>Math.abs(dx)*1.2){
+        drag.locked='v';
+        e.currentTarget.removeEventListener('touchmove',onMove);
+        return;
+      }
+      if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
+      if(dx>0&&drag.startH<=0)return;
+      if(dx<0&&drag.startH>=drag.maxH-0.5)return;
+      drag.locked='h';
+    }
+    e.preventDefault();
+    pendingH=Math.max(0,Math.min(drag.maxH,drag.startH-dx));
+    if(!rafId)rafId=requestAnimationFrame(function(){
+      rafId=0;
+      if(pendingH===null)return;
+      h=pendingH;applyH();
+    });
+  }
+  function endDrag(e){
+    if(e.currentTarget)e.currentTarget.removeEventListener('touchmove',onMove);
+    if(!drag)return;
+    var d=drag;drag=null;
+    if(d.moved>8)suppressClickUntil=Date.now()+350;
+    if(d.locked==='h'){
+      if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+      if(pendingH!==null)h=pendingH;
+      pendingH=null;
+      layout(false); /* 松手结算右列铺满，停在松手位置 */
+    }
+  }
+  var resizeTimer=0;
+  window.addEventListener('resize',function(){
+    if(!mq.matches){teardown();lastW=window.innerWidth;return;}
+    var changed=window.innerWidth!==lastW||hideSig!==curHideSig();
+    if(window.innerWidth!==lastW){lastW=window.innerWidth;h=0;}
+    layout(changed);
+    /* 列显隐 fitWidth 的 resize 监听注册在后，会清掉表宽；
+       延迟再断言一次布局，表宽/列宽以双窗格为准 */
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){layout(true);},60);
+  });
+  if(mq.addEventListener)mq.addEventListener('change',function(){h=0;layout(true);});
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.nav-btn')&&mq.matches){
+      [60,300,700].forEach(function(ms){setTimeout(function(){layout(true);},ms);});
+    }
+  });
+  if(document.readyState==='loading')
+    document.addEventListener('DOMContentLoaded',function(){layout(true);});
+  layout(true);
+  window.addEventListener('load',function(){layout(true);});
+  setInterval(function(){
+    if(mq.matches&&!active&&container.clientWidth>50)layout(true);
+  },250);
+  var rankingEl=document.getElementById('ranking');
+  if(rankingEl&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(mq.matches&&rankingEl.classList.contains('active'))
+        [0,120,400].forEach(function(ms){setTimeout(function(){layout(true);},ms);});
+    }).observe(rankingEl,{attributes:true,attributeFilter:['class']});
+  }
+})();
+</script>
+
 </body>
 </html>
