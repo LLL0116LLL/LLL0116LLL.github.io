@@ -6167,5 +6167,135 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){width:44px!important;min-width:44px!important;max-width:44px!important}
 }
 </style>
+<style id="landscape-headfix4-20261224">
+/* 横屏第一行不全+书/分册拖动弹回(截图22:39,实测根源):
+   1)第一行:表头行高22px本身完整(Chromium实测top0.84~22.84),
+     但容器高345px(100dvh-48)比视口矮,页面可多滚约8px把容器顶
+     顶出视口,sticky表头只相对容器顶(top:-7.16实测),顶边框与
+     圆角被视口裁掉——截图里第一行贴屏幕最顶、无顶框就是这个,
+     不是行高/字号问题,前几版改行高治不了。
+     修:横屏表格包裹层sticky top:6px锁在视口内,容器高改
+     100dvh-12px填满,页面怎么滚表头顶恒在视口内6px处完整显示。
+   2)弹回:默认隐藏五占比列后表自然宽668px<横屏容器786px,
+     fitWidth把表宽锁成容器宽,scrollWidth=clientWidth=786,
+     可横滚量=0(竖屏可滚333px);且书/分册拖动隐藏JS以
+     max-width:768px为门,横屏852px整套不启动。手指横拖无处
+     可去,iOS橡皮筋松手弹回。
+     修:横屏单独拖动逻辑(见下脚本):按住序号/书/分册横拖,
+     书/分册连续左移隐藏、右拖恢复,松手停在当前位置不弹回,
+     剩余列自动变宽占满容器。仅手机横屏,竖屏/桌面/小程序不动。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  html,body{overscroll-behavior-x:none}
+  .rk-wrap{position:sticky!important;top:6px;z-index:5}
+  /* sticky须有父级行程:容器高100dvh-24+卡片/页面底部留白收至6px,
+     页面滚到底时卡片底仍在视口底,包裹层能锁在top:6不被卡片底顶出 */
+  #rankingContainer{height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;overscroll-behavior:none!important}
+  #ranking .card{padding-bottom:6px!important}
+  body:has(#ranking.tab-content.active) .content-container{padding-bottom:6px!important}
+  /* 书/分册sticky left随隐藏量走(JS结算时写变量),否则负边距后
+     两列被sticky钉在原位、只有右列滑到其下 */
+  #rankingTable th.col-b,#rankingTable td.col-b{left:var(--rk-lb,34px)!important}
+  #rankingTable th.col-c,#rankingTable td.col-c{left:var(--rk-lc,86px)!important}
+  #rankingTable th.col-a,#rankingTable td.col-a,
+  #rankingTable th.col-b,#rankingTable td.col-b,
+  #rankingTable th.col-c,#rankingTable td.col-c{touch-action:pan-y}
+  .rk-ldragging #rankingTable{transform:translate3d(var(--rk-ldx,0px),0,0)}
+  .rk-ldragging #rankingTable th.col-a,.rk-ldragging #rankingTable td.col-a{transform:translate3d(calc(-1 * var(--rk-ldx,0px)),0,0)}
+}
+</style>
+<script>
+(function(){
+  /* 横屏书/分册拖动隐藏/恢复:竖屏靠原生横滚+负边距结算,横屏
+     无横滚量(见上样式注释),改拖动帧只transform整表(序号列反向
+     补偿净位移为零),松手一次结算为负左边距+表宽等量加大,
+     剩余列变宽占满,停在松手位置不弹回。 */
+  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  var container=document.getElementById('rankingContainer');
+  var table=document.getElementById('rankingTable');
+  if(!container||!table||!table.tHead)return;
+  var wrap=container.parentNode;
+  var shift=0,drag=null,suppressClickUntil=0,lastW=window.innerWidth;
+  window.__rkLandscapeShift=function(){return shift;};
+  function minShift(){
+    /* 全隐藏量须按结算后拉宽的列宽解:表宽=容器宽+S、书分册宽
+       随表宽等比放大,S=baseBC*容器宽/(容器宽-baseBC) */
+    var cells=table.tHead.rows[0].cells,w=0;
+    if(!table.classList.contains('rk-hide-2'))w+=cells[1].getBoundingClientRect().width;
+    if(!table.classList.contains('rk-hide-3'))w+=cells[2].getBoundingClientRect().width;
+    var cw=container.clientWidth,base=w*cw/(cw-shift);
+    return base>=cw?-cw:-(base*cw/(cw-base));
+  }
+  function applySettled(){
+    /* 桌面规则width:100%!important在横屏852px同样生效,内联须important */
+    table.style.setProperty('margin-left',shift+'px','important');
+    table.style.setProperty('width',(container.clientWidth-shift)+'px','important');
+    table.style.setProperty('max-width','none','important'); /* 桌面max-width:100%封顶会截断拉宽留右空白 */
+    var cells=table.tHead.rows[0].cells;
+    var aw=cells[0].getBoundingClientRect().width;
+    var bw=table.classList.contains('rk-hide-2')?0:cells[1].getBoundingClientRect().width;
+    table.style.setProperty('--rk-lb',(aw+shift)+'px');
+    table.style.setProperty('--rk-lc',(aw+bw+shift)+'px');
+  }
+  function resetShift(){
+    shift=0;table.style.removeProperty('margin-left');table.style.removeProperty('width');table.style.removeProperty('max-width');
+    table.style.removeProperty('--rk-lb');table.style.removeProperty('--rk-lc');
+    wrap.classList.remove('rk-ldragging');table.style.removeProperty('--rk-ldx');
+  }
+  function onMove(e){
+    if(!drag||e.touches.length!==1)return;
+    var t=e.touches[0],dx=t.clientX-drag.x,dy=t.clientY-drag.y;
+    drag.moved=Math.max(drag.moved,Math.abs(dx));
+    if(drag.locked==='v')return;
+    if(!drag.locked){
+      if(Math.abs(dy)>=8&&Math.abs(dy)>Math.abs(dx)*1.2){
+        drag.locked='v';wrap.removeEventListener('touchmove',onMove);return;
+      }
+      if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
+      drag.locked='h';
+    }
+    e.preventDefault();
+    var next=Math.max(drag.min,Math.min(0,drag.startShift+dx));
+    drag.next=next;
+    table.style.setProperty('--rk-ldx',(next-drag.startShift)+'px');
+    wrap.classList.add('rk-ldragging');
+  }
+  function endDrag(){
+    wrap.removeEventListener('touchmove',onMove);
+    if(!drag)return;
+    var d=drag;drag=null;
+    if(d.moved>8)suppressClickUntil=Date.now()+350;
+    if(d.locked==='h'){
+      shift=d.next;
+      wrap.classList.remove('rk-ldragging');
+      table.style.removeProperty('--rk-ldx');
+      applySettled();
+    }
+  }
+  wrap.addEventListener('touchstart',function(e){
+    if(!mq.matches||e.touches.length!==1){drag=null;return;}
+    if(e.target.closest('select,input,button')){drag=null;return;}
+    var cell=e.target.closest('th,td');
+    if(!cell||cell.cellIndex>2){drag=null;return;}
+    if(table.classList.contains('rk-hide-2')&&table.classList.contains('rk-hide-3')){drag=null;return;}
+    var t=e.touches[0];
+    drag={x:t.clientX,y:t.clientY,startShift:shift,next:shift,min:minShift(),locked:null,moved:0};
+    wrap.addEventListener('touchmove',onMove,{passive:false});
+  },{passive:true});
+  wrap.addEventListener('touchend',endDrag,{passive:true});
+  wrap.addEventListener('touchcancel',endDrag,{passive:true});
+  wrap.addEventListener('click',function(e){
+    if(Date.now()<suppressClickUntil){e.stopPropagation();e.preventDefault();}
+  },true);
+  window.addEventListener('resize',function(){
+    if(window.innerWidth!==lastW||!mq.matches){lastW=window.innerWidth;if(shift)resetShift();return;}
+    /* 同宽resize(工具栏伸缩/列显隐fitWidth改宽后):保住隐藏量占满;
+       书/分册已被列显示隐藏则重置,防负边距与隐藏列打架 */
+    if(shift){
+      if(table.classList.contains('rk-hide-2')&&table.classList.contains('rk-hide-3'))resetShift();
+      else applySettled();
+    }
+  });
+})();
+</script>
 </body>
 </html>
