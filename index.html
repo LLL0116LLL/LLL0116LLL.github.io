@@ -2617,16 +2617,15 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
                 <div style="margin-bottom: 10px;">
                     <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 8px 12px; font-size: 0.9rem; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
                 </div>
-                <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                    <button type="button" id="rkColBtn" style="padding:7px 14px;border-radius:10px;border:1px solid var(--border-color);background:var(--card-bg,#fff);color:var(--text-main);font-size:.9rem;cursor:pointer">列显示 <span id="rkColCount"></span> ▾</button>
-                    <span style="font-size:.82rem;color:#888">勾选要显示的列，序号/书/分册常显</span>
+                <div id="rkColBar" style="margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap">
+                    <button type="button" id="rkColBtn" style="display:inline-flex;align-items:center;gap:2px;padding:4px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--card-bg,#fff);color:var(--text-main);font-size:.8rem;line-height:1.4;cursor:pointer;white-space:nowrap">列显示 <span id="rkColCount"></span> ▾</button>
+                    <span id="rkColHint" style="font-size:.72rem;color:#888;white-space:nowrap">勾选显示的列（序号常显）</span>
+                    <span style="flex:1"></span>
+                    <button type="button" id="rkColAll" hidden style="padding:4px 10px;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);font-size:.8rem;line-height:1.4;cursor:pointer;white-space:nowrap">全部显示</button>
+                    <button type="button" id="rkColDone" hidden style="padding:4px 10px;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);font-size:.8rem;line-height:1.4;cursor:pointer;white-space:nowrap">完成</button>
                 </div>
-                <div id="rkColPanel" hidden style="margin-bottom:10px;padding:12px;border:1px solid var(--border-color);border-radius:12px;background:var(--card-bg,#fff)">
-                    <div id="rkColList" style="display:flex;flex-wrap:wrap;gap:8px 16px"></div>
-                    <div style="margin-top:10px;display:flex;gap:8px">
-                        <button type="button" id="rkColAll" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);cursor:pointer">全部显示</button>
-                        <button type="button" id="rkColDone" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border-color);background:transparent;color:var(--text-main);cursor:pointer">完成</button>
-                    </div>
+                <div id="rkColPanel" hidden style="margin-bottom:8px;padding:6px 8px;border:1px solid var(--border-color);border-radius:10px;background:var(--card-bg,#fff)">
+                    <div id="rkColList" style="display:flex;flex-wrap:wrap;gap:2px 10px"></div>
                 </div>
 
                 <div class="ranking-table-container" id="rankingContainer">
@@ -3522,6 +3521,9 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             if (e.target.closest('select, input, button')) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; }
             var cell = e.target.closest('th, td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
+            /* 列显示隐藏了书/分册时禁用横滑偏移拖动（偏移已在隐藏时重置，
+               右列仍可原生横滑），避免 sticky left 与负边距状态打架 */
+            if (table.classList.contains('rk-hide-2') || table.classList.contains('rk-hide-3')) { drag = null; return; }
             if (col !== 0 && col !== 1 && col !== 2) {
                 if (nativeState && nativeState.settling) settleNative();
                 drag = null;
@@ -3596,6 +3598,9 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
         window.addEventListener('resize', function () {
             if (!isMobile() && shift !== 0) { applyShift(0); settleSpacer(); }
         });
+        /* 列显示隐藏书/分册时由列显示脚本调用：把横滑隐藏偏移等价重置为 0
+           （负边距清零、scrollLeft 等量补偿，各列视觉位置不跳） */
+        window.__rkResetShift = function () { if (shift !== 0 || rkMargin) applyShift(0); };
         /* 防顶部下拉露出空白：页面已在最顶时拦截向下拉的橡皮筋手势
            （Safari 对 overscroll-behavior 支持不全，JS 兜底；只拦下拉，
            上滑/横滑/下拉框不受影响） */
@@ -5657,8 +5662,12 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 </style>
 
 <style>
-/* 列显示/隐藏（2026-12-24）：只隐藏第4列起，序号/书/分册固定列常显，
-   nth-child计数不受display:none影响，其余列宽/吸顶/横滑逻辑不变 */
+/* 列显示/隐藏（2026-12-24）：第2列起均可隐藏（含书/分册），序号常显；
+   nth-child计数不受display:none影响。隐藏书时分册 sticky left 自动
+   收紧到序号列宽（桌面28.4px/移动34px，见下方媒体查询）；隐藏书或
+   分册时 JS 重置移动端横滑偏移并禁用其拖动起手，右列原生横滑不变。 */
+#rankingTable.rk-hide-2 th:nth-child(2),#rankingTable.rk-hide-2 td:nth-child(2),
+#rankingTable.rk-hide-3 th:nth-child(3),#rankingTable.rk-hide-3 td:nth-child(3),
 #rankingTable.rk-hide-4 th:nth-child(4),#rankingTable.rk-hide-4 td:nth-child(4),
 #rankingTable.rk-hide-5 th:nth-child(5),#rankingTable.rk-hide-5 td:nth-child(5),
 #rankingTable.rk-hide-6 th:nth-child(6),#rankingTable.rk-hide-6 td:nth-child(6),
@@ -5674,8 +5683,23 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 #rankingTable.rk-hide-16 th:nth-child(16),#rankingTable.rk-hide-16 td:nth-child(16),
 #rankingTable.rk-hide-17 th:nth-child(17),#rankingTable.rk-hide-17 td:nth-child(17),
 #rankingTable.rk-hide-18 th:nth-child(18),#rankingTable.rk-hide-18 td:nth-child(18){display:none!important}
-#rkColList label{display:inline-flex;align-items:center;gap:5px;font-size:.9rem;color:var(--text-main);cursor:pointer;padding:4px 2px}
-#rkColList input{width:17px;height:17px;accent-color:#8a5a1e}
+#rkColList label{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;line-height:1.5;color:var(--text-main);cursor:pointer;padding:1px 0;white-space:nowrap}
+#rkColList input{width:13px;height:13px;margin:0;accent-color:#8a5a1e;flex:none}
+@media (min-width:769px){
+  /* 隐藏书：分册 sticky left 由145.5px收紧为序号列宽28.4px */
+  #rankingTable.rk-hide-2 .col-c{left:28.4px!important}
+}
+@media (max-width:768px){
+  /* 移动端列显示入口与面板紧凑可见：提示语让位，按钮行一行放下 */
+  #rkColHint{display:none}
+  #rkColList{gap:2px 8px!important}
+  #rkColList label{font-size:.7rem}
+  /* 隐藏书：分册 sticky left 由86px收紧为序号列宽34px（压过
+     mobilefix24/25 表头两行+表体规则及 JS 改写的 left） */
+  #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
+  #rankingTable.rk-hide-2 #filterRow th.col-c,
+  #rankingTable.rk-hide-2 td.col-c{left:34px!important}
+}
 </style>
 <script>
 (function(){
@@ -5689,17 +5713,29 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   var hidden=[];
   try{hidden=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){hidden=[]}
   if(!Array.isArray(hidden))hidden=[];
-  hidden=hidden.filter(function(n){return n>=4&&n<=heads.length});
+  hidden=hidden.filter(function(n){return n>=2&&n<=heads.length});
+  var c=document.getElementById('rankingContainer');
+  function fitWidth(){
+   // 隐藏多列后剩余列宽不足容器时表格占满容器，不留右侧空白；
+   // 仍宽于容器时恢复 max-content 保持横滑。占满时无横滑，
+   // sticky left 只是阈值不影响自然列位。
+   if(!c)return;
+   table.style.width='';
+   if(table.offsetWidth<c.clientWidth)table.style.width='100%';
+  }
   function apply(){
-   for(var n=4;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
+   for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    try{localStorage.setItem(KEY,JSON.stringify(hidden))}catch(e){}
+   // 隐藏书/分册：重置移动端横滑隐藏偏移（负边距/shift），防错位空白
+   if((hidden.indexOf(2)>=0||hidden.indexOf(3)>=0)&&window.__rkResetShift)window.__rkResetShift();
+   fitWidth();
    // 隐藏后横滑范围自适应：若已滑过新右界，钳回不留空白
-   var c=document.getElementById('rankingContainer');
    if(c){var max=Math.max(0,c.scrollWidth-c.clientWidth);if(c.scrollLeft>max)c.scrollLeft=max;}
    window.dispatchEvent(new Event('resize'));
   }
-  for(var n=4;n<=heads.length;n++)(function(n){
+  window.addEventListener('resize',fitWidth);
+  for(var n=2;n<=heads.length;n++)(function(n){
    var name=(heads[n-1].textContent||'').replace(/[↕↑↓]/g,'').trim();
    var lab=document.createElement('label');
    var cb=document.createElement('input');cb.type='checkbox';cb.checked=hidden.indexOf(n)<0;
@@ -5711,9 +5747,11 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    lab.appendChild(cb);lab.appendChild(document.createTextNode(name));
    list.appendChild(lab);
   })(n);
-  btn.addEventListener('click',function(){panel.hidden=!panel.hidden});
-  document.getElementById('rkColDone').addEventListener('click',function(){panel.hidden=true});
-  document.getElementById('rkColAll').addEventListener('click',function(){
+  var allBtn=document.getElementById('rkColAll'),doneBtn=document.getElementById('rkColDone');
+  function setPanel(open){panel.hidden=!open;allBtn.hidden=!open;doneBtn.hidden=!open;}
+  btn.addEventListener('click',function(){setPanel(panel.hidden)});
+  doneBtn.addEventListener('click',function(){setPanel(false)});
+  allBtn.addEventListener('click',function(){
    hidden=[];list.querySelectorAll('input').forEach(function(cb){cb.checked=true});apply();
   });
   apply();
