@@ -1541,6 +1541,46 @@ html[data-theme="dark"] #categories .cat-panel .real-table tbody tr:nth-child(ev
 html[data-theme="dark"] #categories .cat-panel .real-table td[rowspan]{background:#2a211a !important}
 html[data-theme="dark"] #categories .cat-tbl-wrap{border-color:#4a3a2a;background:#221a14}
 </style>
+<style id="dark-cat-colors-20261224">
+/* 2026-12-24深色四分类色：根源深色覆盖把排行榜钮/统计卡/小模块/表格统一刷棕(#4a3a2a/#332619)，
+   浅色分类色在深色被盖掉。现逐类定义深色版(--th-d亮字边/--th-border-d内边/--th-soft-d淡底/--th-head表头)：
+   奇幻绿/作家酒红/文学墨蓝/科幻曜石紫，排行榜钮边线同图1分类色、分类卡同图3。只改深色，浅色不动 */
+html[data-theme="dark"] #cat-fantasy,html[data-theme="dark"] .cat-tab-btn[data-cat="cat-fantasy"]{--th-d:#7fb894;--th-border-d:#3d7a58;--th-soft-d:#1d2a21;--th-head:#26543c}
+html[data-theme="dark"] #cat-writer,html[data-theme="dark"] .cat-tab-btn[data-cat="cat-writer"]{--th-d:#d88a97;--th-border-d:#8c4250;--th-soft-d:#2d1e22;--th-head:#7d2735}
+html[data-theme="dark"] #cat-classic,html[data-theme="dark"] .cat-tab-btn[data-cat="cat-classic"]{--th-d:#9db4d4;--th-border-d:#4f6a8f;--th-soft-d:#1f2836;--th-head:#2e425f}
+html[data-theme="dark"] #cat-scifi,html[data-theme="dark"] .cat-tab-btn[data-cat="cat-scifi"]{--th-d:#b3a6e0;--th-border-d:#6f5bb0;--th-soft-d:#272040;--th-head:#4a3d7a}
+/* 1排行榜分类钮：边线+字分类色(总排行保持棕金)，选中边线同类色 */
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="fantasy"]{border-color:#3d7a58;color:#7fb894}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="poetry"]{border-color:#8c4250;color:#d88a97}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="literature"]{border-color:#4f6a8f;color:#9db4d4}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="scifi"]{border-color:#6f5bb0;color:#b3a6e0}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="fantasy"].active{border-color:#7fb894;color:#f0dfba}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="poetry"].active{border-color:#d88a97;color:#f7e8dd}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="literature"].active{border-color:#9db4d4;color:#e8edf5}
+html[data-theme="dark"] .ranking-tab-btn[data-rank-cat="scifi"].active{border-color:#b3a6e0;color:#e6def7}
+/* 分类大卡边线+字分类色(同图3)，选中保持深色渐变奶油字 */
+html[data-theme="dark"] .cat-tab-btn{border-color:var(--th-d);color:var(--th-d)}
+html[data-theme="dark"] .cat-tab-btn.active{color:#f5ecd7;border-color:var(--th-d)}
+/* 2统计卡/小模块/详情：边线雾带标题按分类 */
+html[data-theme="dark"] #categories .cat-panel>.card{background:linear-gradient(180deg,var(--th-soft-d),#221a14) !important;border-color:var(--th-d) !important}
+html[data-theme="dark"] #categories .cat-panel>.card::before{background:linear-gradient(90deg,transparent,var(--th-d),transparent)}
+html[data-theme="dark"] #categories .cat-panel>.card h3{color:var(--th-d) !important}
+html[data-theme="dark"] #categories .cat-panel .accordion-item{background:linear-gradient(90deg,var(--th-soft-d),#241c16 65%);border-color:var(--th-border-d);border-left:4px solid var(--th-d)}
+html[data-theme="dark"] #categories .cat-panel .accordion-header{background:linear-gradient(90deg,var(--th-soft-d),#241c16 65%)}
+html[data-theme="dark"] #categories .cat-panel .accordion-title{color:var(--th-d)}
+html[data-theme="dark"] #categories .cat-panel .accordion-content{background:#1e1712;border-top-color:var(--th-border-d)}
+html[data-theme="dark"] #categories .cat-panel .cat-detail-panel{border-color:var(--th-d)}
+html[data-theme="dark"] #categories .cat-panel .sub-title{color:var(--th-d);border-bottom-color:var(--th-d)}
+/* 表格：外框/表头/内边/斑马/合并格/汇总按分类 */
+html[data-theme="dark"] #categories .cat-tbl-wrap{border-color:var(--th-d);background:#221a14}
+html[data-theme="dark"] #categories .cat-panel .real-table thead th{background-color:var(--th-head);color:#f5ecd7;border-color:var(--th-head);border-right:1px solid rgba(245,236,215,.35)}
+html[data-theme="dark"] #categories .cat-panel .real-table thead th:last-child{border-right-color:var(--th-head)}
+html[data-theme="dark"] #categories .cat-panel .real-table td{border-color:var(--th-border-d);background:#221a14;color:#ece2d0}
+html[data-theme="dark"] #categories .cat-panel .real-table tbody tr:nth-child(even) td{background:var(--th-soft-d)}
+html[data-theme="dark"] #categories .cat-panel .real-table tbody tr:hover td{background:var(--th-soft-d)}
+html[data-theme="dark"] #categories .cat-panel .real-table td[rowspan]{background:var(--th-soft-d) !important}
+html[data-theme="dark"] #categories .cat-panel .summary-row td{background:var(--th-soft-d) !important;color:var(--th-d);border-top:1px solid var(--th-border-d)}
+</style>
 </head>
 <body>
 
