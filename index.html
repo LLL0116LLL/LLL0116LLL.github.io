@@ -1459,8 +1459,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
    小程序有效值 rcard padding27/15rpx radius27 border-top8rpx淡金带
    ::before6rpx彩线 rc-t27rpx/lh1.6/ls2 rc-n52rpx margin19/8 word48
    unit/sub26rpx；750rpx=390px换算1rpx=0.52px。
-   数字字体Georgia优先：Songti在Safari数字回退无衬线(图1粗黑)，
-   Georgia数字衬线同小程序图2，中文单位回退Songti */
+   字体不改（用户2026-12-24）：沿用原字体，只改卡高金线间距 */
 #reading .data-grid{gap:10px}
 #reading .core-card{padding:14px 8px;border-radius:14px;border-top:4px solid #e6d7b8 !important;box-shadow:0 4px 18px rgba(122,90,40,.08)}
 #reading .core-card::before{height:3px;left:14px;right:14px}
@@ -1468,11 +1467,11 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
 #reading .data-grid>.core-card:nth-child(2)::before{background:linear-gradient(90deg,transparent,#81b29a,transparent)}
 #reading .data-grid>.core-card:nth-child(3)::before{background:linear-gradient(90deg,transparent,var(--highlight),transparent)}
 #reading .data-grid>.core-card:nth-child(4)::before{background:linear-gradient(90deg,transparent,#e07a5f,transparent)}
-#reading .core-card h3{font-family:var(--serif);font-size:14px;letter-spacing:1px;margin:0;line-height:1.6;white-space:nowrap}
-#reading .core-card .number{font-family:Georgia,"Times New Roman",var(--serif);font-size:27px !important;font-weight:700;line-height:1.1;margin:10px 0 4px;white-space:nowrap}
+#reading .core-card h3{font-size:14px;letter-spacing:1px;margin:0;line-height:1.6;white-space:nowrap}
+#reading .core-card .number{font-size:27px !important;font-weight:700;line-height:1.1;margin:10px 0 4px;white-space:nowrap}
 #reading .core-card .word-number{font-size:25px !important}
-#reading .core-card .unit{font-family:var(--serif);font-size:13.5px;font-weight:400;color:var(--text-light)}
-#reading .core-card .sub-text{font-family:var(--serif);font-size:13.5px;margin-top:5px !important;line-height:1.6}
+#reading .core-card .unit{font-size:13.5px;font-weight:400;color:var(--text-light)}
+#reading .core-card .sub-text{font-size:13.5px;margin-top:5px !important;line-height:1.6}
 html[data-theme="dark"] #reading .core-card{border-top-color:#4a3a2a !important}
 @media (min-width:769px){
   #reading .core-card{padding:18px 14px}
