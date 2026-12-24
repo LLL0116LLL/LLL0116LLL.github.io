@@ -6217,7 +6217,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var shift=0,drag=null,suppressClickUntil=0,lastW=window.innerWidth;
   window.__rkLandscapeShift=function(){return shift;};
   var baseW=0,hideSig='';
-  function curHideSig(){return table.className;}
+  function curHideSig(){return (table.className.match(/rk-hide-\d+/g)||[]).join(' ');}
   function naturalW(){
     /* 表自然宽(未拖隐藏时宽度):结算宽=max(容器宽,自然宽)-shift,
        故自然宽=当前宽+shift(shift为负)。显示多列时自然宽>容器宽,
@@ -6265,104 +6265,150 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     shift=0;table.style.removeProperty('margin-left');table.style.removeProperty('width');table.style.removeProperty('max-width');
     table.style.removeProperty('--rk-lb');table.style.removeProperty('--rk-lc');
     wrap.classList.remove('rk-ldragging');table.style.removeProperty('--rk-ldx');
-    clearDragVisual();hideClone();baseW=0;syncStickyVars();
+    clearDragVisual();hideSlice();baseW=0;syncStickyVars();
   }
   /* 序号列单块克隆覆盖层:拖动时整表transform,序号靠克隆块静止
      呈现,不再每帧改CSS变量(整表5700格样式失效)也不逐格transform
      336格。克隆按签名缓存,排序/筛选/主题变了才重建。 */
-  var cloneEl=null,stripEl=null,colACells=null,rafId=0,pendingDx=0,cloneScrollTop=-1;
-  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-  function cloneCellHtml(c,rowH,aw){
-    var cs=getComputedStyle(c);
-    var inner;
-    var sel=c.querySelector('select');
-    if(sel){
-      var sc=getComputedStyle(sel);
-      inner='<span style="display:block;height:'+sc.height+';line-height:'+sc.height+';font-size:'+sc.fontSize+';color:'+sc.color+';background-color:'+sc.backgroundColor+';border:'+sc.borderTopWidth+' solid '+sc.borderTopColor+';border-radius:'+sc.borderTopLeftRadius+';padding:'+sc.padding+';box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden">'+esc(sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'')+' \u25be</span>';
-    }else inner=esc(c.textContent.trim());
-    return '<tr style="height:'+rowH+'px"><td style="width:'+aw+'px;height:'+rowH+'px;box-sizing:border-box;'
-      +'background-color:'+cs.backgroundColor+';background-image:'+cs.backgroundImage+';color:'+cs.color
-      +';font-size:'+cs.fontSize+';font-family:'+cs.fontFamily+';font-weight:'+cs.fontWeight+';line-height:'+cs.lineHeight
-      +';text-align:'+cs.textAlign+';padding:'+cs.padding+';vertical-align:middle;white-space:nowrap;overflow:hidden'
-      +';border-right:'+cs.borderRightWidth+' solid '+cs.borderRightColor
-      +';border-bottom:'+cs.borderBottomWidth+' solid '+cs.borderBottomColor+'">'+inner+'</td></tr>';
-  }
-  /* 只克隆可见切片(约20行):整列334行克隆首次构建+绘制实测长任务
-     约600ms,切片构建/绘制都小一个数量级。拖动中容器竖滚则重建切片。 */
-  function buildClone(){
+  var slice=null,pendingSlice=null,rafId=0,pendingDx=0;
+  /* 可见切片覆盖层:整表transform的合成层约900x7000px含上千sticky格,
+     实测Chromium拖动帧p50约209ms(旧版transform被!important压住没动
+     才显得流畅)。改同竖屏方案:克隆表头两行+可见行三层(其余列/
+     书分册/序号),拖动帧只transform三层视口大小的层,真表隐藏,
+     松手同任务撤层结算。层位移:其余列=shift-scrollLeft+dx(自然位),
+     书分册=shift+dx(sticky钉位),序号静止;右列先横滚scrollLeft>0
+     再拖分册也逐像素对齐,不露空白列。 */
+  function buildSlice(){
     var headRows=table.tHead.rows,bodyRows=table.tBodies[0].rows;
-    var aw=headRows[0].cells[0].getBoundingClientRect().width;
-    var st=container.scrollTop,contH=container.clientHeight;
-    var contTop=container.getBoundingClientRect().top;
-    var h1=headRows[0].getBoundingClientRect().height;
-    var h2=headRows.length>1?headRows[1].getBoundingClientRect().height:0;
-    var headHtml=cloneCellHtml(headRows[0].cells[0],h1,aw)
-      +(headRows.length>1?cloneCellHtml(headRows[1].cells[0],h2,aw):'');
-    var bodyHtml='',firstTop=null,hidden=[];
-    hidden.push(headRows[0].cells[0]);
-    if(headRows.length>1)hidden.push(headRows[1].cells[0]);
-    for(var i=0;i<bodyRows.length;i++){
-      var r=bodyRows[i];
-      if(r.style.display==='none')continue;
-      var rect=r.getBoundingClientRect();
-      var top=rect.top-contTop+st-1;
-      if(top+rect.height<=st+h1+h2)continue;
-      if(top>st+contH)break;
-      if(firstTop===null)firstTop=top;
-      bodyHtml+=cloneCellHtml(r.cells[0],rect.height,aw);
-      hidden.push(r.cells[0]);
+    if(!headRows.length||!bodyRows.length)return null;
+    var widths=[],i,r;
+    for(i=0;i<headRows[0].cells.length;i++)
+      widths.push(table.classList.contains('rk-hide-'+(i+1))?0:headRows[0].cells[i].getBoundingClientRect().width);
+    var headH=0,headRowH=[];
+    for(r=0;r<headRows.length;r++){var hh=headRows[r].getBoundingClientRect().height;headRowH.push(hh);headH+=hh;}
+    var contRect=container.getBoundingClientRect();
+    var vis=[],firstTop=null,firstIdx=0;
+    var startIdx=Math.max(0,Math.min(bodyRows.length-1,Math.floor(container.scrollTop/20)-3));
+    while(startIdx>0&&bodyRows[startIdx].style.display==='none')startIdx--;
+    for(i=startIdx;i<bodyRows.length;i++){
+      var row=bodyRows[i];
+      if(row.style.display==='none')continue;
+      var rect=row.getBoundingClientRect();
+      if(rect.bottom<=contRect.top+headH)continue;
+      if(rect.top>=contRect.bottom)break;
+      if(firstTop===null){firstTop=rect.top-contRect.top-container.clientTop;firstIdx=i;}
+      vis.push({row:row,h:rect.height});
     }
-    if(firstTop===null)firstTop=st+h1+h2;
-    if(!cloneEl){cloneEl=document.createElement('div');cloneEl.className='rk-lclone';}
-    cloneEl.style.width=aw+'px';
-    cloneEl.style.top=st+'px';
-    cloneEl.style.height=contH+'px';
-    cloneEl.style.overflow='hidden';
-    cloneEl.innerHTML='<table style="width:'+aw+'px;position:absolute;left:0;top:0;z-index:2">'+headHtml+'</table>'
-      +'<table style="width:'+aw+'px;position:absolute;left:0;top:0;transform:translate3d(0,'+(firstTop-st)+'px,0)">'+bodyHtml+'</table>';
-    cloneScrollTop=st;
-    return hidden;
+    if(!vis.length)return null;
+    function makeTable(cols){
+      var t=document.createElement('table');
+      t.id='rankingTable';t.className=table.className;
+      var w=0,cg=document.createElement('colgroup');
+      cols.forEach(function(ci){var c=document.createElement('col');c.style.width=widths[ci]+'px';cg.appendChild(c);w+=widths[ci];});
+      t.appendChild(cg);
+      t.style.setProperty('width',w+'px','important');
+      t.style.setProperty('min-width','0','important');
+      t.style.setProperty('max-width','none','important');
+      t.style.setProperty('margin','0','important');
+      t.style.border='none';
+      return t;
+    }
+    function makeLayer(cols,srcSelects){
+      var layer=document.createElement('div');
+      var headT=makeTable(cols),thead=document.createElement('thead');
+      for(var hr=0;hr<headRows.length;hr++){
+        var tr=document.createElement('tr');
+        tr.className=headRows[hr].className;
+        if(headRows[hr].id)tr.id=headRows[hr].id;
+        cols.forEach(function(ci){tr.appendChild(headRows[hr].cells[ci].cloneNode(true));});
+        tr.style.height=headRowH[hr]+'px';
+        thead.appendChild(tr);
+      }
+      headT.appendChild(thead);headT.style.top='0px';headT.style.zIndex='2';
+      var bodyT=makeTable(cols),tb=document.createElement('tbody');
+      if(firstIdx%2===1){var dummy=document.createElement('tr');dummy.style.display='none';tb.appendChild(dummy);}
+      vis.forEach(function(v){
+        var btr=document.createElement('tr');
+        btr.className=v.row.className;
+        cols.forEach(function(ci){btr.appendChild(v.row.cells[ci].cloneNode(true));});
+        btr.style.height=v.h+'px';
+        for(var hc=0;hc<btr.cells.length;hc++)
+          if(table.classList.contains('rk-hide-'+(cols[hc]+1)))btr.cells[hc].textContent='';
+        tb.appendChild(btr);
+      });
+      bodyT.appendChild(tb);bodyT.style.top=firstTop+'px';bodyT.style.zIndex='1';
+      layer.appendChild(bodyT);layer.appendChild(headT);
+      var ids=layer.querySelectorAll('[id]');
+      for(var k=0;k<ids.length;k++)
+        if(ids[k].tagName!=='TR'&&ids[k].tagName!=='TABLE')ids[k].removeAttribute('id');
+      /* 筛选下拉换成文字span:真select克隆带上千option节点,是切片
+         构建212ms的主因;切片pointer-events:none不需要真下拉 */
+      var sels=layer.querySelectorAll('select');
+      for(var j=0;j<sels.length;j++){
+        var src=srcSelects&&srcSelects[j];
+        var span=document.createElement('span');
+        span.className='rk-lslice-sel';
+        span.style.width=(src&&src.classList.contains('tag-filter')&&src.offsetWidth)?src.offsetWidth+'px':'100%';
+        span.textContent=(src&&src.options[src.selectedIndex]?src.options[src.selectedIndex].text:'')+' \u25be';
+        sels[j].parentNode.replaceChild(span,sels[j]);
+      }
+      return layer;
+    }
+    /* 切片表必须保留原始列序:nth-child列宽/隐藏规则按原始列号命中,
+       省略前列会让分册变成nth-child(2)被rk-hide-2误隐藏成空白列 */
+    var allCols=widths.map(function(_,ci){return ci;});
+    var rest=makeLayer(allCols,table.tHead.querySelectorAll('select'));
+    rest.className='rk-lslice-rest';
+    var bcSelects=[];
+    if(headRows[1])[1,2].forEach(function(ci){
+      headRows[1].cells[ci].querySelectorAll('select').forEach(function(sel){bcSelects.push(sel);});
+    });
+    var bc=makeLayer([0,1,2],bcSelects);bc.className='rk-lslice-bc';
+    var a=makeLayer([0],headRows[1]?headRows[1].cells[0].querySelectorAll('select'):null);
+    a.className='rk-lslice-a';
+    var el=document.createElement('div');
+    el.className='rk-lslice';el.setAttribute('aria-hidden','true');
+    el.style.left=container.scrollLeft+'px';
+    el.style.top=container.scrollTop+'px';
+    el.style.width=container.clientWidth+'px';
+    el.style.height=container.clientHeight+'px';
+    el.appendChild(rest);el.appendChild(bc);el.appendChild(a);
+    return{el:el,rest:rest,bc:bc,restBase:shift-container.scrollLeft,bcBase:shift,
+      scrollTop:container.scrollTop,scrollLeft:container.scrollLeft,shift:shift,sig:curHideSig()};
   }
-  function showClone(){
-    var hidden=buildClone();
-    /* 表头背景条:拖动中tbody书/分册static随表走,表头bc transform
-       让开的位置会露出下方行文字,背景条盖住表头带 */
-    if(!stripEl){stripEl=document.createElement('div');stripEl.className='rk-lheadstrip';}
-    var hr=table.tHead.rows;
-    var h1=hr[0].getBoundingClientRect().height;
-    var h2=hr.length>1?hr[1].getBoundingClientRect().height:0;
-    stripEl.style.top=container.scrollTop+'px';
-    stripEl.style.width=container.clientWidth+'px';
-    stripEl.style.height=(h1+h2)+'px';
-    stripEl.style.background='linear-gradient(180deg,'+getComputedStyle(hr[0].cells[3]).backgroundColor+' 0 '+h1+'px,'
-      +(hr.length>1?getComputedStyle(hr[1].cells[3]).backgroundColor:'transparent')+' '+h1+'px)';
-    if(!stripEl.parentNode)container.appendChild(stripEl);
-    if(!cloneEl.parentNode)container.appendChild(cloneEl);
-    if(colACells)for(var i=0;i<colACells.length;i++)colACells[i].style.visibility='';
-    colACells=hidden;
-    for(var j=0;j<colACells.length;j++)colACells[j].style.visibility='hidden';
+  function applySliceDx(dx){
+    slice.rest.style.transform='translate3d('+(slice.restBase+dx)+'px,0,0)';
+    slice.bc.style.transform='translate3d('+(slice.bcBase+dx)+'px,0,0)';
   }
-  function hideClone(){
-    if(stripEl&&stripEl.parentNode)stripEl.parentNode.removeChild(stripEl);
-    if(cloneEl&&cloneEl.parentNode)cloneEl.parentNode.removeChild(cloneEl);
-    if(colACells){for(var i=0;i<colACells.length;i++)colACells[i].style.visibility='';colACells=null;}
-    cloneScrollTop=-1;
+  function showSlice(){
+    if(slice)return true;
+    var s=pendingSlice;pendingSlice=null;
+    if(s&&(Math.abs(s.scrollTop-container.scrollTop)>2||s.scrollLeft!==container.scrollLeft||s.shift!==shift||s.sig!==curHideSig()))s=null;
+    if(!s){try{s=buildSlice();}catch(e){s=null;}}
+    if(!s)return false;
+    slice=s;container.appendChild(slice.el);
+    table.style.visibility='hidden';
+    applySliceDx(pendingDx);
+    return true;
   }
-  container.addEventListener('scroll',function(){
-    if(cloneEl&&cloneEl.parentNode&&Math.abs(container.scrollTop-cloneScrollTop)>2)showClone();
-  },{passive:true});
+  function hideSlice(){
+    if(slice&&slice.el.parentNode)slice.el.parentNode.removeChild(slice.el);
+    slice=null;pendingSlice=null;
+    table.style.visibility='';
+  }
   function applyDragFrame(){
     rafId=0;
-    table.style.transform='translate3d('+pendingDx+'px,0,0)';
-    var hr=table.tHead.rows;
-    for(var i=0;i<hr.length;i++){
-      hr[i].cells[1].style.transform='translate3d('+pendingDx+'px,0,0)';
-      hr[i].cells[2].style.transform='translate3d('+pendingDx+'px,0,0)';
-    }
+    /* 须!important:headroot块#rankingTable{transform:none!important}
+       压过普通内联,旧版整表不动、只有表头bc transform,拖动中
+       表头/筛选与表体错位整整一个dx(实测-30/-45/-60px)。
+       表头bc随整表transform同移,不再单独transform(否则双倍dx)。 */
+    if(slice){applySliceDx(pendingDx);return;}
+    table.style.setProperty('transform','translate3d('+pendingDx+'px,0,0)','important');
   }
   function clearDragVisual(){
     wrap.classList.remove('rk-ldragging');
-    table.style.transform='';
+    hideSlice();
+    table.style.removeProperty('transform');
     var hr=table.tHead.rows;
     for(var i=0;i<hr.length;i++){hr[i].cells[1].style.transform='';hr[i].cells[2].style.transform='';}
   }
@@ -6376,7 +6422,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         drag.locked='v';wrap.removeEventListener('touchmove',onMove);return;
       }
       if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
-      drag.locked='h';showClone();wrap.classList.add('rk-ldragging');
+      /* 已完全显示时右拖/已全隐藏时左拖是无位移拖动:不锁定、不出
+         克隆层、不结算改表宽,否则克隆+背景条闪现且表宽被重写缩放
+         (实测shift=0右拖列宽34->34.3),看起来像错位+空白 */
+      if(dx>0&&drag.startShift>=0)return;
+      if(dx<0&&drag.startShift<=drag.min+0.5)return;
+      drag.locked='h';pendingDx=0;showSlice();wrap.classList.add('rk-ldragging');
     }
     e.preventDefault();
     var next=Math.max(drag.min,Math.min(0,drag.startShift+dx));
@@ -6392,10 +6443,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     if(d.locked==='h'){
       shift=d.next;
       if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+      /* 切片盖着时先结算再撤层,同任务只画最终帧不闪跳;
+         拖回原位不结算,避免无谓重写表宽/边距造成列宽缩放跳动 */
+      if(d.next!==d.startShift)applySettled();
       clearDragVisual();
-      applySettled();
-      hideClone();
-    }
+    }else pendingSlice=null;
   }
   wrap.addEventListener('touchstart',function(e){
     if(!mq.matches||e.touches.length!==1){drag=null;return;}
@@ -6407,6 +6459,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     hideSig=curHideSig();syncStickyVars();
     var t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,startShift:shift,next:shift,min:minShift(),locked:null,moved:0};
+    /* 预建切片:锁定帧直接盖上,避免锁定瞬间克隆顿挫(同竖屏) */
+    try{pendingSlice=buildSlice();}catch(e){pendingSlice=null;}
     wrap.addEventListener('touchmove',onMove,{passive:false});
   },{passive:true});
   wrap.addEventListener('touchend',endDrag,{passive:true});
@@ -6417,7 +6471,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   window.addEventListener('resize',function(){
     if(window.innerWidth!==lastW||!mq.matches){lastW=window.innerWidth;if(shift)resetShift();return;}
     /* 同宽resize(工具栏伸缩/列显隐fitWidth改宽后):保住隐藏量占满;
-       书/分册已被列显示隐藏则重置,防负边距与隐藏列打架 */
+       书/分册已被列显示隐藏则重置,防负边距与隐藏列打架。
+       列显隐变化必须清自然宽缓存:旧版只在shift非零时重置,shift=0
+       时hideSig被更新掩盖变化,baseW留着旧列组合的自然宽,下次结算
+       按旧宽算把表压窄/拉宽,右侧列挤压重叠 */
+    if(hideSig&&hideSig!==curHideSig())baseW=0;
     if(shift){
       if(table.classList.contains('rk-hide-2')&&table.classList.contains('rk-hide-3'))resetShift();
       else if(hideSig&&hideSig!==curHideSig())resetShift();
@@ -6449,14 +6507,34 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #ranking .card{padding-bottom:1px!important}
   body:has(#ranking.tab-content.active) .content-container{padding-bottom:1px!important}
   .rk-ver{display:none!important}
-  .rk-ldragging #rankingTable th.col-a,.rk-ldragging #rankingTable td.col-a{transform:none!important}
-  .rk-ldragging #rankingTable tbody td.col-b,.rk-ldragging #rankingTable tbody td.col-c{position:static!important}
   #rankingContainer{position:relative!important}
   #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:var(--rk-lc,34px)!important}
-  .rk-lclone{position:absolute;left:0;top:0;z-index:30;pointer-events:none}
-  .rk-lheadstrip{position:absolute;left:0;z-index:15;pointer-events:none}
-  .rk-lclone table{border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0}
-  .rk-lclone-head{position:sticky;top:0;z-index:2;margin-bottom:-42px}
+  /* 拖动可见切片三层:其余列/书分册/序号,无sticky,帧内只transform */
+  .rk-lslice{position:absolute;z-index:25;overflow:hidden;pointer-events:none;background:var(--card-bg,#fffdf7);border-radius:12px 12px 0 0}
+  .rk-lslice-rest,.rk-lslice-bc,.rk-lslice-a{position:absolute;left:0;top:0;height:100%;will-change:transform}
+  .rk-lslice-rest{z-index:1}.rk-lslice-bc{z-index:2}.rk-lslice-a{z-index:3}
+  .rk-lslice table{position:absolute;left:0;margin:0!important;border:none!important;table-layout:fixed!important;transform:none!important}
+  .rk-lslice th,.rk-lslice td{position:static!important;left:auto!important;top:auto!important;z-index:auto!important;transform:none!important;width:auto!important;min-width:0!important;max-width:none!important}
+  .rk-lslice select{pointer-events:none}
+  .rk-lslice-sel{display:inline-block;vertical-align:middle;height:18px;line-height:18px;font-size:.52rem;text-align:center;border:1px solid var(--border-color);border-radius:4px;background:var(--card-bg,#fffdf7);color:var(--text-main);white-space:nowrap;overflow:hidden;box-sizing:border-box}
+  /* 隐藏列在切片里0宽占位,否则display:none格不占网格、可见格错吃列宽露空白 */
+  .rk-lslice #rankingTable.rk-hide-2 th:nth-child(2),.rk-lslice #rankingTable.rk-hide-2 td:nth-child(2),
+  .rk-lslice #rankingTable.rk-hide-3 th:nth-child(3),.rk-lslice #rankingTable.rk-hide-3 td:nth-child(3),
+  .rk-lslice #rankingTable.rk-hide-4 th:nth-child(4),.rk-lslice #rankingTable.rk-hide-4 td:nth-child(4),
+  .rk-lslice #rankingTable.rk-hide-5 th:nth-child(5),.rk-lslice #rankingTable.rk-hide-5 td:nth-child(5),
+  .rk-lslice #rankingTable.rk-hide-6 th:nth-child(6),.rk-lslice #rankingTable.rk-hide-6 td:nth-child(6),
+  .rk-lslice #rankingTable.rk-hide-7 th:nth-child(7),.rk-lslice #rankingTable.rk-hide-7 td:nth-child(7),
+  .rk-lslice #rankingTable.rk-hide-8 th:nth-child(8),.rk-lslice #rankingTable.rk-hide-8 td:nth-child(8),
+  .rk-lslice #rankingTable.rk-hide-9 th:nth-child(9),.rk-lslice #rankingTable.rk-hide-9 td:nth-child(9),
+  .rk-lslice #rankingTable.rk-hide-10 th:nth-child(10),.rk-lslice #rankingTable.rk-hide-10 td:nth-child(10),
+  .rk-lslice #rankingTable.rk-hide-11 th:nth-child(11),.rk-lslice #rankingTable.rk-hide-11 td:nth-child(11),
+  .rk-lslice #rankingTable.rk-hide-12 th:nth-child(12),.rk-lslice #rankingTable.rk-hide-12 td:nth-child(12),
+  .rk-lslice #rankingTable.rk-hide-13 th:nth-child(13),.rk-lslice #rankingTable.rk-hide-13 td:nth-child(13),
+  .rk-lslice #rankingTable.rk-hide-14 th:nth-child(14),.rk-lslice #rankingTable.rk-hide-14 td:nth-child(14),
+  .rk-lslice #rankingTable.rk-hide-15 th:nth-child(15),.rk-lslice #rankingTable.rk-hide-15 td:nth-child(15),
+  .rk-lslice #rankingTable.rk-hide-16 th:nth-child(16),.rk-lslice #rankingTable.rk-hide-16 td:nth-child(16),
+  .rk-lslice #rankingTable.rk-hide-17 th:nth-child(17),.rk-lslice #rankingTable.rk-hide-17 td:nth-child(17),
+  .rk-lslice #rankingTable.rk-hide-18 th:nth-child(18),.rk-lslice #rankingTable.rk-hide-18 td:nth-child(18){display:table-cell!important;visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border:none!important}
 }
 </style>
 </body>
