@@ -6059,5 +6059,20 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #reading .core-card .sub-text{margin-top:2px!important;margin-bottom:auto!important}
 }
 </style>
+<style id="landscape-oneline-head-20261224">
+/* 横屏续修:1四分类一行长名不换行 2吸顶第一行完整。
+   根源1:上版为防超框改white-space:normal致长名折两行;横屏钮宽约197px,
+   字号.8rem时全名+图标约175px装得下,改nowrap+小字号+零字距即一行不超框。
+   根源2:横屏宽>768走桌面规则,表头height:18px(corner23)+基础padding7px,
+   上版只加height:30px但单元格height在Safari表格里非硬高、内容行高仍按
+   小字号算,行实际约21px字贴边被裁。现tr与th同定34px、line-height:34px、
+   padding上下0、字号.72rem,行高由行盒硬撑;筛选行top同步34px严丝合缝。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  .ranking-category-tabs .ranking-tab-btn,.category-tabs:not(.ranking-category-tabs) .cat-tab-btn{white-space:nowrap!important;word-break:normal!important;overflow:hidden;text-overflow:clip;letter-spacing:0!important;font-size:.8rem!important;padding:10px 2px!important}
+  #rankingTable thead tr:first-child{height:34px!important}
+  #rankingTable thead tr:first-child th{height:34px!important;min-height:34px!important;line-height:34px!important;font-size:.72rem!important;padding-top:0!important;padding-bottom:0!important;vertical-align:middle!important;overflow:hidden!important}
+  #rankingTable #filterRow th{top:34px!important}
+}
+</style>
 </body>
 </html>
