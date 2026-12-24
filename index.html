@@ -6147,5 +6147,25 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable thead tr:first-child th:last-child{border-top-right-radius:12px}
 }
 </style>
+<style id="landscape-headfix3-20261224">
+/* 横屏第一行不全+字数-w不全+第二行筛选被挡+第二行变窄(截图22:32,实测):
+   根源量清:上版表头height:24+line-height:20+padding2,border-collapse:
+   separate下实际行高=26px(top1~27),筛选行sticky top:24(top25)与表头
+   重叠2px,表头z20盖住筛选行顶部——刷边/真皮/阅读上沿被挡就是这2px;
+   表头字号.52rem(竖屏完美版.45rem),字数-w+↕在38px列内Safari字宽下
+   溢出被邻列盖住。竖屏实测完美参数:表头h22/字.45rem/lh1.2/pad1px0,
+   筛选top22/h19/select高18,两行严丝合缝零重叠。
+   修:横屏逐项复制竖屏参数;字数-w列38->44px;标签列84->104px同竖屏,
+   三筛选32px同竖屏。仅手机横屏,竖屏桌面不动。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable thead tr:first-child{height:22px!important}
+  #rankingTable thead tr:first-child th{height:22px!important;min-height:22px!important;max-height:22px!important;font-size:.45rem!important;line-height:1.2!important;letter-spacing:-.03em;padding:1px 0!important;box-sizing:border-box!important;vertical-align:middle!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
+  #rankingTable #filterRow th{top:22px!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0 1px!important;box-sizing:border-box!important;vertical-align:middle!important}
+  #rankingTable #filterRow select{height:18px!important;font-size:.52rem!important;padding:0 8px 0 1px!important;box-sizing:border-box!important}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){width:104px!important;min-width:104px!important;max-width:104px!important}
+  #rankingTable th.tag-filter-cell .tag-filter{width:32px!important;min-width:32px!important;max-width:32px!important;margin-right:1px!important}
+  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){width:44px!important;min-width:44px!important;max-width:44px!important}
+}
+</style>
 </body>
 </html>
