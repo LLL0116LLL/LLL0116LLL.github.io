@@ -2612,10 +2612,10 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
 
             <div class="card" style="padding: 15px; background: #fff;">
                 <div style="font-size: 0.8rem; color: #888; margin-bottom: 8px;">
-                    💡 提示：左右滑动查看完整数据；点击表头文字可进行<strong>从大到小 / 从小到大</strong>排序；左侧前三列为固定；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边 / 皮 / 已读」，可任意组合。
+                    💡 提示：左右滑动查看完整数据；点击表头文字可进行<strong>从大到小 / 从小到大</strong>排序；左侧前三列为固定；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。
                 </div>
                 <div style="margin-bottom: 10px;">
-                    <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 6px 12px; font-size: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
+                    <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 3px 10px; font-size: 0.8rem; line-height:1.3; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
                 </div>
                 <div id="rkColBar" style="margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap">
                     <button type="button" id="rkColBtn" style="display:inline-flex;align-items:center;gap:2px;padding:4px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--card-bg,#fff);color:var(--text-main);font-size:.8rem;line-height:1.4;cursor:pointer;white-space:nowrap">列显示 <span id="rkColCount"></span> ▾</button>
@@ -5729,7 +5729,8 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    // sticky left 只是阈值不影响自然列位。
    if(!c)return;
    table.style.width='';
-   if(table.offsetWidth<c.clientWidth)table.style.width='100%';
+   /* 锁定像素宽而非100%：左移书/分册负边距时100%会随边距重算拉宽右列、行高变；像素宽列宽行高不变 */
+   if(table.offsetWidth<c.clientWidth)table.style.width=c.clientWidth+'px';
   }
   function apply(){
    for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
