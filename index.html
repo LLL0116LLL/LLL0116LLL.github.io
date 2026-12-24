@@ -2611,9 +2611,8 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             </div>
 
             <div class="card" style="padding: 15px; background: #fff;">
-                <div style="font-size: 0.8rem; color: #888; margin-bottom: 8px;">
-                    💡 提示：左右滑动查看完整数据；点击表头文字可进行<strong>从大到小 / 从小到大</strong>排序；左侧前三列为固定；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。
-                </div>
+                <div style="font-size:0.8rem;color:#888;margin-bottom:8px"><button type="button" id="rkHintBtn" aria-expanded="false" style="border:none;background:none;color:#888;font-size:0.8rem;cursor:pointer;padding:2px 0">💡 提示 ▾</button><div id="rkHint" hidden style="margin-top:4px;line-height:1.6">左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；双指捏合可放大/缩小页面，放大后双指拖动平移。共 334 行</div></div>
+                <script>document.getElementById('rkHintBtn').addEventListener('click',function(){var h=document.getElementById('rkHint');h.hidden=!h.hidden;this.setAttribute('aria-expanded',String(!h.hidden));this.textContent=h.hidden?'💡 提示 ▾':'💡 提示 ▴';});</script>
                 <div style="margin-bottom: 10px;">
                     <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 3px 10px; font-size: 0.8rem; line-height:1.3; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
                 </div>
@@ -5107,6 +5106,8 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-slice table{position:absolute;left:0;table-layout:fixed;
     border-collapse:separate;border-spacing:0}
   .rk-slice #rankingTable{margin:0!important}
+  /* 切片克隆列宽只认colgroup实测宽：压过主表nth-child固定px宽，否则占满拉宽状态下克隆右列缩回原宽、作者换行行变宽 */
+  .rk-slice #rankingTable th,.rk-slice #rankingTable td{width:auto!important;min-width:0!important;max-width:none!important}
   .rk-slice #rankingTable thead tr th,.rk-slice #rankingTable tbody tr td{
     position:static!important;transform:none!important;
     left:auto!important;top:auto!important;transition:none!important}
@@ -5711,7 +5712,8 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 </style>
 <script>
 (function(){
- var KEY='llllll-rk-hidden-cols-v2'; /* v2:默认隐藏五占比列(12-16)，旧存档不带入 */
+ /* 每次进入默认隐藏五占比列(12-16)，不记上次选择 */
+ try{localStorage.removeItem('llllll-rk-hidden-cols-v2');localStorage.removeItem('llllll-rk-hidden-cols');}catch(e){}
  function init(){
   var table=document.getElementById('rankingTable'),btn=document.getElementById('rkColBtn'),
       panel=document.getElementById('rkColPanel'),list=document.getElementById('rkColList'),
@@ -5719,7 +5721,6 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   if(!table||!btn||!panel||!list)return;
   var heads=table.querySelectorAll('thead tr:first-child th');
   var hidden=[12,13,14,15,16];
-  try{var raw=localStorage.getItem(KEY);if(raw!==null)hidden=JSON.parse(raw)}catch(e){}
   if(!Array.isArray(hidden))hidden=[];
   hidden=hidden.filter(function(n){return n>=2&&n<=heads.length});
   var c=document.getElementById('rankingContainer');
@@ -5735,7 +5736,6 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   function apply(){
    for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
-   try{localStorage.setItem(KEY,JSON.stringify(hidden))}catch(e){}
    // 隐藏书/分册：重置移动端横滑隐藏偏移（负边距/shift），防错位空白
    if((hidden.indexOf(2)>=0||hidden.indexOf(3)>=0)&&window.__rkResetShift)window.__rkResetShift();
    fitWidth();
