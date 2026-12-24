@@ -2611,11 +2611,11 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             </div>
 
             <div class="card" style="padding: 15px; background: #fff;">
-                <div style="font-size: 0.9rem; color: #888; margin-bottom: 10px;">
+                <div style="font-size: 0.8rem; color: #888; margin-bottom: 8px;">
                     💡 提示：左右滑动查看完整数据；点击表头文字可进行<strong>从大到小 / 从小到大</strong>排序；左侧前三列为固定；<span style="display:inline-block;width:12px;height:12px;background:#d4edda;border:1px solid #81b29a;vertical-align:middle;"></span> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边 / 皮 / 已读」，可任意组合。
                 </div>
                 <div style="margin-bottom: 10px;">
-                    <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 8px 12px; font-size: 0.9rem; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
+                    <input type="search" id="rankingSearch" aria-label="按书名或作者搜索" placeholder="🔍 搜索书名 / 作者" style="width: 100%; box-sizing: border-box; padding: 6px 12px; font-size: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; color: var(--text-main);">
                 </div>
                 <div id="rkColBar" style="margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap">
                     <button type="button" id="rkColBtn" style="display:inline-flex;align-items:center;gap:2px;padding:4px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--card-bg,#fff);color:var(--text-main);font-size:.8rem;line-height:1.4;cursor:pointer;white-space:nowrap">列显示 <span id="rkColCount"></span> ▾</button>
@@ -2814,7 +2814,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
         var table = document.getElementById('rankingTable');
         var tbody = document.getElementById('rankingBody');
         if (!container || !table || !tbody) return;
-        var MIN_SHIFT = -110, shift = 0, drag = null, suppressClickUntil = 0;
+        var shift = 0, drag = null, suppressClickUntil = 0;
         var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
         var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
@@ -2844,6 +2844,10 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
            col-filter 类，不参与筛选/排序/状态保存。克隆失败时回退
            v0016 整表 transform 路径。 */
         var slice = null, pendingSlice = null, dragRaf = 0, pendingDxTotal = null;
+        /* 书/分册可拖隐藏量=当前可见书+分册宽（52+58）；列显示隐藏其一后
+           另一列仍可拖（-58/-52），都隐藏为0。与原来一样可移动。 */
+        function minShift(){return -((table.classList.contains('rk-hide-2')?0:52)+(table.classList.contains('rk-hide-3')?0:58));}
+        function syncShiftVar(){table.style.setProperty('--rk-shift',shift+'px');}
         function findTdragRules() {
             if (tdragTableRule && tdragARule) return;
             var st = document.getElementById('mobilefix34');
@@ -2881,7 +2885,9 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             if (cRect.width < 50 || cRect.height < 50) return null;
             var i, r, widths = [], headH = 0, headRowH = [];
             for (i = 0; i < headRows[0].cells.length; i++)
-                widths.push(headRows[0].cells[i].getBoundingClientRect().width);
+                /* 列显示隐藏列在切片克隆里宽0（克隆表另带 rk-hide 类 display:none），
+                   滑动时隐藏列不复活（图5/6根源：克隆没带隐藏类） */
+                widths.push(table.classList.contains('rk-hide-'+(i+1))?0:headRows[0].cells[i].getBoundingClientRect().width);
             for (r = 0; r < headRows.length; r++) {
                 var hh = headRows[r].getBoundingClientRect().height;
                 headRowH.push(hh); headH += hh;
@@ -2899,7 +2905,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             var totalW = widths.reduce(function (a, b) { return a + b; }, 0);
             function makeTable(cols) {
                 var t = document.createElement('table');
-                t.id = 'rankingTable'; t.className = 'real-table ranking-table';
+                t.id = 'rankingTable'; t.className = table.className; /* 带 rk-hide-* 隐藏类 */
                 var w = 0, cg = document.createElement('colgroup');
                 cols.forEach(function (ci) {
                     var c = document.createElement('col');
@@ -3132,7 +3138,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
         var rebuildQueued = false;
         function rebuild() {
             if (isMobile()) { /* mobilefix9 原生吸顶：不建覆盖层克隆 */
-                if (!tableW && table.offsetWidth > 0) {
+                if (table.offsetWidth > 0) { /* 列显隐后表宽变，缓存须刷新防横滑范围按旧宽 */
                     tableW = table.offsetWidth; containerW = container.clientWidth;
                 }
                 return;
@@ -3256,8 +3262,8 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
         function syncShiftFromScroll() {
             if (!nativeState) return;
             var raw = nativeState.base - container.scrollLeft;
-            shift = Math.max(MIN_SHIFT, Math.min(0, raw));
-            window.__rkShift = shift;
+            shift = Math.max(minShift(), Math.min(0, raw));
+            window.__rkShift = shift; syncShiftVar();
             syncShiftedClass();
             /* mobilefix27 闪烁根治：拖过头（书已全隐藏/已回原位）后，
                旧版在每次 scroll 事件里给书/分册 668 格写 transform
@@ -3267,8 +3273,8 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
                全程 JS 不写任何样式；拖回正常区间再一次性解除。
                正常区间 transform 恒为 base，同样不写。 */
             findDragRules();
-            if (raw <= MIN_SHIFT + 0.5 || raw >= -0.5) {
-                var pin = raw <= MIN_SHIFT + 0.5 ? 'min' : 'zero';
+            if (raw <= minShift() + 0.5 || raw >= -0.5) {
+                var pin = raw <= minShift() + 0.5 ? 'min' : 'zero';
                 if (nativeState.pinned !== pin) {
                     nativeState.pinned = pin;
                     if (dragRule) dragRule.style.transform = 'none';
@@ -3277,7 +3283,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
                     wrap.classList.remove('rk-native-drag');
                 }
             } else if (nativeState.pinned) {
-                if (raw > MIN_SHIFT + 1 && raw < -1) {
+                if (raw > minShift() + 1 && raw < -1) {
                     nativeState.pinned = null;
                     if (dragRule) dragRule.style.transform = nativeState.base ? 'translate3d(' + nativeState.base + 'px,0,0)' : 'none';
                     wrap.classList.add('rk-native-drag');
@@ -3327,7 +3333,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
         }
         function applyShift(v) {
             var oldShift = shift;
-            shift = Math.max(MIN_SHIFT, Math.min(0, v));
+            shift = Math.max(minShift(), Math.min(0, v)); syncShiftVar();
             if (isMobile()) {
                 /* mobilefix24：书/分册位置只用 sticky left 偏移表示
                    （34+shift / 86+shift），transform 恒 0，不再程序写
@@ -3523,7 +3529,7 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
             /* 列显示隐藏了书/分册时禁用横滑偏移拖动（偏移已在隐藏时重置，
                右列仍可原生横滑），避免 sticky left 与负边距状态打架 */
-            if (table.classList.contains('rk-hide-2') || table.classList.contains('rk-hide-3')) { drag = null; return; }
+            if (table.classList.contains('rk-hide-2') && table.classList.contains('rk-hide-3')) { drag = null; return; } /* 只隐藏其一时另一列仍可拖动隐藏/恢复，与原来一样 */
             if (col !== 0 && col !== 1 && col !== 2) {
                 if (nativeState && nativeState.settling) settleNative();
                 drag = null;
@@ -5690,6 +5696,8 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable.rk-hide-2 .col-c{left:28.4px!important}
 }
 @media (max-width:768px){
+  /* iOS Safari 输入框字号<16px 聚焦自动放大整页：移动端搜索框定16px防放大，内边距收紧保高度 */
+  #rankingSearch{font-size:16px!important;padding:5px 12px!important}
   /* 移动端列显示入口与面板紧凑可见：提示语让位，按钮行一行放下 */
   #rkColHint{display:none}
   #rkColList{gap:2px 8px!important}
@@ -5698,20 +5706,20 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
      mobilefix24/25 表头两行+表体规则及 JS 改写的 left） */
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c,
-  #rankingTable.rk-hide-2 td.col-c{left:34px!important}
+  #rankingTable.rk-hide-2 td.col-c{left:calc(34px + var(--rk-shift,0px))!important}
 }
 </style>
 <script>
 (function(){
- var KEY='llllll-rk-hidden-cols';
+ var KEY='llllll-rk-hidden-cols-v2'; /* v2:默认隐藏五占比列(12-16)，旧存档不带入 */
  function init(){
   var table=document.getElementById('rankingTable'),btn=document.getElementById('rkColBtn'),
       panel=document.getElementById('rkColPanel'),list=document.getElementById('rkColList'),
       count=document.getElementById('rkColCount');
   if(!table||!btn||!panel||!list)return;
   var heads=table.querySelectorAll('thead tr:first-child th');
-  var hidden=[];
-  try{hidden=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){hidden=[]}
+  var hidden=[12,13,14,15,16];
+  try{var raw=localStorage.getItem(KEY);if(raw!==null)hidden=JSON.parse(raw)}catch(e){}
   if(!Array.isArray(hidden))hidden=[];
   hidden=hidden.filter(function(n){return n>=2&&n<=heads.length});
   var c=document.getElementById('rankingContainer');
