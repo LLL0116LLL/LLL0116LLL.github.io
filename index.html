@@ -1745,6 +1745,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
 
         <!-- ================= 2. 分类明细 ================= -->
         <div id="categories" class="tab-content">
+            <h2 class="section-title">📚 图书分类</h2>
 
             <div class="category-tabs">
                 <button class="cat-tab-btn active" data-cat="cat-fantasy">🐉 奇幻/漫画/英文</button>
@@ -6076,3 +6077,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 </style>
 </body>
 </html>
+
+<style>
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rankingTable thead tr:first-child{height:28px!important}
+ #rankingTable thead tr:first-child th{height:28px!important;min-height:0!important;line-height:1.15!important;font-size:.6rem!important;padding:5px 1px!important;box-sizing:border-box!important;vertical-align:middle!important;overflow:hidden!important;text-overflow:ellipsis}
+ #rankingTable #filterRow th{top:28px!important}
+}
+</style>
