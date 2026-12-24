@@ -5975,5 +5975,66 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="landscape-phone-20261224">
+/* 移动端横屏十条（2026-12-24）：仅手机横屏(横向+矮高+窄宽)，竖屏/桌面不动。
+   根源：横屏宽>768走桌面断点、≤900/768的移动规则又把卡片压成2列，
+   落在夹缝。现横屏按网页版排布：该一排的一排。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  .content-container{padding:10px 16px 40px}
+  /* 1四大藏书一排 */
+  .theme-entries{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+  .theme-entry{padding:14px 6px 12px}
+  .theme-entry .te-name{font-size:1rem;letter-spacing:1px;white-space:nowrap}
+  .theme-entry .te-sub{font-size:.7rem;white-space:nowrap}
+  /* 2装帧两表一排 */
+  .craft-grid{grid-template-columns:1fr 1fr!important;gap:12px}
+  .craft-detail-card{padding:14px 10px;overflow:hidden}
+  .craft-detail-card h3{font-size:.95rem;white-space:nowrap}
+  .mini-table{font-size:.72rem}
+  .mini-table th,.mini-table td{padding:7px 1px;white-space:nowrap}
+  /* 3购入四卡一排 */
+  #overview .data-grid:has(>.price-info-card){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+  #overview .price-info-card.total-card{grid-column:auto!important}
+  #overview .price-info-card{padding:14px 4px;min-height:0}
+  #overview .price-info-card h3{font-size:.8rem;white-space:nowrap}
+  #overview .price-info-card .total-price{font-size:1.45rem!important;white-space:nowrap}
+  #overview .price-info-card .total-price .unit{font-size:.8rem}
+  #overview .price-info-card .sub-text{font-size:.68rem;white-space:nowrap}
+  /* 4书房总投入同网页：左右排 */
+  .grand-total-card{flex-direction:row!important;text-align:left!important;gap:20px;padding:22px 30px}
+  .grand-total-right{border-left:1px dashed #cce3d7!important;border-top:none!important;padding:0 0 0 30px!important;text-align:right}
+  .grand-total-left .total-price{font-size:2.7rem}
+  /* 5排行榜吸顶第一行半截：行高定死24px与筛选行top严格一致，不被裁 */
+  #rankingTable thead tr:first-child th{position:sticky!important;top:0!important;height:24px!important;min-height:24px;line-height:1.3;padding-top:3px!important;padding-bottom:3px!important;box-sizing:border-box;overflow:visible}
+  #rankingTable #filterRow th{position:sticky!important;top:24px!important}
+  /* 6总排行一排+四分类一排 */
+  .ranking-category-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+  .ranking-category-tabs .ranking-tab-btn:first-child{grid-column:1/-1}
+  .ranking-category-tabs .ranking-tab-btn{min-width:0;min-height:48px;padding:10px 4px;font-size:.95rem;white-space:nowrap}
+  /* 7分类四块一排 */
+  .category-tabs:not(.ranking-category-tabs){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+  .category-tabs:not(.ranking-category-tabs) .cat-tab-btn{min-width:0;padding:14px 4px;font-size:1rem;white-space:nowrap}
+  /* 8分类统计表填满圆角框 */
+  #categories .cat-panel>.card{overflow:hidden}
+  #categories .cat-panel>.card .cat-tbl-wrap{width:100%!important;box-sizing:border-box}
+  #categories .cat-panel>.card .real-table{width:100%!important;min-width:100%!important;max-width:100%}
+  #categories .cat-panel>.card .real-table th,#categories .cat-panel>.card .real-table td{padding:6px 3px}
+  /* 9阅读卡横排四卡 */
+  #reading .data-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+  #reading .core-card{padding:12px 4px}
+  #reading .core-card h3{font-size:13px}
+  #reading .core-card .number{font-size:23px!important;margin-top:10px!important}
+  #reading .core-card .word-number{font-size:21px!important}
+  #reading .core-card .unit{font-size:12px}
+  #reading .core-card .sub-text{font-size:12px}
+  /* 10足迹图右白竖线改左同色 */
+  .gantt-month{border-left-color:var(--border-color)!important}
+  .gantt-month:last-child{border-right:1px solid var(--border-color)!important}
+  .gantt-timeline{border-right:1px solid var(--border-color)!important}
+  html[data-theme="dark"] .gantt-month{border-left-color:#3d2f22!important}
+  html[data-theme="dark"] .gantt-month:last-child{border-right-color:#3d2f22!important}
+  html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
+}
+</style>
 </body>
 </html>
