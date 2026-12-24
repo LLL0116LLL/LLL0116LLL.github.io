@@ -2884,8 +2884,9 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
             if (cRect.width < 50 || cRect.height < 50) return null;
             var i, r, widths = [], headH = 0, headRowH = [];
             for (i = 0; i < headRows[0].cells.length; i++)
-                /* 列显示隐藏列在切片克隆里宽0（克隆表另带 rk-hide 类 display:none），
-                   滑动时隐藏列不复活（图5/6根源：克隆没带隐藏类） */
+                /* 列显示隐藏列在切片克隆里宽0占位（克隆表带 rk-hide 类，
+                   mobilefix35 样式把隐藏格改回 0 宽 table-cell 占位，
+                   否则 display:none 格不占网格、可见格错吃前列宽出空白带） */
                 widths.push(table.classList.contains('rk-hide-'+(i+1))?0:headRows[0].cells[i].getBoundingClientRect().width);
             for (r = 0; r < headRows.length; r++) {
                 var hh = headRows[r].getBoundingClientRect().height;
@@ -2947,6 +2948,11 @@ html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="
                         });
                     } else btr = rows[ri].cloneNode(true);
                     btr.style.height = rowH[ri - start] + 'px';
+                    /* 隐藏列占位格清空内容：0 宽格里文字逐字竖排会把
+                       克隆行高撑到数倍、与序号层行高不一致（colvis6） */
+                    for (var hc = 0; hc < btr.cells.length; hc++)
+                        if (table.classList.contains('rk-hide-' + (cols[hc] + 1)))
+                            btr.cells[hc].textContent = '';
                     tb.appendChild(btr);
                 }
                 bodyT.appendChild(tb);
@@ -5115,6 +5121,54 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   .rk-slice-rest th.col-b,.rk-slice-rest td.col-b,
   .rk-slice-rest th.col-c,.rk-slice-rest td.col-c,
   .rk-slice-bc th.col-a,.rk-slice-bc td.col-a{visibility:hidden}
+  /* colvis6 空白带根治：列显示隐藏列在切片克隆里不能 display:none。
+     display:none 的格不占表格网格，可见格会依次填入 colgroup 的
+     前面列宽——隐藏书时分册吃到书的 0 宽被压成竖排、标签吃分册
+     58px、国籍吃标签 104px 变宽、作者吃国籍 34px 换行把右列行高
+     撑到约两倍，序号与右列之间随之露出空白带（真表 sticky left
+     34+shift 与负边距本身无空白，沙盒量测确认）。改法：隐藏格在
+     克隆里保留为 0 宽占位格（table-cell+visibility:hidden+无内
+     边距/边框），colgroup 每列与原格一一对应，可见列各吃自己实测
+     宽、行高与序号层一致；真表隐藏规则与桌面端一概不动。 */
+  .rk-slice #rankingTable.rk-hide-2 th:nth-child(2),
+  .rk-slice #rankingTable.rk-hide-2 td:nth-child(2),
+  .rk-slice #rankingTable.rk-hide-3 th:nth-child(3),
+  .rk-slice #rankingTable.rk-hide-3 td:nth-child(3),
+  .rk-slice #rankingTable.rk-hide-4 th:nth-child(4),
+  .rk-slice #rankingTable.rk-hide-4 td:nth-child(4),
+  .rk-slice #rankingTable.rk-hide-5 th:nth-child(5),
+  .rk-slice #rankingTable.rk-hide-5 td:nth-child(5),
+  .rk-slice #rankingTable.rk-hide-6 th:nth-child(6),
+  .rk-slice #rankingTable.rk-hide-6 td:nth-child(6),
+  .rk-slice #rankingTable.rk-hide-7 th:nth-child(7),
+  .rk-slice #rankingTable.rk-hide-7 td:nth-child(7),
+  .rk-slice #rankingTable.rk-hide-8 th:nth-child(8),
+  .rk-slice #rankingTable.rk-hide-8 td:nth-child(8),
+  .rk-slice #rankingTable.rk-hide-9 th:nth-child(9),
+  .rk-slice #rankingTable.rk-hide-9 td:nth-child(9),
+  .rk-slice #rankingTable.rk-hide-10 th:nth-child(10),
+  .rk-slice #rankingTable.rk-hide-10 td:nth-child(10),
+  .rk-slice #rankingTable.rk-hide-11 th:nth-child(11),
+  .rk-slice #rankingTable.rk-hide-11 td:nth-child(11),
+  .rk-slice #rankingTable.rk-hide-12 th:nth-child(12),
+  .rk-slice #rankingTable.rk-hide-12 td:nth-child(12),
+  .rk-slice #rankingTable.rk-hide-13 th:nth-child(13),
+  .rk-slice #rankingTable.rk-hide-13 td:nth-child(13),
+  .rk-slice #rankingTable.rk-hide-14 th:nth-child(14),
+  .rk-slice #rankingTable.rk-hide-14 td:nth-child(14),
+  .rk-slice #rankingTable.rk-hide-15 th:nth-child(15),
+  .rk-slice #rankingTable.rk-hide-15 td:nth-child(15),
+  .rk-slice #rankingTable.rk-hide-16 th:nth-child(16),
+  .rk-slice #rankingTable.rk-hide-16 td:nth-child(16),
+  .rk-slice #rankingTable.rk-hide-17 th:nth-child(17),
+  .rk-slice #rankingTable.rk-hide-17 td:nth-child(17),
+  .rk-slice #rankingTable.rk-hide-18 th:nth-child(18),
+  .rk-slice #rankingTable.rk-hide-18 td:nth-child(18){display:table-cell!important;visibility:hidden!important;
+    width:auto!important;min-width:0!important;max-width:0!important;
+    padding:0!important;border:none!important;overflow:hidden!important;
+    font-size:0!important;line-height:0!important;white-space:nowrap!important}
+  .rk-slice #rankingTable.rk-hide-2 th.col-b select,
+  .rk-slice #rankingTable.rk-hide-3 th.col-c select{visibility:hidden!important}
   #rankingContainer.rk-slice-on #rankingTable{visibility:hidden}
 }
 </style>
