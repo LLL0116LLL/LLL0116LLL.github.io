@@ -6116,5 +6116,36 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   html[data-theme="dark"] #rankingTable td.sticky-col{background:#201913}
 }
 </style>
+<style id="landscape-headfix2-20261224">
+/* 横屏第一行被挡+滑动错位根源(截图22:22):上一版横屏块把
+   th.col-a/b/c 与 td.col-a/b/c 合并同设 z-index:23/22。竖屏完美版
+   是分层的:表头23/22、筛选22/21、表体前三列15/14。横屏表体前三列
+   层级高于表头其余列(20)与筛选行(19),竖向滑动时序号/书/分册的
+   表体格直接盖住左上表头与筛选行——截图里6/7行压在筛选行上方、
+   左侧表头消失、左右行号对不齐,就是这个,不是行高问题。
+   修:层级逐项复制竖屏;表头行高24px硬定高(border-box)+筛选top24
+   严丝合缝;祖先overflow/transform清掉同竖屏;容器overscroll none
+   防橡皮筋露出。仅手机横屏,竖屏桌面不动。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  .content-container,.tab-content,#ranking .card{overflow:visible!important}
+  #ranking.tab-content.active{animation:none!important}
+  #ranking .card{transform:none!important;transition:none!important}
+  .rk-wrap{overflow:visible!important}
+  #rankingContainer{overscroll-behavior:none!important;scrollbar-width:none!important}
+  #rankingContainer::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+  #rankingTable thead tr:first-child{height:24px!important}
+  #rankingTable thead tr:first-child th{top:0!important;z-index:20!important;height:24px!important;min-height:24px!important;max-height:24px!important;line-height:20px!important;padding:2px 0!important;box-sizing:border-box!important;vertical-align:middle!important}
+  #rankingTable #filterRow th{top:24px!important;z-index:19!important;height:24px!important;box-sizing:border-box!important;vertical-align:middle!important}
+  #rankingTable td.col-a{position:sticky!important;left:0!important;z-index:15!important}
+  #rankingTable td.col-b{position:sticky!important;left:34px!important;z-index:14!important}
+  #rankingTable td.col-c{position:sticky!important;left:86px!important;z-index:14!important}
+  #rankingTable thead tr:first-child th.col-a{z-index:23!important}
+  #rankingTable thead tr:first-child th.col-b,#rankingTable thead tr:first-child th.col-c{z-index:22!important}
+  #rankingTable #filterRow th.col-a{z-index:22!important}
+  #rankingTable #filterRow th.col-b,#rankingTable #filterRow th.col-c{z-index:21!important}
+  #rankingTable thead tr:first-child th:first-child{border-top-left-radius:12px}
+  #rankingTable thead tr:first-child th:last-child{border-top-right-radius:12px}
+}
+</style>
 </body>
 </html>
