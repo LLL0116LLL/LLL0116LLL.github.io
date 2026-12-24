@@ -1455,27 +1455,31 @@ html[data-theme="dark"] #categories .real-table th,html[data-theme="dark"] #cate
 html[data-theme="dark"] #categories .real-table th:first-child,html[data-theme="dark"] #categories .real-table td:first-child{border-left-color:#3d2f22}
 </style>
 <style id="reading-cards-miniapp">
-/* 阅读统计四卡改小程序样子（2026-12-24用户要求，移动端+网页版）：
-   衬线标题/数字、顶部细彩线（去4px粗顶边+金线双层）、卡高紧凑。
-   只作用#reading三组四卡（总汇总/2025/2026），其他卡不动 */
-#reading .core-card{padding:18px 14px 16px;border-radius:14px;border-top:1px solid #e6d7b8 !important}
+/* 阅读四卡同小程序 reading.wxss（2026-12-24复修，移动+网页）：
+   小程序有效值 rcard padding27/15rpx radius27 border-top8rpx淡金带
+   ::before6rpx彩线 rc-t27rpx/lh1.6/ls2 rc-n52rpx margin19/8 word48
+   unit/sub26rpx；750rpx=390px换算1rpx=0.52px。
+   数字字体Georgia优先：Songti在Safari数字回退无衬线(图1粗黑)，
+   Georgia数字衬线同小程序图2，中文单位回退Songti */
+#reading .data-grid{gap:10px}
+#reading .core-card{padding:14px 8px;border-radius:14px;border-top:4px solid #e6d7b8 !important;box-shadow:0 4px 18px rgba(122,90,40,.08)}
 #reading .core-card::before{height:3px;left:14px;right:14px}
 #reading .data-grid>.core-card:nth-child(1)::before{background:linear-gradient(90deg,transparent,var(--accent-color),transparent)}
 #reading .data-grid>.core-card:nth-child(2)::before{background:linear-gradient(90deg,transparent,#81b29a,transparent)}
 #reading .data-grid>.core-card:nth-child(3)::before{background:linear-gradient(90deg,transparent,var(--highlight),transparent)}
 #reading .data-grid>.core-card:nth-child(4)::before{background:linear-gradient(90deg,transparent,#e07a5f,transparent)}
-#reading .core-card h3{font-family:var(--serif);font-size:.95rem;letter-spacing:1px;margin:0 0 6px;line-height:1.4}
-#reading .core-card .number{font-family:var(--serif);font-size:2.2rem !important;font-weight:700;line-height:1.1;margin:0;white-space:nowrap}
-#reading .core-card .word-number{font-size:2.05rem !important}
-#reading .core-card .unit{font-family:var(--serif);font-size:.95rem;font-weight:400}
-#reading .core-card .sub-text{font-family:var(--serif);margin-top:4px !important;line-height:1.4}
+#reading .core-card h3{font-family:var(--serif);font-size:14px;letter-spacing:1px;margin:0;line-height:1.6;white-space:nowrap}
+#reading .core-card .number{font-family:Georgia,"Times New Roman",var(--serif);font-size:27px !important;font-weight:700;line-height:1.1;margin:10px 0 4px;white-space:nowrap}
+#reading .core-card .word-number{font-size:25px !important}
+#reading .core-card .unit{font-family:var(--serif);font-size:13.5px;font-weight:400;color:var(--text-light)}
+#reading .core-card .sub-text{font-family:var(--serif);font-size:13.5px;margin-top:5px !important;line-height:1.6}
 html[data-theme="dark"] #reading .core-card{border-top-color:#4a3a2a !important}
-@media (max-width:768px){
-  #reading .core-card{padding:14px 8px 12px}
-  #reading .core-card h3{font-size:.88rem;margin-bottom:4px}
-  #reading .core-card .number{font-size:1.7rem !important}
-  #reading .core-card .word-number{font-size:1.55rem !important}
-  #reading .core-card .unit{font-size:.85rem}
+@media (min-width:769px){
+  #reading .core-card{padding:18px 14px}
+  #reading .core-card h3{font-size:15px}
+  #reading .core-card .number{font-size:35px !important;margin:12px 0 5px}
+  #reading .core-card .word-number{font-size:33px !important}
+  #reading .core-card .unit{font-size:15px}
 }
 </style>
 </head>
