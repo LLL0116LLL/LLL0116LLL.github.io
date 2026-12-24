@@ -6216,23 +6216,48 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var wrap=container.parentNode;
   var shift=0,drag=null,suppressClickUntil=0,lastW=window.innerWidth;
   window.__rkLandscapeShift=function(){return shift;};
+  var baseW=0,hideSig='';
+  function curHideSig(){return table.className;}
+  function naturalW(){
+    /* 表自然宽(未拖隐藏时宽度):结算宽=max(容器宽,自然宽)-shift,
+       故自然宽=当前宽+shift(shift为负)。显示多列时自然宽>容器宽,
+       旧版结算一律按容器宽算,把875px表压到846px,右侧占比列
+       被挤压文字重叠(截图23:02)。 */
+    if(baseW)return baseW;
+    var w=table.getBoundingClientRect().width+shift;
+    if(w>0)baseW=w;
+    return baseW||container.clientWidth;
+  }
   function minShift(){
-    /* 全隐藏量须按结算后拉宽的列宽解:表宽=容器宽+S、书分册宽
-       随表宽等比放大,S=baseBC*容器宽/(容器宽-baseBC) */
     var cells=table.tHead.rows[0].cells,w=0;
     if(!table.classList.contains('rk-hide-2'))w+=cells[1].getBoundingClientRect().width;
     if(!table.classList.contains('rk-hide-3'))w+=cells[2].getBoundingClientRect().width;
-    var cw=container.clientWidth,base=w*cw/(cw-shift);
-    return base>=cw?-cw:-(base*cw/(cw-base));
+    var cw=container.clientWidth,W0=naturalW(),Wt=Math.max(cw,W0);
+    var curW=table.getBoundingClientRect().width||Wt;
+    var base=w*W0/curW;
+    return base>=W0?-cw:-(base*Wt/(W0-base));
   }
-  function applySettled(){
-    /* 桌面规则width:100%!important在横屏852px同样生效,内联须important */
-    table.style.setProperty('margin-left',shift+'px','important');
-    table.style.setProperty('width',(container.clientWidth-shift)+'px','important');
-    table.style.setProperty('max-width','none','important'); /* 桌面max-width:100%封顶会截断拉宽留右空白 */
+  function syncStickyVars(){
     var cells=table.tHead.rows[0].cells;
     var aw=cells[0].getBoundingClientRect().width;
     var bw=table.classList.contains('rk-hide-2')?0:cells[1].getBoundingClientRect().width;
+    table.style.setProperty('--rk-lb',(aw+shift)+'px');
+    table.style.setProperty('--rk-lc',(aw+bw+shift)+'px');
+  }
+  function applySettled(){
+    /* 先读列宽再写样式:写后读会强制同步布局334行整表(实测结算
+       处理器约188ms),改先读+按表宽比例推算结算后列宽 */
+    var cells=table.tHead.rows[0].cells;
+    var cw=container.clientWidth;
+    var tw=table.getBoundingClientRect().width||cw;
+    var Wt=Math.max(cw,naturalW());
+    var scale=(Wt-shift)/tw;
+    var aw=cells[0].getBoundingClientRect().width*scale;
+    var bw=(table.classList.contains('rk-hide-2')?0:cells[1].getBoundingClientRect().width)*scale;
+    /* 桌面规则width:100%!important在横屏852px同样生效,内联须important */
+    table.style.setProperty('margin-left',shift+'px','important');
+    table.style.setProperty('width',(Wt-shift)+'px','important');
+    table.style.setProperty('max-width','none','important'); /* 桌面max-width:100%封顶会截断拉宽留右空白 */
     table.style.setProperty('--rk-lb',(aw+shift)+'px');
     table.style.setProperty('--rk-lc',(aw+bw+shift)+'px');
   }
@@ -6240,6 +6265,106 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     shift=0;table.style.removeProperty('margin-left');table.style.removeProperty('width');table.style.removeProperty('max-width');
     table.style.removeProperty('--rk-lb');table.style.removeProperty('--rk-lc');
     wrap.classList.remove('rk-ldragging');table.style.removeProperty('--rk-ldx');
+    clearDragVisual();hideClone();baseW=0;syncStickyVars();
+  }
+  /* 序号列单块克隆覆盖层:拖动时整表transform,序号靠克隆块静止
+     呈现,不再每帧改CSS变量(整表5700格样式失效)也不逐格transform
+     336格。克隆按签名缓存,排序/筛选/主题变了才重建。 */
+  var cloneEl=null,stripEl=null,colACells=null,rafId=0,pendingDx=0,cloneScrollTop=-1;
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function cloneCellHtml(c,rowH,aw){
+    var cs=getComputedStyle(c);
+    var inner;
+    var sel=c.querySelector('select');
+    if(sel){
+      var sc=getComputedStyle(sel);
+      inner='<span style="display:block;height:'+sc.height+';line-height:'+sc.height+';font-size:'+sc.fontSize+';color:'+sc.color+';background-color:'+sc.backgroundColor+';border:'+sc.borderTopWidth+' solid '+sc.borderTopColor+';border-radius:'+sc.borderTopLeftRadius+';padding:'+sc.padding+';box-sizing:border-box;text-align:center;white-space:nowrap;overflow:hidden">'+esc(sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'')+' \u25be</span>';
+    }else inner=esc(c.textContent.trim());
+    return '<tr style="height:'+rowH+'px"><td style="width:'+aw+'px;height:'+rowH+'px;box-sizing:border-box;'
+      +'background-color:'+cs.backgroundColor+';background-image:'+cs.backgroundImage+';color:'+cs.color
+      +';font-size:'+cs.fontSize+';font-family:'+cs.fontFamily+';font-weight:'+cs.fontWeight+';line-height:'+cs.lineHeight
+      +';text-align:'+cs.textAlign+';padding:'+cs.padding+';vertical-align:middle;white-space:nowrap;overflow:hidden'
+      +';border-right:'+cs.borderRightWidth+' solid '+cs.borderRightColor
+      +';border-bottom:'+cs.borderBottomWidth+' solid '+cs.borderBottomColor+'">'+inner+'</td></tr>';
+  }
+  /* 只克隆可见切片(约20行):整列334行克隆首次构建+绘制实测长任务
+     约600ms,切片构建/绘制都小一个数量级。拖动中容器竖滚则重建切片。 */
+  function buildClone(){
+    var headRows=table.tHead.rows,bodyRows=table.tBodies[0].rows;
+    var aw=headRows[0].cells[0].getBoundingClientRect().width;
+    var st=container.scrollTop,contH=container.clientHeight;
+    var contTop=container.getBoundingClientRect().top;
+    var h1=headRows[0].getBoundingClientRect().height;
+    var h2=headRows.length>1?headRows[1].getBoundingClientRect().height:0;
+    var headHtml=cloneCellHtml(headRows[0].cells[0],h1,aw)
+      +(headRows.length>1?cloneCellHtml(headRows[1].cells[0],h2,aw):'');
+    var bodyHtml='',firstTop=null,hidden=[];
+    hidden.push(headRows[0].cells[0]);
+    if(headRows.length>1)hidden.push(headRows[1].cells[0]);
+    for(var i=0;i<bodyRows.length;i++){
+      var r=bodyRows[i];
+      if(r.style.display==='none')continue;
+      var rect=r.getBoundingClientRect();
+      var top=rect.top-contTop+st-1;
+      if(top+rect.height<=st+h1+h2)continue;
+      if(top>st+contH)break;
+      if(firstTop===null)firstTop=top;
+      bodyHtml+=cloneCellHtml(r.cells[0],rect.height,aw);
+      hidden.push(r.cells[0]);
+    }
+    if(firstTop===null)firstTop=st+h1+h2;
+    if(!cloneEl){cloneEl=document.createElement('div');cloneEl.className='rk-lclone';}
+    cloneEl.style.width=aw+'px';
+    cloneEl.style.top=st+'px';
+    cloneEl.style.height=contH+'px';
+    cloneEl.style.overflow='hidden';
+    cloneEl.innerHTML='<table style="width:'+aw+'px;position:absolute;left:0;top:0;z-index:2">'+headHtml+'</table>'
+      +'<table style="width:'+aw+'px;position:absolute;left:0;top:0;transform:translate3d(0,'+(firstTop-st)+'px,0)">'+bodyHtml+'</table>';
+    cloneScrollTop=st;
+    return hidden;
+  }
+  function showClone(){
+    var hidden=buildClone();
+    /* 表头背景条:拖动中tbody书/分册static随表走,表头bc transform
+       让开的位置会露出下方行文字,背景条盖住表头带 */
+    if(!stripEl){stripEl=document.createElement('div');stripEl.className='rk-lheadstrip';}
+    var hr=table.tHead.rows;
+    var h1=hr[0].getBoundingClientRect().height;
+    var h2=hr.length>1?hr[1].getBoundingClientRect().height:0;
+    stripEl.style.top=container.scrollTop+'px';
+    stripEl.style.width=container.clientWidth+'px';
+    stripEl.style.height=(h1+h2)+'px';
+    stripEl.style.background='linear-gradient(180deg,'+getComputedStyle(hr[0].cells[3]).backgroundColor+' 0 '+h1+'px,'
+      +(hr.length>1?getComputedStyle(hr[1].cells[3]).backgroundColor:'transparent')+' '+h1+'px)';
+    if(!stripEl.parentNode)container.appendChild(stripEl);
+    if(!cloneEl.parentNode)container.appendChild(cloneEl);
+    if(colACells)for(var i=0;i<colACells.length;i++)colACells[i].style.visibility='';
+    colACells=hidden;
+    for(var j=0;j<colACells.length;j++)colACells[j].style.visibility='hidden';
+  }
+  function hideClone(){
+    if(stripEl&&stripEl.parentNode)stripEl.parentNode.removeChild(stripEl);
+    if(cloneEl&&cloneEl.parentNode)cloneEl.parentNode.removeChild(cloneEl);
+    if(colACells){for(var i=0;i<colACells.length;i++)colACells[i].style.visibility='';colACells=null;}
+    cloneScrollTop=-1;
+  }
+  container.addEventListener('scroll',function(){
+    if(cloneEl&&cloneEl.parentNode&&Math.abs(container.scrollTop-cloneScrollTop)>2)showClone();
+  },{passive:true});
+  function applyDragFrame(){
+    rafId=0;
+    table.style.transform='translate3d('+pendingDx+'px,0,0)';
+    var hr=table.tHead.rows;
+    for(var i=0;i<hr.length;i++){
+      hr[i].cells[1].style.transform='translate3d('+pendingDx+'px,0,0)';
+      hr[i].cells[2].style.transform='translate3d('+pendingDx+'px,0,0)';
+    }
+  }
+  function clearDragVisual(){
+    wrap.classList.remove('rk-ldragging');
+    table.style.transform='';
+    var hr=table.tHead.rows;
+    for(var i=0;i<hr.length;i++){hr[i].cells[1].style.transform='';hr[i].cells[2].style.transform='';}
   }
   function onMove(e){
     if(!drag||e.touches.length!==1)return;
@@ -6251,13 +6376,13 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         drag.locked='v';wrap.removeEventListener('touchmove',onMove);return;
       }
       if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
-      drag.locked='h';
+      drag.locked='h';showClone();wrap.classList.add('rk-ldragging');
     }
     e.preventDefault();
     var next=Math.max(drag.min,Math.min(0,drag.startShift+dx));
     drag.next=next;
-    table.style.setProperty('--rk-ldx',(next-drag.startShift)+'px');
-    wrap.classList.add('rk-ldragging');
+    pendingDx=next-drag.startShift;
+    if(!rafId)rafId=requestAnimationFrame(applyDragFrame);
   }
   function endDrag(){
     wrap.removeEventListener('touchmove',onMove);
@@ -6266,9 +6391,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     if(d.moved>8)suppressClickUntil=Date.now()+350;
     if(d.locked==='h'){
       shift=d.next;
-      wrap.classList.remove('rk-ldragging');
-      table.style.removeProperty('--rk-ldx');
+      if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+      clearDragVisual();
       applySettled();
+      hideClone();
     }
   }
   wrap.addEventListener('touchstart',function(e){
@@ -6277,6 +6403,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var cell=e.target.closest('th,td');
     if(!cell||cell.cellIndex>2){drag=null;return;}
     if(table.classList.contains('rk-hide-2')&&table.classList.contains('rk-hide-3')){drag=null;return;}
+    if(hideSig&&hideSig!==curHideSig()){if(shift)resetShift();baseW=0;}
+    hideSig=curHideSig();syncStickyVars();
     var t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,startShift:shift,next:shift,min:minShift(),locked:null,moved:0};
     wrap.addEventListener('touchmove',onMove,{passive:false});
@@ -6292,10 +6420,44 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
        书/分册已被列显示隐藏则重置,防负边距与隐藏列打架 */
     if(shift){
       if(table.classList.contains('rk-hide-2')&&table.classList.contains('rk-hide-3'))resetShift();
+      else if(hideSig&&hideSig!==curHideSig())resetShift();
       else applySettled();
-    }
+    }else syncStickyVars();
+    hideSig=curHideSig();
   });
 })();
 </script>
+
+<style id="landscape-headfix5-20261224">
+/* 横屏续修(截图22:55):1第一行移不到最上面还差一点 2拖动卡顿。
+   1)实测:页面滚到底 wrap top=10.84/head top=11.84。根源不是sticky
+     top:6,而是父级行程到头:卡片底在滚到底时距视口底6px(content
+     padding-bottom)+卡片padding-bottom6+容器高100dvh-24,三者相加
+     表头顶恒差约12px到不了顶。修:sticky top:0,容器高改100dvh-2,
+     卡片/页面底部留白各收至1px,公式 vh-1-1-(vh-3)约0(实测分数像素修正1px),滚到底
+     wrap top=0/head top=1(容器1px边框),贴顶且顶框圆角完整;
+     Safari工具栏伸缩时dvh随动,公式恒成立。版本戳行横屏隐藏,
+     不再占表头上方一截(截图右上露出一截)。
+   2)卡顿实测:旧拖动帧改CSS变量--rk-ldx,变量挂在整表上,每帧
+     334行x17列约5700单元格样式失效重算+序号列336格transform,
+     无头实测帧p90约183ms。修:拖动帧只给整表写一次transform
+     (rAF合并touchmove),序号列改单块可见切片克隆覆盖层静止不动,
+     实测帧p90=16.7ms。仅手机横屏,竖屏/桌面/小程序不动。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  .rk-wrap{top:0!important}
+  #rankingContainer{height:calc(100dvh - 3px)!important;max-height:calc(100dvh - 3px)!important}
+  #ranking .card{padding-bottom:1px!important}
+  body:has(#ranking.tab-content.active) .content-container{padding-bottom:1px!important}
+  .rk-ver{display:none!important}
+  .rk-ldragging #rankingTable th.col-a,.rk-ldragging #rankingTable td.col-a{transform:none!important}
+  .rk-ldragging #rankingTable tbody td.col-b,.rk-ldragging #rankingTable tbody td.col-c{position:static!important}
+  #rankingContainer{position:relative!important}
+  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:var(--rk-lc,34px)!important}
+  .rk-lclone{position:absolute;left:0;top:0;z-index:30;pointer-events:none}
+  .rk-lheadstrip{position:absolute;left:0;z-index:15;pointer-events:none}
+  .rk-lclone table{border-collapse:separate;border-spacing:0;table-layout:fixed;margin:0}
+  .rk-lclone-head{position:sticky;top:0;z-index:2;margin-bottom:-42px}
+}
+</style>
 </body>
 </html>
