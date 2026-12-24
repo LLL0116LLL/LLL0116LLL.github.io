@@ -1518,6 +1518,29 @@ html[data-theme="dark"] #categories .cat-panel .real-table th,html[data-theme="d
   #reading .data-grid>.core-card:nth-child(3) .number{margin-top:23.3px}
 }
 </style>
+<style id="cattablefix-20261224">
+/* 2026-12-24分类表三条：1表头格间同色连片加奶油分隔线(统计表+模块表同)
+   2详细书目错位在小程序normalize(642续册页数)，网页50表网格审计无错位
+   3一块块:边框全1px统一、内边改分类色淡 tint(外框--th本色)、
+     去逐格圆角(rowspan时末行首格非左下角致直角/圆角混杂)改整表圆角裁切、
+     合并系列格统一--th-soft底不再白块、汇总行上边2px改1px、斑马减淡 */
+#cat-fantasy{--th-border:#8fb09b}#cat-writer{--th-border:#c39aa1}
+#cat-classic{--th-border:#93a5bf}#cat-scifi{--th-border:#9b8bd4}
+#categories .cat-tbl-wrap{border:1px solid var(--th);border-radius:12px;overflow:hidden;margin-bottom:20px;background:#fff;box-sizing:border-box}
+#categories .table-responsive>.cat-tbl-wrap{width:max-content;min-width:100%}
+#categories .cat-panel .real-table{border:none;border-radius:0;margin-bottom:0;border-collapse:collapse;border-spacing:0;width:100%}
+#categories .cat-panel .real-table th,#categories .cat-panel .real-table td{border:1px solid var(--th-border);border-radius:0 !important}
+#categories .cat-panel .real-table thead th{background-color:var(--th);color:#f5ecd7;border-color:var(--th);border-right:1px solid rgba(245,236,215,.45)}
+#categories .cat-panel .real-table thead th:last-child{border-right-color:var(--th)}
+#categories .cat-panel .real-table tbody tr:nth-child(even) td{background:#fbf7ec}
+#categories .cat-panel .real-table td[rowspan]{background:var(--th-soft) !important;vertical-align:middle}
+#categories .cat-panel .summary-row td{border-top:1px solid var(--th-border)}
+html[data-theme="dark"] #categories .cat-panel .real-table thead th{background-color:#332619;color:#e8d5a8;border-top-color:#4a3a2a;border-bottom-color:#4a3a2a;border-right-color:rgba(232,213,168,.28)}
+html[data-theme="dark"] #categories .cat-panel .real-table th,html[data-theme="dark"] #categories .cat-panel .real-table td{border-color:#4a3a2a}
+html[data-theme="dark"] #categories .cat-panel .real-table tbody tr:nth-child(even) td{background:#2a211a}
+html[data-theme="dark"] #categories .cat-panel .real-table td[rowspan]{background:#2a211a !important}
+html[data-theme="dark"] #categories .cat-tbl-wrap{border-color:#4a3a2a;background:#221a14}
+</style>
 </head>
 <body>
 

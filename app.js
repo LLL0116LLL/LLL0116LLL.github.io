@@ -1,4 +1,6 @@
 // LLLLLL的书架：页面交互与数据渲染。数据来自 data.json（tools/build-data.py 生成）。
+        // 分类表统一包裹层（2026-12-24）：整表圆角裁切+外框1px，collapse合并内边防粗细不一
+        document.querySelectorAll('#categories .real-table').forEach(t=>{const w=document.createElement('div');w.className='cat-tbl-wrap';t.parentNode.insertBefore(w,t);w.appendChild(t);});
         // ----------------- 主导航切换（支持 hash 记忆） -----------------
         const navBtns = document.querySelectorAll('.nav-btn');
         const tabContents = document.querySelectorAll('.tab-content');
