@@ -1492,10 +1492,13 @@ html[data-theme="dark"] #reading .core-card{border-top-color:#4a3a2a !important}
 <style id="grand-cat-color">
 /* 2026-12-24三端两条：1总投入明细数字同页其他数字（Palatino+宋体500，原漏选器外无衬线700）
    2分类统计卡雾带/小模块边框改四类相应颜色（--th奇幻深绿/作家酒红/文学墨蓝/科幻深空蓝，边框--th-line） */
-#overview .grand-total-right p span{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",serif;font-weight:500}
+#overview .grand-total-right p span{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",serif;font-weight:500;color:var(--price-color)}
+.cat-panel>.card{border-color:var(--th) !important}
 .cat-panel>.card::before{background:linear-gradient(90deg,transparent,var(--th),transparent)}
-.cat-panel .accordion-item{border-color:var(--th-line);border-left-color:var(--th)}
-.cat-panel .cat-detail-panel,#categories .cat-detail-panel{border-color:var(--th-line,#e6d7b8)}
+.cat-panel .accordion-item{border-color:var(--th);border-left-color:var(--th)}
+.cat-panel .cat-detail-panel,#categories .cat-detail-panel{border-color:var(--th)}
+.cat-panel .summary-row td{border-top-color:var(--th)}
+.cat-panel .sub-title{border-bottom-color:var(--th)}
 </style>
 </head>
 <body>
