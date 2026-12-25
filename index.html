@@ -1613,6 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
+        <p id="buildBadge" data-build="20261225-0934" style="display:inline-block;margin:6px 0 0;padding:2px 10px;border:1px solid var(--gold,#b08d4f);border-radius:999px;font-size:.72rem;line-height:1.6;color:var(--text-light,#7a6a58)">版本 2026-12-25 09:34 · 整列滑动版</p>
     </header>
 
     <div class="nav-container">
@@ -3235,7 +3236,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '移动版 v0018 · 原生吸顶';
+        ver.textContent = '版本 2026-12-25 09:34 · 整列滑动版';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -7159,5 +7160,31 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #categories .cat-panel>.card .real-table th:nth-child(12){width:4.6%!important}
 }
 </style>
+<script id="build-check-20261225">
+/* headfix14:可见版本号+自动查新。GitHub Pages缓存约10分钟,Safari
+   可能拿旧版且旧版本戳v0018横屏隐藏,用户无法确认刷到新版。
+   打开后绕缓存核对线上data-build,发现更新自动带?v=刷新一次,
+   sessionStorage防循环;失败静默,不影响正常使用。 */
+(function(){
+  var badge=document.getElementById('buildBadge');if(!badge)return;
+  var cur=badge.getAttribute('data-build');
+  if(!/^https?:$/.test(location.protocol))return;
+  setTimeout(function(){
+    try{
+      fetch(location.pathname+'?__buildcheck='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.text():null;})
+      .then(function(t){
+        if(!t)return;
+        var m=t.match(/id="buildBadge" data-build="([^"]+)"/);
+        if(!m||m[1]===cur)return;
+        var key='build-reloaded-'+m[1];
+        if(sessionStorage.getItem(key))return;
+        sessionStorage.setItem(key,'1');
+        location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+      }).catch(function(){});
+    }catch(e){}
+  },1500);
+})();
+</script>
 </body>
 </html>
