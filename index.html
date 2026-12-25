@@ -7643,5 +7643,32 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingSearch{height:28px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1.1!important}
 }
 </style>
+<style id="portrait-ctrl-slimmer-20261225">
+/* 2026-12-25用户要求:横版不要动,只改竖版再窄基本无留空。
+   竖版行高16->14px行距1->0总高33->28,搜索28,行高1.0,
+   文字约10.6-11.5px框内上下余量约1px贴边完整可点。
+   横版/电脑端不动,功能不变。 */
+@media (max-width:768px) and (orientation:portrait){
+  #rkColBar{grid-template-rows:14px 14px;gap:0!important}
+  #rkColBtn{padding:0 1px!important;line-height:1!important}
+  .rk-land-btn{padding:0 1px;line-height:1}
+  #rankingSearch{height:28px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1.1!important}
+}
+</style>
+<style id="portrait-ctrl-preview-20261225">
+/* 2026-12-25用户确认预览正式改:竖版控件每框上下留白减半仍有留白,
+   列显示与隐藏行距窄40%(截图3.3->2px),圆角小约三分之一,搜索
+   文字上下居中,字号不变。当前代码行高14px上下余量约1px已窄于
+   预览比例,不放大回退;只补行距0->2px总高28->30(预览31,差1px
+   因行高保持已窄成果),搜索30等高居中,圆角搜索10->7按钮8->5.5。
+   横版/电脑端不动,功能不变。 */
+@media (max-width:768px) and (orientation:portrait){
+  #rkColBar{grid-template-rows:14px 14px;gap:2px!important}
+  #rkColBtn{border-radius:5.5px!important}
+  .rk-land-btn{border-radius:5.5px!important}
+  #rankingSearch{height:30px!important;border-radius:7px!important;
+    padding-top:0!important;padding-bottom:0!important;line-height:28px!important}
+}
+</style>
 </body>
 </html>
