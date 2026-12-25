@@ -7612,5 +7612,24 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-land-btn{padding:0 3px;line-height:1.15}
 }
 </style>
+<style id="ctrl-no-whitespace-20261225">
+/* 2026-12-25用户要求:控件高度还是不够窄,上下留白基本没有,列显示
+   与隐藏行距离变窄,横竖都改,搜索随之变矮。竖版行高22->16px
+   行距3->1px总高47->33;横版行高21->16行距3->1总高45->33。
+   文字行高1.15约12-14px,框内上下余量约1-2px贴边完整可点。
+   电脑端不动,功能不变。 */
+@media (max-width:768px) and (orientation:portrait){
+  #rkColBar{grid-template-rows:16px 16px;gap:1px!important}
+  #rkColBtn{padding:0 1px!important;line-height:1.1!important}
+  .rk-land-btn{padding:0 1px;line-height:1.1}
+  #rankingSearch{height:33px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1.15!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rkColBar{grid-template-rows:16px 16px;gap:1px!important}
+  #rkColBtn{font-size:.74rem!important;padding:0 3px;line-height:1.1!important}
+  .rk-land-btn{padding:0 3px;line-height:1.1}
+  #rankingSearch{height:33px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1.15!important}
+}
+</style>
 </body>
 </html>
