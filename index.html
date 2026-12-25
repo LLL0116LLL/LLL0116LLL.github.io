@@ -2999,7 +2999,10 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
         var slice = null, pendingSlice = null, dragRaf = 0, pendingDxTotal = null;
         /* 书/分册可拖隐藏量=当前可见书+分册宽（52+58）；列显示隐藏其一后
            另一列仍可拖（-58/-52），都隐藏为0。与原来一样可移动。 */
-        function minShift(){return -((table.classList.contains('rk-hide-2')?0:52)+(table.classList.contains('rk-hide-3')?0:58));}
+        function colW(i){var c=table.tHead&&table.tHead.rows[0]&&table.tHead.rows[0].cells[i];var w=c?c.getBoundingClientRect().width:0;return w||[34,52,58][i]||0;}
+        function minShift(){return -((table.classList.contains('rk-hide-2')?0:colW(1))+(table.classList.contains('rk-hide-3')?0:colW(2)));}
+        function leftBaseB(){return colW(0);}
+        function leftBaseC(){return colW(0)+(table.classList.contains('rk-hide-2')?0:colW(1));}
         function syncShiftVar(){table.style.setProperty('--rk-shift',shift+'px');}
         function findTdragRules() {
             if (tdragTableRule && tdragARule) return;
@@ -3188,6 +3191,9 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                随后 settleNative 把隐藏量结算回负边距状态。 */
             clearTransformDx();
             if (rkMargin) { table.style.removeProperty('--rk-ml'); rkMargin = 0; }
+            /* headfix9:横屏铺满时表宽=容器宽,先按隐藏量扩右列再写
+               scrollLeft,否则等价位置被钳回0、隐藏状态丢失弹回 */
+            if (window.__rkSetExtra) window.__rkSetExtra(Math.max(0, equiv - Math.max(0, container.scrollWidth - container.clientWidth)));
             container.scrollLeft = equiv;
             settleNative();
         }
@@ -3203,7 +3209,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
             if (shiftedOn) { shiftedOn = false; wrap.classList.remove('rk-shifted'); }
         }
 
-        function isMobile() { return window.matchMedia('(max-width: 768px)').matches; }
+        function isMobile() { return window.matchMedia('(max-width: 768px)').matches || window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches; } /* headfix9:手机横屏归移动端规则 */
 
         /* ---- 覆盖层克隆（前三列） ----
            包裹层 + 绝对定位覆盖层：脱离文档流，不占位、不推主表
@@ -3437,8 +3443,8 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                 if (nativeState.pinned !== pin) {
                     nativeState.pinned = pin;
                     if (dragRule) dragRule.style.transform = 'none';
-                    if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
-                    if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
+                    if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
+                    if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
                     wrap.classList.remove('rk-native-drag');
                 }
             } else if (nativeState.pinned) {
@@ -3456,8 +3462,8 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
             nativeState = null;
             findDragRules();
             if (dragRule) dragRule.style.transform = 'none';
-            if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
-            if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
+            if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
+            if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
             wrap.classList.remove('rk-native-drag');
             /* mobilefix30 核心：隐藏量改记在表格负左边距上，
                scrollLeft 同步减少 -shift（等价换算，各列位置不变）。
@@ -3501,8 +3507,8 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                    整表滚动重绘）的共同根源。拖动走原生横滚，见下。 */
                 findDragRules();
                 if (dragRule) dragRule.style.transform = 'none';
-                if (leftBRule) leftBRule.style.left = (34 + shift) + 'px';
-                if (leftCRule) leftCRule.style.left = (86 + shift) + 'px';
+                if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
+                if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
                 /* mobilefix30：负左边距与 shift 同步等价换算 */
                 container.scrollLeft = Math.max(0, container.scrollLeft + shift - rkMargin);
                 if (shift) table.style.setProperty('--rk-ml', shift + 'px'); else table.style.removeProperty('--rk-ml');
@@ -3619,8 +3625,10 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                    scrollLeft、不触发 scroll 事件、不读布局、不解除
                    sticky。锚点只补偿 6px 锁定阈值（快滑首帧大位移
                    不被整段吞掉），之后严格 1:1 跟手。 */
-                var maxScroll = (tableW && containerW) ? Math.max(0, tableW - containerW)
-                    : Math.max(0, container.scrollWidth - container.clientWidth);
+                /* headfix9:横屏等比铺满表宽=容器宽,可滚量0,但书/分册仍可
+                   拖隐藏,最大拖动量须加上可隐藏量,否则dx被钳死拖不动 */
+                var maxScroll = Math.max(0, ((tableW && containerW) ? tableW - containerW
+                    : container.scrollWidth - container.clientWidth) - minShift());
                 transformState = { base: drag.base, dx: 0,
                     anchorScroll: container.scrollLeft - rkMargin, maxScroll: maxScroll };
                 drag.anchorDx = dxTotal > 0 ? 6 : -6;
@@ -6359,7 +6367,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 <script>
 (function(){
   /* ===== 横屏双窗格 headfix8 ===== */
-  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  var mq=window.matchMedia('(max-width:0px)'); /* headfix9:双窗格停用,横屏改复用竖版方案 */
   var container=document.getElementById('rankingContainer');
   var table=document.getElementById('rankingTable');
   if(!container||!table||!table.tHead)return;
@@ -6659,5 +6667,200 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 })();
 </script>
 
+
+<style id="landscape-headfix9-20261225">
+/* 横屏复用竖版方案 headfix9(2026-12-25,用户方案):双窗格真机三点失败
+   (左滑序号消失/快速滑动前两行错位像克隆叠加/标签筛选截断),根源是
+   左序号绝对覆盖层+右表头独立克隆靠scroll事件同步,Safari动量下必滞后。
+   竖版整套本就是:容器内双向原生滚动+thead原生sticky吸顶+前三列原生
+   sticky left+拖书分册切片克隆+负边距结算,表头表体同一张表同一滚动
+   容器,物理不错位、序号永显。原样搬横屏唯一障碍:默认列总宽674<容器
+   786,右侧留112空白且无横滚量拖动弹回。故等比放大铺满:缩放系数
+   --rk-s=容器宽/可见列总宽(默认786/674≈1.166,JS实测写入),列宽字号
+   行高筛选高同步放大;全列显示总宽948>容器时系数=1原生横滚。
+   贴顶:容器高100dvh-3+包裹层sticky top0(沿用headfix5公式)。
+   仅手机横屏,竖屏/桌面/小程序不动。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable{--rk-s:1.166;--rk-rscale:1.166}
+  .rk-headbar,#rkTopMask17,.rk-ov,.rk-ov-head,.rk-spacer,.rk-ver{display:none!important}
+  .content-container,.tab-content,#ranking .card{overflow:visible!important}
+  #ranking.tab-content.active{animation:none!important}
+  #ranking .card{transform:none!important;transition:none!important;padding-bottom:1px!important}
+  body:has(#ranking.tab-content.active) .content-container{padding-bottom:1px!important}
+  .rk-wrap{position:sticky!important;top:0!important;z-index:5;overflow:visible!important}
+  #rankingContainer{
+    overflow-x:auto!important;overflow-y:auto!important;
+    height:calc(100dvh - 3px)!important;max-height:calc(100dvh - 3px)!important;
+    max-width:100%!important;overscroll-behavior:none!important;
+    -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+    border:1px solid var(--border-color)!important;border-radius:12px!important;
+    padding:0!important;position:relative!important;
+    scrollbar-width:none!important;background:var(--card-bg)!important;
+  }
+  #rankingContainer::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+  #rankingTable{
+    table-layout:fixed!important;width:max-content!important;min-width:0!important;
+    margin:0!important;margin-left:var(--rk-ml,0px)!important;transform:none!important;
+    font-size:calc(.52rem*var(--rk-s))!important;background:var(--card-bg);
+    border-collapse:separate!important;border-spacing:0!important;
+  }
+  #rankingTable th,#rankingTable td{
+    padding:calc(1px*var(--rk-s)) 1px!important;line-height:1.2!important;
+    white-space:nowrap;text-align:center;box-sizing:border-box!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #rankingTable tbody td{font-size:calc(.52rem*var(--rk-s))!important;background-color:#fffdf7}
+  #rankingTable tbody tr:nth-child(even) td{background-color:#faf5e9}
+  html[data-theme="dark"] #rankingTable tbody td{background-color:#201913}
+  html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td{background-color:#261d16}
+  #rankingTable td:nth-child(2),#rankingTable td:nth-child(3),#rankingTable td:nth-child(6){white-space:normal!important;word-break:break-word}
+  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){width:calc(34px*var(--rk-s))!important;min-width:calc(34px*var(--rk-s))!important;max-width:calc(34px*var(--rk-s))!important}
+  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){width:calc(52px*var(--rk-s))!important;min-width:calc(52px*var(--rk-s))!important;max-width:calc(52px*var(--rk-s))!important}
+  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){width:calc(58px*var(--rk-s))!important;min-width:calc(58px*var(--rk-s))!important;max-width:calc(58px*var(--rk-s))!important}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){width:calc(104px*var(--rk-rscale))!important;min-width:calc(104px*var(--rk-rscale))!important;max-width:calc(104px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){width:calc(34px*var(--rk-rscale))!important;min-width:calc(34px*var(--rk-rscale))!important;max-width:calc(34px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:calc(68px*var(--rk-rscale))!important;min-width:calc(68px*var(--rk-rscale))!important;max-width:calc(68px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){width:calc(44px*var(--rk-rscale))!important;min-width:calc(44px*var(--rk-rscale))!important;max-width:calc(44px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(8),#rankingTable td:nth-child(8){width:calc(38px*var(--rk-rscale))!important;min-width:calc(38px*var(--rk-rscale))!important;max-width:calc(38px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(9),#rankingTable td:nth-child(9){width:calc(38px*var(--rk-rscale))!important;min-width:calc(38px*var(--rk-rscale))!important;max-width:calc(38px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10){width:calc(58px*var(--rk-rscale))!important;min-width:calc(58px*var(--rk-rscale))!important;max-width:calc(58px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(11),#rankingTable td:nth-child(11){width:calc(58px*var(--rk-rscale))!important;min-width:calc(58px*var(--rk-rscale))!important;max-width:calc(58px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12){width:calc(48px*var(--rk-rscale))!important;min-width:calc(48px*var(--rk-rscale))!important;max-width:calc(48px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(13),#rankingTable td:nth-child(13){width:calc(48px*var(--rk-rscale))!important;min-width:calc(48px*var(--rk-rscale))!important;max-width:calc(48px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(14),#rankingTable td:nth-child(14){width:calc(48px*var(--rk-rscale))!important;min-width:calc(48px*var(--rk-rscale))!important;max-width:calc(48px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){width:calc(62px*var(--rk-rscale))!important;min-width:calc(62px*var(--rk-rscale))!important;max-width:calc(62px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){width:calc(68px*var(--rk-rscale))!important;min-width:calc(68px*var(--rk-rscale))!important;max-width:calc(68px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){width:calc(54px*var(--rk-rscale))!important;min-width:calc(54px*var(--rk-rscale))!important;max-width:calc(54px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){width:calc(34px*var(--rk-rscale))!important;min-width:calc(34px*var(--rk-rscale))!important;max-width:calc(34px*var(--rk-rscale))!important}
+  #rankingTable thead{display:table-header-group!important;visibility:visible!important}
+  #rankingTable thead tr:first-child{height:calc(22px*var(--rk-s))!important}
+  #rankingTable thead tr:first-child th{
+    position:sticky!important;top:0!important;z-index:20;
+    height:calc(22px*var(--rk-s))!important;min-height:calc(22px*var(--rk-s))!important;max-height:calc(22px*var(--rk-s))!important;
+    font-size:calc(.45rem*var(--rk-s))!important;line-height:1.2!important;letter-spacing:-.03em;
+    padding:1px 0!important;box-sizing:border-box!important;vertical-align:middle!important;
+    overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
+    background:#463325!important;color:#f0dfba!important;
+  }
+  #rankingTable #filterRow th{
+    position:sticky!important;top:calc(22px*var(--rk-s))!important;z-index:19;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    padding:0 1px!important;box-sizing:border-box!important;vertical-align:middle!important;
+    background:#f3ead9!important;
+  }
+  html[data-theme="dark"] #rankingTable #filterRow th{background:#2e241a!important}
+  #rankingTable #filterRow select{
+    width:100%!important;min-width:0!important;height:calc(18px*var(--rk-s))!important;
+    font-size:calc(.52rem*var(--rk-s))!important;padding:0 calc(8px*var(--rk-s)) 0 1px!important;
+    box-sizing:border-box!important;text-align:center;text-align-last:center;
+  }
+  /* 标签三筛选完整显示:各占列宽1/3,不再固定32px被列宽截断 */
+  #rankingTable th.tag-filter-cell{font-size:0!important;white-space:nowrap!important}
+  #rankingTable th.tag-filter-cell .tag-filter{
+    width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:none!important;
+    margin-right:1px!important;font-size:calc(.5rem*var(--rk-s))!important;
+    padding:0 calc(6px*var(--rk-s)) 0 0!important;text-align:center;text-align-last:center;
+  }
+  #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0!important}
+  #rankingTable .tag{font-size:calc(.5rem*var(--rk-s))!important;padding:0 3px!important}
+  /* 前三列原生sticky,层级逐项同竖版:表头23/22 筛选22/21 表体15/14 */
+  #rankingTable th.col-a,#rankingTable td.col-a{position:sticky!important;left:0!important;touch-action:pan-x pan-y}
+  #rankingTable th.col-b,#rankingTable td.col-b{position:sticky!important;left:calc(34px*var(--rk-s) + var(--rk-shift,0px))!important;touch-action:pan-x pan-y;visibility:visible!important}
+  #rankingTable th.col-c,#rankingTable td.col-c{position:sticky!important;left:calc(86px*var(--rk-s) + var(--rk-shift,0px))!important;touch-action:pan-x pan-y;visibility:visible!important;border-right:1px solid var(--border-color)!important;box-shadow:none!important}
+  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:calc(34px*var(--rk-s) + var(--rk-shift,0px))!important}
+  #rankingTable td.col-a{z-index:15!important}
+  #rankingTable td.col-b,#rankingTable td.col-c{z-index:14!important}
+  #rankingTable thead tr:first-child th.col-a{z-index:23!important}
+  #rankingTable thead tr:first-child th.col-b,#rankingTable thead tr:first-child th.col-c{z-index:22!important}
+  #rankingTable #filterRow th.col-a{z-index:22!important}
+  #rankingTable #filterRow th.col-b,#rankingTable #filterRow th.col-c{z-index:21!important}
+  #rankingTable td.sticky-col{background:#fffdf7}
+  html[data-theme="dark"] #rankingTable td.sticky-col{background:#201913}
+  #rankingTable thead tr:first-child th:first-child{border-top-left-radius:12px}
+  #rankingTable thead tr:first-child th:last-child{border-top-right-radius:12px}
+  /* 原生拖动期间解除书/分册sticky同竖版 */
+  .rk-native-drag #rankingTable td.col-b,.rk-native-drag #rankingTable td.col-c{position:static!important}
+  .rk-native-drag #rankingTable th.col-b,.rk-native-drag #rankingTable th.col-c{left:auto!important}
+  .rk-native-drag #rankingTable td,.rk-native-drag #rankingTable th{transition:none!important}
+  /* 拖动切片克隆同竖版mobilefix35 */
+  .rk-tdragging #rankingTable{transform:none!important;will-change:transform}
+  .rk-tdragging #rankingTable td,.rk-tdragging #rankingTable th{transition:none!important}
+  .rk-slice{position:absolute;z-index:30;overflow:hidden;border-radius:11px;background:var(--card-bg);pointer-events:none;contain:layout paint}
+  .rk-slice-rest{position:absolute;left:0;top:0;height:100%;will-change:transform}
+  .rk-slice-bc{position:absolute;left:0;top:0;height:100%;z-index:1;overflow:hidden;will-change:transform}
+  .rk-slice-a{position:absolute;left:0;top:0;height:100%;z-index:2;overflow:hidden}
+  .rk-slice table{position:absolute;left:0;table-layout:fixed;border-collapse:separate;border-spacing:0}
+  .rk-slice #rankingTable{margin:0!important}
+  .rk-slice #rankingTable th,.rk-slice #rankingTable td{width:auto!important;min-width:0!important;max-width:none!important}
+  .rk-slice #rankingTable thead tr th,.rk-slice #rankingTable tbody tr td{position:static!important;transform:none!important;left:auto!important;top:auto!important;transition:none!important}
+  .rk-slice-rest th.col-a,.rk-slice-rest td.col-a,.rk-slice-rest th.col-b,.rk-slice-rest td.col-b,.rk-slice-rest th.col-c,.rk-slice-rest td.col-c,.rk-slice-bc th.col-a,.rk-slice-bc td.col-a{visibility:hidden}
+  .rk-slice #rankingTable.rk-hide-2 th:nth-child(2),.rk-slice #rankingTable.rk-hide-2 td:nth-child(2),
+  .rk-slice #rankingTable.rk-hide-3 th:nth-child(3),.rk-slice #rankingTable.rk-hide-3 td:nth-child(3),
+  .rk-slice #rankingTable.rk-hide-4 th:nth-child(4),.rk-slice #rankingTable.rk-hide-4 td:nth-child(4),
+  .rk-slice #rankingTable.rk-hide-5 th:nth-child(5),.rk-slice #rankingTable.rk-hide-5 td:nth-child(5),
+  .rk-slice #rankingTable.rk-hide-6 th:nth-child(6),.rk-slice #rankingTable.rk-hide-6 td:nth-child(6),
+  .rk-slice #rankingTable.rk-hide-7 th:nth-child(7),.rk-slice #rankingTable.rk-hide-7 td:nth-child(7),
+  .rk-slice #rankingTable.rk-hide-8 th:nth-child(8),.rk-slice #rankingTable.rk-hide-8 td:nth-child(8),
+  .rk-slice #rankingTable.rk-hide-9 th:nth-child(9),.rk-slice #rankingTable.rk-hide-9 td:nth-child(9),
+  .rk-slice #rankingTable.rk-hide-10 th:nth-child(10),.rk-slice #rankingTable.rk-hide-10 td:nth-child(10),
+  .rk-slice #rankingTable.rk-hide-11 th:nth-child(11),.rk-slice #rankingTable.rk-hide-11 td:nth-child(11),
+  .rk-slice #rankingTable.rk-hide-12 th:nth-child(12),.rk-slice #rankingTable.rk-hide-12 td:nth-child(12),
+  .rk-slice #rankingTable.rk-hide-13 th:nth-child(13),.rk-slice #rankingTable.rk-hide-13 td:nth-child(13),
+  .rk-slice #rankingTable.rk-hide-14 th:nth-child(14),.rk-slice #rankingTable.rk-hide-14 td:nth-child(14),
+  .rk-slice #rankingTable.rk-hide-15 th:nth-child(15),.rk-slice #rankingTable.rk-hide-15 td:nth-child(15),
+  .rk-slice #rankingTable.rk-hide-16 th:nth-child(16),.rk-slice #rankingTable.rk-hide-16 td:nth-child(16),
+  .rk-slice #rankingTable.rk-hide-17 th:nth-child(17),.rk-slice #rankingTable.rk-hide-17 td:nth-child(17),
+  .rk-slice #rankingTable.rk-hide-18 th:nth-child(18),.rk-slice #rankingTable.rk-hide-18 td:nth-child(18){display:table-cell!important;visibility:hidden!important;width:auto!important;min-width:0!important;max-width:0!important;padding:0!important;border:none!important;overflow:hidden!important;font-size:0!important;line-height:0!important;white-space:nowrap!important}
+  .rk-slice #rankingTable.rk-hide-2 th.col-b select,.rk-slice #rankingTable.rk-hide-3 th.col-c select{visibility:hidden!important}
+  #rankingContainer.rk-slice-on #rankingTable{visibility:hidden}
+}
+</style>
+<script>
+(function(){
+  /* headfix9:横屏等比放大系数实测写入 --rk-s */
+  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  var container=document.getElementById('rankingContainer');
+  var table=document.getElementById('rankingTable');
+  if(!container||!table)return;
+  var BASE=[34,52,58,104,34,68,44,38,38,58,58,48,48,48,62,68,54,34];
+  function applyScale(){
+    if(!mq.matches){table.style.removeProperty('--rk-s');return;}
+    var cw=container.clientWidth;
+    if(cw<50)return;
+    var S=0;
+    for(var i=0;i<18;i++)if(!table.classList.contains('rk-hide-'+(i+1)))S+=BASE[i];
+    var s=(S>0&&S<cw)?cw/S:1;
+    table.style.setProperty('--rk-s',s.toFixed(4));
+    if(window.__rkSetExtra)window.__rkSetExtra(curExtra);
+    /* fitWidth可能已锁表宽=容器宽,缩放后表宽由列宽和决定,清掉锁宽 */
+    if(table.style.width&&Math.abs(parseFloat(table.style.width)-cw)<2)table.style.width='';
+  }
+  var curExtra=0;
+  window.__rkSetExtra=function(extra){
+    if(!mq.matches)return;
+    curExtra=Math.max(0,extra||0);
+    var cw=container.clientWidth,S=0,R=0;
+    for(var i=0;i<18;i++){if(table.classList.contains('rk-hide-'+(i+1)))continue;S+=BASE[i];if(i>=3)R+=BASE[i];}
+    var s=(S>0&&S<cw)?cw/S:1;
+    table.style.setProperty('--rk-s',s.toFixed(4));
+    table.style.setProperty('--rk-rscale',(R>0?(R*s+curExtra)/R:s).toFixed(4));
+  };
+  if(window.MutationObserver)new MutationObserver(function(){
+    var sh=parseFloat(table.style.getPropertyValue('--rk-shift'))||0;
+    if(Math.abs(-sh-curExtra)>0.5)window.__rkSetExtra(-sh);
+  }).observe(table,{attributes:true,attributeFilter:['style']});
+  window.addEventListener('resize',function(){applyScale();setTimeout(applyScale,60);});
+  if(mq.addEventListener)mq.addEventListener('change',function(){applyScale();setTimeout(applyScale,60);});
+  if(window.MutationObserver)new MutationObserver(function(){applyScale();})
+    .observe(table,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('click',function(e){
+    if(e.target.closest('.nav-btn')&&mq.matches)[60,300,700].forEach(function(ms){setTimeout(applyScale,ms);});
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyScale);
+  applyScale();
+  window.addEventListener('load',applyScale);
+  setInterval(function(){if(mq.matches&&container.clientWidth>50)applyScale();},500);
+})();
+</script>
 </body>
 </html>
