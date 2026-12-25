@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1008" hidden></span>
+        <span id="buildBadge" data-build="20261225-1056" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7182,6 +7182,17 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c,
   #rankingTable.rk-hide-2 tbody td.col-c{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important;transform:none!important}
+}
+</style>
+<style id="reading-center-20261225">
+/* 网页端阅读统计卡数字居中(2026-12-25):实测数字+单位整体本就居中(偏差0),
+   但单位在流内把数字本身挤偏卡心-11.9px(页/本)/-19px(万字),与居中标题不对齐,
+   短数字12/5/7最明显。给number加等于单位+空格宽的左内边距,居中基准右移一半,
+   数字正对卡心/标题,单位紧随其右,基线不变。三组(总汇总/2025/2026)同规则全覆盖。
+   仅桌面(宽>=769且高>=521,排除手机横屏852x393),移动竖横屏/小程序/其他页不动。 */
+@media (min-width:769px) and (min-height:521px){
+  #reading .core-card .number{padding-left:23.8px;box-sizing:border-box}
+  #reading .core-card .word-number{padding-left:38px}
 }
 </style>
 <script id="build-check-20261225">
