@@ -7504,5 +7504,40 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="rk-ctrl-layout-20261225">
+/* 2026-12-25用户要求:手机端横竖排行榜控件位置改:列显示右上角,
+   其下隐藏书/隐藏分册并排一行,左边搜索框;搜索高=右侧两行总高,
+   右列等宽对齐间距统一。电脑端不动,功能不变。
+   英文卡三个-再右移约4px(竖横一致),小程序此项不动。 */
+@media (max-width:768px){
+  #overview .detail-list .value.dash-center{transform:translateX(4px)}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #overview .detail-list .value.dash-center{transform:translateX(4px)}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 216px;column-gap:8px}
+  #ranking .card>div:has(>#rankingSearch){align-self:stretch;display:flex}
+  #rankingSearch{height:auto!important;flex:1}
+  #rkColBar{width:216px;grid-template-columns:1fr 1fr!important;
+    grid-template-areas:"col col" "book vol"!important;
+    grid-template-rows:34px 34px;gap:6px!important;align-items:stretch!important}
+  #rkColBtn{grid-area:col;align-self:stretch;justify-content:center;
+    white-space:nowrap!important;font-size:.82rem;padding:4px 6px}
+  #rkColCount{display:inline;white-space:nowrap}
+  .rk-land-btn{justify-content:center;padding:4px 6px}
+  #rkLandBook{grid-area:book}#rkLandVol{grid-area:vol}
+}
+@media (max-width:768px) and (orientation:portrait){
+  #ranking .card{grid-template-columns:minmax(0,1fr) 160px;column-gap:6px}
+  #rankingSearch{font-size:.82rem;padding:3px 8px}
+  #rkColBar{width:160px;grid-template-columns:1fr 1fr;
+    grid-template-areas:"col col" "book vol";
+    grid-template-rows:36px 36px;gap:6px;align-items:stretch!important}
+  #rkColBtn{grid-area:col;width:auto;align-self:stretch;flex-direction:row;
+    white-space:nowrap!important;font-size:.76rem;padding:4px 2px;gap:1px}
+  #rkColCount{display:inline;white-space:nowrap}
+  .rk-land-btn{justify-content:center;padding:4px 2px;font-size:.78rem}
+  #rkLandBook{grid-area:book}#rkLandVol{grid-area:vol}
+}
+</style>
 </body>
 </html>
