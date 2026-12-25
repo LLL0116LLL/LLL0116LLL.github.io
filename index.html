@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1231" hidden></span>
+        <span id="buildBadge" data-build="20261225-1233" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7322,18 +7322,13 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
      奇幻/文学/科幻两侧留一丢丢、长钮两侧留白减少);手机横版控件组改
      小程序横版式(搜索/列显示/隐藏书/隐藏分册同一行,隐藏两钮上下叠放)。
      竖版控件组/横版分类钮/电脑端不动。 */
-@media (min-width:769px){
-  #reading .core-card .number{transform:translateY(6.4px)}
-}
 @media (max-width:768px) and (orientation:portrait){
-  #reading .core-card .number{transform:translateY(4.1px)}
   .ranking-category-tabs{grid-template-columns:.85fr 2.9fr .85fr .85fr!important;gap:8px!important}
   .ranking-category-tabs .ranking-tab-btn{min-height:34px!important;padding:8px 6px!important;font-size:13px!important;letter-spacing:0!important;white-space:nowrap!important;line-height:1.3!important}
   .ranking-category-tabs .ranking-tab-btn:first-child{grid-column:1/-1!important;min-height:38px!important}
   .ranking-category-tabs .ranking-tab-btn[data-rank-cat="poetry"]{padding-left:2px!important;padding-right:2px!important}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
-  #reading .core-card .number{transform:translateY(2.7px)}
   #ranking .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;column-gap:8px}
   #ranking .card>*{min-width:0}
   #ranking .card>div:first-child{grid-column:1/-1}
@@ -7369,15 +7364,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #overview .detail-list span.value{white-space:nowrap}
   #overview .detail-list .value.dash-center{display:inline-block;width:6em;text-align:center}
 }
-</style>
-<style id="reading-word-ink-20261225">
-/* 阅读墨迹复测(截图逐像素):普通卡墨迹中心已落空白区中点(电脑93.5
-   vs中点93.2/竖79.3 vs79.4/横71.0 vs71.4),但总字数卡字号小2px、
-   墨迹中心偏下电脑4.6/竖2.1/横1.9px(用户红线正是此卡),单独上移
-   对齐;平均卡与普通卡同字号同基线不动。 */
-@media (min-width:769px){#reading .core-card .number.word-number{transform:translateY(1.8px)}}
-@media (max-width:768px) and (orientation:portrait){#reading .core-card .number.word-number{transform:translateY(2.0px)}}
-@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){#reading .core-card .number.word-number{transform:translateY(0.85px)}}
 </style>
 </body>
 </html>
