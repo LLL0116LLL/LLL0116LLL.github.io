@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-0957" hidden></span>
+        <span id="buildBadge" data-build="20261225-1008" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7125,33 +7125,33 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 <style id="portrait-catfix-20261225">
-/* 竖屏分类全盘统计表(真机09:25没占满+09:56表头变两行):
-   用户要求表头一行显示、显示完全,且表占满框。上一版占满改法
-   字号.54rem+表头white-space:normal+break-all,5字长表头在
-   11.5%列宽(~40px)里放不下,折成两行。现按12列内容量重新
-   分配列宽(5字表头列12.5%、页数/字数8.5%、分类9%、2字列
-   4.5%),字号.47rem,表头/数字一律nowrap不换行不截断,
-   padding左右0,表宽100%固定布局占满卡片内框。仅竖屏,
-   横屏/桌面/小程序不动。 */
+/* 竖屏分类全盘统计表(真机10:07:太紧密挤成一屏小字,要求像小程序
+   图1/2表格可横滑、列宽舒展字号正常)。上一版把12列压进349px、
+   字号.47rem(7.5px)太挤。现按小程序比例:小程序字号22rpx≈11.5px,
+   列宽按内容量算(分类52/本数31/页数45/字数51/刷边31/侧书口四列
+   各67/真皮羊皮牛皮各31),表宽571px,容器内横滑看全12列,
+   表头单行完整,圆角框占满卡片内宽。仅竖屏,横屏/桌面/小程序不动。 */
 @media (max-width:768px) and (orientation:portrait){
   #categories .cat-panel>.card{padding:12px 8px!important;overflow:hidden!important}
   #categories .cat-panel>.card h3{margin-bottom:10px!important}
-  #categories .cat-panel>.card .cat-tbl-wrap{width:100%!important;min-width:0!important;margin-bottom:0!important;box-sizing:border-box}
-  #categories .cat-panel>.card .real-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:.47rem!important;margin-bottom:0!important}
+  #categories .cat-panel>.card .table-responsive{width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #categories .cat-panel>.card .table-responsive::-webkit-scrollbar{display:none;width:0;height:0}
+  #categories .cat-panel>.card .cat-tbl-wrap{width:max-content!important;min-width:100%!important;margin-bottom:0!important;box-sizing:border-box;border-radius:12px!important}
+  #categories .cat-panel>.card .real-table{width:571px!important;min-width:571px!important;max-width:none!important;table-layout:fixed!important;font-size:.72rem!important;margin-bottom:0!important}
   #categories .cat-panel>.card .real-table th,
-  #categories .cat-panel>.card .real-table td{padding:5px 0!important;line-height:1.3!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;letter-spacing:-.1px}
-  #categories .cat-panel>.card .real-table th:nth-child(1){width:9%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(2){width:4.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(3){width:8.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(4){width:8.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(5){width:4.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(6){width:12.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(7){width:12.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(8){width:12.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(9){width:12.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(10){width:4.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(11){width:4.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(12){width:5%!important}
+  #categories .cat-panel>.card .real-table td{padding:6px 3px!important;line-height:1.35!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+  #categories .cat-panel>.card .real-table th:nth-child(1){width:52px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(2){width:31px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(3){width:45px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(4){width:51px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(5){width:31px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(6){width:67px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(7){width:67px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(8){width:67px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(9){width:67px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(10){width:31px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(11){width:31px!important}
+  #categories .cat-panel>.card .real-table th:nth-child(12){width:31px!important}
 }
 </style>
 <style id="landscape-headfix15-20261225">
