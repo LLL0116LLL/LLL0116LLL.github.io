@@ -7563,5 +7563,29 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-land-btn{padding:2px 2px;font-size:.74rem}
 }
 </style>
+<style id="dash-ctrl-tight-20261225">
+/* 2026-12-25用户三条:1英文卡三个-错位:竖版最后一行标签换行挤压
+   定宽6em值(55.67->51.61px)中心右偏2.03px;改flex:none不被挤压,
+   竖版偏移8->10px三者中心对齐到最后一个原位置230.5px,横版原本
+   已对齐保持8px仅防挤压。2控件空隙大:竖版间隙6->3px行高30->26
+   总高66->55右列132->128;横版间隙8/5->3px行高29->25总高63->53
+   右列180->168搜索变宽。电脑端不动,功能不变。分类默认展开见app.js */
+@media (max-width:768px){
+  #overview .detail-list .value.dash-center{flex:none;width:6em;transform:translateX(10px)}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #overview .detail-list .value.dash-center{flex:none;width:6em;transform:translateX(8px)}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 168px;column-gap:3px}
+  #rkColBar{width:168px;grid-template-rows:25px 25px;gap:3px!important}
+  #rkColBtn{font-size:.74rem;padding:1px 3px}
+  .rk-land-btn{padding:1px 3px;font-size:.74rem}
+}
+@media (max-width:768px) and (orientation:portrait){
+  #ranking .card{grid-template-columns:minmax(0,1fr) 128px;column-gap:3px}
+  #rkColBar{width:128px;grid-template-rows:26px 26px;gap:3px!important}
+  #rkColBtn{font-size:.66rem!important;padding:0 1px!important}
+  .rk-land-btn{padding:1px 1px;font-size:.72rem}
+}
+</style>
 </body>
 </html>

@@ -94,6 +94,20 @@
             });
         });
 
+        // 手机端分类默认展开第一个模块（同小程序）：电脑端不自动展开，隔离不动
+        function isPhoneLayout() {
+            return window.matchMedia('(max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+        }
+        function openFirstCategoryItem(panelId) {
+            if (!isPhoneLayout()) return;
+            const panel = document.getElementById(panelId);
+            const item = panel && panel.querySelector('.accordion-item');
+            if (item && !item.classList.contains('active')) {
+                const hdr = item.querySelector('.accordion-header');
+                if (hdr) hdr.click();
+            }
+        }
+
         // 总览卡片点击跳转到分类明细
         function jumpToCategory(panelId) {
             switchTab('categories', { top: true });
@@ -106,7 +120,8 @@
                 if (p.id === panelId) p.style.setProperty('display', 'grid', 'important');
                 else p.style.setProperty('display', 'none', 'important');
             });
-
+            // 手机端：从总览进哪个分类，就展开该分类第一个模块表格
+            openFirstCategoryItem(panelId);
         }
 
 		// 跳转到书籍排行榜
@@ -164,6 +179,8 @@
                         p.style.setProperty('display', 'none', 'important');
                     }
                 });
+                // 手机端：分类内切换同样展开该分类第一个模块（点已展开项仍可收起）
+                openFirstCategoryItem(targetId);
             });
         });
 
@@ -216,6 +233,11 @@
                     if (hdr) hdr.click();
                 }
             });
+        }
+
+        // 手机端默认展开指环王表格（同小程序）；浏览器刷新恢复了分类状态时不覆盖恢复结果
+        if (!(reloadSnapshot && initialTab !== 'categories' && reloadSnapshot.categories)) {
+            openFirstCategoryItem('cat-fantasy');
         }
 
         // ================= 排行榜逻辑 =================
