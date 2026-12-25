@@ -7422,5 +7422,87 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     overflow-wrap:normal!important}
 }
 </style>
+
+<style id="rk-colsheet-20261225">
+/* 手机端排行榜列显示改小程序式底部面板(2026-12-25用户要求):
+   点列显示从底部弹出,遮罩+标题列显示(序号常显)+完成+17列胶囊勾选
+   +全部显示,点选即时生效逻辑不变,点完成/遮罩关闭。仅手机端竖横,
+   电脑端内嵌展开一字不动。竖版控件组改横版式:搜索左/列显示中/
+   隐藏书分册上下叠放右同一行组。 */
+.rk-sheet-mask,.rk-sheet-head,.rk-sheet-all{display:none}
+@media (max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rkColAll,#rkColDone{display:none!important}
+  .rk-sheet-mask{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000}
+  .rk-sheet-mask[hidden]{display:none}
+  #rkColPanel:not([hidden]){position:fixed!important;left:0;right:0;bottom:0;z-index:1001;
+    margin:0!important;padding:14px 16px calc(14px + env(safe-area-inset-bottom))!important;
+    border:none!important;border-top:1px solid var(--border-color);border-radius:18px 18px 0 0;
+    background:var(--card-bg,#fff)!important;box-shadow:0 -8px 30px rgba(0,0,0,.35);
+    max-height:calc(100dvh - 28px);overflow-y:auto;box-sizing:border-box}
+  .rk-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .rk-sheet-title{font-size:1.05rem;font-weight:700;color:var(--text-main)}
+  .rk-sheet-done{background:none;border:none;color:#c98a2d;font-size:1rem;cursor:pointer;padding:4px 2px}
+  #rkColList{gap:10px 8px!important}
+  #rkColList label{font-size:.92rem!important;padding:8px 12px!important;gap:7px!important;
+    line-height:1.3!important;border:1px solid var(--border-color);border-radius:999px}
+  #rkColList label:has(>input:checked){background:rgba(201,138,45,.18);
+    border-color:rgba(201,138,45,.55);color:#c98a2d;font-weight:600}
+  #rkColList input{appearance:none;-webkit-appearance:none;width:18px!important;height:18px!important;
+    border-radius:50%;border:1.5px solid #999;background:transparent;cursor:pointer}
+  #rkColList input:checked{background-color:#c98a2d;border-color:#c98a2d;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5 4.8 9 10 3' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size:12px;background-position:center;background-repeat:no-repeat}
+  .rk-sheet-all{display:block;width:100%;margin-top:14px;padding:10px;border-radius:12px;
+    border:1px solid var(--border-color);background:transparent;color:var(--text-main);
+    font-size:.95rem;cursor:pointer}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rkColBar{grid-template-columns:auto auto!important;grid-template-areas:"col book" "col vol"!important}
+}
+@media (max-width:768px) and (orientation:portrait){
+  /* 竖版控件组改横版式:搜索左/列显示中/隐藏上下叠放右,同一行组 */
+  #ranking .card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:stretch}
+  #ranking .card>*{min-width:0}
+  #ranking .card>div:first-child{grid-column:1/-1}
+  #ranking .card>div:has(>#rankingSearch){margin-bottom:0!important;align-self:stretch;display:flex}
+  #rankingSearch{height:auto;min-width:0}
+  #rkColBar{display:grid!important;width:max-content;grid-template-columns:auto auto;
+    grid-template-areas:"col book" "col vol";grid-template-rows:1fr 1fr;gap:4px 6px;
+    margin-bottom:0!important;align-items:stretch}
+  #rkColBtn{grid-area:col;align-self:stretch;white-space:normal!important;text-align:center;width:92px;padding:4px 4px;font-size:.74rem;line-height:1.35;justify-content:center;flex-direction:column;gap:0}
+  #rkColCount{display:block;white-space:nowrap}
+  .rk-land-btn{padding:4px 8px;font-size:.78rem;justify-content:center}
+  #rankingSearch{flex:1}
+  #rkLandBook{grid-area:book}
+  #rkLandVol{grid-area:vol}
+  #rkColHint,#rkColBar>span:not(#rkColCount){display:none!important}
+  #rkColPanel,#rankingContainer,#ranking .card>.rk-wrap{grid-column:1/-1;margin-top:8px;min-width:0}
+}
+</style>
+<script>
+(function(){
+ function init(){
+  var panel=document.getElementById('rkColPanel'),done=document.getElementById('rkColDone'),
+      all=document.getElementById('rkColAll');
+  if(!panel||!done||!all||document.getElementById('rkSheetMask'))return;
+  var mask=document.createElement('div');mask.id='rkSheetMask';mask.className='rk-sheet-mask';mask.hidden=true;
+  document.body.appendChild(mask);
+  var head=document.createElement('div');head.className='rk-sheet-head';
+  head.innerHTML='<span class="rk-sheet-title">列显示（序号常显）</span>';
+  var d=document.createElement('button');d.type='button';d.className='rk-sheet-done';d.textContent='完成';
+  d.addEventListener('click',function(){done.click()});head.appendChild(d);
+  panel.insertBefore(head,panel.firstChild);
+  var a=document.createElement('button');a.type='button';a.className='rk-sheet-all';a.textContent='全部显示';
+  a.addEventListener('click',function(){all.click()});panel.appendChild(a);
+  mask.addEventListener('click',function(){if(!panel.hidden)done.click()});
+  var mq=window.matchMedia('(max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  function sync(){var open=!panel.hidden&&mq.matches;mask.hidden=!open;
+   document.body.style.overflow=open?'hidden':'';}
+  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('resize',sync);sync();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
