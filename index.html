@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1315" hidden></span>
+        <span id="buildBadge" data-build="20261225-1345" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -6903,7 +6903,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable th:nth-child(14),#rankingTable td:nth-child(14){width:var(--w14,54px)!important;min-width:var(--w14,54px)!important;max-width:var(--w14,54px)!important}
   #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){width:var(--w15,68px)!important;min-width:var(--w15,68px)!important;max-width:var(--w15,68px)!important}
   #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){width:var(--w16,74px)!important;min-width:var(--w16,74px)!important;max-width:var(--w16,74px)!important}
-  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){width:var(--w17,60px)!important;min-width:var(--w17,60px)!important;max-width:var(--w17,60px)!important}
+  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){width:var(--w17,70px)!important;min-width:var(--w17,70px)!important;max-width:var(--w17,70px)!important}
   #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){width:var(--w18,40px)!important;min-width:var(--w18,40px)!important;max-width:var(--w18,40px)!important}
   #rankingTable th.col-a,#rankingTable td.col-a{left:0!important}
   #rankingTable th.col-b,#rankingTable td.col-b{left:var(--w1,40px)!important}
@@ -6916,7 +6916,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
-  var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,60,40];
+  var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
   function apply(){
     if(!mq.matches){table.style.removeProperty('width');var h=table.tHead&&table.tHead.rows[0];if(h)for(var q=0;q<h.cells.length;q++){h.cells[q].style.removeProperty('width');h.cells[q].style.removeProperty('min-width');h.cells[q].style.removeProperty('max-width');}return;}
     if(window.__rkLandShift)return; /* headfix13:整列滑动隐藏中不重置列宽,防右列补宽被抹掉出空白 */
@@ -7408,6 +7408,18 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     overflow:visible!important;text-overflow:clip!important}
   #rankingTable td:nth-child(4) .tag-list{flex-wrap:wrap!important}
   #rankingTable td:nth-child(4) .tag{white-space:normal!important}
+}
+</style>
+<style id="rk-total-oneline-20261225">
+/* 手机端横版排行榜总比例列一行显示(2026-12-25用户截图:0.009622674折两行)。
+   根源:横版列宽60px,字号9.7px下11位数值文本宽约56.6px+左右内边距6px
+   约63px>60px,上一版全列换行规则使其折行。现列宽60->70px(BASE与
+   --w17回退同步),总比例列禁折行;其他列换行修复保持,竖版/电脑端
+   实测总比例0折行不入作用域,不改数据精度。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable tbody td:nth-child(17){
+    white-space:nowrap!important;word-break:normal!important;
+    overflow-wrap:normal!important}
 }
 </style>
 </body>
