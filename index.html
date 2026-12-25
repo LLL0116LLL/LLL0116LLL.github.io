@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1233" hidden></span>
+        <span id="buildBadge" data-build="20261225-1301" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7363,6 +7363,30 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #overview .detail-list div{margin-bottom:6px;gap:2px}
   #overview .detail-list span.value{white-space:nowrap}
   #overview .detail-list .value.dash-center{display:inline-block;width:6em;text-align:center}
+}
+</style>
+<style id="reading-final-20261225">
+/* 阅读记录定版(2026-12-25用户逐版预览确认后正式改三端):
+   竖版数字墨迹中心比卡心低8px、约行间距13.1px;横版数字放大15%
+   (23->26.45/21->24.15/单位12->13.8px)、墨迹中心比卡心低9.6px、
+   约行间距11.7px;电脑端同横版比例(35->40.25/33->37.95/单位
+   15->17.25px,墨迹中心比卡心低10px,约字号13.6px原样不动)。
+   四卡同高、数字+单位整体左右居中、卡大小等大不变,三组全覆盖。 */
+@media (min-width:769px){
+  #reading .data-grid>.core-card .number{font-size:40.25px!important;height:44.3px!important;line-height:44.3px!important;transform:translateY(-3.1px)!important}
+  #reading .data-grid>.core-card .word-number{font-size:37.95px!important}
+  #reading .core-card .unit{font-size:17.25px!important}
+  #reading .core-card .sub-text{bottom:10.7px!important}
+}
+@media (max-width:768px){
+  #reading .core-card .number{transform:translateY(-4.1px)!important}
+  #reading .core-card .sub-text{bottom:11.6px!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #reading .data-grid>.core-card .number{font-size:26.45px!important;height:29.1px!important;line-height:29.1px!important;transform:translateY(-2.4px)!important}
+  #reading .data-grid>.core-card .word-number{font-size:24.15px!important}
+  #reading .core-card .unit{font-size:13.8px!important}
+  #reading .core-card .sub-text{bottom:6px!important;font-size:10.5px!important}
 }
 </style>
 </body>
