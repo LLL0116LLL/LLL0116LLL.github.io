@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1135" hidden></span>
+        <span id="buildBadge" data-build="20261225-1145" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7284,6 +7284,30 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #reading .core-card{min-height:111.8px}
   #reading .core-card .number,#reading .core-card .sub-text{transform:translateY(6.5px)}
   #reading .core-card .sub-text{font-size:10.5px!important}
+}
+</style>
+<style id="reading-numline-center-20261225">
+/* 阅读四卡数字行居中(2026-12-25用户再纠正,三端统一):上一版内容块
+   (平均卡含约x万字两行)整体居中,普通卡数字被压偏下、平均卡数字
+   反而高于他卡。现改为数字行本身在标题下方空白区上下居中(上下
+   空距相等)、四卡数字行同高;约x万字行绝对定位在数字下方并略微
+   下移(间距5->约9px、行高收紧防贴卡底),不参与居中计算。
+   数字+单位整体左右居中保持,卡尺寸/约字号保持上一版。 */
+#reading .core-card{position:relative}
+#reading .core-card .number{margin-top:auto!important;margin-bottom:auto!important}
+#reading .core-card .number:has(+ .sub-text){margin-bottom:auto!important}
+#reading .core-card .sub-text{position:absolute;left:0;right:0;text-align:center;margin:0!important;line-height:1.25!important;transform:none!important}
+@media (min-width:769px){
+  #reading .core-card .number{height:38.5px;line-height:38.5px;transform:translateY(9.5px)}
+  #reading .core-card .sub-text{bottom:6px}
+}
+@media (max-width:768px){
+  #reading .core-card .number{height:29.7px;line-height:29.7px}
+  #reading .core-card .sub-text{bottom:5px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #reading .core-card .number{height:25.3px;line-height:25.3px;transform:translateY(6.5px)}
+  #reading .core-card .sub-text{bottom:4px}
 }
 </style>
 </body>
