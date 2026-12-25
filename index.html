@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1108" hidden></span>
+        <span id="buildBadge" data-build="20261225-1116" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7200,6 +7200,29 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
   #reading .core-card .number{padding-left:17.8px;box-sizing:border-box}
   #reading .core-card .word-number{padding-left:32px}
+}
+</style>
+<style id="reading-cards-equal-20261225">
+/* 手机端阅读四卡等大+数字居中(2026-12-25用户定版:卡片大小都按图1平均
+   每天阅读卡)。实测改前竖屏393:平均卡174.5x125.8(三行:标题/大数字/
+   约x万字),上排两卡高99.1,总本数卡125.8但数字被旧偏移下移13.3px。
+   竖屏:grid-auto-rows:1fr两行等高=平均卡高125.8,四卡等大;总本数数字
+   margin-top恢复10px与平均卡数字同线;数字居中同电脑端口径(左内边距=
+   单位+空格宽,实测偏-9.9/-17px故19.8/34px)。
+   横屏852x393:改前四卡195x98.8等大,但平均卡数字被flex auto边距上提
+   (数字顶距36.8 vs 其他48.6)呈紧凑样,与图1不一致。改平均卡同图1:
+   标题/同号大数字23px/约x万字依次排,数字顶距与他卡一致,卡高随平均卡
+   三行长高、四卡等大。电脑端(宽>=769且高>520)不入此作用域。 */
+@media (max-width:768px){
+  #reading .data-grid{grid-auto-rows:1fr}
+  #reading .core-card{height:100%;box-sizing:border-box}
+  #reading .data-grid>.core-card:nth-child(3) .number{margin-top:10px}
+  #reading .core-card .number{padding-left:19.8px;box-sizing:border-box}
+  #reading .core-card .word-number{padding-left:34px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #reading .core-card .number{margin-top:10px!important;margin-bottom:4px!important}
+  #reading .core-card .sub-text{margin-top:5px!important;margin-bottom:0!important}
 }
 </style>
 <script id="build-check-20261225">
