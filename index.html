@@ -6918,6 +6918,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,60,40];
   function apply(){
     if(!mq.matches){table.style.removeProperty('width');var h=table.tHead&&table.tHead.rows[0];if(h)for(var q=0;q<h.cells.length;q++){h.cells[q].style.removeProperty('width');h.cells[q].style.removeProperty('min-width');h.cells[q].style.removeProperty('max-width');}return;}
+    if(window.__rkLandShift)return; /* headfix13:整列滑动隐藏中不重置列宽,防右列补宽被抹掉出空白 */
     var cw=container.clientWidth; if(cw<50)return;
     var vis=[],sum=0;
     for(var i=0;i<18;i++){if(!table.classList.contains('rk-hide-'+(i+1))){vis.push(i);sum+=BASE[i];}}
@@ -6957,6 +6958,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       if(window.MutationObserver)new MutationObserver(label).observe(table,{attributes:true,attributeFilter:['class']});
     });
   }
+  window.__rkLandApply=apply;
   window.addEventListener('resize',function(){apply();setTimeout(apply,80);});
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
   if(window.MutationObserver)new MutationObserver(function(){apply();}).observe(table,{attributes:true,attributeFilter:['class']});
@@ -6966,30 +6968,28 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   /* headfix11:删700ms轮询(每轮重置拖动偏移/表宽,与拖动打架) */
 })();
 </script>
-<style id="landscape-headfix11-20261225">
-/* headfix11:1)横屏恢复拖动书/分册左右移动隐藏(按钮保留为新增功能,
-   桌面/竖屏/横屏都有隐藏书/隐藏分册按钮,与列显示勾选同步);
-   2)隐藏一列后右表横滑错位根治。
-   错位根源实测:headfix9等比脚本500ms轮询写分数--rk-s列宽+
-   headfix10整数列宽700ms轮询,两套打架,表宽在773/786间跳变、
-   列宽变46.8等分数,隐藏书列时表头/筛选与表体左移约一列宽。
-   现停用等比脚本、删轮询、补宽只给可见列、列宽只走--w变量。
-   拖动机制(无克隆无scale无负边距):单表列宽折叠——拖动量先
-   收缩书列宽、再收缩分册列宽,标签列等量变宽补满,表总宽恒定;
-   序号sticky left:0永显,书left=--w1,分册left=--w1+--w2(随折叠
-   跟手),表头/筛选/表体同一张表同源变量,物理不错位无双影。
-   松手宽度状态保留不弹回,右拖恢复;右列原生横滚不变。 */
+<style id="landscape-headfix13-20261225">
+/* headfix13三点(真机截图09:25):
+ 1向左滑书/分册出现省略号+标签拉长:headfix11列宽折叠机制本身
+   与用户要的效果不符——书列变窄省略、标签等量变宽。改回竖屏
+   整列滑动:表格负左边距整表左移,书/分册sticky left同步左移
+   整列滑到序号(z更高)下面隐藏,列宽全程不变无省略号;标签列
+   宽不变随整表跟随;右列(标签除外)等比补宽占满,同列少占满
+   口径,右缘不留空白。无克隆无transform无列宽折叠。
+ 2隐藏书拖分册前两行错位:折叠+scrollLeft锁定双机制叠加。
+   现单一机制,表头/筛选/表体同一张表同源变量,物理对齐;
+   headfix12的scroll锁定脚本一并删除。
+ 仅手机横屏,竖屏/桌面/小程序不动,按钮保留。 */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable{margin-left:var(--rk-lml,0px)!important;max-width:none!important}
   #rankingTable th.col-a,#rankingTable td.col-a,
   #rankingTable th.col-b,#rankingTable td.col-b,
   #rankingTable th.col-c,#rankingTable td.col-c{touch-action:pan-y!important}
-  #rankingTable th.col-b,#rankingTable td.col-b{left:var(--w1,40px)!important}
-  #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--w1,40px) + var(--w2,60px))!important}
-  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:var(--w1,40px)!important}
-  #rankingTable th.tag-filter-cell .tag-filter{width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:none!important}
-  /* 折叠到0宽时不留内边距残条 */
-  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2),
-  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){padding-left:0!important;padding-right:0!important}
+  #rankingTable th.col-b,#rankingTable td.col-b{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important}
+  #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--w1,40px) + var(--w2,60px) + var(--rk-lshift,0px))!important}
+  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important}
+  #rankingTable th.tag-filter-cell .tag-filter{width:42px!important;min-width:42px!important;max-width:42px!important}
+  #rankingTable tbody tr td:nth-child(2),#rankingTable tbody tr td:nth-child(3){text-overflow:clip!important}
 }
 </style>
 <script>
@@ -7000,29 +7000,42 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var shift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
   function readBases(){
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
-    bases={w2:table.classList.contains('rk-hide-2')?0:v('--w2',60),
-           w3:table.classList.contains('rk-hide-3')?0:v('--w3',66),
-           w4:v('--w4',132)};
-    shift=0;
+    bases={w:[],tableW:table.offsetWidth};
+    for(var i=1;i<=18;i++)bases.w[i]=v('--w'+i,40);
+    bases.maxHide=(table.classList.contains('rk-hide-2')?0:bases.w[2])+
+                  (table.classList.contains('rk-hide-3')?0:bases.w[3]);
+    bases.right=[];bases.rightSum=0;
+    for(var j=5;j<=18;j++)if(!table.classList.contains('rk-hide-'+j)){bases.right.push(j);bases.rightSum+=bases.w[j];}
   }
   function applyShift(s){
     if(!bases)readBases();
-    var max=bases.w2+bases.w3;
-    shift=Math.max(-max,Math.min(0,s));
-    var shrink=-shift,bs=Math.min(shrink,bases.w2),cs=shrink-bs;
-    table.style.setProperty('--w2',(bases.w2-bs)+'px');
-    table.style.setProperty('--w3',(bases.w3-cs)+'px');
-    var sliver=(bs>0?Math.max(0,3-(bases.w2-bs)):0)+(cs>0?Math.max(0,2-(bases.w3-cs)):0);
-    table.style.setProperty('--w4',(bases.w4+shrink-sliver)+'px'); /* 0宽格边框残条补偿,表总宽恒定 */
+    shift=Math.max(-bases.maxHide,Math.min(0,Math.round(s)));
     window.__rkLandShift=shift;
+    table.style.setProperty('--rk-lshift',shift+'px');
+    table.style.setProperty('--rk-lml',shift+'px');
+    /* 右列等比补宽:总补宽=-shift,标签(4)不变,整数分配余数给作者列 */
+    if(bases.rightSum>0){
+      var target=bases.rightSum-shift,acc=0;
+      for(var k=0;k<bases.right.length;k++){
+        var idx=bases.right[k],w;
+        if(k===bases.right.length-1)w=target-acc;
+        else{w=Math.round(bases.w[idx]*target/bases.rightSum);acc+=w;}
+        table.style.setProperty('--w'+idx,w+'px');
+      }
+    }
+    table.style.setProperty('width',(bases.tableW-shift)+'px','important');
   }
-  function reset(){if(mq.matches){readBases();applyShift(0);}}
-  /* 列显示/按钮隐藏切换或旋转后,整数列宽脚本先重算--w,本观察者
-     后注册故后执行,读新基准并清折叠,防旧基准错位 */
-  if(window.MutationObserver)new MutationObserver(function(){reset();})
+  function reset(reapply){
+    if(shift!==0||bases){shift=0;window.__rkLandShift=0;
+      table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');}
+    bases=null;
+    if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
+  }
+  /* 列显示/按钮隐藏切换:先清滑动状态再按新可见列重算基准列宽 */
+  if(window.MutationObserver)new MutationObserver(function(){reset(true);})
     .observe(table,{attributes:true,attributeFilter:['class']});
-  window.addEventListener('resize',function(){setTimeout(reset,120);});
-  if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(reset,120);});
+  window.addEventListener('resize',function(){setTimeout(function(){reset(true);},120);});
+  if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(function(){reset(true);},120);});
   container.addEventListener('touchstart',function(e){
     if(!mq.matches||e.touches.length!==1)return;
     if(inertia){cancelAnimationFrame(inertia);inertia=0;}
@@ -7030,8 +7043,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var cell=e.target.closest('th,td');if(!cell)return;
     var col=cell.cellIndex;
     if(col!==0&&col!==1&&col!==2)return;
-    if(!bases||shift===0)readBases(); /* 起拖读最新整数基准,防补宽后基准过期 */
-    if(bases.w2+bases.w3<=0)return;
+    if(shift===0)readBases();
+    if(!bases||bases.maxHide<=0)return;
     var t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,startShift:shift,locked:null,moved:0,
           lastX:t.clientX,lastT:performance.now(),vx:0};
@@ -7061,7 +7074,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     if(d.moved>8)suppressUntil=Date.now()+350;
     if(d.locked!=='h')return;
     var vx=(performance.now()-d.lastT>80)?0:d.vx;
-    if(Math.abs(vx)<=0.25)return; /* 松手状态保留,不弹回 */
+    if(Math.abs(vx)<=0.25)return;
     var v=vx*16.7;
     (function step(){
       var before=shift;applyShift(shift+v);v*=0.94;
@@ -7074,7 +7087,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   container.addEventListener('click',function(e){
     if(Date.now()<suppressUntil){e.stopPropagation();e.preventDefault();}
   },true);
-  setTimeout(reset,300);
 })();
 </script>
 
@@ -7118,30 +7130,34 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #categories .cat-panel>.card .real-table{width:100%!important;min-width:100%!important;max-width:100%!important;margin-bottom:0!important}
 }
 </style>
-<script>
-(function(){
-  /* headfix12-2:折叠拖动期锁定容器scrollLeft,防原生横滚与列宽折叠
-     双机制叠加使冻结分册盖住标签表头/筛选。只在横屏按住前三列时。 */
-  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
-  var container=document.getElementById('rankingContainer');
-  if(!container)return;
-  var lock=null;
-  container.addEventListener('touchstart',function(e){
-    if(!mq.matches||e.touches.length!==1)return;
-    var cell=e.target.closest&&e.target.closest('th,td');
-    if(!cell||cell.cellIndex>2)return;
-    lock={sl:container.scrollLeft,x:e.touches[0].clientX,y:e.touches[0].clientY,h:false};
-  },{passive:true});
-  container.addEventListener('touchmove',function(e){
-    if(!lock||!mq.matches||e.touches.length!==1)return;
-    var t=e.touches[0],dx=t.clientX-lock.x,dy=t.clientY-lock.y;
-    if(!lock.h&&Math.abs(dx)>=6&&Math.abs(dx)>=Math.abs(dy))lock.h=true;
-    if(lock.h&&container.scrollLeft!==lock.sl)container.scrollLeft=lock.sl;
-  },{passive:true});
-  function end(){if(lock&&lock.h&&container.scrollLeft!==lock.sl)container.scrollLeft=lock.sl;lock=null;}
-  container.addEventListener('touchend',end,{passive:true});
-  container.addEventListener('touchcancel',end,{passive:true});
-})();
-</script>
+<style id="portrait-catfix-20261225">
+/* 竖屏分类全盘统计表没占满(真机截图09:25):旧规则表width:max-content
+   +nowrap+padding5/8,12列表宽636px>卡片369px,右侧列被裁只能横滑,
+   wrap margin-bottom20+表margin-bottom14+卡片padding叠出下方空白。
+   上一版只改横屏。现竖屏(<=768px)表宽100%固定布局占满卡片内框,
+   列宽按内容百分比分配,字号.54rem,表头长名可两行,数字不折行,
+   wrap/表下边距归零,右侧不裁下方无空白。桌面/横屏不动。 */
+@media (max-width:768px){
+  #categories .cat-panel>.card{padding:12px 8px!important;overflow:hidden!important}
+  #categories .cat-panel>.card h3{margin-bottom:10px!important}
+  #categories .cat-panel>.card .cat-tbl-wrap{width:100%!important;min-width:0!important;margin-bottom:0!important;box-sizing:border-box}
+  #categories .cat-panel>.card .real-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:.54rem!important;margin-bottom:0!important}
+  #categories .cat-panel>.card .real-table th,
+  #categories .cat-panel>.card .real-table td{padding:5px 0!important;line-height:1.3!important;white-space:normal!important;word-break:break-all!important;overflow-wrap:anywhere!important}
+  #categories .cat-panel>.card .real-table td{white-space:nowrap!important}
+  #categories .cat-panel>.card .real-table th:nth-child(1){width:11%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(2){width:5.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(3){width:8.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(4){width:10.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(5){width:5.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(6){width:11.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(7){width:11.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(8){width:11.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(9){width:10.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(10){width:4.7%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(11){width:4.7%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(12){width:4.6%!important}
+}
+</style>
 </body>
 </html>
