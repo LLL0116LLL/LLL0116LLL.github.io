@@ -7680,5 +7680,20 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-land-btn{border-radius:5.3px!important}
 }
 </style>
+<style id="portrait-ctrl-sidepad-20261225">
+/* 2026-12-25用户确认对齐版预览正式改:竖版右三框左右留白少50%,
+   右列128->115px(-10.2%,预览384->345图面)搜索196->209变宽补齐,
+   列字左留白约6px(预览18图面/3),右留白约4px,)与三角距离拉近
+   约一半(字距微收-0.8px+计数左移4px,字号不变),含已隐藏17列
+   文字完整。圆角5.5/7px高度30/14字号不变,横版电脑端不动。 */
+@media (max-width:768px) and (orientation:portrait){
+  #ranking .card{grid-template-columns:minmax(0,1fr) 115px}
+  #rkColBar{width:115px}
+  #rkColBtn{justify-content:flex-start;padding-left:6px!important;
+    padding-right:4px!important;gap:1px!important;letter-spacing:-0.8px}
+  #rkColCount{margin-left:-4px}
+  .rk-land-btn{padding-left:0;padding-right:0}
+}
+</style>
 </body>
 </html>
