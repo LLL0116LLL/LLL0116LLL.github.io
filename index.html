@@ -7539,5 +7539,29 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rkLandBook{grid-area:book}#rkLandVol{grid-area:vol}
 }
 </style>
+<style id="rk-ctrl-compact-20261225">
+/* 2026-12-25用户要求:右列再窄点紧凑点,搜索宽点矮点。竖版右列
+   160->132px(-17.5%),行高36->30px总高78->65px,列显示一行完整;
+   横版右列216->180px(-16.7%),行高34->29px总高74->63px。
+   英文卡三个-再右移约4px(共8px,竖横一致)。电脑端不动功能不变 */
+@media (max-width:768px){
+  #overview .detail-list .value.dash-center{transform:translateX(8px)}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #overview .detail-list .value.dash-center{transform:translateX(8px)}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 180px}
+  #rkColBar{width:180px;grid-template-rows:29px 29px;gap:5px!important}
+  #rkColBtn{font-size:.78rem;padding:2px 4px}
+  .rk-land-btn{padding:2px 4px;font-size:.78rem}
+}
+@media (max-width:768px) and (orientation:portrait){
+  #ranking .card{grid-template-columns:minmax(0,1fr) 132px}
+  #rkColBar{width:132px;grid-template-rows:30px 30px;gap:5px}
+  #rkColBtn{flex-direction:row;white-space:nowrap!important;
+    font-size:.70rem!important;line-height:1.1!important;padding:0 2px!important;gap:1px}
+  #rkColCount{display:inline;white-space:nowrap}
+  .rk-land-btn{padding:2px 2px;font-size:.74rem}
+}
+</style>
 </body>
 </html>
