@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <p id="buildBadge" data-build="20261225-0934" style="display:inline-block;margin:6px 0 0;padding:2px 10px;border:1px solid var(--gold,#b08d4f);border-radius:999px;font-size:.72rem;line-height:1.6;color:var(--text-light,#7a6a58)">版本 2026-12-25 09:34 · 整列滑动版</p>
+        <span id="buildBadge" data-build="20261225-0944" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -3236,7 +3236,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
         var spacer = document.createElement('div'); spacer.className = 'rk-spacer';
         stack.appendChild(spacer);
         var ver = document.createElement('div'); ver.className = 'rk-ver';
-        ver.textContent = '版本 2026-12-25 09:34 · 整列滑动版';
+        ver.textContent = '';
         wrap.insertBefore(ver, container);
 
         function clonePart(cols, widths) {
@@ -7014,17 +7014,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     window.__rkLandShift=shift;
     table.style.setProperty('--rk-lshift',shift+'px');
     table.style.setProperty('--rk-lml',shift+'px');
-    /* 右列等比补宽:总补宽=-shift,标签(4)不变,整数分配余数给作者列 */
-    if(bases.rightSum>0){
-      var target=bases.rightSum-shift,acc=0;
-      for(var k=0;k<bases.right.length;k++){
-        var idx=bases.right[k],w;
-        if(k===bases.right.length-1)w=target-acc;
-        else{w=Math.round(bases.w[idx]*target/bases.rightSum);acc+=w;}
-        table.style.setProperty('--w'+idx,w+'px');
-      }
-    }
-    table.style.setProperty('width',(bases.tableW-shift)+'px','important');
+    /* headfix15:所有列宽拖动全程恒定,不再右列补宽(用户09:43图3/4
+       右列每列微微变宽就是补宽摊出来的)。整表负边距左移,右缘
+       留白=-shift,或全部显示时原生横滚;列宽/表宽一字不改。 */
+    table.style.setProperty('width',bases.tableW+'px','important');
   }
   function reset(reapply){
     if(shift!==0||bases){shift=0;window.__rkLandShift=0;
@@ -7158,6 +7151,36 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #categories .cat-panel>.card .real-table th:nth-child(10){width:4.7%!important}
   #categories .cat-panel>.card .real-table th:nth-child(11){width:4.7%!important}
   #categories .cat-panel>.card .real-table th:nth-child(12){width:4.6%!important}
+}
+</style>
+<style id="landscape-headfix15-20261225">
+/* headfix15四点(真机截图09:43):
+ 1版本徽标去掉:页眉徽标改隐藏span只留data-build供自动查新,
+   排行榜版本戳行全端display:none,桌面/移动竖横都不显示。
+ 2硬件卡横屏一行:旧规则max-width:900/768把七卡压三列两行+
+   总支出整行;横屏852宽够七卡一行像网页端,总支出不再整行。
+ 3拖动右列变宽:headfix13右列等比补宽已删(见脚本),列宽恒定。
+ 4隐藏书拖分册前两行错位:分册/标签表头+筛选+表体三行定位
+   规则逐行同源同值写死最高优先级,含rk-hide-2变体,防旧规则
+   (桌面min-width:769的rk-hide-2 left:28.4px等)只压住表头两行
+   不压表体;表头两行transform清零防残留位移。仅手机横屏。 */
+.rk-ver{display:none!important}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  .furniture-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important}
+  .hardware-total-card{grid-column:auto!important;min-height:92px;padding:12px 4px}
+  .furniture-card{min-height:92px;padding:12px 4px}
+  .furniture-card h3{font-size:.85rem;white-space:nowrap}
+  .furniture-card .number-center{font-size:1.08rem;white-space:nowrap}
+  .hardware-total-card .number-center{font-size:1.08rem}
+  #rankingTable thead tr:first-child th.col-b,
+  #rankingTable #filterRow th.col-b,
+  #rankingTable tbody td.col-b{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable thead tr:first-child th.col-c,
+  #rankingTable #filterRow th.col-c,
+  #rankingTable tbody td.col-c{left:calc(var(--w1,40px) + var(--w2,60px) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
+  #rankingTable.rk-hide-2 #filterRow th.col-c,
+  #rankingTable.rk-hide-2 tbody td.col-c{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important;transform:none!important}
 }
 </style>
 <script id="build-check-20261225">
