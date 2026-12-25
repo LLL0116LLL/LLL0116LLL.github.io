@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-0944" hidden></span>
+        <span id="buildBadge" data-build="20261225-0957" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7125,32 +7125,33 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 <style id="portrait-catfix-20261225">
-/* 竖屏分类全盘统计表没占满(真机截图09:25):旧规则表width:max-content
-   +nowrap+padding5/8,12列表宽636px>卡片369px,右侧列被裁只能横滑,
-   wrap margin-bottom20+表margin-bottom14+卡片padding叠出下方空白。
-   上一版只改横屏。现竖屏(<=768px)表宽100%固定布局占满卡片内框,
-   列宽按内容百分比分配,字号.54rem,表头长名可两行,数字不折行,
-   wrap/表下边距归零,右侧不裁下方无空白。桌面/横屏不动。 */
-@media (max-width:768px){
+/* 竖屏分类全盘统计表(真机09:25没占满+09:56表头变两行):
+   用户要求表头一行显示、显示完全,且表占满框。上一版占满改法
+   字号.54rem+表头white-space:normal+break-all,5字长表头在
+   11.5%列宽(~40px)里放不下,折成两行。现按12列内容量重新
+   分配列宽(5字表头列12.5%、页数/字数8.5%、分类9%、2字列
+   4.5%),字号.47rem,表头/数字一律nowrap不换行不截断,
+   padding左右0,表宽100%固定布局占满卡片内框。仅竖屏,
+   横屏/桌面/小程序不动。 */
+@media (max-width:768px) and (orientation:portrait){
   #categories .cat-panel>.card{padding:12px 8px!important;overflow:hidden!important}
   #categories .cat-panel>.card h3{margin-bottom:10px!important}
   #categories .cat-panel>.card .cat-tbl-wrap{width:100%!important;min-width:0!important;margin-bottom:0!important;box-sizing:border-box}
-  #categories .cat-panel>.card .real-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:.54rem!important;margin-bottom:0!important}
+  #categories .cat-panel>.card .real-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;font-size:.47rem!important;margin-bottom:0!important}
   #categories .cat-panel>.card .real-table th,
-  #categories .cat-panel>.card .real-table td{padding:5px 0!important;line-height:1.3!important;white-space:normal!important;word-break:break-all!important;overflow-wrap:anywhere!important}
-  #categories .cat-panel>.card .real-table td{white-space:nowrap!important}
-  #categories .cat-panel>.card .real-table th:nth-child(1){width:11%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(2){width:5.5%!important}
+  #categories .cat-panel>.card .real-table td{padding:5px 0!important;line-height:1.3!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;letter-spacing:-.1px}
+  #categories .cat-panel>.card .real-table th:nth-child(1){width:9%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(2){width:4.5%!important}
   #categories .cat-panel>.card .real-table th:nth-child(3){width:8.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(4){width:10.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(5){width:5.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(6){width:11.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(7){width:11.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(8){width:11.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(9){width:10.5%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(10){width:4.7%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(11){width:4.7%!important}
-  #categories .cat-panel>.card .real-table th:nth-child(12){width:4.6%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(4){width:8.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(5){width:4.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(6){width:12.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(7){width:12.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(8){width:12.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(9){width:12.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(10){width:4.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(11){width:4.5%!important}
+  #categories .cat-panel>.card .real-table th:nth-child(12){width:5%!important}
 }
 </style>
 <style id="landscape-headfix15-20261225">
