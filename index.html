@@ -7077,5 +7077,71 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   setTimeout(reset,300);
 })();
 </script>
+
+<style id="landscape-headfix12-20261225">
+/* headfix12四点(真机截图09:11):
+ 1折叠换行变粗:headfix9 td:nth-child(2/3) white-space:normal特异性
+   压过headfix10 tbody td nowrap,书列折窄后书名逐字换行行高暴增。
+   现横屏书/分册单行省略+行高24硬定,折叠期不换行。
+ 2隐藏书拖分册前两行错位:折叠拖动与容器原生横滚双机制叠加,
+   手指横移先带动scrollLeft,冻结分册盖住标签列表头/筛选左部,
+   表体标签为空显出错位。脚本锁定拖动期scrollLeft=起拖值。
+ 3占比列重叠:基础规则 thead th:nth-child(15/16) width:1px!important
+   特异性压过headfix10 var(--w15/16),两列实测0宽数字叠字。
+   现三行同等特异性写回整数列宽,永不压缩,全部显示原生横滚。
+ 4分类统计表没占满:卡片padding25/20+包裹层margin-bottom20,
+   表下方约45px空白、左右各20px缩进。现横屏卡片内边距收紧、
+   包裹层下边距归零、表宽100%占满框。仅手机横屏。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable tbody td:nth-child(2),#rankingTable tbody td:nth-child(3){
+    white-space:nowrap!important;word-break:normal!important;
+    overflow:hidden!important;text-overflow:ellipsis!important}
+  #rankingTable tbody tr{height:24px!important;max-height:24px!important}
+  #rankingTable thead tr:first-child th:nth-child(15),
+  #rankingTable #filterRow th:nth-child(15),
+  #rankingTable tbody td:nth-child(15){
+    width:var(--w15,68px)!important;min-width:var(--w15,68px)!important;
+    max-width:var(--w15,68px)!important;overflow:hidden!important;
+    text-overflow:ellipsis!important;white-space:nowrap!important;
+    padding-left:1px!important;padding-right:1px!important}
+  #rankingTable thead tr:first-child th:nth-child(16),
+  #rankingTable #filterRow th:nth-child(16),
+  #rankingTable tbody td:nth-child(16){
+    width:var(--w16,74px)!important;min-width:var(--w16,74px)!important;
+    max-width:var(--w16,74px)!important;overflow:hidden!important;
+    text-overflow:ellipsis!important;white-space:nowrap!important;
+    padding-left:1px!important;padding-right:1px!important}
+  #categories .cat-panel>.card{padding:14px 12px!important}
+  #categories .cat-panel>.card h3{margin-bottom:10px!important}
+  #categories .cat-panel>.card .table-responsive{width:100%!important;box-sizing:border-box}
+  #categories .cat-panel>.card .cat-tbl-wrap{width:100%!important;min-width:100%!important;margin-bottom:0!important;box-sizing:border-box}
+  #categories .cat-panel>.card .real-table{width:100%!important;min-width:100%!important;max-width:100%!important;margin-bottom:0!important}
+}
+</style>
+<script>
+(function(){
+  /* headfix12-2:折叠拖动期锁定容器scrollLeft,防原生横滚与列宽折叠
+     双机制叠加使冻结分册盖住标签表头/筛选。只在横屏按住前三列时。 */
+  var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  var container=document.getElementById('rankingContainer');
+  if(!container)return;
+  var lock=null;
+  container.addEventListener('touchstart',function(e){
+    if(!mq.matches||e.touches.length!==1)return;
+    var cell=e.target.closest&&e.target.closest('th,td');
+    if(!cell||cell.cellIndex>2)return;
+    lock={sl:container.scrollLeft,x:e.touches[0].clientX,y:e.touches[0].clientY,h:false};
+  },{passive:true});
+  container.addEventListener('touchmove',function(e){
+    if(!lock||!mq.matches||e.touches.length!==1)return;
+    var t=e.touches[0],dx=t.clientX-lock.x,dy=t.clientY-lock.y;
+    if(!lock.h&&Math.abs(dx)>=6&&Math.abs(dx)>=Math.abs(dy))lock.h=true;
+    if(lock.h&&container.scrollLeft!==lock.sl)container.scrollLeft=lock.sl;
+  },{passive:true});
+  function end(){if(lock&&lock.h&&container.scrollLeft!==lock.sl)container.scrollLeft=lock.sl;lock=null;}
+  container.addEventListener('touchend',end,{passive:true});
+  container.addEventListener('touchcancel',end,{passive:true});
+})();
+</script>
 </body>
 </html>
