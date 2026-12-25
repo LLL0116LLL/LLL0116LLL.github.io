@@ -7587,5 +7587,30 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-land-btn{padding:1px 1px;font-size:.72rem}
 }
 </style>
+<style id="dashwrap-ctrlheight-20261225">
+/* 2026-12-25用户两条:1英文卡平均每页字数换行:竖版卡内宽约105.7px,
+   标签54+定宽6em值55.7+间隙2=111.7超宽约6px致标签折两行;改标签
+   不换行不收缩,定宽6->5em(46.4px)总宽约102.4 fits,右边缘不变
+   中心右移4.6px故偏移10->5.4px补偿,三-中心保持230.5对齐不变。
+   横版原本一行仅加标签不换行保险。2控件框高度再窄:竖版行高26->22
+   总高55->47,横版25->21总高53->45,上下内边距收至0-1px,搜索等高
+   随之变矮。电脑端不动,功能不变。 */
+@media (max-width:768px){
+  #overview .detail-list div>span:first-child{white-space:nowrap;flex:none}
+  #overview .detail-list .value.dash-center{width:5em;transform:translateX(5.4px)}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 128px;column-gap:3px}
+  #rkColBar{width:128px;grid-template-rows:22px 22px;gap:3px!important}
+  #rkColBtn{padding:0 1px!important;line-height:1.15!important}
+  .rk-land-btn{padding:0 1px;line-height:1.15}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #overview .detail-list div>span:first-child{white-space:nowrap;flex:none}
+  #overview .detail-list .value.dash-center{width:6em;transform:translateX(8px)}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 168px;column-gap:3px}
+  #rkColBar{width:168px;grid-template-rows:21px 21px;gap:3px!important}
+  #rkColBtn{padding:0 3px;line-height:1.15}
+  .rk-land-btn{padding:0 3px;line-height:1.15}
+}
+</style>
 </body>
 </html>
