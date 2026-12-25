@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1145" hidden></span>
+        <span id="buildBadge" data-build="20261225-1231" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -1647,9 +1647,9 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                     <div class="detail-list">
                         <div><span>总页数</span> <span class="value"><span id="enPagesNum"></span> 页</span></div>
                         <div><span>平均页数</span> <span class="value"><span id="enAvgPagesNum"></span> 页/本</span></div>
-                        <div><span>总字数</span> <span class="value">-</span></div>
-                        <div><span>平均字数</span> <span class="value">-</span></div>
-                        <div><span>平均每页字数</span> <span class="value">-</span></div>
+                        <div><span>总字数</span> <span class="value dash-center">-</span></div>
+                        <div><span>平均字数</span> <span class="value dash-center">-</span></div>
+                        <div><span>平均每页字数</span> <span class="value dash-center">-</span></div>
                     </div>
                 </div>
                 <div class="card core-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
@@ -7309,6 +7309,75 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #reading .core-card .number{height:25.3px;line-height:25.3px;transform:translateY(6.5px)}
   #reading .core-card .sub-text{bottom:4px}
 }
+</style>
+
+<style id="four-items-20261225">
+/* 2026-12-25用户逐条四点之网站部分:
+   1阅读数字墨迹居中:上一版盒模型上下空距相等,但截图逐行扫描墨迹
+     (标题墨迹下沿->数字墨迹上沿 vs 数字墨迹下沿->卡底)电脑端45.5/39.3、
+     手机竖屏约42.5/33.8、横屏36.5/28.8,墨迹中心偏下3.1/3.4/3.8px
+     (行盒升降部空白不对称)。数字行translateY等量上移补偿:
+     电脑9.5->6.4、竖7.5->4.1、横6.5->2.7px,约行位置/字号/卡大小不变。
+   2排行榜:手机竖版分类钮改小程序竖版式(总排行整行+四钮一行,长钮更宽,
+     奇幻/文学/科幻两侧留一丢丢、长钮两侧留白减少);手机横版控件组改
+     小程序横版式(搜索/列显示/隐藏书/隐藏分册同一行,隐藏两钮上下叠放)。
+     竖版控件组/横版分类钮/电脑端不动。 */
+@media (min-width:769px){
+  #reading .core-card .number{transform:translateY(6.4px)}
+}
+@media (max-width:768px) and (orientation:portrait){
+  #reading .core-card .number{transform:translateY(4.1px)}
+  .ranking-category-tabs{grid-template-columns:.85fr 2.9fr .85fr .85fr!important;gap:8px!important}
+  .ranking-category-tabs .ranking-tab-btn{min-height:34px!important;padding:8px 6px!important;font-size:13px!important;letter-spacing:0!important;white-space:nowrap!important;line-height:1.3!important}
+  .ranking-category-tabs .ranking-tab-btn:first-child{grid-column:1/-1!important;min-height:38px!important}
+  .ranking-category-tabs .ranking-tab-btn[data-rank-cat="poetry"]{padding-left:2px!important;padding-right:2px!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #reading .core-card .number{transform:translateY(2.7px)}
+  #ranking .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;column-gap:8px}
+  #ranking .card>*{min-width:0}
+  #ranking .card>div:first-child{grid-column:1/-1}
+  #ranking .card>div:has(>#rankingSearch){min-width:0!important;overflow:hidden;margin-bottom:0!important;align-self:start}
+  #rankingSearch{min-width:0}
+  #rankingSearch{height:44px}
+  #rkColBar{flex:none;width:max-content;display:grid!important;justify-content:start;grid-template-columns:auto auto auto;grid-template-areas:"col book all" "col vol done";grid-template-rows:1fr 1fr;gap:4px 6px;margin-bottom:0!important;align-items:stretch}
+  #rkColBtn{grid-area:col;align-self:stretch}
+  #rkLandBook{grid-area:book}
+  #rkLandVol{grid-area:vol}
+  #rkColAll{grid-area:all}
+  #rkColDone{grid-area:done}
+  #rkColHint,#rkColBar>span:not(#rkColCount){display:none!important}
+  #rkColPanel,#rankingContainer,#ranking .card>.rk-wrap{grid-column:1/-1;margin-top:8px;min-width:0}
+}
+</style>
+<style id="scale43-dash-20261225">
+/* 新增A藏书规模放大43%(用户批准预览图):仅手机端横版,三卡文字
+   标题13.12->18.76/大数字24.8->35.46/单位12->17.16/明细9.92->14.19px,
+   明细两侧内收12px(文字距卡边6->18px)。竖版/电脑端不动。
+   新增B英文卡三个-居中:手机端竖版+横版,定宽6em居中与上方数值列
+   中心对齐;电脑端不动。 */
+@media (max-width:768px){
+  #overview .detail-list .value.dash-center{display:inline-block;width:6em;text-align:center}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #overview .core-card{padding:16px 6px}
+  #overview .core-card h3{font-size:18.76px;margin-bottom:6px;white-space:nowrap}
+  #overview .core-card .number{font-size:35.46px;margin-bottom:10px;white-space:nowrap}
+  #overview .core-card .unit{font-size:17.16px}
+  #overview .detail-list{font-size:14.19px;padding:10px 12px 0}
+  #overview .detail-list div{margin-bottom:6px;gap:2px}
+  #overview .detail-list span.value{white-space:nowrap}
+  #overview .detail-list .value.dash-center{display:inline-block;width:6em;text-align:center}
+}
+</style>
+<style id="reading-word-ink-20261225">
+/* 阅读墨迹复测(截图逐像素):普通卡墨迹中心已落空白区中点(电脑93.5
+   vs中点93.2/竖79.3 vs79.4/横71.0 vs71.4),但总字数卡字号小2px、
+   墨迹中心偏下电脑4.6/竖2.1/横1.9px(用户红线正是此卡),单独上移
+   对齐;平均卡与普通卡同字号同基线不动。 */
+@media (min-width:769px){#reading .core-card .number.word-number{transform:translateY(1.8px)}}
+@media (max-width:768px) and (orientation:portrait){#reading .core-card .number.word-number{transform:translateY(2.0px)}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){#reading .core-card .number.word-number{transform:translateY(0.85px)}}
 </style>
 </body>
 </html>
