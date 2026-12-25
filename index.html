@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1301" hidden></span>
+        <span id="buildBadge" data-build="20261225-1315" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7387,6 +7387,27 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #reading .data-grid>.core-card .word-number{font-size:24.15px!important}
   #reading .core-card .unit{font-size:13.8px!important}
   #reading .core-card .sub-text{bottom:6px!important;font-size:10.5px!important}
+}
+</style>
+<style id="rk-wrap-20261225">
+/* 手机端横版排行榜文字换行(2026-12-25用户截图:书/分册截断、每页字数/
+   每个字价格长小数溢出)。根源:headfix10横版tbody td定高24px+nowrap+
+   overflow:hidden+ellipsis,headfix12书/分册再叠nowrap省略、tr定高24px,
+   文字装不下只能截断。现仅横版:行高自适应、全部单元格允许换行
+   (数值长小数overflow-wrap:anywhere断行,不改数据精度),标签胶囊可折行;
+   列宽/吸顶前两行/冻结前三列/横拖隐藏/排序筛选搜索列显隐全不动。
+   竖版实测0截断、电脑端实测0截断,不入作用域。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable tbody tr{height:auto!important;max-height:none!important}
+  #rankingTable tbody td{height:auto!important;max-height:none!important;
+    white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;word-break:break-word!important;
+    overflow-wrap:anywhere!important;vertical-align:middle!important}
+  #rankingTable tbody td:nth-child(2),#rankingTable tbody td:nth-child(3){
+    white-space:normal!important;word-break:break-word!important;
+    overflow:visible!important;text-overflow:clip!important}
+  #rankingTable td:nth-child(4) .tag-list{flex-wrap:wrap!important}
+  #rankingTable td:nth-child(4) .tag{white-space:normal!important}
 }
 </style>
 </body>
