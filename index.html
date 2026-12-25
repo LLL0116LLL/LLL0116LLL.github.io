@@ -7670,5 +7670,15 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     padding-top:0!important;padding-bottom:0!important;line-height:28px!important}
 }
 </style>
+<style id="landscape-ctrl-radius-20261225">
+/* 2026-12-25用户确认预览正式改:横版控件圆角小约三分之一,只改圆角
+   其他都不改。搜索10->6.7px,列显示/隐藏8->5.3px;字号布局高度
+   不变。竖版/电脑端不动,功能不变。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingSearch{border-radius:6.7px!important}
+  #rkColBtn{border-radius:5.3px!important}
+  .rk-land-btn{border-radius:5.3px!important}
+}
+</style>
 </body>
 </html>
