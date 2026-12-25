@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1056" hidden></span>
+        <span id="buildBadge" data-build="20261225-1108" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7189,26 +7189,38 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
    但单位在流内把数字本身挤偏卡心-11.9px(页/本)/-19px(万字),与居中标题不对齐,
    短数字12/5/7最明显。给number加等于单位+空格宽的左内边距,居中基准右移一半,
    数字正对卡心/标题,单位紧随其右,基线不变。三组(总汇总/2025/2026)同规则全覆盖。
-   仅桌面(宽>=769且高>=521,排除手机横屏852x393),移动竖横屏/小程序/其他页不动。 */
-@media (min-width:769px) and (min-height:521px){
+   桌面(宽>=769)用23.8/38px;手机端横屏852x393走电脑端四卡布局但字号更小
+   (number23px/unit12px,实测数字偏-8.9px/万字偏-16px),上一版min-height>=521
+   把手机端横屏排除在外,现横屏单独校准17.8/32px;同时去掉min-height,电脑端短窗口也生效。
+   竖屏(宽<=768且非横屏)/小程序/其他页不动。 */
+@media (min-width:769px){
   #reading .core-card .number{padding-left:23.8px;box-sizing:border-box}
   #reading .core-card .word-number{padding-left:38px}
 }
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #reading .core-card .number{padding-left:17.8px;box-sizing:border-box}
+  #reading .core-card .word-number{padding-left:32px}
+}
 </style>
 <script id="build-check-20261225">
-/* headfix14:可见版本号+自动查新。GitHub Pages缓存约10分钟,Safari
-   可能拿旧版且旧版本戳v0018横屏隐藏,用户无法确认刷到新版。
-   打开后绕缓存核对线上data-build,发现更新自动带?v=刷新一次,
-   sessionStorage防循环;失败静默,不影响正常使用。 */
+/* headfix14:自动查新(无可见版本号)。GitHub Pages缓存约10分钟,
+   浏览器可能拿旧版。绕缓存核对线上data-build,发现更新自动带?v=刷新一次,
+   sessionStorage防循环;失败静默,不影响正常使用。
+   2026-12-25:原只在打开时查一次,页面开着部署了新版会一直旧版
+   (电脑端阅读数字居中用户看不到效果即此嫌疑),改为打开时+切回页面时
+   +每2分钟定期查。 */
 (function(){
   var badge=document.getElementById('buildBadge');if(!badge)return;
   var cur=badge.getAttribute('data-build');
   if(!/^https?:$/.test(location.protocol))return;
-  setTimeout(function(){
+  var busy=false;
+  function check(){
+    if(busy||document.hidden)return;busy=true;
     try{
       fetch(location.pathname+'?__buildcheck='+Date.now(),{cache:'no-store'})
       .then(function(r){return r.ok?r.text():null;})
       .then(function(t){
+        busy=false;
         if(!t)return;
         var m=t.match(/id="buildBadge" data-build="([^"]+)"/);
         if(!m||m[1]===cur)return;
@@ -7216,9 +7228,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         if(sessionStorage.getItem(key))return;
         sessionStorage.setItem(key,'1');
         location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
-      }).catch(function(){});
-    }catch(e){}
-  },1500);
+      }).catch(function(){busy=false;});
+    }catch(e){busy=false;}
+  }
+  setTimeout(check,1500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  setInterval(check,120000);
 })();
 </script>
 </body>
