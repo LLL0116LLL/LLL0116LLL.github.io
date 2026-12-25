@@ -1613,7 +1613,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
     <header>
         <h1>📚 LLLLLL的书架</h1>
         <p>在字里行间，丈量世界</p>
-        <span id="buildBadge" data-build="20261225-1116" hidden></span>
+        <span id="buildBadge" data-build="20261225-1135" hidden></span>
     </header>
 
     <div class="nav-container">
@@ -7259,5 +7259,32 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   setInterval(check,120000);
 })();
 </script>
+<style id="reading-block-center-20261225">
+/* 阅读四卡内容居中(2026-12-25用户最新口径,三端统一):数字+单位整体左右
+   居中(取代此前数字正对标题的左内边距改法,padding-left清零);内容块
+   (普通卡数字行/平均卡数字+约x万字两行)整体下移,在标题下方空白区
+   上下居中(flex auto边距),四卡内容块中心同高。卡尺寸不变。
+   约x万字改小:只手机端竖13.5->11px/横12->10.5px,电脑端不动。 */
+#reading .core-card{display:flex;flex-direction:column}
+#reading .core-card .number{padding-left:0!important;margin-top:auto!important;margin-bottom:auto!important}
+#reading .core-card .number:has(+ .sub-text){margin-bottom:0!important}
+#reading .core-card .sub-text{margin-top:5px!important;margin-bottom:auto!important}
+/* 卡高保持上一版(平均卡大小):auto边距会把行高压到内容高,补min-height;
+   内容块再下移半个底内边距,使中心落在标题底到卡底空白区中点 */
+@media (min-width:769px){
+  #reading .core-card{min-height:147.3px;box-sizing:border-box}
+  #reading .core-card .number,#reading .core-card .sub-text{transform:translateY(9px)}
+}
+@media (max-width:768px){
+  #reading .core-card{min-height:125.8px}
+  #reading .core-card .number,#reading .core-card .sub-text{transform:translateY(7.5px)}
+  #reading .core-card .sub-text{font-size:11px!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #reading .core-card{min-height:111.8px}
+  #reading .core-card .number,#reading .core-card .sub-text{transform:translateY(6.5px)}
+  #reading .core-card .sub-text{font-size:10.5px!important}
+}
+</style>
 </body>
 </html>
