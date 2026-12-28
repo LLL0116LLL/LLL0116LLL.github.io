@@ -1,0 +1,516 @@
+/* 四类主题变量（同网页移动端）：奇幻深绿金/作家酒红/文学墨蓝/科幻曜石紫 */
+.theme-fantasy{--th:#1e4634;--th2:#26543c;--th-soft:#edf3ea;--th-line:#c9a227}
+.theme-writer{--th:#6d1f2c;--th2:#7d2735;--th-soft:#f8eeee;--th-line:#b98a5e}
+.theme-classic{--th:#24344d;--th2:#2e425f;--th-soft:#eceff4;--th-line:#93a5bf}
+.theme-scifi{--th:#3b2f63;--th2:#4a3d7a;--th-soft:#efecf6;--th-line:#9b8bd4}
+/* 分类大卡 2x2（同移动端截图）：未选中白->主题浅色渐变+主题色粗边+主题色字，
+   选中主题深色渐变+奶油字 */
+.cat-tabs{display:flex;flex-wrap:wrap;justify-content:space-between;margin:27rpx 23rpx 12rpx}
+.cat-tab{width:48.8%;min-height:104rpx;margin-bottom:19rpx;display:flex;align-items:center;justify-content:center;padding:23rpx 15rpx;border-radius:27rpx;background:linear-gradient(180deg,#fffef9,var(--th-soft));border:4rpx solid var(--th);color:var(--th);box-shadow:0 6rpx 24rpx rgba(51,36,27,.10);box-sizing:border-box}
+.cat-tab-icon{font-size:30rpx;line-height:1;margin-right:10rpx}
+.cat-tab-name{font-size:30rpx;font-weight:500;letter-spacing:4rpx;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-tab.on{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7;border-color:var(--th);box-shadow:0 14rpx 40rpx rgba(51,36,27,.30)}
+.stats-card{background:linear-gradient(180deg,#fffef9,var(--th-soft));border-color:var(--th-line)}
+.stats-t{text-align:center;font-size:31rpx;font-weight:400;letter-spacing:4rpx;margin-bottom:19rpx}
+.theme-t-fantasy{color:#1e4634}.theme-t-writer{color:#6d1f2c}.theme-t-classic{color:#24344d}.theme-t-scifi{color:#3b2f63}
+.hscroll{width:100%;padding-bottom:14rpx;box-sizing:border-box}
+.hscroll::-webkit-scrollbar{display:none;width:0;height:0}
+/* 表格与卡片边缘留内边距（同移动端）：不贴边，
+   全盘卡内宽=750-40外边距-48内边距-2边框=660rpx，详情卡=676rpx，与categories.js FIT一致 */
+.card .hscroll,.acc-body .hscroll{width:100%;margin:0}
+.tbl.wide{width:1150rpx}
+.bold{font-weight:600}
+.acc-grid{display:flex;flex-wrap:wrap;margin:19rpx 23rpx 12rpx}
+.acc{width:31.8%;margin-right:2.3%;margin-bottom:14rpx;background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 12rpx,transparent 12rpx 24rpx),linear-gradient(90deg,var(--th-soft),#fffdf7 65%);border:1rpx solid var(--goldline);border-left:8rpx solid var(--th);border-radius:31rpx;box-shadow:0 4rpx 12rpx rgba(0,0,0,.02);overflow:hidden;box-sizing:border-box}
+.acc-on{border-color:var(--th-line);border-left-color:var(--th);box-shadow:0 10rpx 32rpx rgba(51,36,27,.18)}
+.acc-head{height:132rpx;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:10rpx 8rpx 10rpx 14rpx;box-sizing:border-box;text-align:center}
+.acc-title{flex:1;min-width:0;font-size:23.8rpx;font-weight:600;color:var(--th);line-height:1.35;white-space:normal;word-break:break-all;overflow:visible}
+.arrow{flex:none;color:var(--muted);font-size:20rpx;margin-left:4rpx;line-height:1}
+.acc-body{margin:12rpx 23rpx 19rpx;background:linear-gradient(180deg,var(--card1),var(--card2));border:1rpx solid var(--goldline);border-radius:27rpx;padding:23rpx 15rpx;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08)}
+.acc-body-t{font-size:31rpx;font-weight:600;letter-spacing:4rpx;color:var(--th);text-align:center;margin-bottom:10rpx}
+.sub-t{font-size:31rpx;font-weight:700;color:var(--th);letter-spacing:2rpx;border-bottom:4rpx dashed var(--th-line);padding-bottom:10rpx;margin:31rpx 4rpx 15rpx}
+.acc:nth-child(3n){margin-right:0}
+
+/* 表格全宽贴卡边（右侧不留空），四角恢复圆角：完整边框+overflow裁切表头/表体格 */
+.gtbl{margin-bottom:27rpx;display:grid;width:100%;border:1rpx solid var(--line);border-radius:23rpx;overflow:hidden;background:var(--tbl);box-sizing:border-box}
+.gcell{display:flex;align-items:center;justify-content:center;text-align:center;font-size:inherit;line-height:1.35;padding:12rpx 6rpx;box-sizing:border-box;white-space:nowrap;overflow:hidden;border-right:1rpx solid var(--line);border-bottom:1rpx solid var(--line);color:var(--text);min-height:48rpx}
+.gcell.ghead{background:var(--th,#3a2415);color:#f5ecd7;font-weight:600;border-right-color:var(--th,#3a2415);border-bottom-color:var(--th,#3a2415)}
+.gcell.alt{background:rgba(201,162,39,.06)}
+.gcell.last{border-right:none}
+
+@media (prefers-color-scheme: dark){
+ .cat-tab{background:linear-gradient(180deg,#2a211a,#241c16)}
+ .theme-fantasy{--th:#7fb894}.theme-writer{--th:#d88a97}.theme-classic{--th:#9db4d4}.theme-scifi{--th:#b3a6e0}
+ .cat-tab.on{background:linear-gradient(150deg,var(--th2),#14100c);color:#f5ecd7}
+ .stats-t{color:#e8d5a8}
+ .stats-card{background:linear-gradient(180deg,#2a211a,#221a14)}
+ .acc{background:linear-gradient(90deg,#332619,#241c16 65%)}
+ .acc-title,.acc-body-t,.sub-t{color:#e8d5a8}
+ .gcell.ghead{background:#332619;color:#e8d5a8;border-right-color:#4a3a2a;border-bottom-color:#4a3a2a}
+}
+
+/* 手动深色等价（系统浅色时选深色也生效） */
+.theme-dark .cat-tab{background:linear-gradient(180deg,#2a211a,#241c16)}
+.theme-dark .theme-fantasy{--th:#7fb894}.theme-dark .theme-writer{--th:#d88a97}.theme-dark .theme-classic{--th:#9db4d4}.theme-dark .theme-scifi{--th:#b3a6e0}
+.theme-dark .cat-tab.on{background:linear-gradient(150deg,var(--th2),#14100c);color:#f5ecd7}
+.theme-dark .stats-t{color:#e8d5a8}
+.theme-dark .stats-card{background:linear-gradient(180deg,#2a211a,#221a14)}
+.theme-dark .acc{background:linear-gradient(90deg,#332619,#241c16 65%)}
+.theme-dark .acc-title,.theme-dark .acc-body-t,.theme-dark .sub-t{color:#e8d5a8}
+.theme-dark .gcell.ghead{background:#332619;color:#e8d5a8;border-right-color:#4a3a2a;border-bottom-color:#4a3a2a}
+
+/* 横屏整体缩小（2026-12-24）：rpx以屏宽为750，横屏屏宽约2.17倍于竖屏，不处理则字/间距物理放大2.17倍（真机截图字巨大）。横屏所有rpx尺寸×0.38（短边/长边×0.82，用户2026-12-24指横屏仍太大、按移动端网页横屏密度再校准），物理大小约为竖屏82%、横向看得更多，同移动端网页横屏。排行榜表格几何走密度变量不在此列；边框≤3rpx不缩防消失。竖屏不受影响 */
+@media (orientation: landscape){
+.cat-tabs{margin:10.2rpx 8.7rpx 4.5rpx}
+.cat-tab{min-height:39.2rpx;margin-bottom:7.2rpx;padding:8.7rpx 5.7rpx;border-radius:10.2rpx;box-shadow:0 2.8rpx 9rpx rgba(51,36,27,.10)}
+.cat-tab-icon{font-size:11.3rpx;margin-right:3.8rpx}
+.cat-tab-name{font-size:11.3rpx}
+.cat-tab.on{box-shadow:0 5.2rpx 15.1rpx rgba(51,36,27,.30)}
+.stats-t{font-size:11.7rpx;margin-bottom:6.8rpx}
+.hscroll{padding-bottom:5.2rpx}
+.tbl.wide{width:433.8rpx}
+.acc-grid{margin:7.2rpx 8.7rpx 4.5rpx}
+.acc{margin-bottom:5.2rpx;border-radius:11.7rpx}
+.acc-on{box-shadow:0 3.8rpx 12.1rpx rgba(51,36,27,.18)}
+.acc-head{height:49.8rpx;padding:3.8rpx 3rpx 3.8rpx 5.2rpx}
+.acc-title{font-size:9.4rpx}
+.arrow{font-size:7.5rpx;margin-left:1.8rpx}
+.acc-body{margin:4.5rpx 8.7rpx 7.2rpx;border-radius:10.2rpx;padding:8.7rpx 5.7rpx}
+.acc-body-t{font-size:11.7rpx;margin-bottom:3.8rpx}
+.sub-t{font-size:11.7rpx;padding-bottom:3.8rpx;margin:11.7rpx 1.8rpx 5.7rpx}
+.gtbl{margin-bottom:10.2rpx;border-radius:8.7rpx}
+.gcell{padding:5rpx 3.5rpx;min-height:24rpx}
+}
+
+/* 横屏布局（2026-12-24）：分类一排四个、手风琴一排六个 */
+@media (orientation: landscape){
+ .cat-tab{width:23.8%}
+ .acc{width:15.83%;margin-right:1%}
+ .acc:nth-child(3n){margin-right:1%}
+ .acc:nth-child(6n){margin-right:0}
+}
+
+/* 顶部金线::before同app.wxss说明：stats-card本身是.card已带金线，
+   acc-body单独补；标题line-height:1.4防字顶裁淡 */
+.acc-body{position:relative}
+.acc-body::before{content:"";position:absolute;top:0;left:27rpx;right:27rpx;height:6rpx;border-radius:0 0 6rpx 6rpx;background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none}
+.stats-t,.acc-body-t,.sub-t{line-height:1.4}
+@media (orientation: landscape){.acc-body::before{left:10.2rpx;right:10.2rpx;height:2.3rpx;border-radius:0 0 2.3rpx 2.3rpx}}
+/* 四页样式审计对齐移动端（2026-12-24分类）：大卡阴影、全盘卡内距标题、
+   手风琴高/对齐/箭头、详情卡内距底色去金线、子标题、表格色/字重/无衬线。
+   FIT同步：全盘670、详情646 */
+.cat-tab{width:48.65%;box-shadow:0 4rpx 15rpx rgba(0,0,0,.02)}
+.cat-tab-name{line-height:1.6;white-space:normal}
+.cat-tab.on{box-shadow:0 15rpx 42rpx rgba(51,36,27,.30)}
+.stats-card{padding:23rpx 15rpx;border-width:2rpx}
+.stats-t{font-size:34rpx;font-weight:700;line-height:1.6;margin-top:20rpx;margin-bottom:38rpx;font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.hscroll{padding-bottom:0}
+.acc{border-width:2rpx;margin-bottom:15rpx}
+.acc-head{height:auto;min-height:104rpx;padding:13rpx 15rpx;justify-content:space-between}
+.acc-title{font-size:24rpx;text-align:left;font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.arrow{color:#999;font-size:21rpx;margin-left:6rpx}
+.acc-body{padding:42rpx 27rpx;background:#fdfaf2;border:2rpx solid #ece8df;box-shadow:0 4rpx 12rpx rgba(0,0,0,.02)}
+.acc-body::before{content:none}
+.sub-t{font-size:28rpx;letter-spacing:0;line-height:1.6;margin:31rpx 0 15rpx}
+.gtbl{background:#fff}
+.gcell{border-color:#e8dcc0;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.gcell.ghead{font-weight:700}
+.gcell.alt{background:#faf5e9}
+.bold{font-weight:700;color:#5b4232}
+.theme-dark .acc-body{background:linear-gradient(180deg,#2a211a,#221a14);border-color:#4a3a2a}
+.theme-dark .gtbl{background:#221a14}
+.theme-dark .gcell{border-color:#3d2f22}
+.theme-dark .gcell.alt{background:#2a211a}
+.theme-dark .bold{color:#d8bd8a}
+@media (prefers-color-scheme: dark){
+ .acc-body{background:linear-gradient(180deg,#2a211a,#221a14);border-color:#4a3a2a}
+ .gtbl{background:#221a14}.gcell{border-color:#3d2f22}.gcell.alt{background:#2a211a}.bold{color:#d8bd8a}
+}
+/* 手动浅色+系统深色豁免 */
+.theme-light .cat-tab{background:linear-gradient(180deg,#fffef9,var(--th-soft))}
+.theme-light .theme-fantasy{--th:#1e4634}.theme-light .theme-writer{--th:#6d1f2c}
+.theme-light .theme-classic{--th:#24344d}.theme-light .theme-scifi{--th:#3b2f63}
+.theme-light .cat-tab.on{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7}
+.theme-light .stats-card{background:linear-gradient(180deg,#fffef9,var(--th-soft))}
+.theme-light .acc{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 12rpx,transparent 12rpx 24rpx),linear-gradient(90deg,var(--th-soft),#fffdf7 65%)}
+.theme-light .acc-title{color:var(--th)}
+.theme-light .acc-body{background:#fdfaf2;border-color:#ece8df}
+.theme-light .acc-body-t,.theme-light .sub-t{color:var(--th)}
+.theme-light .gtbl{background:#fff}.theme-light .gcell{border-color:#e8dcc0}
+.theme-light .gcell.alt{background:#faf5e9}.theme-light .bold{color:#5b4232}
+.theme-light .gcell.ghead{background:var(--th);color:#f5ecd7;border-color:var(--th)}
+@media (orientation: landscape){
+ .cat-tab{width:23.8%}
+ .stats-card{padding:8.7rpx 5.7rpx}
+ .stats-t{font-size:12.9rpx;margin-top:7.6rpx;margin-bottom:14.4rpx}
+ .acc-head{min-height:39.5rpx;padding:5rpx 5.7rpx}
+ .acc-title{font-size:9.1rpx}.arrow{font-size:8rpx}
+ .acc-body{padding:16rpx 10.2rpx}
+ .sub-t{font-size:10.6rpx;margin:11.7rpx 0 5.7rpx}
+}
+/* 2026-12-24：统计卡雾带/小模块边框改四类相应颜色（--th/--th-line） */
+.stats-card::before{background:linear-gradient(90deg,transparent,var(--th),transparent)}
+.acc{border-color:var(--th-line);border-left-color:var(--th)}
+.acc-body{border-color:var(--th-line)}
+
+/* 2026-12-24边线改四类对应颜色(--th)，原--th-line奇幻/作家仍金色故用户见金边；逐类逐模块:统计卡/小模块/展开详情 */
+.page-root .stats-card{border-color:var(--th)}
+.page-root .acc{border-color:var(--th);border-left-color:var(--th)}
+.page-root .acc-on{border-color:var(--th);border-left-color:var(--th)}
+.page-root .acc-body{border-color:var(--th)}
+.page-root .sub-t{border-bottom-color:var(--th)}
+
+/* 2026-12-24：分类明细表格单元格边框改相应分类主题色(--th)。
+   逐类查：fantasy#1e4634/writer#6d1f2c/classic#24344d/scifi#3b2f63，
+   统计表祖先.stats-card.theme-*、明细表祖先.acc-body.theme-*均带主题类，--th就近继承；
+   深色--th为对应浅色版、手动浅色豁免恢复深色版，均随主题走。
+   .page-root前缀提特异性压过审计段#e8dcc0、深色#3d2f22、.theme-light#e8dcc0；
+   外框.gtbl同步，表头格边框同色(底色不变)。只改边框色，不动几何/字色/底色 */
+.page-root .gtbl{border-color:var(--th)}
+.page-root .gcell{border-color:var(--th)}
+.page-root .gcell.ghead{border-color:var(--th)}
+
+/* 2026-12-24分类表三条(同网页)：表头奶油分隔线、边框1px统一内边分类淡tint外框--th、
+   合并格统一--th-soft底、斑马减淡、整表圆角裁切(已有overflow:hidden) */
+.theme-fantasy{--th-border:#8fb09b}.theme-writer{--th-border:#c39aa1}
+.theme-classic{--th-border:#93a5bf}.theme-scifi{--th-border:#9b8bd4}
+.page-root .gtbl{border:1px solid var(--th);border-radius:23rpx;overflow:hidden}
+.page-root .gcell{border-right:1px solid var(--th-border);border-bottom:1px solid var(--th-border)}
+.page-root .gcell.last{border-right:none}
+.page-root .gcell.ghead{background:var(--th);color:#f5ecd7;border-right:1px solid rgba(245,236,215,.45);border-bottom:1px solid var(--th)}
+.page-root .gcell.ghead.last{border-right:none}
+.page-root .gcell.alt{background:#fbf7ec}
+.page-root .gcell.merged{background:var(--th-soft)}
+.theme-dark .gcell.ghead{background:#332619;color:#e8d5a8;border-right-color:rgba(232,213,168,.28);border-bottom-color:#4a3a2a}
+.theme-dark .gcell{border-color:#4a3a2a}
+.theme-dark .gcell.alt{background:#2a211a}
+.theme-dark .gcell.merged{background:#2a211a}
+@media (prefers-color-scheme: dark){
+ .gcell.ghead{background:#332619;color:#e8d5a8;border-right-color:rgba(232,213,168,.28);border-bottom-color:#4a3a2a}
+ .gcell{border-color:#4a3a2a}.gcell.alt{background:#2a211a}.gcell.merged{background:#2a211a}
+}
+.theme-light .gcell.ghead{background:var(--th);color:#f5ecd7;border-right-color:rgba(245,236,215,.45);border-bottom-color:var(--th)}
+.theme-light .gcell{border-color:var(--th-border)}
+.theme-light .gcell.alt{background:#fbf7ec}
+.theme-light .gcell.merged{background:var(--th-soft)}
+
+.page-root .gcell.lastrow{border-bottom:none}
+
+/* 2026-12-24深色四分类色(同网页)：根源深色覆盖把统计卡/小模块/表格统一刷棕。
+   逐类深色变量:--th亮字边/--th-soft淡底/--th-border内边/--th-head表头。
+   手动浅色豁免在最后恢复浅色变量与样式 */
+.theme-dark .theme-fantasy{--th:#7fb894;--th-soft:#1d2a21;--th-border:#3d7a58;--th-head:#26543c}
+.theme-dark .theme-writer{--th:#d88a97;--th-soft:#2d1e22;--th-border:#8c4250;--th-head:#7d2735}
+.theme-dark .theme-classic{--th:#9db4d4;--th-soft:#1f2836;--th-border:#4f6a8f;--th-head:#2e425f}
+.theme-dark .theme-scifi{--th:#b3a6e0;--th-soft:#272040;--th-border:#6f5bb0;--th-head:#4a3d7a}
+.theme-dark .cat-tab{border-color:var(--th);color:var(--th)}
+.theme-dark .cat-tab.on{color:#f5ecd7;border-color:var(--th)}
+.theme-dark .page-root .stats-card{background:linear-gradient(180deg,var(--th-soft),#221a14);border-color:var(--th)}
+.theme-dark .stats-card::before{background:linear-gradient(90deg,transparent,var(--th),transparent)}
+.theme-dark .stats-t{color:var(--th)}
+.theme-dark .page-root .acc{background:linear-gradient(90deg,var(--th-soft),#241c16 65%);border-color:var(--th-border);border-left-color:var(--th)}
+.theme-dark .page-root .acc-on{border-color:var(--th);border-left-color:var(--th)}
+.theme-dark .acc-title,.theme-dark .acc-body-t,.theme-dark .sub-t{color:var(--th)}
+.theme-dark .page-root .sub-t{border-bottom-color:var(--th)}
+.theme-dark .page-root .acc-body{background:linear-gradient(180deg,var(--th-soft),#221a14);border-color:var(--th)}
+.theme-dark .page-root .gtbl{border-color:var(--th);background:#221a14}
+.theme-dark .page-root .gcell{border-color:var(--th-border);background:#221a14}
+.theme-dark .page-root .gcell.alt{background:var(--th-soft)}
+.theme-dark .page-root .gcell.merged{background:var(--th-soft)}
+.theme-dark .page-root .gcell.ghead{background:var(--th-head);color:#f5ecd7;border-right-color:rgba(245,236,215,.35);border-bottom-color:var(--th-head)}
+.theme-dark .bold{color:var(--th)}
+@media (prefers-color-scheme: dark){
+ .theme-fantasy{--th:#7fb894;--th-soft:#1d2a21;--th-border:#3d7a58;--th-head:#26543c}
+ .theme-writer{--th:#d88a97;--th-soft:#2d1e22;--th-border:#8c4250;--th-head:#7d2735}
+ .theme-classic{--th:#9db4d4;--th-soft:#1f2836;--th-border:#4f6a8f;--th-head:#2e425f}
+ .theme-scifi{--th:#b3a6e0;--th-soft:#272040;--th-border:#6f5bb0;--th-head:#4a3d7a}
+ .cat-tab{border-color:var(--th);color:var(--th)}
+ .cat-tab.on{color:#f5ecd7;border-color:var(--th)}
+ .page-root .stats-card{background:linear-gradient(180deg,var(--th-soft),#221a14);border-color:var(--th)}
+ .stats-card::before{background:linear-gradient(90deg,transparent,var(--th),transparent)}
+ .stats-t{color:var(--th)}
+ .page-root .acc{background:linear-gradient(90deg,var(--th-soft),#241c16 65%);border-color:var(--th-border);border-left-color:var(--th)}
+ .page-root .acc-on{border-color:var(--th);border-left-color:var(--th)}
+ .acc-title,.acc-body-t,.sub-t{color:var(--th)}
+ .page-root .sub-t{border-bottom-color:var(--th)}
+ .page-root .acc-body{background:linear-gradient(180deg,var(--th-soft),#221a14);border-color:var(--th)}
+ .page-root .gtbl{border-color:var(--th);background:#221a14}
+ .page-root .gcell{border-color:var(--th-border);background:#221a14}
+ .page-root .gcell.alt{background:var(--th-soft)}
+ .page-root .gcell.merged{background:var(--th-soft)}
+ .page-root .gcell.ghead{background:var(--th-head);color:#f5ecd7;border-right-color:rgba(245,236,215,.35);border-bottom-color:var(--th-head)}
+ .bold{color:var(--th)}
+}
+/* 手动浅色+系统深色豁免恢复(压过上方media) */
+.theme-light .theme-fantasy{--th:#1e4634;--th-soft:#edf3ea;--th-border:#8fb09b;--th-head:#1e4634}
+.theme-light .theme-writer{--th:#6d1f2c;--th-soft:#f8eeee;--th-border:#c39aa1;--th-head:#6d1f2c}
+.theme-light .theme-classic{--th:#24344d;--th-soft:#eceff4;--th-border:#93a5bf;--th-head:#24344d}
+.theme-light .theme-scifi{--th:#3b2f63;--th-soft:#efecf6;--th-border:#9b8bd4;--th-head:#3b2f63}
+.theme-light .cat-tab{border-color:var(--th);color:var(--th)}
+.theme-light .cat-tab.on{color:#f5ecd7}
+.theme-light .page-root .stats-card{background:linear-gradient(180deg,#fffef9,var(--th-soft));border-color:var(--th)}
+.theme-light .stats-t{color:var(--th)}
+.theme-light .page-root .acc{background:repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 12rpx,transparent 12rpx 24rpx),linear-gradient(90deg,var(--th-soft),#fffdf7 65%);border-color:var(--th);border-left-color:var(--th)}
+.theme-light .acc-title,.theme-light .acc-body-t,.theme-light .sub-t{color:var(--th)}
+.theme-light .page-root .acc-body{background:#fdfaf2;border-color:var(--th)}
+.theme-light .page-root .gtbl{background:#fff;border-color:var(--th)}
+.theme-light .page-root .gcell{border-color:var(--th-border);background:transparent}
+.theme-light .page-root .gcell.alt{background:#fbf7ec}
+.theme-light .page-root .gcell.merged{background:var(--th-soft)}
+.theme-light .page-root .gcell.ghead{background:var(--th);color:#f5ecd7;border-right-color:rgba(245,236,215,.45);border-bottom-color:var(--th)}
+.theme-light .bold{color:#5b4232}
+
+/* 2026-12-24三条:1表头行色同移动端(分类色底+奶油字)逐类写死不靠变量继承;
+   2四分类块全变选中态(深色渐变填充+奶油字)深浅一致,选中靠阴影+内描边;
+   3表格外白框去掉:详情面板底透明同周围页面,表格包裹底透明 */
+.page-root .theme-fantasy .gcell.ghead{background:#1e4634;color:#f5ecd7}
+.page-root .theme-writer .gcell.ghead{background:#6d1f2c;color:#f5ecd7}
+.page-root .theme-classic .gcell.ghead{background:#24344d;color:#f5ecd7}
+.page-root .theme-scifi .gcell.ghead{background:#3b2f63;color:#f5ecd7}
+.theme-dark .page-root .theme-fantasy .gcell.ghead{background:#26543c}
+.theme-dark .page-root .theme-writer .gcell.ghead{background:#7d2735}
+.theme-dark .page-root .theme-classic .gcell.ghead{background:#2e425f}
+.theme-dark .page-root .theme-scifi .gcell.ghead{background:#4a3d7a}
+@media (prefers-color-scheme: dark){
+ .page-root .theme-fantasy .gcell.ghead{background:#26543c}
+ .page-root .theme-writer .gcell.ghead{background:#7d2735}
+ .page-root .theme-classic .gcell.ghead{background:#2e425f}
+ .page-root .theme-scifi .gcell.ghead{background:#4a3d7a}
+}
+.theme-light .page-root .theme-fantasy .gcell.ghead{background:#1e4634}
+.theme-light .page-root .theme-writer .gcell.ghead{background:#6d1f2c}
+.theme-light .page-root .theme-classic .gcell.ghead{background:#24344d}
+.theme-light .page-root .theme-scifi .gcell.ghead{background:#3b2f63}
+.page-root .cat-tab{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7;border-color:var(--th)}
+.page-root .cat-tab.on{box-shadow:0 15rpx 42rpx rgba(51,36,27,.38),inset 0 0 0 4rpx rgba(245,236,215,.55)}
+.theme-dark .page-root .cat-tab{background:linear-gradient(150deg,var(--th2),#14100c);color:#f5ecd7}
+@media (prefers-color-scheme: dark){
+ .page-root .cat-tab{background:linear-gradient(150deg,var(--th2),#14100c);color:#f5ecd7}
+}
+.theme-light .page-root .cat-tab{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7}
+.page-root .acc-body{background:transparent}
+.theme-dark .page-root .acc-body{background:transparent}
+@media (prefers-color-scheme: dark){.page-root .acc-body{background:transparent}}
+.theme-light .page-root .acc-body{background:transparent}
+.page-root .gtbl{background:transparent}
+.theme-dark .page-root .gtbl{background:transparent}
+@media (prefers-color-scheme: dark){.page-root .gtbl{background:transparent}}
+.theme-light .page-root .gtbl{background:transparent}
+/* 表体行底同移动端:浅色白行/斑马奶油,深色棕行/斑马分类淡底(包裹透明后逐格给底) */
+.page-root .gcell{background:#fff}
+.theme-light .page-root .gcell{background:#fff}
+.theme-light .page-root .gcell.alt{background:#fbf7ec}
+.theme-light .page-root .gcell.merged{background:var(--th-soft)}
+.theme-dark .page-root .gcell{background:#221a14}
+@media (prefers-color-scheme: dark){.page-root .gcell{background:#221a14}}
+
+/* 2026-12-24小程序分类表白行浅字修复(同移动端图3):
+   根源根节点同元素class="page-root theme-dark",旧选择器.theme-dark .page-root要求后代永不命中,
+   手动深色+系统浅色时表体落到.page-root .gcell{background:#fff}白行+奶油字。
+   改同元素.page-root.theme-dark逐格给底:棕行#221a14/斑马分类淡底--th-soft/合并格同淡底/奶油字;
+   统计表与每个小模块明细表共用.gcell,全表生效。手动浅色同理防系统深色污染 */
+.page-root.theme-dark .gcell{background:#221a14;color:#ece2d0;border-color:var(--th-border)}
+.page-root.theme-dark .gcell.alt{background:var(--th-soft)}
+.page-root.theme-dark .gcell.merged{background:var(--th-soft)}
+.page-root.theme-dark .gcell.ghead{color:#f5ecd7;border-right-color:rgba(245,236,215,.35)}
+.page-root.theme-dark .theme-fantasy .gcell.ghead{background:#26543c;border-bottom-color:#26543c}
+.page-root.theme-dark .theme-writer .gcell.ghead{background:#7d2735;border-bottom-color:#7d2735}
+.page-root.theme-dark .theme-classic .gcell.ghead{background:#2e425f;border-bottom-color:#2e425f}
+.page-root.theme-dark .theme-scifi .gcell.ghead{background:#4a3d7a;border-bottom-color:#4a3d7a}
+.page-root.theme-dark .bold{color:#d8bd8a}
+.page-root.theme-light .gcell{background:#fff;color:#33291f;border-color:var(--th-border)}
+.page-root.theme-light .gcell.alt{background:#fbf7ec}
+.page-root.theme-light .gcell.merged{background:var(--th-soft)}
+.page-root.theme-light .gcell.ghead{color:#f5ecd7;border-right-color:rgba(245,236,215,.45)}
+.page-root.theme-light .theme-fantasy .gcell.ghead{background:#1e4634;border-bottom-color:#1e4634}
+.page-root.theme-light .theme-writer .gcell.ghead{background:#6d1f2c;border-bottom-color:#6d1f2c}
+.page-root.theme-light .theme-classic .gcell.ghead{background:#24344d;border-bottom-color:#24344d}
+.page-root.theme-light .theme-scifi .gcell.ghead{background:#3b2f63;border-bottom-color:#3b2f63}
+.page-root.theme-light .bold{color:#5b4232}
+
+/* 2026-12-24小程序分类小模块左粗边恢复(同移动端图2):
+   根源审计段.acc{border-width:2rpx}把首版border-left:8rpx一并压成2rpx,左粗边消失只剩细边。
+   移动端border-left:4px(750rpx=390px换算约8rpx),其余边2rpx不变;颜色var(--th)随四分类,
+   深色--th为亮版/浅色深版均已定义,手动深浅与系统深色三路同走变量。横屏密度x0.38左粗边3rpx */
+.page-root .acc{border-left:8rpx solid var(--th)}
+.page-root .acc-on{border-left:8rpx solid var(--th)}
+@media (orientation: landscape){
+ .page-root .acc{border-left-width:3rpx}
+ .page-root .acc-on{border-left-width:3rpx}
+}
+
+/* 2026-12-24四分类块去内亮框边改细:选中只留阴影,边4rpx->2rpx */
+.page-root .cat-tab{border-width:2rpx}
+.page-root .cat-tab.on{box-shadow:0 15rpx 42rpx rgba(51,36,27,.38)}
+
+/* 2026-12-24小程序横屏:四分类外框粗改移动端样式,同排行榜根源,横屏边1rpx,竖屏不动 */
+@media (orientation: landscape){
+ .page-root .cat-tab{border-width:1rpx}
+}
+
+/* 横屏四分类一行长名不换行 */
+@media (orientation: landscape){.cat-tab-name{white-space:nowrap!important;line-height:1.3!important;letter-spacing:0!important}}
+
+/* 2026-12-25 比例校准:字+约12% 框高/内边距收紧;表格字JS+2rpx */
+@media (orientation: portrait){
+.cat-tabs{margin:20rpx 22.9rpx 8rpx}
+.cat-tab{width:48.8%;min-height:103rpx;margin-bottom:15.3rpx;padding:0 12rpx;border-radius:24rpx}
+.cat-tab-icon{font-size:29.9rpx;margin-right:8rpx}
+.cat-tab-name{font-size:29.9rpx;line-height:1.35;letter-spacing:0}
+.stats-card{margin:0 22.9rpx;padding:18rpx 12rpx}
+.stats-t{font-size:33.6rpx;margin-top:14rpx;margin-bottom:26rpx;line-height:1.4;letter-spacing:1.9rpx}
+.acc-grid{margin:14rpx 22.9rpx 8rpx}
+.acc{margin-bottom:15.3rpx;border-radius:26rpx}
+.acc-head{min-height:119.6rpx;padding:10rpx 12rpx}
+.acc-title{font-size:23.8rpx;line-height:1.35}
+.arrow{font-size:24rpx}
+.acc-body{margin:10rpx 18rpx 14rpx;border-radius:24rpx;padding:30rpx 22rpx}
+.acc-body-t{font-size:35rpx;margin-bottom:8rpx;line-height:1.4}
+.sub-t{font-size:28.1rpx;padding-bottom:8rpx;margin:24rpx 0 12rpx;line-height:1.4}
+.gtbl{margin-bottom:20rpx;border-radius:20rpx}
+.gcell{padding:9rpx 5rpx;min-height:44rpx;line-height:1.35}
+}
+@media (orientation: landscape){
+.cat-tabs{margin:8.4rpx 7.6rpx 3.4rpx}
+.cat-tab{min-height:38.6rpx;margin-bottom:6rpx;padding:7.6rpx 5rpx;border-radius:10rpx}
+.cat-tab-icon{font-size:14.3rpx;margin-right:3.4rpx}
+.cat-tab-name{font-size:14.3rpx;line-height:1.35}
+.stats-card{padding:7.6rpx 5rpx}
+.stats-t{font-size:16rpx;margin-top:6rpx;margin-bottom:11rpx;line-height:1.4}
+.acc-grid{margin:6rpx 7.6rpx 3.4rpx}
+.acc{margin-bottom:4.6rpx;border-radius:11rpx}
+.acc-head{min-height:37rpx;padding:4.2rpx 5rpx}
+.acc-title{font-size:11.3rpx;line-height:1.35}
+.arrow{font-size:10rpx}
+.acc-body{margin:4.2rpx 7.6rpx 6rpx;border-radius:10rpx;padding:12.6rpx 9.2rpx}
+.acc-body-t{font-size:14.7rpx;margin-bottom:3.4rpx;line-height:1.4}
+.sub-t{font-size:13rpx;padding-bottom:3.4rpx;margin:10rpx 0 5rpx;line-height:1.4}
+.gcell{padding:3.8rpx 2rpx;min-height:18.5rpx;line-height:1.35}
+}
+
+/* 2026-12-25四点修复3:四分类块字格式与排行榜一致(宋体/500/字号25竖10.5横/
+   字距2竖0横/行高1.35,图标同号),原34/14.3rpx无衬线字距4 */
+.cat-tab-icon,.cat-tab-name{font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif;font-weight:500;line-height:1.35}
+@media (orientation: portrait){
+ .cat-tab-icon,.cat-tab-name{font-size:29.9rpx;letter-spacing:0}
+}
+@media (orientation: landscape){
+ .cat-tab-icon,.cat-tab-name{font-size:10.5rpx;letter-spacing:0}
+}
+/* 四点修复4:分类表格两侧圆角改小。根源.page-root .gtbl{border-radius:23rpx}
+   特异性压过横屏8.7rpx与比例校准20rpx,横屏23rpx物理约26px显大。
+   竖18rpx(约9.4px)/横10rpx(约11px),同移动端12px量级略小 */
+.page-root .gtbl{border-radius:18rpx}
+@media (orientation: landscape){
+ .page-root .gtbl{border-radius:10rpx}
+}
+
+/* 2026-12-25 横屏对齐手机端横屏(纠错版,同排行榜说明):1rpx=1.136px,
+   目标rpx=手机端横屏px*0.880。手机端实测:hero35.2/区块19.2/四分类钮
+   12.8高41/全盘题17.6/表14.4行高36/下拉高84三加二两行标题14.72。
+   旧值:钮10.5rpx/表行高18.5/下拉六挤一行高约37/标题11.3,逐项改目标;
+   表字号在categories.js fontL同步12.7rpx。竖屏不动。 */
+@media (orientation: landscape){
+ .page-root .hero{padding:40.5rpx 17.6rpx 26.4rpx;padding-left:calc(17.6rpx + var(--safeL,0px));padding-right:calc(17.6rpx + var(--safeR,0px))}
+ .page-root .hero .t{font-size:31.0rpx;letter-spacing:5.3rpx;line-height:1.6;padding:0}
+ .page-root .hero .s{font-size:12.7rpx;letter-spacing:3.5rpx;margin-top:8.8rpx}
+ .page-root .theme-toggle{top:14.1rpx;padding:6.2rpx 12.3rpx;font-size:12.0rpx}
+ .page-root .sec2{font-size:16.9rpx;margin:30.8rpx 14.1rpx 17.6rpx;padding-left:8.8rpx;letter-spacing:1.8rpx}
+ .page-root .cat-tabs{margin:8.8rpx 14.1rpx}
+ .page-root .cat-tab{width:23.8%;min-height:36.1rpx;margin-bottom:8.8rpx;padding:8.8rpx 1.8rpx;border-radius:14.1rpx;box-sizing:border-box}
+ .page-root .cat-tab-icon,.page-root .cat-tab-name{font-size:11.3rpx;letter-spacing:0}
+ .page-root .stats-card{margin:0 14.1rpx;padding:12.3rpx 8.8rpx}
+ .page-root .stats-t{font-size:15.5rpx;margin-top:8.8rpx;margin-bottom:13.2rpx;letter-spacing:1.8rpx}
+ .page-root .gcell{padding:5.3rpx 2.6rpx;min-height:31.7rpx;line-height:1.6}
+ .page-root .acc-grid{margin:8.8rpx 14.1rpx}
+ .page-root .acc{width:31.8%;margin-right:2.3%;margin-bottom:8.8rpx;border-radius:14.1rpx}
+ .page-root .acc:nth-child(3n){margin-right:0}
+ .page-root .acc:nth-child(6n){margin-right:0}
+ .page-root .acc-head{min-height:73.9rpx;height:auto;padding:8.8rpx 7.0rpx;box-sizing:border-box}
+ .page-root .acc-title{font-size:13.0rpx;line-height:1.35;white-space:normal}
+ .page-root .arrow{font-size:9.7rpx;margin-left:7.0rpx}
+}
+
+/* 2026-12-25四点之4分类横版表格底线:所有表格补完整底部边线与圆角收口
+   同手机端。原.gtbl容器1rpx边框+lastrow无底边,横版底边被裁/不显;
+   现容器底边加粗2rpx主题色,末行格补1rpx底边,末行首尾格底圆角,
+   hscroll底部留白防裁切。竖版不动。 */
+@media (orientation: landscape){
+ .page-root .gtbl{border-bottom:2rpx solid var(--th)}
+ .page-root .gcell.lastrow{border-bottom:1rpx solid var(--th)}
+ .page-root .gcell.lastrow:first-child{border-bottom-left-radius:10rpx}
+ .page-root .gcell.lastrow.last{border-bottom-right-radius:10rpx}
+ .page-root .hscroll{padding-bottom:8rpx}
+}
+
+/* 2026-12-25表格圆角核查:分类全盘/书目表对齐手机端12px圆角
+   (原竖18rpx=9.4px/横10rpx=11.4px),容器overflow裁切保持,
+   末行首尾格底圆角同步 */
+.page-root .gtbl{border-radius:22.9rpx}
+.page-root .gcell.lastrow:first-child{border-bottom-left-radius:22.9rpx}
+.page-root .gcell.lastrow.last{border-bottom-right-radius:22.9rpx}
+@media (orientation: landscape){
+ .page-root .gtbl{border-radius:10.6rpx}
+ .page-root .gcell.lastrow:first-child{border-bottom-left-radius:10.6rpx}
+ .page-root .gcell.lastrow.last{border-bottom-right-radius:10.6rpx}
+}
+
+/* 2026-12-25分类页与手机端逐项对齐(用户拿手机端横版截图对比模拟图):
+   实查结论:1四分类钮代码本就全实色(.page-root .cat-tab渐变填充,
+   12-24四分类块全变选中态),模拟图只画第一个实色是图错;
+   2下拉框代码本就左对齐/space-between箭头靠右/600字重同手机端,
+   模拟图居中加粗贴箭头是图错;3下拉三加二代码width31.8%+margin
+   第二行靠左,模拟图space-between推右是图错;4面板边框代码本就
+   var(--th)深绿,模拟图金边是图错。真实偏差在细节数值,按手机端
+   实测px换算对齐:竖rpx=px*1.908,横rpx=px*0.880。
+   手机端实测:钮高竖54横41/字15.68/12.8/圆角14;面板边1px圆角
+   竖14横16内边距竖12/8横14/12;下拉高竖64.7横84/宽竖117.7横264
+   间距横14/边1px左4px圆角16/头内边距竖7/8横14/16/题字12.48/14.72
+   箭头11.2/13.6灰#999。 */
+.page-root .cat-tab{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7}
+.theme-light .page-root .cat-tab{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7}
+.theme-dark .page-root .cat-tab,.page-root.theme-dark .cat-tab{background:linear-gradient(150deg,var(--th2),#14100c);color:#f5ecd7}
+.page-root .acc-grid{justify-content:flex-start}
+.page-root .acc-head{justify-content:space-between;text-align:left}
+.page-root .acc-title{text-align:left;font-weight:600}
+.page-root .arrow{color:#999;flex:none}
+.page-root .stats-card,.page-root .acc-body{border-color:var(--th)}
+@media (orientation: portrait){
+ .page-root .cat-tab{border-radius:26.7rpx}
+ .page-root .stats-card{border-width:1.9rpx;border-radius:26.7rpx;padding:22.9rpx 15.3rpx}
+ .page-root .acc{border-width:1.9rpx;border-left:7.6rpx solid var(--th);border-radius:30.5rpx}
+ .page-root .acc-head{padding:13.4rpx 15.3rpx}
+ .page-root .arrow{font-size:21.4rpx}
+ .page-root .acc-body{border-width:1.9rpx;border-radius:26.7rpx}
+ .page-root .sub-t{border-bottom-width:3.8rpx}
+}
+@media (orientation: landscape){
+ .page-root .cat-tab{border-radius:12.3rpx}
+ .page-root .stats-card{border-width:0.9rpx;border-radius:14.1rpx;padding:12.3rpx 10.6rpx}
+ .page-root .acc{width:32.2%;margin-right:1.7%;border-width:0.9rpx;border-left:3.5rpx solid var(--th);border-radius:14.1rpx}
+ .page-root .acc:nth-child(3n){margin-right:0}
+ .page-root .acc-head{min-height:72.2rpx;padding:12.3rpx 14.1rpx}
+ .page-root .arrow{font-size:12rpx;margin-left:7rpx}
+ .page-root .acc-body{border-width:0.9rpx;border-radius:14.1rpx}
+ .page-root .sub-t{border-bottom-width:1.8rpx}
+}
+@media (prefers-color-scheme: dark){
+ .page-root .cat-tab{background:linear-gradient(150deg,var(--th2),#14100c);color:#f5ecd7}
+ .theme-light .page-root .cat-tab{background:linear-gradient(150deg,var(--th2),var(--th));color:#f5ecd7}
+}
+/* 2026-12-25 全盘统计表表头+首列（中文总计/英文总计）字偏大偏粗，
+   对齐手机端横版：横版表字14.4px，表头/首列约13.4px、字重600；
+   竖版同比例微缩。只动 stats-gtbl 的 ghead/bold，其他格与明细表不动 */
+.page-root .stats-gtbl .gcell.ghead,.page-root .stats-gtbl .gcell.bold{font-weight:600;font-size:0.92em}
+@media (orientation: landscape){
+ .page-root .stats-gtbl .gcell.ghead,.page-root .stats-gtbl .gcell.bold{font-size:11.8rpx}
+}
+
+/* 2026-12-28五条之2:竖版分类所有表格补底线圆角(此前仅横版补,
+   竖版lastrow无底边+容器1rpx底边被overflow/hscroll裁切,有的有
+   有的没有)。同横版做法全表统一,横版数值不变 */
+@media (orientation: portrait){
+ .page-root .gtbl{border-bottom:3.8rpx solid var(--th)}
+ .page-root .gcell.lastrow{border-bottom:1.9rpx solid var(--th)}
+ .page-root .hscroll{padding-bottom:15rpx;box-sizing:border-box}
+}

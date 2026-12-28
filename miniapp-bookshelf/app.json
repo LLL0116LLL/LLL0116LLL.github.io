@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/overview/overview",
+    "pages/ranking/ranking",
+    "pages/categories/categories",
+    "pages/reading/reading"
+  ],
+  "window": {
+    "navigationBarTitleText": "LLLLLL的书架",
+    "navigationBarBackgroundColor": "@navBg",
+    "navigationBarTextStyle": "@navText",
+    "backgroundColor": "@bg",
+    "backgroundTextStyle": "@bgText",
+    "pageOrientation": "auto"
+  },
+  "tabBar": {
+    "color": "@tabColor",
+    "selectedColor": "@tabSelected",
+    "backgroundColor": "@tabBg",
+    "borderStyle": "@tabBorder",
+    "list": [
+      {
+        "pagePath": "pages/overview/overview",
+        "text": "总览"
+      },
+      {
+        "pagePath": "pages/ranking/ranking",
+        "text": "排行榜"
+      },
+      {
+        "pagePath": "pages/categories/categories",
+        "text": "分类"
+      },
+      {
+        "pagePath": "pages/reading/reading",
+        "text": "阅读"
+      }
+    ],
+    "custom": true
+  },
+  "sitemapLocation": "sitemap.json",
+  "darkmode": true,
+  "themeLocation": "theme.json",
+  "lazyCodeLoading": "requiredComponents",
+  "resizable": true
+}

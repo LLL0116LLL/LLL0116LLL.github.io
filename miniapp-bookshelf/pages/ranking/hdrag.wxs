@@ -1,0 +1,336 @@
+// 排行榜横滑：两列解耦的手势状态机（2026-12-22 按用户要求再改）
+//
+// 上一版「到边溢出转移」的问题（用户实测）：
+// ② 书/分册隐藏一部分时，右列向右拖到头继续拖会把书/分册拉出来——
+//    这正是溢出转移（restX 回 0 后溢出量转给 shift）造成的，用户明确
+//    不要。① 书/分册左移→右列随便移→书/分册右移完全显示后表格卡死：
+//    溢出转移还会让书/分册右拖的过冲量静默把 restX 顶到 0（或左拖过冲
+//    把右列顶走），画面位置被另一列的拖动悄悄改掉，到了绝对端点再拖
+//    纹丝不动，与卡死无法区分；叠加真机事件层的不确定因素（touchend
+//    漏送达、手指滑出屏幕、斜拖被判竖滑整段报废、节点缓存过期、坐标
+//    异常值污染状态），任一环节出问题都会表现为「完全动不了」。
+//
+// 本版规则（简单、可预期）：
+// 1) 完全解耦、无溢出转移：shift（书/分册隐藏量）只由直接拖书/分册列
+//    （含书/分册全隐藏时作为把手的序号列）和切换按钮改变；restX（右列
+//    横滑）只由拖右列和右列惯性改变。右列向右拖到头就停住，绝不拉出
+//    隐藏的书/分册；右列向左拖到头也停住，不自动隐藏书/分册；书/分册
+//    拖到头同样停住，不带动右列。唯一保留的联动是几何钳制：书/分册
+//    隐藏变多时右列可视窗变宽，若 restX 超过新上限则钳回（保证最后一
+//    列贴右边、不露空白），这不改变 shift 本身。
+// 2) 增量位移、无过冲债务：每帧只吃手指这一帧的 dx 并立即钳制，拖过
+//    头多远都不记账，反向一拖立刻就动，不存在「先还债才动」的假卡死。
+// 3) 防冻结加固（保留历轮滑出屏幕措施并补齐）：
+//    - 任何区域 touchstart 全量重建手势 G，残留手势直接被替换；
+//      touchstart 漏送达时 touchmove 也能按当前区域自建手势接管；
+//      跟踪手指丢失时收养当前手指并按当前区域重新锚定（identifier
+//      宽松比较，保留）。
+//    - 斜拖不再一帧判死：竖直分量明显占优（>16px 且 >2 倍横向）才
+//      让给页面竖滑，弧线横拖能正常捕获；判死也只废当前手势，松手/
+//      容器兜底 resetAll 汇入同一 endGesture 幂等结算。
+//    - 状态/坐标/速度全程有限值守卫：异常坐标帧直接忽略，shift/restX
+//      一旦非有限立即复位，绝不让 NaN 把状态永久毒死、画面冻结。
+//    - 每手势及结算时刷新节点缓存防写到已回收节点；WXML 不再给这六个
+//      节点绑 inline style 宽度（改 WXSS 静态宽），setData 回写覆盖
+//      不了 WXS 的 transform/width，表头表体同帧写入不错位。
+//    - 惯性只给右列、封顶 140px，且只改 restX 不碰 shift；距边缘
+//      28px 松手/松手前停顿 70ms/cancel 一律不惯性（滑出屏幕防甩飞，
+//      保留历轮真机结论）；新 touchstart 立即打断惯性。
+// 4) 列显示面板勾选隐藏（含书/分册，slideMax 可为 141/162/0）后，JS 改
+//    CSS 变量即时更新列宽，WXS 的 inline 几何在面板关闭时由 refresh 按
+//    最新 dataset 重钳重写；dataset 的 restpx=0 表示实测已失效、回公式。
+var slideMax = 303, restW = 1568, rpx = 0.52; // 常量，dataset 覆盖
+var view0Px = 0, restPx = 0; // JS实测：shift=0时右列视窗宽px/排名格右缘px，0=未测走公式
+var shift = 0;  // 书/分册隐藏量 rpx，[0, slideMax]，只由书/分册区拖动/toggle 改
+var restX = 0;  // 右列横滑 px，[0, restMaxPx()]，只由右列拖动/惯性改（+几何钳制）
+var G = null;   // 当前手势 {zone,id,startX,startY,lastX,lastT,vel,captured,dead}
+var els = null;
+var inertiaId = 0;
+var density = 1, noW = 76, safeRpx = 0; // 横屏密度/序号宽/安全区rpx（dataset），旋转时重置横滑
+var multiLock = false; // 双指触摸期间锁横滑，全部手指抬起才解锁，防剩余手指串拖
+
+function fin(v) { return typeof v === 'number' && v === v && v !== Infinity && v !== -Infinity; }
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function restMaxPx() {
+  // 优先JS实测锚定：上限=排名格实际右缘-(shift=0视窗+shift*rpx)，
+  // 隐藏/不隐藏都拉到排名贴右边停住。公式版真机两种状态都多滑出
+  // 约20rpx空白（实际渲染几何与750-30-76-(303-shift)/1568有差），
+  // 实测未到（首帧）才走公式兜底
+  if (fin(view0Px) && view0Px > 0 && fin(restPx) && restPx > 0)
+    return Math.max(0, restPx - (view0Px + shift * rpx));
+  var viewRpx = (density < 1 ? 704.4 : 687.4) - safeRpx - noW - (slideMax - shift); // 内宽竖687.4/横704.4-安全区-序号-书/分册可见宽
+  return Math.max(0, (restW - viewRpx) * rpx);
+}
+function clampState() {
+  if (!fin(slideMax) || slideMax < 0) slideMax = 303; // 0=书/分册都在列显示里隐藏
+  if (!fin(restW) || restW <= 0) restW = 1568;
+  if (!fin(rpx) || rpx <= 0) rpx = 0.52;
+  if (!fin(view0Px) || view0Px < 0) view0Px = 0;
+  if (!fin(restPx) || restPx < 0) restPx = 0;
+  if (!fin(shift)) shift = 0;
+  if (!fin(restX)) restX = 0;
+  if (!fin(density) || density <= 0 || density > 1) density = 1;
+  if (!fin(noW) || noW <= 0) noW = 76;
+  if (!fin(safeRpx) || safeRpx < 0 || safeRpx > 300) safeRpx = 0;
+  shift = clamp(shift, 0, slideMax);
+  restX = clamp(restX, 0, restMaxPx());
+}
+
+function changedTouch(e) {
+  if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0];
+  if (e.touches && e.touches.length) return e.touches[0];
+  return null;
+}
+function findTouch(e, id) { // 宽松比较：真机 identifier 可能数字/字符串混杂
+  var list = e.touches || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].identifier == id) return list[i];
+  }
+  return null;
+}
+function touchXY(t) { return t && fin(t.clientX) && fin(t.clientY); }
+
+function getEls(instance) {
+  if (!els) {
+    els = {
+      clip: instance.selectComponent('.slide-clip'),
+      tbl: instance.selectComponent('.slide-table'),
+      hclip: instance.selectComponent('.slide-head-clip'),
+      htbl: instance.selectComponent('.slide-head-table'),
+      restHead: instance.selectComponent('.rest-head-inner'),
+      restBody: instance.selectComponent('.rest-table')
+    };
+  } else { // 缓存里有空节点（查询时还没渲染）就补查
+    if (!els.clip) els.clip = instance.selectComponent('.slide-clip');
+    if (!els.tbl) els.tbl = instance.selectComponent('.slide-table');
+    if (!els.hclip) els.hclip = instance.selectComponent('.slide-head-clip');
+    if (!els.htbl) els.htbl = instance.selectComponent('.slide-head-table');
+    if (!els.restHead) els.restHead = instance.selectComponent('.rest-head-inner');
+    if (!els.restBody) els.restBody = instance.selectComponent('.rest-table');
+  }
+  return els;
+}
+
+function apply(instance) {
+  clampState();
+  var e = getEls(instance);
+  var w = ((slideMax - shift) * rpx) + 'px';
+  var trSlide = 'translate3d(' + (-shift * rpx) + 'px,0,0)';
+  var trRest = 'translate3d(' + (-restX) + 'px,0,0)';
+  if (e.clip) e.clip.setStyle({ width: w });
+  if (e.tbl) e.tbl.setStyle({ transform: trSlide });
+  if (e.hclip) e.hclip.setStyle({ width: w });
+  if (e.htbl) e.htbl.setStyle({ transform: trSlide });
+  if (e.restHead) e.restHead.setStyle({ transform: trRest, width: restW + 'rpx' });
+  if (e.restBody) e.restBody.setStyle({ transform: trRest, width: restW + 'rpx' });
+}
+
+function readConstants(e) {
+  if (!e.instance || !e.instance.getDataset) return;
+  var ds = e.instance.getDataset();
+  if (!ds) return;
+  var a = parseFloat(ds.slidemax), b = parseFloat(ds.restw), c = parseFloat(ds.rpx);
+  var v0 = parseFloat(ds.view0px), rp = parseFloat(ds.restpx);
+  var dn = parseFloat(ds.density), nw = parseFloat(ds.now), sf = parseFloat(ds.safe);
+  if (fin(a) && a >= 0 && a < 2000) slideMax = a;
+  if (fin(b) && b > 0 && b < 10000) restW = b;
+  if (fin(c) && c > 0.1 && c < 2) rpx = c;
+  if (fin(v0) && v0 >= 0 && v0 < 2000) view0Px = v0; // 0=未实测/已失效
+  if (fin(rp) && rp >= 0 && rp < 4000) restPx = rp;
+  if (fin(nw) && nw > 0 && nw < 200) noW = nw;
+  if (fin(sf) && sf >= 0 && sf < 300) safeRpx = sf;
+  if (fin(dn) && dn > 0 && dn <= 1 && Math.abs(dn - density) > 0.001) {
+    // 横竖屏旋转：横滑位置归零，与JS重建节点/重置shift一致，防旧几何残留
+    density = dn; shift = 0; restX = 0;
+  }
+  clampState();
+}
+
+// 增量位移 d（px，>0 手指左移）：只改本区域的偏移并立即钳制，到头停住、
+// 不转移给另一列、不记过冲账。apply() 内的 clampState 只做几何钳制
+// （书/分册隐藏变多时 restX 不超过新上限，防右侧露空白）。
+function applyDelta(zone, d) {
+  if (!fin(d) || !d) return;
+  clampState();
+  if (zone === 'book') {
+    shift = clamp(shift + d / rpx, 0, slideMax);
+  } else {
+    restX = clamp(restX + d, 0, restMaxPx());
+  }
+}
+
+function begin(zone, e, instance) {
+  if (e.touches && e.touches.length >= 2) { // 第二指落下：横滑立即停并锁定
+    multiLock = true; G = null; inertiaId++;
+    instance.callMethod('dragEnded', {}); // 抑制双指后 tap 误触排序/筛选
+    return;
+  }
+  var t = changedTouch(e);
+  inertiaId++; // 打断惯性，抓住当前实际位置
+  els = null;  // 每手势刷新节点缓存，防写到已回收节点
+  if (!touchXY(t)) { G = null; apply(instance); return; } // 无有效触点：清残留手势，不留锁
+  readConstants(e);
+  G = {
+    zone: zone, id: t.identifier,
+    startX: t.clientX, startY: t.clientY,
+    lastX: t.clientX, lastT: e.timeStamp || 0,
+    vel: 0, captured: false, dead: false
+  };
+  apply(instance); // 画面与状态强制同步
+}
+
+function move(zone, e, instance) {
+  if (e.touches && e.touches.length >= 2) { multiLock = true; G = null; inertiaId++; return true; }
+  if (multiLock) return true; // 双指后剩余单指不串拖
+  if (!G) { begin(zone, e, instance); return true; } // touchstart 漏送达：按当前区域自建接管
+  var t = findTouch(e, G.id);
+  if (t && touchXY(t)) {
+    // 残留手势串列防护：触摸事件派发给 touchstart 的区域，正常拖动中
+    // move 区域必与起始 zone 一致；不一致只可能是上一手势 end 漏送达、
+    // 本手势 start 漏送达且 identifier 被复用，按当前区域重建，绝不让
+    // 右列的 move 改 shift（或反之）。同区位置大跳变同样按新手势重建。
+    var jump = Math.abs(t.clientX - G.lastX);
+    if (jump > 110 || zone !== G.zone) {
+      begin(zone, e, instance);
+      return true;
+    }
+  }
+  if (G.dead) return true;
+  if (!t || !touchXY(t)) {
+    // 跟踪手指丢失/坐标异常：收养当前有效手指，按当前区域重新锚定，不整段报废
+    var cand = null, list = e.touches || [];
+    for (var i = 0; i < list.length; i++) { if (touchXY(list[i])) { cand = list[i]; break; } }
+    if (!cand) { endGesture(e, instance, false); return true; }
+    if (cand.identifier == G.id) return G.captured ? false : true; // 同指异常帧：忽略本帧
+    G.zone = zone;
+    G.id = cand.identifier;
+    G.startX = G.lastX = cand.clientX;
+    G.startY = cand.clientY;
+    G.lastT = e.timeStamp || 0;
+    G.vel = 0;
+    G.captured = false;
+    G.dead = false;
+    return true;
+  }
+  if (!G.captured) {
+    var dx = t.clientX - G.startX, dy = t.clientY - G.startY;
+    var adx = Math.abs(dx), ady = Math.abs(dy);
+    if (adx < 4 && ady < 4) return true;
+    if (ady > 16 && ady > adx * 2) { G.dead = true; return true; } // 竖滑让给页面
+    if (adx < 4 || adx < ady * 0.7) return true; // 斜向未明：等下一帧，不一帧判死
+    G.captured = true;
+  }
+  var ts = e.timeStamp || 0;
+  var d = G.lastX - t.clientX;
+  if (fin(d) && ts > G.lastT) {
+    var v = d / (ts - G.lastT);
+    if (fin(v)) G.vel = G.vel * 0.6 + v * 0.4;
+  }
+  G.lastX = t.clientX;
+  G.lastT = ts;
+  applyDelta(G.zone, d);
+  apply(instance);
+  return false;
+}
+
+function startInertia(instance, vel) {
+  if (!fin(vel) || !instance.requestAnimationFrame) return;
+  var myId = ++inertiaId;
+  var lastT = 0, startT = 0, travelled = 0;
+  els = null; // 惯性首帧刷新节点缓存（syncShift 的 setData 可能已重渲染）
+  function frame(ts) {
+    if (myId !== inertiaId) return;
+    if (!fin(ts)) return;
+    if (!lastT) { lastT = ts; startT = ts; }
+    var dt = clamp(ts - lastT, 0, 32);
+    lastT = ts;
+    var step = vel * dt;
+    if (!fin(step)) return;
+    if (travelled + Math.abs(step) > 140) step = (step > 0 ? 1 : -1) * (140 - travelled);
+    travelled += Math.abs(step);
+    restX += step; // 只改右列，apply 内钳制；到边即停，绝不拉出/隐藏书/分册
+    apply(instance);
+    vel *= Math.pow(0.93, dt / 16.7);
+    if (fin(vel) && Math.abs(vel) > 0.02 && restX > 0 && restX < restMaxPx() &&
+        ts - startT < 900 && travelled < 140 && instance.requestAnimationFrame) {
+      instance.requestAnimationFrame(frame);
+    }
+  }
+  instance.requestAnimationFrame(frame);
+}
+
+// 唯一结算入口：区域 end/cancel、容器兜底 resetAll、手指丢失都汇到
+// 这里。幂等——冒泡重复调用时 G 已为空直接返回。
+function endGesture(e, instance, allowInertia) {
+  if (multiLock) { if (!e.touches || e.touches.length === 0) multiLock = false; return; }
+  if (!G) return;
+  // 另一根手指抬起的 end 冒泡进来时不误结算当前手势
+  var ct = e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : null;
+  if (ct && ct.identifier != G.id && findTouch(e, G.id)) return;
+  var g = G;
+  G = null;
+  els = null; // 结算前刷新节点，最后一帧写到当前节点上
+  apply(instance);
+  if (!g.captured || g.dead) return;
+  instance.callMethod('dragEnded', {}); // 抑制紧随的 tap 误触排序/筛选
+  instance.callMethod('syncShift', { shift: Math.round(shift) }); // 仅切换按钮文案
+  if (!allowInertia || g.zone !== 'rest') return;
+  var t = changedTouch(e);
+  var nearEdge = !touchXY(t) || t.clientX < 28 || t.clientX > 750 * rpx - 28 || t.clientY < 0;
+  var stale = (e.timeStamp || 0) - g.lastT > 70; // 松手前已停顿
+  var vel = fin(g.vel) ? clamp(g.vel, -1, 1) : 0;
+  if (nearEdge || stale || Math.abs(vel) < 0.08) return;
+  startInertia(instance, vel);
+}
+
+function toggle(e, instance) {
+  if (multiLock) return;
+  readConstants(e);
+  inertiaId++;
+  els = null;
+  G = null;
+  clampState();
+  shift = shift > 0 ? 0 : slideMax;
+  apply(instance);
+  instance.callMethod('syncShift', { shift: Math.round(shift) });
+}
+
+// 列显示面板关闭/面板内点击时同步几何：按最新 dataset 重钳 shift/restX
+// 并重写六个节点的 inline 宽/transform（勾选后 CSS 变量已即时改列宽，
+// 这里补齐 WXS 独占部分）；syncShift 回报钳制后的 shift 供 JS 重算列宽
+function refresh(e, instance) {
+  if (multiLock) return;
+  readConstants(e);
+  inertiaId++;
+  els = null;
+  G = null;
+  apply(instance);
+  instance.callMethod('syncShift', { shift: Math.round(shift) });
+}
+
+
+// 隐藏书/分册按钮点按时归零横滑状态（JS同步重建节点清inline几何，
+// 这里只清WXS内存状态，防下次拖动begin把旧shift/restX写回造成跳变）
+function resetShift(e, instance) {
+  if (multiLock) return;
+  inertiaId++;
+  els = null;
+  G = null;
+  shift = 0;
+  restX = 0;
+}
+
+module.exports = {
+  touchstart: function (e, instance) { begin('book', e, instance); },
+  touchmove: function (e, instance) { return move('book', e, instance); },
+  touchend: function (e, instance) { endGesture(e, instance, false); },
+  touchcancel: function (e, instance) { endGesture(e, instance, false); },
+  restStart: function (e, instance) { begin('rest', e, instance); },
+  restMove: function (e, instance) { return move('rest', e, instance); },
+  restEnd: function (e, instance) { endGesture(e, instance, true); },
+  restCancel: function (e, instance) { endGesture(e, instance, false); },
+  resetAll: function (e, instance) { endGesture(e, instance, false); },
+  refresh: refresh,
+  resetShift: resetShift,
+  toggle: toggle
+};

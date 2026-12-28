@@ -1,0 +1,137 @@
+<wxs module="drag" src="./hdrag.wxs"></wxs>
+<view class="page-root theme-{{theme}} {{landscape?'landscape':''}} {{landFix?'land-fix':''}}" style="{{geoStyle}};{{safeStyle}}">
+<view class="rpx-probe"></view>
+<view class="hero"><view class="theme-toggle" catchtap="cycleTheme">{{themeLabel}}</view><view bindtap="overallRefresh"><view class="t">📚 LLLLLL的书架</view><view class="s">在字里行间，丈量世界</view></view></view>
+<view class="sec2">🏆 书籍排行榜 (基于《排名》Sheet)</view>
+<!-- 总排行单独一行，剩下四个类别第二行 -->
+<view class="tabs">
+ <view class="tab tab-all {{cat==='all'?'on':''}}" bindtap="switchTab" data-k="all">📊 总排行</view>
+ <view class="tabs-row2">
+  <view class="tab tab-{{item.k}} {{cat===item.k?'on':''}}" wx:for="{{tabs}}" wx:key="k" wx:if="{{item.k!=='all'}}" bindtap="switchTab" data-k="{{item.k}}">{{item.n}}</view>
+ </view>
+</view>
+<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
+<view class="search-row">
+ <input class="search" placeholder-class="search-ph" placeholder="🔍 搜索书名 / 作者" value="{{keyword}}" bindinput="onSearch"/>
+ <view class="colvis-btn" bindtap="openColPanel">列显示{{hiddenCount?'（已隐藏'+hiddenCount+'列）':''}} ▾</view>
+ <view class="hide-btns" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" catchtap="{{drag.resetShift}}">
+  <view class="colvis-btn" bindtap="toggleColBtn" data-i="1">{{colVis[1]?'隐藏书':'显示书'}}</view>
+  <view class="colvis-btn" bindtap="toggleColBtn" data-i="2">{{colVis[2]?'隐藏分册':'显示分册'}}</view>
+ </view>
+</view>
+<!-- 表头+筛选行吸顶条：下滑固定在顶部；几何全由 WXS 独占（六个节点不绑 inline
+     style，静态宽在 WXSS，setData 回写覆盖不了 transform/width），书/分册与右列
+     完全解耦、到头停住不互拉，见 hdrag.wxs -->
+<view class="head-sticky {{stuck?'stuck':''}}" wx:if="{{geoShow}}">
+<view class="head-bar" bindtouchend="{{drag.resetAll}}" bindtouchcancel="{{drag.resetAll}}">
+ <view class="no-head" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}">
+  <view class="rtr rhead"><view class="rth c0" bindtap="onSort" data-i="0">{{cols[0].t}}{{sortCol===0?(sortDir==='asc'?'↑':'↓'):'↕'}}</view></view>
+  <view class="rtr rfilter">
+   <view class="rfcell c0" bindtap="openFilter" data-i="0">
+    <view class="fpick-v">{{filters[0]?'✓':'全部'}}▼</view>
+   </view>
+  </view>
+ </view>
+ <view class="slide-head-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}">
+  <view class="rtable slide-head-table">
+   <view class="rtr rhead">
+    <view class="rth c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{(i===1||i===2)&&colVis[i]}}" bindtap="onSort" data-i="{{i}}">{{item.t}}{{sortCol===i?(sortDir==='asc'?'↑':'↓'):'↕'}}</view>
+   </view>
+   <view class="rtr rfilter">
+    <view class="rfcell c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{(i===1||i===2)&&colVis[i]}}" bindtap="openFilter" data-i="{{i}}">
+     <view class="fpick-v">{{filters[i]?'✓':'全部'}}▼</view>
+    </view>
+   </view>
+  </view>
+ </view>
+ <view class="rest-head" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.restStart}}" bindtouchmove="{{drag.restMove}}" bindtouchend="{{drag.restEnd}}" bindtouchcancel="{{drag.restCancel}}">
+  <view class="rtable rest-head-inner">
+   <view class="rtr rhead">
+    <view class="rth c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{i>=3&&colVis[i]}}" bindtap="onSort" data-i="{{i}}">{{item.t}}{{sortCol===i?(sortDir==='asc'?'↑':'↓'):'↕'}}</view>
+   </view>
+   <view class="rtr rfilter">
+    <block wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{i>=3&&colVis[i]}}">
+     <view class="rfcell tag-cell c3" wx:if="{{i===3}}">
+      <view class="fpick" bindtap="openTagFilter" data-dim="edge"><view class="fpick-v">刷边{{tagFilters.edge?'✓':''}}▼</view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="leather"><view class="fpick-v">真皮{{tagFilters.leather?'✓':''}}▼</view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="read"><view class="fpick-v">阅读{{tagFilters.read?'✓':''}}▼</view></view>
+     </view>
+     <view class="rfcell c{{i}}" wx:else bindtap="openFilter" data-i="{{i}}">
+      <view class="fpick-v">{{filters[i]?'✓':'全部'}}▼</view>
+     </view>
+    </block>
+   </view>
+  </view>
+ </view>
+</view>
+ <!-- 顶部圆角弧外遮罩：吸顶后挡住弧外透出的下方行，底色同页面（见WXSS） -->
+ <view class="corner-mask corner-l"></view>
+ <view class="corner-mask corner-r"></view>
+</view><view class="table-wrap" wx:if="{{geoShow}}" bindtouchend="{{drag.resetAll}}" bindtouchcancel="{{drag.resetAll}}"><view class="table-frame">
+ <!-- 序号列：独立固定，永不移动 -->
+ <view class="no-col" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}"><view class="rbody" style="height:{{bodyH}}rpx">
+   <view class="rtr slot {{item.alt?'alt':''}}" wx:for="{{noSlots}}" wx:key="slot" style="transform:translateY({{item.top}}rpx);height:{{item.h}}rpx;z-index:{{100000-item.top}}">
+    <view class="rtd c0 {{item.green?'green-cell':''}}">{{item.no}}</view>
+   </view>
+  </view>
+ </view>
+ <!-- 书/分册：裁切区内左滑隐藏、右滑恢复，序号不动 -->
+ <view class="slide-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}"><view class="rtable slide-table"><view class="rbody" style="height:{{bodyH}}rpx">
+    <view class="rtr slot {{item.alt?'alt':''}}" wx:for="{{slideSlots}}" wx:key="slot" style="transform:translateY({{item.top}}rpx);height:{{item.h}}rpx;z-index:{{100000-item.top}}">
+     <view class="rtd c{{ci+1}}" wx:for="{{item.cells}}" wx:for-item="c" wx:for-index="ci" wx:key="ci" wx:if="{{colVis[ci+1]}}">{{c}}</view>
+    </view>
+   </view>
+  </view>
+ </view>
+ <!-- 其余列横滑：WXS 触摸拖动同帧驱动表体+吸顶表头（原生 scroll-view 的
+      scroll 事件滞后于动量滚动，快速滑必错位，已弃用） -->
+ <view class="rest-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.restStart}}" bindtouchmove="{{drag.restMove}}" bindtouchend="{{drag.restEnd}}" bindtouchcancel="{{drag.restCancel}}"><view class="rtable rest-table"><view class="rbody" style="height:{{bodyH}}rpx">
+   <view class="rtr slot {{item.alt?'alt':''}}" wx:for="{{restSlots}}" wx:key="slot" style="transform:translateY({{item.top}}rpx);height:{{item.h}}rpx;z-index:{{100000-item.top}}">
+    <block wx:for="{{item.cells}}" wx:for-item="c" wx:for-index="ci" wx:key="ci">
+     <view class="rtd tag-td c3" wx:if="{{ci===0&&colVis[3]}}">
+      <text class="tag tag-edge" wx:if="{{item.edge}}">{{item.edge}}</text>
+      <text class="tag tag-leather" wx:if="{{item.leather}}">{{item.leather}}</text>
+      <text class="tag {{item.read==='已读'?'tag-read':'tag-unread'}}" wx:if="{{item.read}}">{{item.read}}</text>
+     </view>
+     <view class="rtd c{{ci+3}}" wx:elif="{{colVis[ci+3]}}">{{c}}</view>
+    </block>
+   </view>
+   </view>
+  </view>
+ </view>
+</view></view>
+<view class="fixed-toggle" wx:if="{{slideW>0}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtap="{{drag.toggle}}">{{shift>0?'⇥ 显示书/分册':'⇤ 隐藏书/分册'}}</view>
+<view class="bottom-spacer"></view>
+<!-- 自绘筛选面板（替代原生 picker：原生 picker 切 tab 后会残留弹窗盖到别的界面，
+     且每列数百选项渲染卡；自绘面板随页面隐藏，onHide 主动关闭） -->
+<view class="sel-mask" wx:if="{{selShow}}" bindtap="closeSelector" catchtouchmove="noop">
+ <view class="sel-sheet" catchtap="noop">
+  <view class="sel-head"><text class="sel-title">{{selTitle}}</text><text class="sel-close" bindtap="closeSelector">关闭</text></view>
+  <input class="sel-search" placeholder="搜索选项" value="{{selKeyword}}" bindinput="onSelectorSearch"/>
+  <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="sel-list">
+   <view class="sel-item {{item.v===selValue?'on':''}}" wx:for="{{selOptions}}" wx:key="label" bindtap="onSelectorPick" data-v="{{item.v}}">{{item.label}}</view>
+   <view class="sel-empty" wx:if="{{!selOptions.length}}">无匹配选项</view>
+  </scroll-view>
+ </view>
+</view>
+
+
+<!-- 列显示/隐藏面板（2026-12-24）：序号常显，书/分册与其余列勾选显隐，
+     选择存本地storage；表头/筛选/表体同用colVis同步隐藏，列宽几何走
+     page-root的CSS变量即时更新。WXS独占的裁切区/右列容器inline宽在
+     面板关闭时同步：点遮罩先冒泡backdrop的drag.refresh、点完成/面板内
+     冒泡sheet的catchtap drag.refresh（同时挡住遮罩关闭），refresh按
+     最新dataset重钳shift/restX并重写几何，关面板即贴边无空白 -->
+<view class="sel-mask" wx:if="{{colPanelShow}}" bindtap="closeColPanel" catchtouchmove="noop">
+ <view class="colvis-backdrop" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtap="{{drag.refresh}}"></view>
+ <view class="sel-sheet" catchtap="{{drag.refresh}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}">
+  <view class="sel-head"><text class="sel-title">列显示（序号常显）</text><text class="sel-close" bindtap="closeColPanel">完成</text></view>
+  <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="colvis-scroll">
+  <view class="colvis-grid">
+   <view class="colvis-item {{colVis[i]?'on':''}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{i>=1}}" bindtap="toggleCol" data-i="{{i}}"><text class="colvis-check">{{colVis[i]?'✓':''}}</text><text>{{item.t}}</text></view>
+  </view>
+  </scroll-view>
+  <view class="colvis-all" bindtap="showAllCols">全部显示</view>
+ </view>
+</view>
+</view>

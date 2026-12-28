@@ -1,0 +1,985 @@
+/* 横屏密度：表格几何走JS变量（--rowh/--headh/--cw*等），竖屏密度1与原来一致 */
+.tabs{margin:0 23rpx}
+.tab{--th:#5b4232;--th2:#3d2b20;--th-soft:#f8f1de;text-align:center;padding:19rpx 12rpx;border-radius:27rpx;background:linear-gradient(180deg,#fffef9,var(--th-soft));border:4rpx solid var(--line);color:var(--th);font-size:29rpx;font-weight:500;letter-spacing:4rpx;box-shadow:0 4rpx 16rpx var(--shadow);white-space:nowrap;overflow:hidden;box-sizing:border-box}
+.tab-all{width:100%;margin-bottom:12rpx}
+.tabs-row2{display:flex;gap:10rpx}
+.tabs-row2 .tab{flex:.72;min-width:0;font-size:22rpx;padding:14rpx 0;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tabs-row2 .tab:nth-child(2){flex:3.1;white-space:nowrap;font-size:20rpx;line-height:1.25}
+.tab.on{color:#f0dfba;font-weight:600;background:linear-gradient(150deg,var(--th),var(--th2));border-color:var(--gold);box-shadow:0 10rpx 28rpx rgba(74,52,40,.32)}
+.tab-fantasy{--th:#1e4634;--th2:#173a29;--th-soft:#edf3ea;border-color:#9db8a4}
+.tab-poetry{--th:#6d1f2c;--th2:#571824;--th-soft:#f8eeee;border-color:#cfa3ab}
+.tab-literature{--th:#24344d;--th2:#1d2c42;--th-soft:#eceff4;border-color:#a7b4c8}
+.tab-scifi{--th:#3b2f63;--th2:#241c40;--th-soft:#efecf6;border-color:#b3a6d9}
+.tab-scifi.on{color:#e6def7}
+.hint{margin:14rpx 24rpx 0;font-size:21rpx;color:var(--muted);line-height:1.6}
+.green-box{display:inline-block;width:22rpx;height:22rpx;background:#d4edda;border:1rpx solid #81b29a;vertical-align:middle}
+/* 搜索框与列显示按钮同一行：搜索框变窄占剩余宽，按钮在右侧、字小一号 */
+.search-row{display:flex;align-items:stretch;gap:10rpx;margin:10rpx 20rpx}
+.search{flex:1;min-width:0;height:64rpx;line-height:64rpx;margin:0;background:var(--input);border:1rpx solid var(--line);border-radius:20rpx;padding:0 20rpx;font-size:23rpx;color:var(--text);box-shadow:0 4rpx 16rpx var(--shadow);box-sizing:border-box}
+.search-ph{font-size:23rpx;line-height:64rpx;color:var(--muted)}
+/* 顶部圆角24rpx（=移动端12px）：吸顶职责移到外层.head-sticky，内层.head-bar
+   做圆角+overflow裁切深棕表头；弧外两角若不遮，吸顶后会透出下方滚动行，
+   故外层再盖两块径向渐变遮罩（弧内透明、弧外页面底色var(--bg)，深色
+   模式随变量走），遮罩必须在.head-bar之外，否则被其overflow按圆角裁掉。
+   遮罩pointer-events:none，角上表头排序点击不受影响；几何与改前一致 */
+.head-sticky{position:sticky;top:0;z-index:20;margin:0 12rpx;font-size:0;line-height:0}
+.head-bar{display:flex;font-size:0;line-height:0;border:3rpx solid var(--gold);border-bottom:none;border-radius:24rpx 24rpx 0 0;box-shadow:0 10rpx 36rpx rgba(122,90,40,.10);background:linear-gradient(180deg,#54402f 0,#3d2b20 var(--headh,44rpx),#f3ead9 var(--headh,44rpx));height:var(--headbarh,87rpx);box-sizing:border-box;overflow:hidden}
+/* 弧外一律页面底色var(--bg)，与表格两侧边距条同色，吸顶/未吸顶都一样，
+   不随吸顶变导航深棕（拉到顶时深棕三角与两侧浅底不一致，看着发黑）。
+   遮罩宽36rpx=12rpx边距+24rpx圆角，向外扩到屏幕边，角落边距条与弧外
+   同色连成一片，不再一半深一半白；圆心仍在表头圆角圆心处，弧形不变 */
+.corner-mask{position:absolute;top:0;width:36rpx;height:24rpx;z-index:21;pointer-events:none}
+.corner-l{left:-12rpx;background:radial-gradient(circle at 100% 100%,transparent 24rpx,var(--bg) 24.6rpx)}
+.corner-r{right:-12rpx;background:radial-gradient(circle at 0 100%,transparent 24rpx,var(--bg) 24.6rpx)}
+/* 表头三容器衬底与行同色（上48rpx深棕渐变同.rth、下42rpx筛选行底）：
+   静止没缝、滑动出缝的根源是右列transform合成层滑动时左缘1-2px露透明
+   缝（2026-12-23 17:09截图量得白线在分册右边框右侧2设备像素、纯白，
+   筛选行/表体无），此前容器transparent，缝透出.head-bar近白底var(--tbl)。
+   衬底同色后缝里透出的仍是深棕，滑动/静止都不出白线；单元格不透明铺满，
+   衬底只在缝隙处可见。几何/层级/手势/吸顶/圆角全不动 */
+.no-head{flex:none;width:var(--cw0,76rpx);height:var(--headsum,84rpx);background:transparent;z-index:3;font-size:0;line-height:0}
+/* 分册|标签红框竖线（2026-12-23 18:45截图量像素：线色约(107,86,67)，正好是
+   分册表头格浅金右边框rgba(243,217,164,.18)叠深棕底的混合色）：这道边框与
+   裁切段右缘、右列左缘三者叠在同一分数像素位置，抗锯齿摊宽成比其他列界
+   粗、发灰的竖线，右列滑动时贴着标签字左缘。历轮收窄边框/重叠治不住，
+   本版直接去掉：分册表头格与筛选格右边框全去、表头段负margin重叠去净，
+   三段严格贴边。不会出白缝：书/分册段、右列段、.head-bar三者背景是同一条
+   渐变（上48rpx深棕、下筛选行底色，深色模式同步），分数像素露缝透出的仍是
+   同色；右列视窗回到341rpx与hdrag公式/实测锚定一致。只动表头段，
+   表体.slide-clip的-1rpx、几何/手势/吸顶/实测锚定全不动 */
+.slide-head-clip{position:relative;flex:none;width:var(--slidew,303rpx);height:var(--headsum,84rpx);overflow:hidden;background:transparent;z-index:2;font-size:0;line-height:0}
+.slide-head-table{width:var(--slidew,303rpx);will-change:transform;transform:translate3d(0,0,0)}
+.rest-head{position:relative;flex:1;min-width:0;height:var(--headsum,84rpx);overflow:hidden;background:transparent;font-size:0;line-height:0}
+.rest-head-inner{width:var(--restw,1568rpx);will-change:transform;transform:translate3d(0,0,0)}
+/* 白线根源：三列容器内 rbody/rtable 前的 WXML 换行空白在真机被渲染成一行
+   约18rpx高的文本行，把首行下推露出表体白底（整条白带，非1px像素缝）。
+   修法：表头/表体容器 font-size:0+line-height:0 消掉空白行（单元格字号均
+   显式设置不受影响），WXML 同步去掉列容器内换行；margin-top:-4rpx 再与
+   吸顶表头重叠4rpx保险，表头z-index20在上，只盖首行顶部空白，圆角/吸顶不变 */
+.table-wrap{position:relative;z-index:0;display:flex;margin:-4rpx 12rpx 0;padding:0;font-size:0;line-height:0;border:3rpx solid var(--gold);border-top:none;border-radius:0 0 24rpx 24rpx;overflow:hidden;box-shadow:0 10rpx 36rpx rgba(122,90,40,.10);background:repeating-linear-gradient(180deg,var(--tbl) 0,var(--tbl) var(--rowh,46rpx),var(--tbl-alt) var(--rowh,46rpx),var(--tbl-alt) var(--rowh2,92rpx))}
+.no-col{flex:none;width:var(--cw0,76rpx);background:transparent;z-index:3;font-size:0;line-height:0}
+/* 2026-12-24 分册|标签界线错位根源：表体.slide-clip曾margin-right:-1rpx，
+   右列整体左移1rpx，表头界线（.rest-head::before在slidew处）与表体界线
+   （slidew-1rpx处）对不上，且右列所有列与表头都差1rpx。
+   去掉负margin三段严格贴边，表头/表体同宽同起点；分数像素露缝透出
+   .table-wrap交替行色底，不出白缝。其他列宽/几何/手势不动 */
+.slide-clip{flex:none;width:var(--slidew,303rpx);overflow:hidden;background:transparent;z-index:2;font-size:0;line-height:0}
+.slide-table{width:var(--slidew,303rpx);will-change:transform;transform:translate3d(0,0,0)}
+/* 列间贴边滑动（2026-12-23 17:37三条）：旧版序号|书-2rpx、书分册|右列
+   -3rpx重叠防白缝，但上层裁切区盖住右列左缘3rpx，滑动时表头露一条棕线
+   挡住标签/价格等列左字（截图实测），且实际右列视窗346rpx与hdrag上限
+   公式341rpx差5rpx，拉到排名后多滑5rpx露小空白。现四处负margin全去、
+   三段严格贴边：视窗=720-76-303=341rpx与公式一致，排名右缘贴表右边停住。
+   白缝不回来靠衬底同色：.head-bar底改与表头/筛选行同色渐变、.table-wrap
+   底改52rpx交替行色，分数像素滑动时段间1px露缝透出的仍是同行颜色，
+   不是近白底；三容器原有同色衬底保留。几何仅右列起点右移5rpx，层级/
+   手势/吸顶/圆角/列序全不动 */
+/* 书/分册裁切区与右列宽走 page-root 几何变量（--slidew 默认303=书162+分册141，书/分册在列显示里隐藏后只剩可见列宽、都隐藏为0；--restw 默认1568=右列总宽，列少时等比放大填满视窗，见 ranking.js applyColVis）；
+   拖动时 WXS 用 setStyle 改 clip 宽与 transform，WXML 不绑 inline style 防 setData 回写覆盖 */
+/* 列宽用静态类+几何变量代替逐格内联style，减少渲染diff；c3-c17读--cw*变量（列少放大时同步变宽），默认值与ranking.js COLS一致 */
+.c0{width:var(--cw0,76rpx)}.c1{width:var(--cw1,162rpx)}.c2{width:var(--cw2,141rpx)}.c3{width:var(--cw3,228rpx)}.c4{width:var(--cw4,84rpx)}.c5{width:var(--cw5,164rpx)}.c6{width:var(--cw6,92rpx)}.c7{width:var(--cw7,64rpx)}.c8{width:var(--cw8,64rpx)}.c9{width:var(--cw9,94rpx)}.c10{width:var(--cw10,112rpx)}.c11{width:var(--cw11,94rpx)}.c12{width:var(--cw12,94rpx)}.c13{width:var(--cw13,94rpx)}.c14{width:var(--cw14,132rpx)}.c15{width:var(--cw15,148rpx)}.c16{width:var(--cw16,80rpx)}.c17{width:var(--cw17,64rpx)}
+.rest-clip{flex:1;min-width:0;overflow:hidden;background:transparent;font-size:0;line-height:0}
+.rest-table{width:var(--restw,1568rpx);will-change:transform;transform:translate3d(0,0,0)}
+.fixed-toggle{margin:14rpx 24rpx 0;text-align:right;font-size:23rpx;color:var(--chip-text)}
+.rtable{background:transparent;font-size:0;line-height:0;margin:0;padding:0}
+.rbody{position:relative;overflow:hidden;margin:0;padding:0;font-size:0;line-height:0}
+.rtr.slot{position:absolute;left:0;top:0;will-change:transform}
+.rtr{display:flex;border-bottom:1rpx solid var(--line);height:var(--rowh,46rpx);box-sizing:border-box}
+.rtr.rhead{height:var(--headh,44rpx);flex:none}.rtr.rfilter{height:var(--filterh,40rpx);flex:none}
+.rtr.alt{background:var(--tbl-alt)}
+.rth{flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba;font-size:var(--tfont,20rpx);font-weight:600;text-align:center;padding:0 2rpx;height:var(--headh,44rpx);white-space:nowrap;overflow:hidden;box-sizing:border-box;border-right:1rpx solid rgba(243,217,164,.25)}
+.rfilter{background:#f3ead9}
+.rfcell{flex:none;display:block;box-sizing:border-box;border-right:1rpx solid var(--line);padding:var(--fpad,4rpx) 2rpx;height:var(--filterh,40rpx)}
+.fpick-v{display:flex;align-items:center;justify-content:center;font-size:var(--tfont,20rpx);height:var(--fpickh,32rpx);text-align:center;background:var(--input);border:1rpx solid var(--line);border-radius:8rpx;padding:0;color:var(--text);white-space:nowrap;overflow:hidden}
+.tag-cell{display:flex;gap:4rpx}
+.tag-cell .fpick{flex:1;min-width:0;height:var(--fpickh2,34rpx)}
+/* 单元格高54rpx比行距52rpx多下延2rpx且底色不透明：52rpx在真机是分数像素，
+   槽位绝对定位逐行取整时每隔几行行间露1px白缝（绿色列最明显）；下延段被
+   下一行不透明单元格盖住（行序z-index见WXML），只填缝不串色，末行由.rbody裁掉 */
+.rtd{flex:none;font-size:var(--tfont,20rpx);height:var(--cellh,48rpx);line-height:var(--rowh,46rpx);padding:0 3rpx;box-sizing:border-box;border-right:1rpx solid var(--line);color:var(--text);white-space:nowrap;overflow:hidden;text-align:center;background:var(--tbl)}
+.rtr.alt .rtd{background:var(--tbl-alt)}
+/* 只有书/分册可两行，其余列一行 */
+.rtd.c1,.rtd.c2{display:flex;align-items:center;justify-content:center;white-space:normal;word-break:break-all;line-height:1.3;padding:2rpx 6rpx;text-align:center}
+.rtr .rtd.green-cell{background:var(--green-row);font-weight:600}
+.tag-td{display:flex;flex-wrap:nowrap;gap:4rpx;align-items:center;justify-content:center;line-height:1;padding:0 3rpx}
+.tag{flex-shrink:0;font-size:var(--tagfont,19rpx);font-weight:600;padding:1rpx 6rpx;border:1rpx solid;border-radius:999rpx;line-height:1.5;white-space:nowrap}
+.tag-edge{background:#fdf0cd;border-color:#e3c878;color:#7a5a10}.tag-leather{background:#f6e3e0;border-color:#d8a49b;color:#7d2735}
+.tag-read{background:#e2efe0;border-color:#a9c8a4;color:#2d5a34}.tag-unread{background:#f1ece0;border-color:#ddd2ba;color:#8a7a5f}
+
+.sel-mask{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:flex-end}
+.sel-sheet{position:relative;width:100%;background:linear-gradient(180deg,var(--card1),var(--card2));border-top:1rpx solid var(--goldline);border-radius:36rpx 36rpx 0 0;padding:26rpx 24rpx 34rpx;box-shadow:0 -8rpx 36rpx var(--shadow);box-sizing:border-box}
+.sel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14rpx}
+.sel-title{font-size:30rpx;font-weight:600;color:var(--text)}
+.sel-close{font-size:27rpx;color:var(--chip-text);padding:6rpx 10rpx}
+.sel-search{background:var(--input);border:1rpx solid var(--line);border-radius:20rpx;padding:14rpx 18rpx;font-size:26rpx;color:var(--text);margin-bottom:10rpx}
+.sel-list{height:52vh}
+.sel-item{padding:20rpx 12rpx;font-size:27rpx;color:var(--text);border-bottom:1rpx solid var(--line);text-align:center}
+.sel-item.on{color:#8a5a1e;font-weight:700;background:rgba(201,162,39,.12)}
+.sel-empty{padding:30rpx;text-align:center;color:var(--muted);font-size:25rpx}
+
+@media (prefers-color-scheme: dark){
+ .tab{background:linear-gradient(180deg,#2a211a,#241c16);border-color:#4a3a2a;color:#e6d7b8}
+ .tab-fantasy{color:#7fb894}.tab-poetry{color:#d88a97}.tab-literature{color:#9db4d4}.tab-scifi{color:#b3a6e0}
+ .tab.on{background:linear-gradient(150deg,#6b4e33,#4a3428);color:#f7ead0;border-color:var(--gold)}
+ .tab-fantasy.on{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba}
+ .tab-poetry.on{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd}
+ .tab-literature.on{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5}
+ .tab-scifi.on{background:linear-gradient(150deg,#4a3d7a,#241c40);color:#e6def7}
+ .rfilter{background:#2e241a}
+ .head-bar{background:linear-gradient(180deg,#54402f 0,#3d2b20 var(--headh,44rpx),#2e241a var(--headh,44rpx))}
+ .tag-unread{background:#33291d;border-color:#55452f;color:#c4b294}
+}
+
+/* 手动深色等价（系统浅色时选深色也生效） */
+.theme-dark .tab{background:linear-gradient(180deg,#2a211a,#241c16);border-color:#4a3a2a;color:#e6d7b8}
+.theme-dark .tab-fantasy{color:#7fb894}.theme-dark .tab-poetry{color:#d88a97}.theme-dark .tab-literature{color:#9db4d4}.theme-dark .tab-scifi{color:#b3a6e0}
+.theme-dark .tab.on{background:linear-gradient(150deg,#6b4e33,#4a3428);color:#f7ead0;border-color:var(--gold)}
+.theme-dark .tab-fantasy.on{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba}
+.theme-dark .tab-poetry.on{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd}
+.theme-dark .tab-literature.on{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5}
+.theme-dark .tab-scifi.on{background:linear-gradient(150deg,#4a3d7a,#241c40);color:#e6def7}
+.theme-dark .rfilter{background:#2e241a}
+.theme-dark .head-bar{background:linear-gradient(180deg,#54402f 0,#3d2b20 var(--headh,44rpx),#2e241a var(--headh,44rpx))}
+.theme-dark .tag-unread{background:#33291d;border-color:#55452f;color:#c4b294}
+
+.sel-list::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* 列显示/隐藏（2026-12-24） */
+.colvis-btn{flex:none;display:flex;align-items:center;justify-content:center;margin:0;padding:0 14rpx;border:1rpx solid var(--line);border-radius:20rpx;background:var(--input);color:var(--text);font-size:20rpx;text-align:center;white-space:nowrap;box-shadow:0 4rpx 16rpx var(--shadow);box-sizing:border-box}
+.colvis-backdrop{position:absolute;left:0;right:0;top:0;bottom:0}
+.colvis-grid{display:flex;flex-wrap:wrap;gap:14rpx;padding:6rpx 0 16rpx}
+.colvis-item{padding:14rpx 20rpx;border:1rpx solid var(--line);border-radius:999rpx;font-size:26rpx;color:var(--muted)}
+.colvis-item.on{color:#8a5a1e;font-weight:600;background:rgba(201,162,39,.14);border-color:var(--goldline)}
+.colvis-all{padding:16rpx;text-align:center;font-size:27rpx;color:var(--chip-text);border-top:1rpx solid var(--line)}
+
+/* 分册|标签前两行竖线（2026-12-24用户指出缺线）：此前为治粗灰线去掉了分册格
+   右边框，导致此处无线。现改在右列容器左缘叠一条1rpx线（上48rpx与表头列界
+   同色rgba(243,217,164,.25)、下42rpx与筛选行列界同色var(--line)），只一条、
+   不与裁切边叠加摊宽，滑动时固定在分册右缘，几何/手势/列宽全不动 */
+/* 2026-12-24真机棕色粗边根源：上一版把竖线放在.rest-head::before left:-1rpx，
+   但.rest-head overflow:hidden把这条线整条裁掉（模拟器DPR=2、rpx取整恰好
+   露边，真机DPR=3/分数像素下完全不可见），分册格与标签格两块深棕底无界线
+   连成一片，看着像一条棕色粗边。改把单条线画在.slide-head-clip内右缘
+   （::after right:0 width:1rpx），位置与表体分册右边框（界线左侧1rpx）
+   完全重合、不错位；只有这一条线，不与裁切边/右列左缘叠加摊宽，颜色与
+   其他表头列界同色。拖动隐藏时clip变窄线随界线走；slideW=0时clip宽0、
+   线被overflow裁掉不残留。几何/手势/列宽全不动 */
+/* 2026-12-24分册|标签双线根源：::after竖线+裁切段/右列容器同色衬底在
+   分数像素处叠出第二条缝线。现只留一条线：分册表头/筛选格右边框
+   （与表体分册右边框同坐标同宽连续），三容器背景改透明，段间分数
+   像素缝透出.head-bar同色渐变，不再有第二条线、也不连成棕色粗缝 */
+
+/* 提示折叠+列显示面板美化（2026-12-24） */
+.hint-btn{margin:14rpx 24rpx 0;font-size:22rpx;color:var(--muted);padding:4rpx 0}
+.hint{margin-top:6rpx}
+.colvis-grid{gap:16rpx;padding:10rpx 2rpx 20rpx}
+.colvis-item{display:flex;align-items:center;gap:10rpx;padding:16rpx 24rpx 16rpx 16rpx;border:1rpx solid var(--line);border-radius:999rpx;font-size:26rpx;color:var(--muted);background:var(--input);box-shadow:0 2rpx 10rpx var(--shadow)}
+.colvis-check{width:34rpx;height:34rpx;line-height:34rpx;text-align:center;border-radius:50%;border:2rpx solid var(--line);font-size:22rpx;color:#fff;box-sizing:border-box;flex:none}
+.colvis-item.on{color:#8a5a1e;font-weight:700;background:linear-gradient(180deg,rgba(201,162,39,.22),rgba(201,162,39,.10));border-color:var(--goldline)}
+.colvis-item.on .colvis-check{background:#8a5a1e;border-color:#8a5a1e}
+.colvis-all{margin:0 8rpx 6rpx;border:1rpx solid var(--goldline);border-radius:999rpx;background:linear-gradient(180deg,rgba(201,162,39,.16),rgba(201,162,39,.06));font-weight:600}
+
+/* 横屏紧凑化（2026-12-24）：横屏高度小，页眉/分类/搜索收紧给表格让高；
+   表格本身走密度变量物理大小不变、列看得更多。竖屏完全不受影响 */
+.landscape .hero{padding:14.8rpx 24.6rpx 11.5rpx}
+.landscape .hero .t{font-size:27.9rpx}
+.landscape .hero .s{font-size:16.4rpx;margin-top:4.9rpx;letter-spacing:3.3rpx}
+.landscape .theme-toggle{top:11.5rpx;padding:4.9rpx 14.8rpx;font-size:16.4rpx}
+.landscape .sec2{margin:14.8rpx 19.7rpx 8.2rpx;font-size:23rpx}
+.landscape .tabs{display:flex;gap:8.2rpx}
+.landscape .tab-all{width:auto;flex:1.1;margin-bottom:0}
+.landscape .tabs-row2{flex:4}
+.landscape .tab{padding:8.2rpx 4.9rpx}
+.landscape .hint-btn{margin-top:6.6rpx}
+.landscape .search-row{margin:6.6rpx 16.4rpx}
+.landscape .fixed-toggle{margin-top:6.6rpx}
+.landscape .sel-list{height:38vh}
+
+/* 横屏整体缩小（2026-12-24）：rpx以屏宽为750，横屏屏宽约2.17倍于竖屏，不处理则字/间距物理放大2.17倍（真机截图字巨大）。横屏所有rpx尺寸×0.38（短边/长边×0.82，用户2026-12-24指横屏仍太大、按移动端网页横屏密度再校准），物理大小约为竖屏82%、横向看得更多，同移动端网页横屏。排行榜表格几何走密度变量不在此列；边框≤3rpx不缩防消失。竖屏不受影响 */
+@media (orientation: landscape){
+.tabs{margin:0 8.7rpx}
+.tab{padding:7.2rpx 4.5rpx;border-radius:10.2rpx;font-size:10.9rpx}
+.tab-all{margin-bottom:4.5rpx}
+.tabs-row2{gap:3.8rpx}
+.tabs-row2 .tab{font-size:8.3rpx;padding:5.2rpx 0}
+.tabs-row2 .tab:nth-child(2){font-size:7.5rpx}
+.tab.on{box-shadow:0 3.8rpx 10.6rpx rgba(74,52,40,.32)}
+.hint{margin:5.2rpx 9rpx 0;font-size:8rpx}
+.search-row{gap:3.8rpx;margin:3.8rpx 7.5rpx}
+.search{height:24.1rpx;line-height:24.1rpx;border-radius:7.5rpx;padding:0 7.5rpx;font-size:8.7rpx}
+.search-ph{font-size:8.7rpx;line-height:24.1rpx}
+.fixed-toggle{margin:5.2rpx 9rpx 0;font-size:8.7rpx}
+.rtd.c1,.rtd.c2{padding:2rpx 2.8rpx}
+.sel-sheet{border-radius:13.6rpx 13.6rpx 0 0;padding:9.8rpx 9rpx 12.8rpx}
+.sel-head{margin-bottom:5.2rpx}
+.sel-title{font-size:11.3rpx}
+.sel-close{font-size:10.2rpx;padding:2.8rpx 3.8rpx}
+.sel-search{border-radius:7.5rpx;padding:5.2rpx 6.8rpx;font-size:9.8rpx;margin-bottom:3.8rpx}
+.sel-item{padding:7.5rpx 4.5rpx;font-size:10.2rpx}
+.sel-empty{padding:11.3rpx;font-size:9.4rpx}
+.colvis-btn{padding:0 5.2rpx;border-radius:7.5rpx;font-size:7.5rpx}
+.colvis-grid{gap:5.2rpx;padding:2.8rpx 0 6.1rpx}
+.colvis-item{padding:5.2rpx 7.5rpx;border-radius:376.8rpx;font-size:9.8rpx}
+.colvis-all{padding:6.1rpx;font-size:10.2rpx}
+.hint-btn{margin:5.2rpx 9rpx 0;font-size:8.3rpx;padding:1.8rpx 0}
+.hint{margin-top:2.8rpx}
+.colvis-grid{gap:6.1rpx;padding:3.8rpx 2rpx 7.5rpx}
+.colvis-item{gap:3.8rpx;padding:6.1rpx 9rpx 6.1rpx 6.1rpx;border-radius:376.8rpx;font-size:9.8rpx}
+.colvis-check{width:12.8rpx;height:12.8rpx;line-height:12.8rpx;font-size:8.3rpx}
+.colvis-all{margin:0 3rpx 2.8rpx;border-radius:376.8rpx}
+.landscape .hero{padding:6.8rpx 11.3rpx 5.2rpx}
+.landscape .hero .t{font-size:12.8rpx}
+.landscape .hero .s{font-size:7.5rpx;margin-top:2.8rpx;letter-spacing:1.8rpx}
+.landscape .theme-toggle{top:5.2rpx;padding:2.8rpx 6.8rpx;font-size:7.5rpx}
+.landscape .sec2{margin:6.8rpx 9rpx 3.8rpx;font-size:10.6rpx}
+.landscape .tabs{gap:3.8rpx}
+.landscape .tab{padding:3.8rpx 2.8rpx}
+.landscape .hint-btn{margin-top:3rpx}
+.landscape .search-row{margin:3rpx 7.5rpx}
+.landscape .fixed-toggle{margin-top:3rpx}
+}
+
+/* 横屏安全区与对齐（2026-12-24）：hero内padding补安全区（覆盖.landscape
+   .hero的padding简写）；筛选/列显示面板sheet左右补安全区；分类/搜索/提示
+   左右边距与表格12rpx对齐。表格几何公式已在JS/WXS扣安全区 */
+@media (orientation: landscape){
+ .landscape .hero{padding-left:calc(11.3rpx + var(--safeL,0px));padding-right:calc(11.3rpx + var(--safeR,0px))}
+ .landscape .tabs{margin:0 9.8rpx}
+ .landscape .sec2{margin-left:9.8rpx;margin-right:9.8rpx}
+ .landscape .hint-btn,.landscape .hint{margin-left:9.8rpx;margin-right:9.8rpx}
+ .landscape .search-row{margin:4.9rpx 9.8rpx}
+ .landscape .fixed-toggle{margin-right:9.8rpx}
+ .sel-sheet{padding-left:calc(9rpx + var(--safeL,0px));padding-right:calc(9rpx + var(--safeR,0px))}
+}
+
+/* 顶部金线::before同app.wxss说明：筛选/列显示底部面板sel-sheet改真::before，
+   面板标题line-height:1.4；表格几何/手势/吸顶全不动 */
+.sel-sheet::before{content:"";position:absolute;top:0;left:27rpx;right:27rpx;height:6rpx;border-radius:0 0 6rpx 6rpx;background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none}
+.sel-title{line-height:1.4}
+@media (orientation: landscape){.sel-sheet::before{left:10.2rpx;right:10.2rpx;height:2.3rpx;border-radius:0 0 2.3rpx 2.3rpx}}
+/* 四页样式审计对齐移动端（2026-12-24排行榜）：分类钮渐变/字距/阴影/选中字色、
+   提示字号色、表头实色、绿格字色、筛选边框、标签行高、表框去金边阴影。
+   表格几何/列宽/手势/吸顶/搜索同行布局不动 */
+.tab{letter-spacing:2rpx;line-height:1.35;background:linear-gradient(180deg,#fffef9,#f8f1de);box-shadow:0 4rpx 15rpx rgba(0,0,0,.02);font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.tab.on{font-weight:500;background:linear-gradient(150deg,var(--th2),var(--th));box-shadow:0 12rpx 29rpx rgba(93,109,126,.3)}
+.tab-poetry.on{color:#f7e8dd}.tab-literature.on{color:#e8edf5}
+.hint,.hint-btn{font-size:25rpx;color:#888}
+.hint{margin-top:8rpx}
+.green-box{width:23rpx;height:23rpx;border-width:2rpx}
+.search{border-width:2rpx;border-radius:19rpx;box-shadow:none}
+.search-ph{color:#888}
+.colvis-btn{border-width:2rpx;box-shadow:none}
+.rth{background:#463325;font-weight:700;letter-spacing:-.03em}
+.head-bar{border:2rpx solid var(--line);border-bottom:none;box-shadow:none;background:linear-gradient(180deg,#463325 0,#463325 var(--headh,44rpx),#f3ead9 var(--headh,44rpx))}
+.table-wrap{border:2rpx solid var(--line);border-top:none;box-shadow:none}
+.rtr .rtd.green-cell{color:#2d6a4f;font-weight:700}
+.fpick-v{border:2rpx solid #ddcda6;color:#4a3428}
+.tag{line-height:1.2;padding:0 6rpx;border-width:2rpx}
+.rtd.c1,.rtd.c2{line-height:1.2}
+.fixed-toggle{font-size:21rpx;color:#888}
+.theme-dark .tab-fantasy,.theme-dark .tab-poetry,.theme-dark .tab-literature,.theme-dark .tab-scifi{color:#e6d7b8}
+.theme-dark .tab.on{background:linear-gradient(150deg,var(--th2),var(--th))}
+.theme-dark .tab-poetry.on{color:#f7e8dd}.theme-dark .tab-literature.on{color:#e8edf5}.theme-dark .tab-scifi.on{color:#e6def7}
+.theme-dark .head-bar{background:linear-gradient(180deg,#463325 0,#463325 var(--headh,44rpx),#2e241a var(--headh,44rpx))}
+.theme-dark .rtr .rtd.green-cell{background:#1e4633;color:#b9e7c9}
+.theme-dark .fpick-v{color:var(--text);border-color:#4a3a2a}
+/* 手动浅色+系统深色豁免 */
+.theme-light .tab{background:linear-gradient(180deg,#fffef9,#f8f1de);border-color:var(--line)}
+.theme-light .tab-fantasy{color:#1e4634;border-color:#9db8a4}.theme-light .tab-poetry{color:#6d1f2c;border-color:#cfa3ab}
+.theme-light .tab-literature{color:#24344d;border-color:#a7b4c8}.theme-light .tab-scifi{color:#3b2f63;border-color:#b3a6d9}
+.theme-light .tab.on{background:linear-gradient(150deg,var(--th2),var(--th));color:#f0dfba;border-color:var(--gold)}
+.theme-light .tab-poetry.on{color:#f7e8dd}.theme-light .tab-literature.on{color:#e8edf5}.theme-light .tab-scifi.on{color:#e6def7}
+.theme-light .rfilter{background:#f3ead9}
+.theme-light .head-bar{background:linear-gradient(180deg,#463325 0,#463325 var(--headh,44rpx),#f3ead9 var(--headh,44rpx))}
+.theme-light .tag-unread{background:#f1ece0;border-color:#ddd2ba;color:#8a7a5f}
+@media (orientation: landscape){
+ .hint,.hint-btn{font-size:9.5rpx}
+ .search{border-radius:7.5rpx}
+ .fixed-toggle{font-size:8rpx}
+}
+
+/* 2026-12-24深色排行榜分类钮边线分类色(同网页图1/图3)：根源深色.tab统一棕边+审计段字色刷回奶油。
+   总排行保持棕金；手动浅色豁免恢复浅色边线 */
+.theme-dark .tab-fantasy{border-color:#3d7a58;color:#7fb894}
+.theme-dark .tab-poetry{border-color:#8c4250;color:#d88a97}
+.theme-dark .tab-literature{border-color:#4f6a8f;color:#9db4d4}
+.theme-dark .tab-scifi{border-color:#6f5bb0;color:#b3a6e0}
+.theme-dark .tab-fantasy.on{border-color:#7fb894;color:#f0dfba}
+.theme-dark .tab-poetry.on{border-color:#d88a97;color:#f7e8dd}
+.theme-dark .tab-literature.on{border-color:#9db4d4;color:#e8edf5}
+.theme-dark .tab-scifi.on{border-color:#b3a6e0;color:#e6def7}
+@media (prefers-color-scheme: dark){
+ .tab-fantasy{border-color:#3d7a58;color:#7fb894}
+ .tab-poetry{border-color:#8c4250;color:#d88a97}
+ .tab-literature{border-color:#4f6a8f;color:#9db4d4}
+ .tab-scifi{border-color:#6f5bb0;color:#b3a6e0}
+ .tab-fantasy.on{border-color:#7fb894;color:#f0dfba}
+ .tab-poetry.on{border-color:#d88a97;color:#f7e8dd}
+ .tab-literature.on{border-color:#9db4d4;color:#e8edf5}
+ .tab-scifi.on{border-color:#b3a6e0;color:#e6def7}
+}
+.theme-light .tab-fantasy{border-color:#9db8a4;color:#1e4634}
+.theme-light .tab-poetry{border-color:#cfa3ab;color:#6d1f2c}
+.theme-light .tab-literature{border-color:#a7b4c8;color:#24344d}
+.theme-light .tab-scifi{border-color:#b3a6d9;color:#3b2f63}
+.theme-light .tab.on{border-color:var(--gold);color:#f0dfba}
+.theme-light .tab-poetry.on{color:#f7e8dd}.theme-light .tab-literature.on{color:#e8edf5}.theme-light .tab-scifi.on{color:#e6def7}
+
+/* 2026-12-24:四分类块全变选中态(分类深色渐变填充+奶油字)深浅一致,总排行不变;
+   选中靠阴影+内描边区分 */
+.page-root .tab-fantasy{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba;border-color:#1e4634}
+.page-root .tab-poetry{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd;border-color:#6d1f2c}
+.page-root .tab-literature{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5;border-color:#24344d}
+.page-root .tab-scifi{background:linear-gradient(150deg,#4a3d7a,#241c40);color:#e6def7;border-color:#3b2f63}
+.page-root .tab.on{box-shadow:0 10rpx 28rpx rgba(74,52,40,.38),inset 0 0 0 4rpx rgba(245,236,215,.55)}
+.theme-dark .page-root .tab-fantasy{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba;border-color:#3d7a58}
+.theme-dark .page-root .tab-poetry{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd;border-color:#8c4250}
+.theme-dark .page-root .tab-literature{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5;border-color:#4f6a8f}
+.theme-dark .page-root .tab-scifi{background:linear-gradient(150deg,#4a3d7a,#241c40);color:#e6def7;border-color:#6f5bb0}
+@media (prefers-color-scheme: dark){
+ .page-root .tab-fantasy{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba;border-color:#3d7a58}
+ .page-root .tab-poetry{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd;border-color:#8c4250}
+ .page-root .tab-literature{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5;border-color:#4f6a8f}
+ .page-root .tab-scifi{background:linear-gradient(150deg,#4a3d7a,#241c40);color:#e6def7;border-color:#6f5bb0}
+}
+.theme-light .page-root .tab-fantasy{background:linear-gradient(150deg,#26543c,#173a29);color:#f0dfba;border-color:#1e4634}
+.theme-light .page-root .tab-poetry{background:linear-gradient(150deg,#7d2735,#571824);color:#f7e8dd;border-color:#6d1f2c}
+.theme-light .page-root .tab-literature{background:linear-gradient(150deg,#2e425f,#1d2c42);color:#e8edf5;border-color:#24344d}
+.theme-light .page-root .tab-scifi{background:linear-gradient(150deg,#4a3d7a,#241c40);color:#e6def7;border-color:#3b2f63}
+
+/* 2026-12-24四分类块去内亮框边改细:选中只留阴影,边4rpx->2rpx */
+.page-root .tab-fantasy,.page-root .tab-poetry,.page-root .tab-literature,.page-root .tab-scifi{border-width:2rpx}
+.page-root .tab.on{box-shadow:0 10rpx 28rpx rgba(74,52,40,.38)}
+
+/* 2026-12-24小程序横屏:总排行+四分类外框粗改移动端样式。
+   根源边2rpx竖屏=1px,横屏rpx物理放大2.17倍成约2.3px显粗;横屏改1rpx同移动端1px,竖屏不动 */
+@media (orientation: landscape){
+ .page-root .tab{border-width:1rpx}
+}
+
+/* 横屏长名不超框(2026-12-24)：诗&戏剧…换行 */
+@media (orientation: landscape){
+ .tabs-row2 .tab{white-space:normal;word-break:break-all;letter-spacing:0;line-height:1.25;overflow:hidden}
+ .tabs-row2 .tab:nth-child(2){white-space:normal}
+}
+.landscape .tabs-row2 .tab{white-space:normal;word-break:break-all;letter-spacing:0;line-height:1.25;overflow:hidden}
+
+/* 横屏四分类一行长名不换行:上版normal折行,横屏字8.3rpx长名宽足够,改nowrap */
+@media (orientation: landscape){.tabs-row2 .tab{white-space:nowrap!important;word-break:normal!important;overflow:hidden}}
+.landscape .tabs-row2 .tab{white-space:nowrap!important;word-break:normal!important;overflow:hidden}
+
+/* 2026-12-25 比例校准:分类钮/搜索字+约12%内边距收紧;表格字18->20rpx行高52->46rpx
+   (JS geoStyle同步),框不放大字变大;横屏密度0.42 */
+@media (orientation: portrait){
+.tabs{margin:0 22.9rpx}
+.tab{padding:0 10rpx;border-radius:24rpx;font-size:24.8rpx;min-height:66.6rpx;box-sizing:border-box}
+.tab-all{margin-bottom:15.3rpx;min-height:72.5rpx}
+.tabs-row2{gap:15.3rpx}
+.tabs-row2 .tab{flex:none;width:14.6%;font-size:24.8rpx;padding:0 2rpx;min-height:66.6rpx}
+.tabs-row2 .tab:nth-child(2){flex:none;width:49.8%;font-size:24.8rpx;padding:0 2rpx}
+.hint,.hint-btn{font-size:24.4rpx;margin-left:22.9rpx;margin-right:22.9rpx;line-height:1.45}
+.search-row{gap:15.3rpx;margin:15.3rpx 22.9rpx}
+.search{height:84rpx;line-height:84rpx;border-radius:19rpx;padding:0 22.9rpx;font-size:30.5rpx}
+.search-ph{font-size:30.5rpx;line-height:84rpx}
+.colvis-btn{padding:0 16rpx;border-radius:18rpx;font-size:24.4rpx;min-height:53.2rpx}
+.hide-btns{display:flex;gap:8rpx;flex:none}
+.fixed-toggle{font-size:24rpx;margin:10rpx 20rpx 0}
+.sel-title{font-size:33rpx}
+.sel-item{padding:17rpx 12rpx;font-size:30rpx}
+.colvis-item{font-size:29rpx;padding:13rpx 20rpx 13rpx 13rpx}
+}
+@media (orientation: landscape){
+.tabs{margin:0 7.6rpx}
+.tab{padding:6.3rpx 4.2rpx;border-radius:10rpx;font-size:13.4rpx}
+.tabs-row2{gap:3.4rpx}
+.tabs-row2 .tab{font-size:10.5rpx;padding:4.6rpx 0}
+.tabs-row2 .tab:nth-child(2){font-size:9.7rpx}
+.hint,.hint-btn{font-size:11.3rpx;line-height:1.45}
+.search-row{gap:3.4rpx;margin:3.4rpx 6.7rpx}
+.search{height:29.4rpx;line-height:29.4rpx;border-radius:7.6rpx;padding:0 7.6rpx;font-size:11.3rpx}
+.search-ph{font-size:11.3rpx;line-height:29.4rpx}
+.colvis-btn{padding:0 6.7rpx;border-radius:7.6rpx;font-size:9.7rpx}
+.hide-btns{gap:3.4rpx}
+.fixed-toggle{font-size:10rpx}
+}
+
+/* 2026-12-25四点修复1:总排行与四分类块字号格式统一(原总排行32/13.4rpx独大,
+   四分类25/10.5、诗&戏剧23/9.7)。五块同字号同字距同行高,诗&戏剧长名同号 */
+@media (orientation: portrait){
+ .tab,.tabs-row2 .tab,.tabs-row2 .tab:nth-child(2){font-size:24.8rpx;letter-spacing:0;line-height:1.3}
+}
+@media (orientation: landscape){
+ .tab,.tabs-row2 .tab,.tabs-row2 .tab:nth-child(2){font-size:10.5rpx;letter-spacing:0;line-height:1.35}
+}
+/* 四点修复2:前两行窄列显示不全——表头/筛选字号独立略小于表体(见ranking.js
+   --hfont/--ffont),筛选胶囊内边距归零,窄列列宽在JS加宽,表体字号不变 */
+.rth{font-size:var(--hfont,18rpx)}
+.fpick-v{font-size:var(--ffont,17rpx)}
+.rfcell{padding-left:1rpx;padding-right:1rpx}
+
+/* 2026-12-25排行榜两点:1五块文字上下居中。根源总排行.tab非flex靠padding+
+   line-height1.35撑高,四分类flex居中但行高1.35下沉空间大,emoji+&字形
+   视觉偏下(截图量测诗块文字中心与块中心差约0.5px)。五块统一flex双向
+   居中、行高收至1.15,上下padding等量补回保持块高不变。
+   2表格圆角变小:根源.head-bar/.table-wrap圆角24rpx横屏未缩放,横屏
+   物理约27px裁右上角排名;改竖18rpx(约9.4px)/横10rpx(约11px)同分类表,
+   弧外遮罩尺寸与渐变半径同步,几何/手势/吸顶/列宽不动 */
+.tab{display:flex;align-items:center;justify-content:center;line-height:1.15}
+@media (orientation: portrait){
+ .tab-all{padding-top:0;padding-bottom:0}
+ .tabs-row2 .tab{padding-top:0;padding-bottom:0}
+}
+@media (orientation: landscape){
+ .tab,.tabs-row2 .tab{line-height:1.15}
+ .landscape .tab-all{padding-top:5.1rpx;padding-bottom:5.1rpx}
+ .tabs-row2 .tab{padding-top:5.9rpx;padding-bottom:5.9rpx}
+}
+.head-bar{border-radius:18rpx 18rpx 0 0}
+.table-wrap{border-radius:0 0 18rpx 18rpx}
+.corner-mask{width:30rpx;height:18rpx}
+.corner-l{background:radial-gradient(circle at 100% 100%,transparent 18rpx,var(--bg) 18.6rpx)}
+.corner-r{background:radial-gradient(circle at 0 100%,transparent 18rpx,var(--bg) 18.6rpx)}
+@media (orientation: landscape){
+ .head-bar{border-radius:10rpx 10rpx 0 0}
+ .table-wrap{border-radius:0 0 10rpx 10rpx}
+ .corner-mask{width:22rpx;height:10rpx}
+ .corner-l{background:radial-gradient(circle at 100% 100%,transparent 10rpx,var(--bg) 10.6rpx)}
+ .corner-r{background:radial-gradient(circle at 0 100%,transparent 10rpx,var(--bg) 10.6rpx)}
+}
+
+/* 2026-12-25 横屏对齐手机端横屏(纠错版):上一版误判rpx基准放大2.168倍已撤销。
+   真机已证实横屏rpx基准=横屏宽852,1rpx=1.136px,目标rpx=手机端横屏px*0.880。
+   手机端横屏实测:hero35.2/副14.4/区块题19.2/按钮12.8高48/搜索12.8高44/
+   表头9高26/行9.7高24。旧横屏缩小层数值本身偏小(hero12.8rpx/区块10.6/
+   按钮10.5高约22/搜索高29.4),现逐项改到目标;总排行整行+四分类一行同
+   手机端。表格行高字号在ranking.js geoStyle横屏固定值同步。竖屏不动。 */
+@media (orientation: landscape){
+ .page-root.landscape .hero{padding:40.5rpx 17.6rpx 26.4rpx;padding-left:calc(17.6rpx + var(--safeL,0px));padding-right:calc(17.6rpx + var(--safeR,0px))}
+ .page-root.landscape .hero .t{font-size:31.0rpx;letter-spacing:5.3rpx;line-height:1.6;padding:0}
+ .page-root.landscape .hero .s{font-size:12.7rpx;letter-spacing:3.5rpx;margin-top:8.8rpx}
+ .page-root.landscape .theme-toggle{top:14.1rpx;padding:6.2rpx 12.3rpx;font-size:12.0rpx}
+ .page-root.landscape .sec2{font-size:16.9rpx;margin:30.8rpx 14.1rpx 17.6rpx;padding-left:8.8rpx;letter-spacing:1.8rpx}
+ .page-root.landscape .tabs{display:block;margin:0 14.1rpx}
+ .page-root.landscape .tab-all{width:100%;flex:none;margin-bottom:8.8rpx}
+ .page-root.landscape .tabs-row2{display:flex;gap:8.8rpx;flex:none}
+ .page-root.landscape .tab,.page-root.landscape .tabs-row2 .tab{font-size:11.3rpx;letter-spacing:0;line-height:1.3;min-height:42.3rpx;padding:8.8rpx 1.8rpx;border-radius:14.1rpx;box-sizing:border-box}
+ .page-root.landscape .hint-btn,.page-root.landscape .hint{font-size:11.3rpx;margin-left:14.1rpx;margin-right:14.1rpx}
+ .page-root.landscape .search-row{gap:8.8rpx;margin:8.8rpx 14.1rpx}
+ .page-root.landscape .search{height:38.7rpx;line-height:38.7rpx;font-size:11.3rpx;padding:0 8.8rpx;border-radius:14.1rpx}
+ .page-root.landscape .search-ph{font-size:11.3rpx;line-height:38.7rpx}
+ .page-root.landscape .colvis-btn{font-size:11.3rpx;padding:0 8.8rpx;border-radius:14.1rpx}
+ .page-root.landscape .fixed-toggle{font-size:11.3rpx;margin:8.8rpx 14.1rpx 0}
+}
+
+/* 2026-12-25四点之2排行榜:竖版控件组改手机端竖版式(搜索整行,下一行
+   列显示左/隐藏书/隐藏分册右);横版分类钮改手机端横版式(四钮等宽一行,
+   文字两边留空,长钮两侧留白略少)。竖版分类钮/横版控件组保持。 */
+@media (orientation: portrait){
+ .search-row{flex-wrap:wrap}
+ .search{flex:1 1 100%;width:100%}
+ .search-row .colvis-btn{min-height:53rpx}
+ .hide-btns{margin-left:auto}
+}
+@media (orientation: landscape){
+ .page-root.landscape .tabs-row2 .tab{flex:1;padding-left:7rpx;padding-right:7rpx}
+ .page-root.landscape .tabs-row2 .tab:nth-child(2){flex:1;padding-left:4rpx;padding-right:4rpx}
+}
+
+/* 2026-12-25排行榜文字换行:竖版横版都有截断(书/分册多行被固定行高裁,
+   国籍/作者nowrap溢出)。改全列允许换行+JS按内容算可变行高(slotData
+   top/h为前缀和),单元格高随行高、标签胶囊可折行;列宽/拖动/吸顶/
+   排序筛选搜索列显隐不动,数据精度不动 */
+.table-wrap{background:var(--tbl)}
+.rtr.slot .rtd{height:calc(100% + 2rpx);display:flex;align-items:center;justify-content:center;white-space:normal;word-break:break-all;line-height:1.2}
+.tag-td{flex-wrap:wrap}
+
+/* 2026-12-25表格圆角核查:手机端排行榜表12px圆角。原24rpx(竖12.6px)
+   于09:14「圆角变小」改竖18rpx(9.4px)/横10rpx(11.4px),圆角一直在,
+   是14:03模拟图手绘漏画。现对齐手机端12px:竖22.9rpx/横10.6rpx,
+   head-bar顶两角+table-wrap底两角+overflow裁切+弧外遮罩同步,
+   几何/横拖/虚拟滚动/吸顶不动 */
+.head-bar{border-radius:22.9rpx 22.9rpx 0 0}
+.table-wrap{border-radius:0 0 22.9rpx 22.9rpx}
+.corner-mask{width:34rpx;height:22.9rpx}
+.corner-l{background:radial-gradient(circle at 100% 100%,transparent 22.9rpx,var(--bg) 23.5rpx)}
+.corner-r{background:radial-gradient(circle at 0 100%,transparent 22.9rpx,var(--bg) 23.5rpx)}
+@media (orientation: landscape){
+ .head-bar{border-radius:10.6rpx 10.6rpx 0 0}
+ .table-wrap{border-radius:0 0 10.6rpx 10.6rpx}
+ .corner-mask{width:24rpx;height:10.6rpx}
+ .corner-l{background:radial-gradient(circle at 100% 100%,transparent 10.6rpx,var(--bg) 11.2rpx)}
+ .corner-r{background:radial-gradient(circle at 0 100%,transparent 10.6rpx,var(--bg) 11.2rpx)}
+}
+
+/* 2026-12-25排行榜第二行筛选框优化(用户三条:太粗/贴底/贴边)。
+   根源:.fpick-v未设box-sizing,高--fpickh外加上下边框,又叠.rfcell
+   上下内边距--fpad,总高超出行高--filterh(竖44>40rpx、横约26.8>
+   21.1rpx)溢出贴底;左右内边距仅1rpx贴列边;边框2rpx横版物理
+   约2.3px显粗。手机端实测:横版筛选行高24px、框高20px、边框1px、
+   格内边距约1-2px框居中。现格子flex垂直居中、框box-sizing计入
+   边框、左右留距不贴边;竖版边2rpx约1px保持、横版边1rpx约1.1px
+   变细、圆角8->4rpx约4.5px同手机端。行高/列宽/几何/功能不动 */
+.rfcell{display:flex;align-items:center;padding:0 4rpx}
+.fpick-v{flex:1;min-width:0;box-sizing:border-box}
+.tag-cell{align-items:center}
+.tag-cell .fpick{display:flex;align-items:center;height:auto}
+.tag-cell .fpick-v{height:var(--fpickh,32rpx)}
+@media (orientation: landscape){
+ .rfcell{padding:0 1.8rpx}
+ .fpick-v{border-width:1rpx;border-radius:4rpx}
+ .tag-cell{gap:1.8rpx}
+}
+
+/* 2026-12-25列显示面板展示不完全:遮罩z100低于自定义导航999,面板底部
+   选项+全部显示被导航盖住;现遮罩升1000盖过导航,sheet限高内部滚动,
+   标题与全部显示固定在面板内完整可见可点,竖横一致 */
+.sel-mask{z-index:1000}
+.sel-sheet{max-height:calc(100vh - 28px);display:flex;flex-direction:column}
+.colvis-scroll{max-height:64vh;min-height:0}
+.sel-head,.colvis-all{flex:none}
+@media (orientation: landscape){.colvis-scroll{max-height:calc(100vh - 118px)}}
+
+/* 2026-12-25竖版控件改横版式(用户要求,小程序与手机端同步):
+   搜索左/列显示中/隐藏书分册上下叠放右同一行组,横版不变。
+   竖版宽适配:列显示钮定宽150rpx文字换行完整,隐藏钮列宽140rpx,
+   搜索占剩余宽;行高114rpx三组等高拉伸 */
+@media (orientation: portrait){
+ .search-row{flex-wrap:nowrap;align-items:stretch;gap:10rpx}
+ .search{flex:1 1 auto;width:auto;min-width:0;height:114rpx;line-height:114rpx;padding:0 16rpx}
+ .search-ph{line-height:114rpx}
+ .search-row>.colvis-btn{width:150rpx;white-space:normal;text-align:center;line-height:1.25;padding:6rpx 8rpx;min-height:114rpx}
+ .hide-btns{flex-direction:column;margin-left:0;gap:8rpx;width:140rpx}
+ .hide-btns .colvis-btn{flex:1;min-height:0;padding:0 6rpx}
+}
+
+/* 2026-12-25用户要求:控件位置改列显示右上角,其下隐藏书/分册并排,
+   左边搜索;搜索高=右侧两行总高,右列等宽对齐。横竖都改,功能不变 */
+@media (orientation: portrait){
+ .search-row{display:grid;grid-template-columns:minmax(0,1fr) 310rpx;
+  grid-template-rows:53rpx 53rpx;gap:8rpx 10rpx;align-items:stretch}
+ .search{grid-row:1/3;height:114rpx;line-height:114rpx;width:auto}
+ .search-row>.colvis-btn{width:auto;min-height:53rpx;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;padding:0 6rpx}
+ .hide-btns{flex-direction:row;width:auto;gap:8rpx;margin-left:0}
+ .hide-btns .colvis-btn{flex:1;min-height:53rpx;padding:0 4rpx}
+}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{display:grid;
+  grid-template-columns:minmax(0,1fr) 196rpx;
+  grid-template-rows:30rpx 30rpx;gap:5.3rpx 8.8rpx;align-items:stretch}
+ .page-root.landscape .search{grid-row:1/3;height:65.3rpx;line-height:65.3rpx;width:auto}
+ .page-root.landscape .search-ph{line-height:65.3rpx}
+ .page-root.landscape .search-row>.colvis-btn{min-height:30rpx;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;padding:0 4rpx}
+ .page-root.landscape .hide-btns{flex-direction:row;width:auto;gap:5.3rpx;margin-left:0}
+ .page-root.landscape .hide-btns .colvis-btn{flex:1;min-height:30rpx;padding:0 2rpx}
+}
+
+/* 2026-12-25用户要求:右列再窄点紧凑点,搜索宽点矮点。竖版右列
+   310->258rpx(-16.8%),行高53->46rpx总高114->99rpx,列显示字
+   24.4->22rpx可换行完整;横版右列196->164rpx(-16.3%),行高
+   30->26rpx总高65.3->56.5rpx。搜索占剩余变宽,等高对齐,功能不变 */
+@media (orientation: portrait){
+ .search-row{grid-template-columns:minmax(0,1fr) 258rpx;
+  grid-template-rows:46rpx 46rpx;gap:7rpx 10rpx}
+ .search{height:99rpx;line-height:99rpx}
+ .search-ph{line-height:99rpx}
+ .search-row>.colvis-btn{min-height:46rpx;font-size:22rpx;
+  white-space:normal;line-height:1.2;padding:2rpx 4rpx}
+ .hide-btns{gap:7rpx}
+ .hide-btns .colvis-btn{min-height:46rpx;font-size:22rpx;padding:0 2rpx}
+}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{grid-template-columns:minmax(0,1fr) 164rpx;
+  grid-template-rows:26rpx 26rpx;gap:4.5rpx 8.8rpx}
+ .page-root.landscape .search{height:56.5rpx;line-height:56.5rpx}
+ .page-root.landscape .search-ph{line-height:56.5rpx}
+ .page-root.landscape .search-row>.colvis-btn{min-height:26rpx;padding:0 2rpx}
+ .page-root.landscape .hide-btns{gap:4.5rpx}
+ .page-root.landscape .hide-btns .colvis-btn{min-height:26rpx;padding:0 1rpx}
+}
+
+/* 2026-12-25用户要求:搜索/列显示/隐藏空隙还是大,上下左右间距再
+   减小更紧凑细长。竖版间隙7/10->4/5rpx行高46->40总高99->84
+   右列258->246字22->21rpx;横版间隙4.5/8.8->2.5/4rpx行高26->
+   22.5总高56.5->47.5右列164->154。文字完整,功能不变 */
+@media (orientation: portrait){
+ .search-row{grid-template-columns:minmax(0,1fr) 246rpx;
+  grid-template-rows:40rpx 40rpx;gap:4rpx 5rpx}
+ .search{height:84rpx;line-height:84rpx}
+ .search-ph{line-height:84rpx}
+ .search-row>.colvis-btn{min-height:40rpx;font-size:21rpx;padding:1rpx 3rpx}
+ .hide-btns{gap:4rpx}
+ .hide-btns .colvis-btn{min-height:40rpx;font-size:21rpx;padding:0 1rpx}
+}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{grid-template-columns:minmax(0,1fr) 154rpx;
+  grid-template-rows:22.5rpx 22.5rpx;gap:2.5rpx 4rpx}
+ .page-root.landscape .search{height:47.5rpx;line-height:47.5rpx}
+ .page-root.landscape .search-ph{line-height:47.5rpx}
+ .page-root.landscape .search-row>.colvis-btn{min-height:22.5rpx;padding:0 1rpx}
+ .page-root.landscape .hide-btns{gap:2.5rpx}
+ .page-root.landscape .hide-btns .colvis-btn{min-height:22.5rpx;padding:0 1rpx}
+}
+
+/* 2026-12-25用户要求:列显示/隐藏框高度再窄点上下空白少点,搜索随之
+   变矮。竖版行高40->34rpx总高84->72,横版22.5->19总高47.5->40.5,
+   内边距收至0,文字完整可点,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-rows:34rpx 34rpx;gap:4rpx 5rpx}
+ .search{height:72rpx;line-height:72rpx}
+ .search-ph{line-height:72rpx}
+ .search-row>.colvis-btn{min-height:34rpx;padding:0 3rpx;line-height:1.15}
+ .hide-btns .colvis-btn{min-height:34rpx;padding:0 1rpx;line-height:1.15}
+}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{grid-template-rows:19rpx 19rpx;gap:2.5rpx 4rpx}
+ .page-root.landscape .search{height:40.5rpx;line-height:40.5rpx}
+ .page-root.landscape .search-ph{line-height:40.5rpx}
+ .page-root.landscape .search-row>.colvis-btn{min-height:19rpx;padding:0 1rpx;line-height:1.15}
+ .page-root.landscape .hide-btns .colvis-btn{min-height:19rpx;padding:0 1rpx;line-height:1.15}
+}
+
+/* 2026-12-25用户要求:控件高度还是不够窄,上下留白基本没有,列显示
+   与隐藏行距离变窄,横竖都改,搜索随之变矮。竖版行高34->27rpx
+   (字21rpx行高1.1约23.1,上下余量约2rpx)行距4->2总高72->56;
+   横版行高19->14.5rpx(字11.3行高1.1约12.4,余量约1rpx)行距
+   2.5->1.2总高40.5->30.2。文字完整可点,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-rows:27rpx 27rpx;gap:2rpx 5rpx}
+ .search{height:56rpx;line-height:56rpx}
+ .search-ph{line-height:56rpx}
+ .search-row>.colvis-btn{min-height:27rpx;padding:0 3rpx;line-height:1.1}
+ .hide-btns{gap:2rpx}
+ .hide-btns .colvis-btn{min-height:27rpx;padding:0 1rpx;line-height:1.1}
+}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{grid-template-rows:14.5rpx 14.5rpx;gap:1.2rpx 4rpx}
+ .page-root.landscape .search{height:30.2rpx;line-height:30.2rpx}
+ .page-root.landscape .search-ph{line-height:30.2rpx}
+ .page-root.landscape .search-row>.colvis-btn{min-height:14.5rpx;padding:0 1rpx;line-height:1.1}
+ .page-root.landscape .hide-btns{gap:1.2rpx}
+ .page-root.landscape .hide-btns .colvis-btn{min-height:14.5rpx;padding:0 1rpx;line-height:1.1}
+}
+
+/* 2026-12-25用户要求:横版不要动,只改竖版再窄基本无留空。
+   竖版行高27->24rpx(字21行高1.0,上下余量约1.5rpx)行距2->0
+   总高56->48,搜索48。横版不动,文字完整可点,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-rows:24rpx 24rpx;gap:0 5rpx}
+ .search{height:48rpx;line-height:48rpx}
+ .search-ph{line-height:48rpx}
+ .search-row>.colvis-btn{min-height:24rpx;padding:0 3rpx;line-height:1}
+ .hide-btns .colvis-btn{min-height:24rpx;padding:0 1rpx;line-height:1}
+}
+
+/* 2026-12-25用户要求:横版不要动,只改竖版再窄基本无留空。
+   竖版行高27->24rpx(字21行高1.0,上下余量约1.5rpx)行距2->0
+   总高56->48,搜索48。横版不动,文字完整可点,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-rows:24rpx 24rpx;gap:0 5rpx}
+ .search{height:48rpx;line-height:48rpx}
+ .search-ph{line-height:48rpx}
+ .search-row>.colvis-btn{min-height:24rpx;padding:0 3rpx;line-height:1}
+ .hide-btns .colvis-btn{min-height:24rpx;padding:0 1rpx;line-height:1}
+}
+
+/* 2026-12-25用户确认预览正式改:竖版每框上下留白减半仍有留白,
+   行距窄40%(约3.3->2px=3.8rpx),圆角小约三分之一(搜索19->13rpx
+   按钮18->12rpx),搜索文字上下居中,字号不变。当前行高24rpx上下
+   余量约1.5rpx已窄于预览比例不放大回退;行距0->3.8rpx总高
+   48->51.8rpx(约27.2px),搜索51.8等高。横版不动,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-rows:24rpx 24rpx;gap:3.8rpx 5rpx}
+ .search{height:51.8rpx;line-height:51.8rpx;border-radius:13rpx}
+ .search-ph{line-height:51.8rpx}
+ .search-row>.colvis-btn{border-radius:12rpx}
+ .hide-btns .colvis-btn{border-radius:12rpx}
+}
+
+/* 2026-12-25用户确认预览正式改:横版控件圆角小约三分之一,只改圆角
+   其他都不改。搜索/列显示/隐藏14.1->9.4rpx;字号布局高度不变。
+   竖版不动,功能不变。 */
+@media (orientation: landscape){
+ .page-root.landscape .search{border-radius:9.4rpx}
+ .page-root.landscape .search-row>.colvis-btn{border-radius:9.4rpx}
+ .page-root.landscape .hide-btns .colvis-btn{border-radius:9.4rpx}
+}
+
+/* 2026-12-25用户确认对齐版预览正式改:竖版右三框左右留白少50%,
+   右列246->221rpx(-10.2%同预览比例)搜索变宽补齐,列字左留白
+   约11.5rpx(预览18图面比例),右留白约7.6rpx,)与三角距离拉近
+   约一半(字距微收-1.6rpx,字号21rpx不变),含已隐藏17列完整。
+   圆角12/13rpx高度51.8/24不变,横版不动,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-columns:minmax(0,1fr) 221rpx}
+ .search-row>.colvis-btn{justify-content:flex-start;
+  padding-left:11.5rpx;padding-right:7.6rpx;letter-spacing:-1.6rpx}
+ .hide-btns .colvis-btn{padding-left:0;padding-right:0}
+}
+
+/* 2026-12-28五条:1竖版列显示文字右移居中(原justify flex-start+左11.5
+   右7.6偏左);5面板全部显示截断:scroll-view未flex收缩+底部自定义
+   导航覆盖,sheet底部预留导航高,scroll可收缩;4横版隐藏并排强制
+   flex row等宽 min-width:0防叠行。功能不变 */
+@media (orientation: portrait){
+ .search-row>.colvis-btn{justify-content:center;text-align:center;
+  padding-left:2rpx;padding-right:2rpx}
+}
+.sel-sheet{box-sizing:border-box;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.colvis-scroll{flex:1 1 auto;min-height:0;max-height:52vh}
+.colvis-all{flex:none}
+@media (orientation: landscape){
+ .sel-sheet{padding-bottom:calc(54px + env(safe-area-inset-bottom))}
+ .colvis-scroll{max-height:calc(100vh - 176px)}
+ .page-root.landscape .hide-btns{display:flex;flex-direction:row;flex-wrap:nowrap;width:100%}
+ .page-root.landscape .hide-btns .colvis-btn{flex:1 1 0;min-width:0;width:0}
+}
+
+/* 2026-12-28用户要求:竖版控件区留白同手机端,字不贴框列显示行
+   左右留白同手机端比例控件不贴边。行左右边距20->36rpx(约18.9px),
+   右列221->235rpx,列显示内边距2->9rpx居中,隐藏内边距0->6rpx,
+   搜索内边距16rpx。横版等用户看图确认本轮不动,功能不变。 */
+@media (orientation: portrait){
+ .search-row{margin-left:36rpx;margin-right:36rpx;
+  grid-template-columns:minmax(0,1fr) 235rpx}
+ .search{padding-left:16rpx;padding-right:16rpx}
+ .search-row>.colvis-btn{justify-content:center;text-align:center;
+  padding-left:9rpx;padding-right:9rpx}
+ .hide-btns .colvis-btn{padding-left:6rpx;padding-right:6rpx}
+}
+
+/* 2026-12-28用户确认预览正式改:横竖控件框圆角小点边框细点框微大
+   留空同预览,字体不变(竖21/横11.3rpx),文字上下左右居中。
+   竖行高24->28rpx总高51.8->59.8,圆角12/13->8.5/9rpx边框2->1rpx;
+   横行高14.5->16.5rpx总高30.2->34.2右列154->168rpx留白同手机端,
+   圆角9.4->6.6rpx边框2->1rpx。只改小程序,功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-rows:28rpx 28rpx}
+ .search{height:59.8rpx;line-height:59.8rpx;border-width:1rpx;border-radius:9rpx}
+ .search-ph{line-height:59.8rpx}
+ .search-row>.colvis-btn{min-height:28rpx;border-width:1rpx;border-radius:8.5rpx;
+  display:flex;align-items:center;justify-content:center;text-align:center;line-height:1}
+ .hide-btns .colvis-btn{min-height:28rpx;border-width:1rpx;border-radius:8.5rpx;
+  display:flex;align-items:center;justify-content:center;text-align:center;line-height:1}
+}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{grid-template-columns:minmax(0,1fr) 168rpx;
+  grid-template-rows:16.5rpx 16.5rpx;margin-left:16rpx;margin-right:16rpx}
+ .page-root.landscape .search{height:34.2rpx;line-height:34.2rpx;
+  border-width:1rpx;border-radius:6.6rpx;padding-left:10rpx;padding-right:10rpx}
+ .page-root.landscape .search-ph{line-height:34.2rpx}
+ .page-root.landscape .search-row>.colvis-btn{min-height:16.5rpx;border-width:1rpx;
+  border-radius:6.6rpx;display:flex;align-items:center;justify-content:center;
+  text-align:center;line-height:1;padding-left:6rpx;padding-right:6rpx}
+ .page-root.landscape .hide-btns .colvis-btn{min-height:16.5rpx;border-width:1rpx;
+  border-radius:6.6rpx;display:flex;align-items:center;justify-content:center;
+  text-align:center;line-height:1;padding-left:4rpx;padding-right:4rpx}
+}
+
+/* 2026-12-28用户正式改:排行榜提示+控件+表格外加白卡同手机端真实CSS
+   (.card白底#fff/边框1px #e6d7b8/圆角14px/阴影0 4px 18px
+   rgba(122,90,40,.08)/::before顶部金线left-right14px高3px
+   linear-gradient(90deg,transparent,#b8862f,transparent));
+   只有右三框浅奶油#fdf8ec,搜索框白色#fff;控件边框1px
+   #e3d5bd(--border-color)同手机端。分段拼卡:提示/控件/表头/
+   表体同宽(左右12rpx)白底连续边框,不动几何/吸顶/手势/功能。
+   竖1px=1.908rpx边框2rpx圆角26.7rpx金线高5.7rpx内缩26.7rpx;
+   横1px=0.880rpx边框1rpx圆角12.3rpx金线高2.6rpx内缩12.3rpx。
+   深色卡底#241c16右三框/搜索var(--input)边框#4a3a2a。 */
+.theme-light{--rkcard:#ffffff;--rkright:#fdf8ec;--rksearch:#ffffff;--rkline:#e3d5bd;--rkcardline:#e6d7b8}
+.theme-dark{--rkcard:#241c16;--rkright:#241c16;--rksearch:#241c16;--rkline:#4a3a2a;--rkcardline:#4a3a2a}
+.hint-btn,.hint,.search-row{background-color:var(--rkcard);
+ border-left:2rpx solid var(--rkcardline);border-right:2rpx solid var(--rkcardline);
+ box-sizing:border-box}
+.hint-btn{margin:18rpx 12rpx 0;padding:22rpx 10.9rpx 2rpx;
+ border-top:2rpx solid var(--rkcardline);border-radius:26.7rpx 26.7rpx 0 0;
+ background-image:linear-gradient(90deg,transparent,#b8862f,transparent);
+ background-size:calc(100% - 53.4rpx) 5.7rpx;background-position:top center;
+ background-repeat:no-repeat;box-shadow:0 -8rpx 35rpx rgba(122,90,40,.08)}
+.hint{margin:0 12rpx;padding:6rpx 10.9rpx 0}
+.search-row{margin:0 12rpx;padding:14rpx 24rpx 16rpx}
+.search{background:var(--rksearch);border:2rpx solid var(--rkline);box-shadow:none}
+.colvis-btn{background:var(--rkright);border:2rpx solid var(--rkline);box-shadow:none}
+.head-sticky{margin-left:12rpx;margin-right:12rpx}
+.table-wrap{margin-left:12rpx;margin-right:12rpx;
+ box-shadow:0 8rpx 35rpx rgba(122,90,40,.08)}
+.corner-l{background:radial-gradient(circle at 100% 100%,transparent 18rpx,var(--rkcard) 18.6rpx)}
+.corner-r{background:radial-gradient(circle at 0 100%,transparent 18rpx,var(--rkcard) 18.6rpx)}
+@media (orientation: landscape){
+ .hint-btn,.hint,.search-row{border-left-width:1rpx;border-right-width:1rpx}
+ .page-root.landscape .hint-btn{margin:10rpx 12rpx 0;padding:12rpx 2.1rpx 1rpx;
+  border-top-width:1rpx;border-radius:12.3rpx 12.3rpx 0 0;
+  background-size:calc(100% - 24.6rpx) 2.6rpx;
+  box-shadow:0 -3.5rpx 15.8rpx rgba(122,90,40,.08)}
+ .page-root.landscape .hint{margin:0 12rpx;padding:3rpx 2.1rpx 0}
+ .page-root.landscape .search-row{margin:0 12rpx;padding:8rpx 4rpx 9rpx}
+ .page-root.landscape .search{border-width:1rpx}
+ .page-root.landscape .colvis-btn{border-width:1rpx}
+ .page-root.landscape .table-wrap{box-shadow:0 3.5rpx 15.8rpx rgba(122,90,40,.08)}
+ .corner-l{background:radial-gradient(circle at 100% 100%,transparent 10rpx,var(--rkcard) 10.6rpx)}
+ .corner-r{background:radial-gradient(circle at 0 100%,transparent 10rpx,var(--rkcard) 10.6rpx)}
+}
+
+/* 2026-12-28用户确认预览v3竖+v2横正式改:右三框淡色#fffdf7边框
+   #d8c49a看得见居中,搜索白;竖右列235->214rpx(112px)列显示两侧
+   空白少搜索变宽;表格与控件同宽白卡内(竖内缩27.3rpx=14.3px宽
+   约365px,横内缩20.8rpx=23.6px...横852宽控件表同宽),表头两侧
+   白突出去掉(遮罩收回两角内left/right:0)。几何内宽公式同步
+   JS/WXS 720->竖693/横706。功能不变。 */
+.theme-light{--rkright:#fffdf7;--rkbtnline:#d8c49a}
+.theme-dark{--rkbtnline:#4a3a2a}
+.colvis-btn{border-color:var(--rkbtnline)}
+.search-row{padding-left:15.3rpx;padding-right:15.3rpx;
+ grid-template-columns:minmax(0,1fr) 214rpx}
+.search-row>.colvis-btn{padding-left:2rpx;padding-right:2rpx;
+ display:flex;align-items:center;justify-content:center;text-align:center}
+.hide-btns .colvis-btn{display:flex;align-items:center;justify-content:center;text-align:center}
+.head-sticky{margin-left:12rpx;margin-right:12rpx;padding-left:15.3rpx;padding-right:15.3rpx;
+ background-color:var(--rkcard);box-sizing:border-box;
+ border-left:2rpx solid var(--rkcardline);border-right:2rpx solid var(--rkcardline)}
+.corner-l{left:15.3rpx}
+.corner-r{right:15.3rpx}
+.table-wrap{margin-left:12rpx;margin-right:12rpx;
+ padding-left:15.3rpx;padding-right:15.3rpx;padding-bottom:15.3rpx;
+ background-color:var(--rkcard);
+ background-size:calc(100% - 30.6rpx) calc(100% - 15.3rpx);
+ background-position:15.3rpx 0;background-repeat:no-repeat;
+ border-left:2rpx solid var(--rkcardline);border-right:2rpx solid var(--rkcardline);
+ border-bottom:2rpx solid var(--rkcardline);border-radius:0 0 26.7rpx 26.7rpx}
+@media (orientation: landscape){
+ .page-root.landscape .search-row{padding-left:8.8rpx;padding-right:8.8rpx}
+ .page-root.landscape .head-sticky{padding-left:8.8rpx;padding-right:8.8rpx;
+  border-left-width:1rpx;border-right-width:1rpx}
+ .corner-l{left:8.8rpx}
+ .corner-r{right:8.8rpx}
+ .page-root.landscape .table-wrap{padding-left:8.8rpx;padding-right:8.8rpx;padding-bottom:8.8rpx;
+  background-size:calc(100% - 17.6rpx) calc(100% - 8.8rpx);
+  background-position:8.8rpx 0;
+  border-left-width:1rpx;border-right-width:1rpx;border-bottom-width:1rpx;
+  border-radius:0 0 12.3rpx 12.3rpx}
+}
+
+/* 2026-12-28用户确认修复预览正式改:竖右列214->246rpx列显示完整
+   一行三角同行居中(真机文字约216rpx,214装不下溢出);表体容器补
+   box-sizing且宽calc(100%-24rpx),表头.head-bar宽100%,序号/书分册
+   段flex-shrink:0不收缩,表格不左移书列不被序号遮;圆角遮罩对齐
+   圆心(竖left/right:6.2rpx,横-3.6rpx)表头顶部完整两侧无白突出。
+   几何内宽竖693/横706不变,横拖/吸顶/面板/搜索功能不变。 */
+@media (orientation: portrait){
+ .search-row{grid-template-columns:minmax(0,1fr) 246rpx}
+ .search-row>.colvis-btn{white-space:nowrap;overflow:visible;
+  display:flex;align-items:center;justify-content:center;text-align:center}
+ .corner-l{left:6.2rpx}
+ .corner-r{right:6.2rpx}
+}
+.head-sticky{box-sizing:border-box;width:calc(100% - 24rpx)}
+.head-bar{width:100%;box-sizing:border-box}
+.table-wrap{box-sizing:border-box;width:calc(100% - 24rpx)}
+.no-head,.slide-head-clip,.no-col,.slide-clip{flex-shrink:0}
+@media (orientation: landscape){
+ .corner-l{left:-3.6rpx}
+ .corner-r{right:-3.6rpx}
+}
+
+/* 2026-12-28用户确认几何修复预览正式改:只修表头两角白色突出+
+   表头表体内宽统一。根源:遮罩渐变半径被白卡层改小(竖18/横10,
+   表头圆角竖22.9/横10.6)且遮罩宽34/24伸到表头外,弧内涂白。
+   现遮罩只占表头两角圆角方格(宽=高=圆角),半径同圆角
+   (竖22.9/23.5,横10.6/11.2),left/right=卡片内边距(竖15.3/
+   横8.8)与表头左右缘对齐不外伸。内宽:表体左右内边距各加
+   边框宽(竖15.3->17.3,横8.8->9.8),表体列区与表头列区同宽
+   竖687.4/横704.4且左缘对齐(竖31.3/横22.8),JS/WXS公式
+   693/706同步687.4/704.4。书列左移是用户移动表头,不改偏移
+   归零;横拖/吸顶/功能不变。 */
+.corner-mask{width:22.9rpx;height:22.9rpx}
+.corner-l{left:15.3rpx;background:radial-gradient(circle at 100% 100%,transparent 22.9rpx,var(--rkcard) 23.5rpx)}
+.corner-r{right:15.3rpx;background:radial-gradient(circle at 0 100%,transparent 22.9rpx,var(--rkcard) 23.5rpx)}
+.table-wrap{padding-left:17.3rpx;padding-right:17.3rpx;
+ background-size:calc(100% - 34.6rpx) calc(100% - 15.3rpx);
+ background-position:17.3rpx 0}
+@media (orientation: landscape){
+ .corner-mask{width:10.6rpx;height:10.6rpx}
+ .corner-l{left:8.8rpx;background:radial-gradient(circle at 100% 100%,transparent 10.6rpx,var(--rkcard) 11.2rpx)}
+ .corner-r{right:8.8rpx;background:radial-gradient(circle at 0 100%,transparent 10.6rpx,var(--rkcard) 11.2rpx)}
+ .page-root.landscape .table-wrap{padding-left:9.8rpx;padding-right:9.8rpx;
+  background-size:calc(100% - 19.6rpx) calc(100% - 8.8rpx);
+  background-position:9.8rpx 0}
+}
+
+/* 2026-12-28用户确认预览v2正式改:只补表体外边框。白卡改造后
+   .table-wrap边框落在白卡外缘,表体内容内缩(竖17.3/横9.8rpx)
+   后左右底看不到框,只有前两行.head-bar有框。现用绝对定位
+   ::after覆盖层在表体内容边缘外侧补左右底边(竖2rpx/横1rpx,
+   色var(--line)同表头#e3d5bd),与前两行外框同x连成一圈,
+   底两角圆角同表头(竖22.9/横10.6rpx)弧外填白卡色。
+   覆盖层不占几何:列宽/内宽687.4/704.4/横拖/吸顶/手势全不动,
+   pointer-events:none不挡触摸。右三框保持现版粗细
+   (竖2rpx/横1rpx #d8c49a,物理粗细同横版)本轮不改。 */
+.table-wrap::after{content:"";position:absolute;top:0;left:15.3rpx;right:15.3rpx;bottom:13.3rpx;
+ border-left:2rpx solid var(--line);border-right:2rpx solid var(--line);
+ border-bottom:2rpx solid var(--line);border-radius:0 0 22.9rpx 22.9rpx;
+ background:radial-gradient(circle at 100% 0%,transparent 22.9rpx,var(--rkcard) 23.5rpx) left bottom/22.9rpx 22.9rpx no-repeat,radial-gradient(circle at 0% 0%,transparent 22.9rpx,var(--rkcard) 23.5rpx) right bottom/22.9rpx 22.9rpx no-repeat;
+ background-origin:border-box;background-clip:border-box;
+ pointer-events:none;z-index:4;box-sizing:border-box}
+@media (orientation: landscape){
+ .page-root.landscape .table-wrap::after{left:8.8rpx;right:8.8rpx;bottom:7.8rpx;
+  border-left-width:1rpx;border-right-width:1rpx;border-bottom-width:1rpx;
+  border-radius:0 0 10.6rpx 10.6rpx;
+  background:radial-gradient(circle at 100% 0%,transparent 10.6rpx,var(--rkcard) 11.2rpx) left bottom/10.6rpx 10.6rpx no-repeat,radial-gradient(circle at 0% 0%,transparent 10.6rpx,var(--rkcard) 11.2rpx) right bottom/10.6rpx 10.6rpx no-repeat;
+  background-origin:border-box;background-clip:border-box}
+}
+
+/* 2026-12-28用户确认预览正式改:只修白缝。表体边框覆盖层贴内容
+   边缘(竖left/right15.3 bottom13.3,横8.8/7.8,边框右缘与序号列
+   左缘重合无白带),边框色加深#c9a86a看得见(原var(--line)
+   #e3d5bd太浅,真机呈白缝),z-index抬高防被表体行背景盖住。
+   其余不动:几何内宽687.4/704.4/横拖/吸顶/功能全不变。 */
+.theme-light .table-wrap::after{border-left-color:#c9a86a;
+ border-right-color:#c9a86a;border-bottom-color:#c9a86a;z-index:10}
+
+/* 2026-12-28用户确认预览正式改:统一边框弃用::after覆盖层。
+   根源:覆盖层z10被表体行z~100000盖住真机白缝还在,且前两行
+   .head-bar边框2rpx #e3d5bd(横物理2.3px)与表体覆盖层横1rpx
+   #c9a86a粗细颜色不一致。现表体三列外包真实容器.table-frame,
+   边框画在真实容器上:竖2rpx/横1rpx(1px等效)#c9a86a,与表头
+   同色同粗一圈贴内容无缝;frame宽calc(100%+边框*2)负margin
+   占原白缝位,内容宽竖687.4/横704.4不变,列宽/横拖/吸顶/
+   填满(末列补齐排名贴右)全不变。横表头边框2->1rpx后内宽
+   702.4->704.4与表体公式对齐。深色边框#4a3a2a随主题。 */
+.table-wrap::after{display:none}
+.head-bar{border:2rpx solid #c9a86a;border-bottom:none}
+.table-frame{display:flex;flex:none;width:calc(100% + 4rpx);
+ margin-left:-2rpx;margin-right:-2rpx;margin-bottom:-2rpx;
+ box-sizing:border-box;border:2rpx solid #c9a86a;border-top:none;
+ border-radius:0 0 22.9rpx 22.9rpx;overflow:hidden;
+ font-size:0;line-height:0}
+.theme-dark .head-bar{border-color:#4a3a2a}
+.theme-dark .table-frame{border-color:#4a3a2a}
+@media (orientation: landscape){
+ .head-bar{border-width:1rpx;border-bottom:none}
+ .page-root.landscape .table-frame{width:calc(100% + 2rpx);
+  margin-left:-1rpx;margin-right:-1rpx;margin-bottom:-1rpx;
+  border-width:1rpx;border-top:none;border-radius:0 0 10.6rpx 10.6rpx}
+}
+
+/* 2026-12-28用户确认列界对齐预览正式改:前两行与表体宽度错位。
+   根源:表头.head-sticky内边距竖15.3/横8.8+.head-bar边框竖2/横1,
+   表体.table-wrap内边距竖17.3/横9.8+.table-frame负margin+边框,
+   公式同宽但真机分数rpx逐层取整,表头列界比表体偏1-2px越右越显。
+   现表头表体容器统一几何:.table-wrap内边距改回与.head-sticky一致
+   (竖15.3/横8.8),.table-frame宽100%去左右负margin,与.head-bar
+   同宽同边框同内宽(竖外691.4内687.4,横外706.4内704.4),列界
+   逐列对齐。底padding各减边框宽(竖15.3->13.3,横8.8->7.8)抵消
+   frame去负margin-bottom,底边位置不变。右列填满总宽=视窗不超
+   见ranking.js校准钳制。横拖/吸顶/列显示功能不变。 */
+.table-wrap{padding-left:15.3rpx;padding-right:15.3rpx;padding-bottom:13.3rpx;
+ background-size:calc(100% - 30.6rpx) calc(100% - 13.3rpx);
+ background-position:15.3rpx 0}
+.table-frame{width:100%;margin-left:0;margin-right:0;margin-bottom:0}
+@media (orientation: landscape){
+ .page-root.landscape .table-wrap{padding-left:8.8rpx;padding-right:8.8rpx;padding-bottom:7.8rpx;
+  background-size:calc(100% - 17.6rpx) calc(100% - 7.8rpx);
+  background-position:8.8rpx 0}
+ .page-root.landscape .table-frame{width:100%;margin-left:0;margin-right:0;margin-bottom:0}
+}

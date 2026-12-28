@@ -1,0 +1,332 @@
+.card-grid{display:flex;flex-wrap:wrap;justify-content:space-between;margin:0 23rpx}
+.rcard{--rc:#c9a227;width:48.8%;margin-bottom:19rpx;background:linear-gradient(180deg,var(--card1),var(--card2));border:1rpx solid var(--goldline);border-radius:27rpx;padding:27rpx 15rpx;text-align:center;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08);box-sizing:border-box}
+.rc-t{font-size:27rpx;color:var(--muted);letter-spacing:2rpx}.rc-n{font-size:52rpx;font-weight:700;line-height:1.1;margin-top:8rpx}
+.rc-c0{--rc:var(--accent)}.rc-c0 .rc-n{color:var(--accent)}
+.rc-c1{--rc:#81b29a}.rc-c1 .rc-n{color:#81b29a}
+.rc-c2{--rc:var(--highlight)}.rc-c2 .rc-n{color:var(--highlight)}
+.rc-c3{--rc:#e07a5f}.rc-c3 .rc-n{color:#e07a5f}
+.unit{font-size:26rpx;font-weight:400;color:var(--muted)}.rc-sub{font-size:26rpx;color:#888;margin-top:10rpx}
+.gantt{padding:23rpx 23rpx}
+.g-scroll{width:100%;padding-bottom:14rpx;box-sizing:border-box}
+.g-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.g-inner{width:1860rpx;padding-bottom:10rpx;box-sizing:border-box}
+.g-row{display:flex;border-bottom:1rpx solid var(--line);padding:4rpx 0;align-items:center}
+/* 末行也保留底横杠，与上面各行一致（原:last-child去掉导致足迹卡底部缺线） */
+.g-head{font-size:26rpx;color:var(--muted);padding:6rpx 0}
+.g-book{width:300rpx;flex-shrink:0;padding-right:10rpx;box-sizing:border-box;text-align:center;border-right:1rpx solid var(--line)}
+.g-name{font-size:26rpx;font-weight:600;line-height:1.5;white-space:nowrap}
+.g-meta{font-size:22rpx;color:var(--muted);margin-top:2rpx;white-space:nowrap}
+.g-months{flex:1;display:flex}.g-month{flex:1;text-align:center}
+.g-timeline{flex:1;position:relative;min-height:124rpx;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1rpx),var(--line) calc(100%/12 - 1rpx),var(--line) calc(100%/12))}
+.g-block{position:absolute;top:4rpx;height:120rpx}
+.g-bar{width:100%;height:88rpx;border-radius:10rpx;min-width:34rpx;box-sizing:border-box;border:2rpx solid;box-shadow:0 2rpx 6rpx rgba(0,0,0,.05)}
+.g-label{position:absolute;top:92rpx;left:50%;transform:translateX(-50%);font-size:22rpx;color:var(--muted);white-space:nowrap;text-align:center;line-height:1.2}
+.g-label.right{left:auto;right:0;transform:none;text-align:right}
+.g-label.left{left:0;transform:none;text-align:left}
+.bg-yellow{background:#fdf0c0;border-color:#e9c46a}.bg-orange{background:#fde3cf;border-color:#f4a261}.bg-pink{background:#f6d3d5;border-color:#e5989b}.bg-green{background:#d3e6da;border-color:#81b29a}.bg-blue{background:#d6e6f2;border-color:#6a9cc6}
+
+/* 横屏整体缩小（2026-12-24）：rpx以屏宽为750，横屏屏宽约2.17倍于竖屏，不处理则字/间距物理放大2.17倍（真机截图字巨大）。横屏所有rpx尺寸×0.38（短边/长边×0.82，用户2026-12-24指横屏仍太大、按移动端网页横屏密度再校准），物理大小约为竖屏82%、横向看得更多，同移动端网页横屏。排行榜表格几何走密度变量不在此列；边框≤3rpx不缩防消失。竖屏不受影响 */
+@media (orientation: landscape){
+.card-grid{margin:0 8.7rpx}
+.rcard{margin-bottom:7.2rpx;border-radius:10.2rpx;padding:10.2rpx 5.7rpx}
+.rc-t{font-size:10.2rpx}
+.rc-n{font-size:19.6rpx;margin-top:3rpx}
+.unit{font-size:9.8rpx}
+.rc-sub{font-size:9.8rpx;margin-top:3.8rpx}
+/* 横屏阅读足迹一页全显不滑动（2026-12-24用户要求改小）：根源旧版
+   g-inner定宽701.6rpx，扣安全区59+59px与卡片边距后可用仅约619rpx，
+   12月列被挤出需横滑。现g-inner改width:100%随可用宽收缩（任何机型/
+   安全区都不溢出），书名列113.2→92rpx、字号/行高/彩框同步改小，
+   12个月均分剩余宽一页全显；竖屏仍1860rpx横滑不变 */
+.gantt{padding:6rpx 5rpx}
+.g-scroll{padding-bottom:2rpx}
+.g-inner{width:100%;padding-bottom:2rpx}
+.g-row{padding:1rpx 0}
+.g-head{font-size:8.5rpx;padding:2rpx 0}
+.g-book{width:92rpx;padding-right:3rpx}
+.g-name{font-size:8.5rpx;line-height:1.35}
+.g-meta{font-size:7.5rpx}
+.g-months{min-width:0}
+.g-month{min-width:0}
+.g-timeline{min-width:0;min-height:36rpx}
+.g-block{top:1rpx;height:34rpx}
+.g-bar{height:25rpx;border-radius:3rpx;min-width:10rpx;box-shadow:0 2rpx 2.8rpx rgba(0,0,0,.05)}
+.g-label{top:26.5rpx;font-size:7.5rpx}
+}
+
+/* 横屏布局（2026-12-24）：统计卡一排四个 */
+@media (orientation: landscape){
+ .rcard{width:23.8%}
+}
+
+/* 顶部金线::before同app.wxss说明：rcard金线色随--rc（移动端border-top色）；
+   gantt本身是.card已带金线；标题line-height:1.4防字顶裁淡 */
+.rcard{position:relative}
+.rcard::before{content:"";position:absolute;top:0;left:27rpx;right:27rpx;height:6rpx;border-radius:0 0 6rpx 6rpx;background:linear-gradient(90deg,transparent,var(--rc),transparent);pointer-events:none}
+.rc-t{line-height:1.4}
+@media (orientation: landscape){.rcard::before{left:10.2rpx;right:10.2rpx;height:2.3rpx;border-radius:0 0 2.3rpx 2.3rpx}}
+/* 四页样式审计对齐移动端（2026-12-24阅读）：统计卡顶带/间距/字数卡、
+   甘特容器去金线圆角底色、内宽1192、书名列212、彩条高48五色、标签18。
+   横屏一页全显覆盖在后不动几何 */
+.rcard{width:48.6%;border-top:8rpx solid var(--goldline);box-shadow:0 8rpx 35rpx var(--shadow)}
+.rc-t{line-height:1.6;white-space:nowrap;font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.rc-n{margin-top:19rpx;margin-bottom:8rpx;white-space:nowrap;font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.rc-n-word{font-size:48rpx}
+.rc-sub{line-height:1.6}
+.gantt{border-radius:15rpx;background:var(--card);box-shadow:0 8rpx 35rpx rgba(122,90,40,.07)}
+.gantt::before{content:none}
+.g-scroll{padding-bottom:0}
+.g-inner{width:1192rpx;padding-bottom:0}
+.g-head{border-bottom:4rpx solid var(--line);padding:0 0 10rpx;margin-bottom:6rpx;font-size:24rpx;color:var(--muted);line-height:1.6}
+.g-head .g-book{font-size:29rpx;color:var(--text)}
+.g-month{border-left:2rpx solid #dcd8ce;box-sizing:border-box}
+.g-month:last-child{border-right:2rpx solid #dcd8ce}
+.g-book{width:212rpx;padding-right:0;border-right-width:2rpx}
+.g-name{font-size:24rpx;font-weight:700;line-height:1.6;font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.g-meta{font-size:20rpx;color:#888;line-height:1.6}
+.g-row{min-height:75rpx;padding:0}
+.g-row:last-child{border-bottom-width:4rpx}
+.g-timeline{min-height:70rpx;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 2rpx),#e0ddd5 calc(100%/12 - 2rpx),#e0ddd5 calc(100%/12))}
+.g-block{top:6rpx;height:66rpx}
+.g-bar{height:48rpx;border-radius:6rpx;min-width:0;box-shadow:0 2rpx 4rpx rgba(0,0,0,.05)}
+.g-label{top:52rpx;font-size:18rpx;color:#555;line-height:1}
+.bg-yellow{background:#fff3cd;border-color:#ffe69c}.bg-orange{background:#ffe5d0;border-color:#ffc107}
+.bg-pink{background:#f8d7da;border-color:#f5c2c7}.bg-green{background:#d1e7dd;border-color:#badbcc}
+.bg-blue{background:#cff4fc;border-color:#b6effb}
+.theme-dark .g-timeline{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 2rpx),#3d2f22 calc(100%/12 - 2rpx),#3d2f22 calc(100%/12))}
+.theme-dark .g-label{color:#b3a189}
+.theme-light .g-timeline{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 2rpx),#e0ddd5 calc(100%/12 - 2rpx),#e0ddd5 calc(100%/12))}
+.theme-light .g-label{color:#555}
+@media (orientation: landscape){
+ .rcard{width:23.8%;border-top-width:3rpx}
+ .rc-n{margin-top:7.2rpx;margin-bottom:3rpx}
+ .rc-n-word{font-size:18.2rpx}
+ .gantt{border-radius:5.7rpx;padding:6rpx 5rpx}
+ .g-inner{width:100%}
+ .g-head{border-bottom-width:1rpx;padding:2rpx 0;margin-bottom:0;font-size:8.5rpx}
+ .g-head .g-book{font-size:8.5rpx}
+ .g-month{border-left-width:1rpx}.g-month:last-child{border-right-width:1rpx}
+ .g-book{width:92rpx;padding-right:3rpx}
+ .g-name{font-size:8.5rpx;line-height:1.35}
+ .g-meta{font-size:7.5rpx}
+ .g-row{min-height:0;padding:1rpx 0}
+ .g-row:last-child{border-bottom-width:1rpx}
+ .g-timeline{min-height:36rpx}
+ .g-block{top:1rpx;height:34rpx}
+ .g-bar{height:25rpx;border-radius:3rpx;min-width:10rpx}
+ .g-label{top:26.5rpx;font-size:7.5rpx}
+}
+
+/* 字体2C Medium：宋体+Palatino 500 */
+.rc-t,.rc-n{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif;font-weight:500}
+.rcard .unit,.rc-sub{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif}
+
+/* 2026-12-24：总本数/年度总本数(总12本、2025年5本、2026年7本，同为模板第3卡.rc-c2)
+   数字+本偏上，改与总阅读量行对齐。根源口径：四卡标题/数字行原靠line-height倍数
+   (标题1.6、数字1.1，字数卡48rpx更小)撑高，字体回退时行盒高可不一致。
+   现四卡统一固定行高：标题44rpx、数字58rpx且line-height=height，
+   横屏四卡数字行顶距恒等、总本数与总阅读量同线；
+   竖屏另因第2行平均卡多一行rc-sub(10+26*1.6=51.6rpx)把总本数卡撑高、
+   数字贴顶显偏上(总阅读量卡无此空底)，故.rc-c2数字margin-top 19->45rpx
+   (下移26≈空底一半)，数字中心占卡高比与总阅读量卡一致；标题不动。
+   横屏四卡同行不加偏移、只靠固定行高与总阅读量同线。横屏等比17/22rpx */
+.rc-t{height:44rpx;line-height:44rpx}
+.rc-n,.rc-n-word{height:58rpx;line-height:58rpx}
+.rc-c2 .rc-n{margin-top:45rpx}
+@media (orientation: landscape){
+ .rc-t{height:17rpx;line-height:17rpx}
+ .rc-n,.rc-n-word{height:22rpx;line-height:22rpx}
+ .rc-c2 .rc-n{margin-top:7.2rpx}
+}
+
+/* 横屏阅读卡数字居中(2026-12-24)：三卡数字垂直居中，平均卡数字+副文成组 */
+@media (orientation: landscape){
+ .rcard{display:flex;flex-direction:column}
+ .rcard .rc-n{margin-top:auto;margin-bottom:auto}
+ .rcard .rc-c2 .rc-n,.rc-c2 .rc-n{margin-top:auto}
+ .rc-c3 .rc-n{margin-bottom:0}
+ .rcard .rc-sub{margin-top:2rpx;margin-bottom:auto}
+}
+
+/* 2026-12-25 比例校准:字+约12% 框内边距/固定高收紧 */
+@media (orientation: portrait){
+.card-grid{margin:0 18rpx}
+.rcard{margin-bottom:14rpx;border-radius:24rpx;padding:22rpx 12rpx}
+.rc-t{font-size:30rpx;height:40rpx;line-height:40rpx}
+.rc-n{font-size:58rpx;height:64rpx;line-height:64rpx;margin-top:14rpx;margin-bottom:6rpx}
+.rc-n-word{font-size:54rpx}
+.unit{font-size:29rpx}
+.rc-sub{font-size:29rpx;margin-top:8rpx;line-height:1.45}
+.gantt{padding:18rpx}
+.g-head{font-size:27rpx;padding:0 0 8rpx;margin-bottom:5rpx;line-height:1.45}
+.g-head .g-book{font-size:32rpx}
+.g-name{font-size:27rpx;line-height:1.45}
+.g-meta{font-size:23rpx;line-height:1.45}
+.g-row{min-height:68rpx}
+.g-timeline{min-height:64rpx}
+.g-block{top:5rpx;height:60rpx}
+.g-bar{height:44rpx}
+.g-label{top:48rpx;font-size:20rpx}
+}
+@media (orientation: landscape){
+.card-grid{margin:0 7.6rpx}
+.rcard{margin-bottom:6rpx;border-radius:10rpx;padding:9.2rpx 5rpx}
+.rc-t{font-size:12.6rpx;height:16.8rpx;line-height:16.8rpx}
+.rc-n{font-size:24.4rpx;height:26.9rpx;line-height:26.9rpx;margin-top:6rpx;margin-bottom:2.5rpx}
+.rc-n-word{font-size:22.7rpx}
+.unit{font-size:12.2rpx}
+.rc-sub{font-size:12.2rpx;margin-top:3.4rpx;line-height:1.45}
+.gantt{padding:7.6rpx}
+.g-head{font-size:11.3rpx}
+.g-head .g-book{font-size:13.4rpx}
+.g-name{font-size:11.3rpx;line-height:1.45}
+.g-meta{font-size:9.7rpx;line-height:1.45}
+.g-row{min-height:28.6rpx}
+.g-timeline{min-height:26.9rpx}
+.g-block{top:2rpx;height:25.2rpx}
+.g-bar{height:18.5rpx}
+.g-label{top:20.2rpx;font-size:8.4rpx}
+}
+
+/* 2026-12-25 阅读足迹书名不超框：根源书名列定宽(竖212/横92rpx)+单行
+   nowrap+居中，长书名(银河帝国2基地与帝国10字，竖需270/横需113rpx)
+   宽于列宽向两侧溢出框外。改加宽书名列(竖212->282、横92->119rpx，
+   时间轴等量变窄、总宽不变)使现有12本全完整显示，书名列裁切+左右
+   内边距、书名/页数字数单行省略兜底；日期标贴边类(.left/.right)由
+   reading.js按中心位置启用，右端标签不超时间轴。 */
+.g-book{width:282rpx;overflow:hidden;padding-left:6rpx;padding-right:6rpx}
+.g-name,.g-meta{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation: landscape){
+ .g-book{width:119rpx;padding-left:3rpx;padding-right:3rpx}
+}
+
+/* 2026-12-25 日期标居中不超框:取消贴边对齐,日期始终彩框下方居中
+   (同移动端);时间轴与月份行左右留边距(竖右48/横右18rpx,约等于
+   右端标签半宽减余量),居中标签完整落在甘特框内。 */
+.g-months,.g-timeline{margin-left:6rpx;margin-right:56rpx}
+@media (orientation: landscape){
+ .g-months,.g-timeline{margin-left:3rpx;margin-right:18rpx}
+}
+
+/* 2026-12-25 阅读四卡等大+数字居中(用户定版:大小都按图1平均每天阅读卡)。
+   模拟实测改前竖屏:平均卡181.8x116.1px(约222rpx高,三行),上排两卡高
+   93px,总本数卡数字被旧偏移下移;横屏四卡198.7x96.9等大但平均卡数字
+   被flex auto边距上提(顶距32.5 vs他卡43.7px)呈紧凑样,与图1不一致。
+   竖屏:min-height=平均卡高222rpx四卡等大,总本数数字margin-top恢复
+   14rpx与平均卡同线;横屏:平均卡同图1依次排(标题/同号大数字/约x万字,
+   去auto边距),min-height96rpx容三行四卡等大。数字居中同手机端:rc-n
+   左内边距=单位+空格宽(实测竖偏-9.4/-16.9px、横偏-8.7/-15.7px换算)。 */
+@media (orientation: portrait){
+ .rcard{min-height:222rpx}
+ .rc-c2 .rc-n{margin-top:14rpx}
+ .rc-n{padding-left:36rpx;box-sizing:border-box}
+ .rc-n-word{padding-left:65rpx}
+}
+@media (orientation: landscape){
+ .rcard{min-height:96rpx}
+ .rcard .rc-n{margin-top:6rpx;margin-bottom:2.5rpx}
+ .rc-c3 .rc-n{margin-bottom:2.5rpx}
+ .rcard .rc-sub{margin-top:3.4rpx;margin-bottom:0}
+ .rc-n{padding-left:15.3rpx;box-sizing:border-box}
+ .rc-n-word{padding-left:27.6rpx}
+}
+
+/* 2026-12-25 阅读四卡内容居中(用户最新口径,同电脑端/手机端):数字+单位
+   整体左右居中(清此前左内边距),内容块在标题下方空白区上下居中
+   (flex auto边距,平均卡数字+约x万字成块),四卡同高对齐,卡尺寸不变。
+   约x万字改小:竖29rpx(15.2px)->21rpx(11px),横12.2->10.2rpx。 */
+.rcard{display:flex;flex-direction:column}
+.rcard .rc-n{padding-left:0;margin-top:auto;margin-bottom:auto}
+.rc-c3 .rc-n{margin-bottom:0}
+.rcard .rc-sub{margin-top:8rpx;margin-bottom:auto}
+@media (orientation: portrait){
+ .rc-sub{font-size:21rpx}
+}
+@media (orientation: landscape){
+ .rcard .rc-n{margin-top:auto;margin-bottom:auto}
+ .rc-c3 .rc-n{margin-bottom:0}
+ .rcard .rc-sub{margin-top:3.4rpx;margin-bottom:auto;font-size:10.2rpx}
+}
+/* 内容块下移半个底内边距,中心落标题底到卡底空白区中点(同网站) */
+@media (orientation: portrait){
+ .rcard .rc-n,.rcard .rc-sub{transform:translateY(11rpx)}
+}
+@media (orientation: landscape){
+ .rcard .rc-n,.rcard .rc-sub{transform:translateY(4.6rpx)}
+}
+
+/* 2026-12-25 横屏对齐手机端横屏(纠错版,同排行榜说明):1rpx=1.136px,
+   目标rpx=手机端横屏px*0.880。手机端实测:hero35.2/区块19.2/卡高111.8/
+   标题13/数字23/字数21/单位12/约10.5。旧横屏比例校准值偏大(数字
+   24.4rpx=27.7px/标题12.6=14.3/约10.2=11.6),逐项改目标;整体居中与
+   约字改小口径保持。竖屏不动。 */
+@media (orientation: landscape){
+ .page-root .hero{padding:40.5rpx 17.6rpx 26.4rpx;padding-left:calc(17.6rpx + var(--safeL,0px));padding-right:calc(17.6rpx + var(--safeR,0px))}
+ .page-root .hero .t{font-size:31.0rpx;letter-spacing:5.3rpx;line-height:1.6;padding:0}
+ .page-root .hero .s{font-size:12.7rpx;letter-spacing:3.5rpx;margin-top:8.8rpx}
+ .page-root .theme-toggle{top:14.1rpx;padding:6.2rpx 12.3rpx;font-size:12.0rpx}
+ .page-root .sec2{font-size:16.9rpx;margin:30.8rpx 14.1rpx 17.6rpx;padding-left:8.8rpx;letter-spacing:1.8rpx}
+ .page-root .card-grid{margin:0 14.1rpx}
+ .page-root .rcard{width:23.8%;min-height:98.4rpx;margin-bottom:8.8rpx;padding:10.6rpx 3.5rpx;border-radius:14.1rpx;box-sizing:border-box}
+ .page-root .rc-t{font-size:11.4rpx;height:18.3rpx;line-height:18.3rpx}
+ .page-root .rc-n{font-size:20.2rpx;height:22.3rpx;line-height:22.3rpx}
+ .page-root .rc-n-word{font-size:18.5rpx}
+ .page-root .unit{font-size:10.6rpx}
+ .page-root .rcard .rc-sub{font-size:9.2rpx}
+ .page-root .rcard .rc-n,.page-root .rcard .rc-sub{transform:translateY(5.3rpx)}
+}
+
+/* 2026-12-25 阅读四卡数字行居中(用户再纠正,同电脑端/手机端):上一版
+   内容块(平均卡含约x万字)整体居中使普通卡数字偏下、平均卡数字偏高。
+   现数字行本身在标题下方空白区上下居中、四卡同高;约x万字绝对定位
+   在数字下方略微下移(间距加大、行高收紧防贴卡底),不参与居中。
+   数字+单位整体左右居中、卡尺寸/约字号保持上一版。 */
+.rcard .rc-n{margin-top:auto;margin-bottom:auto}
+.rc-c3 .rc-n{margin-bottom:auto}
+.rcard .rc-sub{position:absolute;left:0;right:0;text-align:center;margin:0;line-height:1.25;transform:none}
+@media (orientation: portrait){
+ .rcard .rc-n{transform:translateY(11.9rpx)}
+ .rcard .rc-sub{bottom:6rpx}
+}
+@media (orientation: landscape){
+ .page-root .rcard .rc-n{transform:translateY(5.7rpx)}
+ .page-root .rcard .rc-sub{bottom:5.3rpx;transform:none}
+}
+
+/* 2026-12-25 阅读记录定版(用户逐版预览确认,同手机端):竖版数字墨迹
+   中心比卡心低8px(11.9->-4.5rpx)、约行间距13.1px(bottom7.5rpx);
+   横版数字放大15%(20.2->23.3rpx=26.5px/字数18.5->21.3rpx/单位
+   10.6->12.1rpx,行高22.3->25.6rpx)、墨迹中心比卡心低9.6px
+   (transform5.7->-1.3rpx)、约行间距11.7px(bottom5rpx,字号9.2rpx
+   不变)。四卡同高、整体左右居中、卡大小不变,三组全覆盖。 */
+@media (orientation: portrait){
+ .rcard .rc-n{transform:translateY(-6.5rpx)}
+ .rcard .rc-sub{bottom:10.7rpx}
+}
+@media (orientation: landscape){
+ .page-root .rcard .rc-n{font-size:23.3rpx;height:25.6rpx;line-height:25.6rpx;transform:translateY(-1.66rpx)}
+ .page-root .rcard .rc-n-word{font-size:21.3rpx}
+ .page-root .rcard .unit{font-size:12.1rpx}
+ .page-root .rcard .rc-sub{bottom:5.3rpx}
+}
+/* 2026-12-25 14:22 用户选版3定版:竖版数字上移对齐手机端(-6.5rpx)、
+   约字距卡底约6.6px(bottom10.7rpx);横版对齐版数字-1.66rpx、
+   约字bottom5.3rpx。三组全覆盖,其他不动。 */
+
+/* 2026-12-25 真机校正:预览模拟字体行框与真机不一致,真机约字墨迹
+   距卡底比所选预览图低约4px(竖)/3.6px(横),按真机量测反推上移:
+   竖bottom10.7->18.5rpx,横5.3->8.5rpx。数字不动。 */
+@media (orientation: portrait){
+ .rcard .rc-sub{bottom:18.5rpx}
+}
+@media (orientation: landscape){
+ .page-root .rcard .rc-sub{bottom:8.5rpx}
+}
+
+/* 2026-12-25 14:39 真机横版数字+单位微微偏下,上移约2px:
+   transform -1.66->-3.46rpx;约字bottom8.5rpx不动,三组全覆盖。
+   竖版无同偏证据,不动。
+   14:41 用户定改成共上移约3px:再上移约1px,-3.46->-4.34rpx。 */
+@media (orientation: landscape){
+ .page-root .rcard .rc-n{transform:translateY(-4.34rpx)}
+}

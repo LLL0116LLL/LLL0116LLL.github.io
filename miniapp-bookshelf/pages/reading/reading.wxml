@@ -1,0 +1,39 @@
+<template name="cards">
+ <view class="card-grid">
+  <view class="rcard rc-c{{i}}" wx:for="{{list}}" wx:for-index="i" wx:key="t"><view class="rc-t">{{item.t}}</view><view class="rc-n {{i===1?'rc-n-word':''}}">{{item.n}}<text class="unit"> {{item.u}}</text></view><view class="rc-sub" wx:if="{{item.sub}}">{{item.sub}}</view></view>
+ </view>
+</template>
+<template name="gantt">
+ <view class="card gantt">
+  <!-- 与网页移动端一致：内宽1860rpx横向滑动（书名列300+每月130），彩框高而舒展 -->
+  <scroll-view scroll-x enhanced="{{true}}" show-scrollbar="{{false}}" class="g-scroll">
+   <view class="g-inner">
+    <view class="g-row g-head"><view class="g-book">书</view><view class="g-months"><view class="g-month" wx:for="{{months}}" wx:key="*this">{{item}}</view></view></view>
+    <view class="g-row" wx:for="{{rows}}" wx:key="name">
+     <view class="g-book"><view class="g-name">{{item.name}}</view><view class="g-meta">{{item.pages}}页 / {{item.words}}万字</view></view>
+     <view class="g-timeline">
+      <view class="g-block" wx:for="{{item.bars}}" wx:for-item="b" wx:key="*this" style="left:{{b.left}}%;width:{{b.width}}%">
+       <view class="g-bar bg-{{b.color}}"></view><view class="g-label {{b.labelCls}}">{{b.label}}</view>
+      </view>
+     </view>
+    </view>
+   </view>
+  </scroll-view>
+ </view>
+</template>
+<view class="page-root theme-{{theme}} {{landFix?'land-fix':''}}" style="{{safeStyle}}">
+<view class="rpx-probe"></view>
+<view class="hero"><view class="theme-toggle" catchtap="cycleTheme">{{themeLabel}}</view><view bindtap="overallRefresh"><view class="t">📚 LLLLLL的书架</view><view class="s">在字里行间，丈量世界</view></view></view>
+<view class="sec2">📈 2025~2026 年度总汇总</view>
+<template is="cards" data="{{list:total}}"/>
+<view class="sec2">📚 2025 年度阅读统计</view>
+<template is="cards" data="{{list:y25}}"/>
+<view class="sec2">🗓️ 2025 阅读足迹 (按月份)</view>
+<template is="gantt" data="{{rows:g25,months:months}}"/>
+<view class="sec2">📚 2026 年度阅读统计</view>
+<template is="cards" data="{{list:y26}}"/>
+<view class="sec2">🗓️ 2026 阅读足迹 (按月份)</view>
+<template is="gantt" data="{{rows:g26,months:months}}"/>
+<view class="bottom-spacer"></view>
+
+</view>

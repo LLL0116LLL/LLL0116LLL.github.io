@@ -1,0 +1,146 @@
+/* 卡片美化与网页移动端一致（私人图书馆）：米白纸面、细金边、顶部金线、
+   大圆角、柔和投影；四类主题色见各页。只改视觉，不改几何/功能 */
+page{--navbg:#3b2416;--bg:#f5efe3;--card:#fffdf7;--card1:#fffef9;--card2:#fdf8ec;--text:#33291f;--muted:#7a6a58;--line:#e3d5bd;--goldline:#e6d7b8;--gold:#b8862f;--gold-soft:#e8d5a8;--walnut:#4a3428;--num:#6b4210;--price:#4e7a5a;--accent:#5b4232;--highlight:#b8862f;--lastbg:#faf3df;--sec:#4a3428;--input:#fffdf7;--chip-bg:#fffdf7;--chip-text:#8a5a1e;--tbl:#fffdf7;--tbl-alt:#faf5e9;--green-row:#d9efdf;--shadow:rgba(122,90,40,.10);background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 520rpx);color:var(--text);font-family:"Songti SC","STSong","Noto Serif SC",serif}
+@media (prefers-color-scheme: dark){
+ page{--navbg:#1c130e;--bg:#171310;--card:#241c16;--card1:#2a211a;--card2:#221a14;--text:#ece2d0;--muted:#b3a189;--line:#4a3a2a;--goldline:#4a3a2a;--gold:#d8a94e;--gold-soft:#6b5322;--walnut:#e8d5a8;--num:#d8a94e;--price:#8fc79b;--accent:#d8bd8a;--highlight:#d8a94e;--lastbg:#332619;--sec:#e8d5a8;--input:#241c16;--chip-bg:#241c16;--chip-text:#d8bd8a;--tbl:#201913;--tbl-alt:#261d16;--green-row:#1e3d2a;--shadow:rgba(0,0,0,.35);background:linear-gradient(180deg,#1d1712 0,#171310 520rpx)}
+ .hero{position:relative;background:linear-gradient(180deg,#2a1e16,#1c130e 70%,#171310);border-bottom-color:#8a6524}
+ .btn{border:1rpx solid rgba(216,189,138,.35)}
+}
+.hero{position:relative;background:linear-gradient(180deg,#4a3428,#38271d 70%,#2f2018);color:#f0dfba;padding:58rpx 31rpx 35rpx;text-align:center;border-bottom:6rpx solid var(--gold);box-shadow:0 12rpx 46rpx rgba(51,36,27,.25)}
+.hero .t{font-size:50rpx;font-weight:600;letter-spacing:10rpx;text-shadow:0 4rpx 20rpx rgba(0,0,0,.45)}
+.hero .s{font-size:27rpx;color:#cdbb98;letter-spacing:8rpx;margin-top:19rpx}
+/* 通用卡片：微渐变白底 + 细金边 + 顶部居中金线（同移动端.card::before） */
+.card{position:relative;background:linear-gradient(180deg,var(--card1),var(--card2));border:1rpx solid var(--goldline);border-radius:27rpx;padding:35rpx 27rpx;margin:23rpx;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08)}
+.grid{display:flex;flex-wrap:wrap}.stat{width:33.33%;text-align:center;padding:14rpx 0;box-sizing:border-box}
+.num{font-size:44rpx;color:var(--num)}.lab{font-size:23rpx;color:var(--muted)}
+.sec{font-size:32rpx;margin:28rpx 24rpx 4rpx;color:var(--sec)}
+.btn{border-radius:14rpx;padding:22rpx;text-align:center;color:#fff;margin:10rpx;width:calc(50% - 20rpx);box-sizing:border-box}
+.sec2{font-size:33rpx;font-weight:600;margin:50rpx 23rpx 27rpx;color:var(--sec);border-left:8rpx solid var(--gold);padding-left:19rpx;letter-spacing:4rpx}
+.tbl{overflow:hidden}
+.tr{display:flex;border-bottom:1rpx solid var(--line)}
+.tr:last-child{border-bottom:none}
+.th,.td{flex:1;padding:15rpx 2rpx;font-size:23rpx;text-align:center;box-sizing:border-box;white-space:nowrap;overflow:hidden}
+.th{color:var(--muted);font-weight:400;border-bottom:4rpx solid var(--gold-soft)}
+.td{color:var(--text);border-bottom:1rpx dashed #eee2c8}
+.tr>.td:first-child{font-weight:700;color:var(--accent)}
+.td-last{background:var(--lastbg);color:var(--highlight);font-weight:600}
+.tr.alt{background:rgba(201,162,39,.06)}
+.td.first,.th.first{flex:2;text-align:center}
+@media (prefers-color-scheme: dark){
+ .td{border-bottom-color:#3d2f22}
+}
+
+/* 页眉深浅按钮（同网页/移动端右上胶囊） */
+.theme-toggle{position:absolute;top:19rpx;right:19rpx;border:1rpx solid rgba(240,223,186,.55);border-radius:999rpx;padding:10rpx 19rpx;font-size:24rpx;color:#f0dfba;background:rgba(0,0,0,.18);letter-spacing:2rpx;z-index:2}
+.hero .t{padding:0 100rpx;font-size:51rpx;letter-spacing:6rpx;white-space:nowrap}
+/* 手动深浅：根节点类覆盖系统媒体查询，自动时由 app 按系统给 theme */
+.page-root{min-height:100vh;background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 520rpx);color:var(--text)}
+.theme-light{--navbg:#3b2416;--bg:#f5efe3;--card:#fffdf7;--card1:#fffef9;--card2:#fdf8ec;--text:#33291f;--muted:#7a6a58;--line:#e3d5bd;--goldline:#e6d7b8;--gold:#b8862f;--gold-soft:#e8d5a8;--walnut:#4a3428;--num:#6b4210;--price:#4e7a5a;--accent:#5b4232;--highlight:#b8862f;--lastbg:#faf3df;--sec:#4a3428;--input:#fffdf7;--chip-bg:#fffdf7;--chip-text:#8a5a1e;--tbl:#fffdf7;--tbl-alt:#faf5e9;--green-row:#d9efdf;--shadow:rgba(122,90,40,.10)}
+.theme-dark{--navbg:#1c130e;--bg:#171310;--card:#241c16;--card1:#2a211a;--card2:#221a14;--text:#ece2d0;--muted:#b3a189;--line:#4a3a2a;--goldline:#4a3a2a;--gold:#d8a94e;--gold-soft:#6b5322;--walnut:#e8d5a8;--num:#d8a94e;--price:#8fc79b;--accent:#d8bd8a;--highlight:#d8a94e;--lastbg:#332619;--sec:#e8d5a8;--input:#241c16;--chip-bg:#241c16;--chip-text:#d8bd8a;--tbl:#201913;--tbl-alt:#261d16;--green-row:#1e3d2a;--shadow:rgba(0,0,0,.35);background:linear-gradient(180deg,#1d1712 0,#171310 520rpx)}
+.theme-dark .hero{background:linear-gradient(180deg,#2a1e16,#1c130e 70%,#171310);border-bottom-color:#8a6524}
+.theme-light .hero{background:linear-gradient(180deg,#4a3428,#38271d 70%,#2f2018)}
+.theme-dark .td{border-bottom-color:#3d2f22}
+.theme-light .td{border-bottom-color:#eee2c8}
+
+/* 横屏整体缩小（2026-12-24）：rpx以屏宽为750，横屏屏宽约2.17倍于竖屏，不处理则字/间距物理放大2.17倍（真机截图字巨大）。横屏所有rpx尺寸×0.38（短边/长边×0.82，用户2026-12-24指横屏仍太大、按移动端网页横屏密度再校准），物理大小约为竖屏82%、横向看得更多，同移动端网页横屏。排行榜表格几何走密度变量不在此列；边框≤3rpx不缩防消失。竖屏不受影响 */
+@media (orientation: landscape){
+page{background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 196.1rpx)}
+.hero{padding:21.9rpx 11.7rpx 13.2rpx;box-shadow:0 4.5rpx 18.1rpx rgba(51,36,27,.25)}
+.hero .t{font-size:18.9rpx;letter-spacing:3.8rpx;text-shadow:0 1.8rpx 7.5rpx rgba(0,0,0,.45)}
+.hero .s{font-size:10.2rpx;letter-spacing:3rpx;margin-top:7.2rpx}
+.card{border-radius:10.2rpx;padding:13.2rpx 10.2rpx;margin:8.7rpx}
+.stat{padding:5.2rpx 0}
+.num{font-size:16.6rpx}
+.lab{font-size:8.7rpx}
+.sec{font-size:12.1rpx;margin:10.6rpx 9rpx 1.8rpx}
+.btn{border-radius:5.2rpx;padding:8.3rpx;margin:3.8rpx;width:calc(50% - 7.5rpx)}
+.sec2{font-size:12.4rpx;margin:18.9rpx 8.7rpx 10.2rpx;padding-left:7.2rpx;letter-spacing:1.8rpx}
+.tbl{border-radius:7.5rpx}
+.th,.td{padding:5.7rpx 2rpx;font-size:8.7rpx}
+.theme-toggle{top:9rpx;right:9rpx;border-radius:376.8rpx;padding:3.8rpx 8.3rpx;font-size:9rpx}
+.hero .t{padding:0 37.7rpx;font-size:19.2rpx;letter-spacing:2.8rpx}
+.page-root{background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 196.1rpx)}
+.theme-dark{background:linear-gradient(180deg,#1d1712 0,#171310 196.1rpx)}
+}
+
+/* 横屏安全区（2026-12-24真机：左灵动岛挡内容）：page-root左右padding=
+   系统安全区，内容避开灵动岛/圆角；hero负margin全幅出血、内padding
+   补安全区，标题不被岛挡；深浅按钮right补安全区（岛在右侧旋转时同样避开） */
+@media (orientation: landscape){
+ .page-root{padding-left:var(--safeL,0px);padding-right:var(--safeR,0px);box-sizing:border-box}
+ .hero{margin-left:calc(0px - var(--safeL,0px));margin-right:calc(0px - var(--safeR,0px));padding-left:calc(11.7rpx + var(--safeL,0px));padding-right:calc(11.7rpx + var(--safeR,0px))}
+ .theme-toggle{right:calc(9rpx + var(--safeR,0px))}
+}
+
+/* 顶部金线::before（2026-12-24真机红框：旧版background简写top center/calc() 6rpx
+   在WXSS解析不稳，渲染成顶部雾带压住卡片标题字；移动端本就是.card::before
+   top:0;left/right:14px;height:3px。现四页统一真::before：left/right27rpx
+   (=14px) height6rpx(=3px)，只占卡片最顶6rpx，标题内边距≥23rpx不重叠；
+   pointer-events:none不挡点击。横屏按0.38密度缩放同移动端横屏 */
+.card::before{content:"";position:absolute;top:0;left:27rpx;right:27rpx;height:6rpx;border-radius:0 0 6rpx 6rpx;background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none}
+@media (orientation: landscape){.card::before{left:10.2rpx;right:10.2rpx;height:2.3rpx;border-radius:0 0 2.3rpx 2.3rpx}}
+/* 四页样式审计对齐移动端（2026-12-24）：正文无衬线/标题衬线、行高1.6、
+   1px边框=2rpx、深色金色不提亮（同移动端--gold恒#b8862f）、卡片阴影随主题 */
+page{font-family:"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+.hero .t,.hero .s,.sec2,.sec{font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.hero{padding:88rpx 38rpx 58rpx}
+.theme-toggle{border:2rpx solid rgba(232,213,168,.55);background:rgba(255,248,230,.12);padding:10rpx 19rpx}
+.card{border-width:2rpx;box-shadow:0 8rpx 35rpx var(--shadow)}
+.sec2.price-title{border-left-color:var(--price)}
+.tr{border-bottom:none}
+.tr.alt{background:transparent}
+.td{border-bottom:2rpx dashed #eee2c8}
+.tr:last-child .td{border-bottom:none}
+.td-last{font-weight:700}
+.bottom-spacer{height:85rpx}
+.theme-dark{--gold:#b8862f;--gold-soft:#e8d5a8;--shadow:rgba(0,0,0,.35)}
+.theme-light{--shadow:rgba(122,90,40,.08)}
+@media (prefers-color-scheme: dark){page{--gold:#b8862f;--gold-soft:#e8d5a8}}
+/* 手动浅色+系统深色：hero不被媒体查询染深 */
+.theme-light .hero{background:linear-gradient(180deg,#4a3428,#38271d 70%,#2f2018);border-bottom-color:#b8862f}
+@media (orientation: landscape){
+ .hero{padding:21.9rpx 11.7rpx 13.2rpx}
+ .bottom-spacer{height:32rpx}
+}
+
+/* 2026-12-25 比例校准(用户真机:字太小框太大排版不好):竖屏换算1px=1.908rpx本身无误,
+   字小框大源于全局行高1.6撑高盒子+内边距偏大。现字号整体+约12%、内边距/间距-约20%、
+   行高收至1.4,同移动端字框比;横屏密度0.38->0.42(物理约竖屏91%,原82%字偏小) */
+@media (orientation: portrait){
+page{line-height:1.45}
+.hero{padding:87.8rpx 38.2rpx 57.3rpx}
+.hero .t{font-size:50.4rpx;letter-spacing:5.7rpx;line-height:1.6;padding:0}
+.hero .s{font-size:26.9rpx;letter-spacing:7.6rpx;margin-top:19.1rpx;margin-bottom:26.9rpx}
+.theme-toggle{font-size:23.8rpx;padding:9.5rpx 19.1rpx;top:19.1rpx;right:19.1rpx}
+.card{border-radius:24rpx;padding:28rpx 22rpx;margin:18rpx}
+.stat{padding:10rpx 0}
+.num{font-size:50rpx}
+.lab{font-size:26rpx}
+.sec{font-size:33rpx;margin:22rpx 20rpx 4rpx}
+.sec2{font-size:33rpx;margin:49.6rpx 22.9rpx 26.7rpx;padding-left:19.1rpx;letter-spacing:3.8rpx;line-height:1.6;white-space:nowrap}
+.th,.td{font-size:26rpx;padding:11rpx 2rpx;line-height:1.4}
+.bottom-spacer{height:64rpx}
+}
+@media (orientation: landscape){
+.hero{padding:40.5rpx 17.6rpx 26.4rpx}
+.hero .t{font-size:31rpx;letter-spacing:5.3rpx;line-height:1.6;padding:0}
+.hero .s{font-size:12.7rpx;letter-spacing:3.5rpx;margin-top:8.8rpx;margin-bottom:12.7rpx}
+.theme-toggle{font-size:12rpx;padding:6.2rpx 12.3rpx;top:14.1rpx;right:14.1rpx}
+.card{border-radius:10rpx;padding:11.8rpx 9.2rpx;margin:7.6rpx}
+.num{font-size:21rpx}
+.lab{font-size:11rpx}
+.sec{font-size:16.9rpx;margin:9.2rpx 8.4rpx 2rpx}
+.sec2{font-size:16.9rpx;margin:30.8rpx 14.1rpx 17.6rpx;padding-left:8.8rpx;letter-spacing:1.8rpx;line-height:1.6;white-space:nowrap}
+.th,.td{font-size:11rpx;padding:4.6rpx 2rpx;line-height:1.4}
+.bottom-spacer{height:27rpx}
+}
+
+/* 2026-12-25表格圆角核查:总览装帧表.tbl原竖版无圆角/横版7.5rpx,
+   补齐对齐12px(竖22.9rpx/横10.6rpx)+overflow裁切 */
+.tbl{border-radius:22.9rpx;overflow:hidden}
+@media (orientation: landscape){.tbl{border-radius:10.6rpx}}
+
+.rpx-probe{position:fixed;left:-9999px;top:0;width:750rpx;height:1px;visibility:hidden;pointer-events:none}
+.page-root.land-fix{--landfix:1}
+/* 自定义窄导航栏为fixed覆盖，页面底部留白防内容被遮（栏总高46px+间隔） */
+.page-root{padding-bottom:60px;box-sizing:border-box}

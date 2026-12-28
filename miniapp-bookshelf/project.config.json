@@ -1,0 +1,11 @@
+{
+  "appid": "wxf9489a8fbafb336a",
+  "projectname": "LLLLLL-bookshelf",
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "setting": {
+    "es6": true,
+    "minified": true
+  },
+  "condition": {}
+}

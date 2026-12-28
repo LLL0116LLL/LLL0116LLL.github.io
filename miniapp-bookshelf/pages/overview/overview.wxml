@@ -1,0 +1,62 @@
+<view class="page-root theme-{{theme}} {{landFix?'land-fix':''}}" style="{{safeStyle}}">
+<view class="rpx-probe"></view>
+<view class="hero"><view class="theme-toggle" catchtap="cycleTheme">{{themeLabel}}</view><view bindtap="overallRefresh"><view class="t">📚 LLLLLL的书架</view><view class="s">在字里行间，丈量世界</view></view></view>
+<view class="sec2">📖 藏书规模</view>
+<view class="scale-row">
+ <view class="scale-card" wx:for="{{scale}}" wx:key="t" bindtap="goCat" data-k="cat-fantasy">
+  <view class="scale-t">{{item.t}}</view>
+  <view class="scale-n" style="color:{{item.c}}">{{item.n}}<text class="unit"> 本</text></view>
+  <view class="detail" wx:for="{{item.rows}}" wx:for-item="r" wx:key="*this"><text class="dk">{{r[0]}}</text><text class="dv {{r[1]=='-'?'dash':''}}">{{r[1]}}</text></view>
+ </view>
+</view>
+<view class="sec2">🗂️ 四大藏书</view>
+<view class="theme-grid">
+ <view class="theme-btn theme-{{item.k}}" wx:for="{{themes}}" wx:key="k" bindtap="goCat" data-k="{{item.k}}">
+  <view class="theme-icon">{{item.icon}}</view><view class="theme-n">{{item.n}}</view><view class="theme-s">{{item.s}}</view>
+ </view>
+</view>
+<view class="sec2">✨ 装帧工艺</view>
+<view class="craft-row">
+<view class="card craft craft-edge" bindtap="goFilter" data-f="edge">
+ <view class="craft-t">刷边工艺 (共<text class="craft-num"> {{v.cnedgeEnTotal}} </text>本)</view>
+ <view class="tbl">
+  <view class="tr"><view class="th" wx:for="{{edgeHead}}" wx:key="*this">{{item}}</view></view>
+  <view class="tr {{i%2?'alt':''}}" wx:for="{{edgeRows}}" wx:for-index="i" wx:key="*this"><view class="td {{ci===5?'td-last':''}}" wx:for="{{item}}" wx:for-item="c" wx:for-index="ci" wx:key="*this">{{c}}</view></view>
+ </view>
+</view>
+<view class="card craft craft-leather" bindtap="goFilter" data-f="leather">
+ <view class="craft-t">真皮装帧 (共<text class="craft-num"> {{v.leathercnenTotal}} </text>本)</view>
+ <view class="tbl">
+  <view class="tr"><view class="th" wx:for="{{leatherHead}}" wx:key="*this">{{item}}</view></view>
+  <view class="tr {{i%2?'alt':''}}" wx:for="{{leatherRows}}" wx:for-index="i" wx:key="*this"><view class="td {{ci===3?'td-last':''}}" wx:for="{{item}}" wx:for-item="c" wx:for-index="ci" wx:key="*this">{{c}}</view></view>
+ </view>
+</view>
+</view>
+<view class="sec2 price-title">💰 书籍购入成本</view>
+<!-- 与移动端一致：中文/英文/漫画三块一行，买书总支出单独一行整行；横屏四卡一排 -->
+<view class="price-row">
+<view class="price-grid">
+ <view class="price-card" wx:for="{{prices}}" wx:for-index="i" wx:key="t" wx:if="{{i<3}}">
+  <view class="price-t">{{item.t}} <text class="price-b">({{item.b}} 本)</text></view>
+  <view class="price-n">{{item.total}}<text class="unit"> 元</text></view>
+  <view class="price-avg">平均每本 {{item.avg}} 元</view>
+ </view>
+</view>
+<view class="price-total-card">
+ <view class="price-t">{{prices[3].t}} <text class="price-b">(共 {{prices[3].b}} 本)</text></view>
+ <view class="price-total-n">{{prices[3].total}}<text class="unit"> 元</text></view>
+ <view class="price-avg">平均每本 {{prices[3].avg}} 元</view>
+</view>
+</view>
+<view class="sec2 price-title">🏠 书房硬件建设</view>
+<view class="furn-grid">
+ <view class="furn-card" wx:for="{{furniture}}" wx:key="*this"><view class="furn-t">{{item[0]}}</view><view class="furn-n">{{item[1]}}<text class="unit"> 元</text></view></view>
+ <view class="furn-total-card"><view class="furn-t">硬件总支出</view><view class="furn-total-n">{{v.grandHardwareCost}}<text class="unit"> 元</text></view></view>
+</view>
+<view class="card grand">
+ <view><view class="grand-t">书房总投入 (书籍 + 硬件)</view><view class="grand-n">{{v.grandTotal}}<text class="grand-u"> 元</text></view></view>
+ <view class="grand-r"><view>书籍总支出：<text class="grand-amt">{{v.grandBookCost}} 元</text></view><view>硬件设施投入：<text class="grand-amt">{{v.grandHardwareCost}} 元</text></view></view>
+</view>
+<view class="bottom-spacer"></view>
+
+</view>

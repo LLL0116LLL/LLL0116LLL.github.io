@@ -1,0 +1,423 @@
+.scale-row{display:flex;gap:15rpx;margin:0 23rpx}
+.scale-card{flex:1;background:linear-gradient(180deg,var(--card1),var(--card2));border:1rpx solid var(--goldline);border-radius:27rpx;padding:23rpx 12rpx;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08);box-sizing:border-box}
+.scale-t{text-align:center;font-size:25rpx;color:var(--muted);letter-spacing:2rpx;margin-bottom:8rpx}
+.scale-n{text-align:center;font-size:48rpx;font-weight:700;line-height:1.1;margin:0 0 15rpx}
+.unit{font-size:22rpx;color:var(--muted)}
+.detail{display:flex;justify-content:space-between;padding:0 2rpx;margin-bottom:10rpx;font-size:19rpx;color:var(--muted)}
+.scale-card .detail:nth-child(3){border-top:1rpx dashed #e8dcc0;padding-top:15rpx}
+.dk{color:var(--muted)}.dv{font-weight:700;color:var(--text);text-align:right;white-space:nowrap}
+.theme-grid{display:flex;flex-wrap:wrap;justify-content:space-between;margin:0 23rpx}
+.theme-btn{position:static;width:48.8%;margin-bottom:19rpx;border-radius:31rpx;color:#fff;text-align:center;padding:31rpx 19rpx 25rpx;box-shadow:0 12rpx 35rpx rgba(51,36,27,.18);box-sizing:border-box}
+.theme-cat-fantasy{background:linear-gradient(150deg,#26543c,#173a29);box-shadow:inset 0 0 0 1rpx rgba(201,162,39,.65),0 12rpx 36rpx rgba(23,58,41,.30)}
+.theme-cat-writer{background:linear-gradient(150deg,#7d2735,#571824);box-shadow:inset 0 0 0 1rpx rgba(217,180,140,.60),0 12rpx 36rpx rgba(87,24,36,.30)}
+.theme-cat-classic{background:linear-gradient(150deg,#2e425f,#1d2c42);box-shadow:inset 0 0 0 1rpx rgba(190,200,218,.55),0 12rpx 36rpx rgba(29,44,66,.30)}
+.theme-cat-scifi{background:linear-gradient(150deg,#4a3d7a,#241c40);box-shadow:inset 0 0 0 1rpx rgba(155,139,212,.55),0 12rpx 36rpx rgba(36,28,64,.35)}
+.theme-cat-scifi .theme-n{color:#e6def7}
+.theme-icon{font-size:52rpx}.theme-n{font-size:34rpx;font-weight:600;letter-spacing:6rpx;margin:12rpx 0 0}.theme-s{font-size:24rpx;opacity:.82;letter-spacing:2rpx;margin-top:10rpx}
+.craft-t{font-size:34rpx;font-weight:400;color:var(--muted);letter-spacing:2rpx;text-align:center;margin-bottom:29rpx}.craft-num{color:var(--highlight);font-weight:700}
+.price-grid{display:flex;justify-content:space-between;margin:0 23rpx;gap:15rpx}
+.price-card{flex:1;margin-bottom:15rpx;background:linear-gradient(180deg,var(--card1),var(--card2));border:1rpx solid var(--goldline);border-radius:27rpx;padding:23rpx 12rpx;text-align:center;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08);box-sizing:border-box}
+.price-t{font-size:24rpx;color:var(--muted);letter-spacing:2rpx;white-space:nowrap;margin-bottom:8rpx}.price-n{font-size:42rpx;font-weight:700;line-height:1.1;color:var(--price);margin:12rpx 0;white-space:nowrap}.price-avg{font-size:20rpx;color:#888;white-space:nowrap;border-top:1rpx dashed #e8dcc0;padding-top:15rpx}
+.price-total-card{margin:0 23rpx 15rpx;background:linear-gradient(135deg,#f2f7ee,#e9f2e2);border:1rpx solid #c4d8bc;border-radius:27rpx;padding:35rpx 27rpx;text-align:center;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08);box-sizing:border-box}
+.price-total-card .price-t{font-size:30rpx}
+.price-total-n{font-size:80rpx;font-weight:700;line-height:1.1;color:var(--price);margin:12rpx 0}
+.price-total-card .price-avg{font-size:22rpx}
+.furn-grid{display:flex;flex-wrap:wrap;justify-content:space-between;margin:0 23rpx}
+.furn-card{width:32%;margin-bottom:15rpx;background:linear-gradient(180deg,var(--card1),var(--card2));border:1rpx solid var(--goldline);border-radius:27rpx;padding:23rpx 8rpx;text-align:center;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08);box-sizing:border-box}
+.furn-t{font-size:26rpx;color:var(--muted);letter-spacing:2rpx}.furn-n{font-size:33rpx;font-weight:700;color:var(--price);margin-top:12rpx}
+.grand{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:23rpx;padding:38rpx 31rpx;background:linear-gradient(135deg,#fdf8ec,#f6ecd2);border-color:var(--gold-soft);box-shadow:0 12rpx 44rpx rgba(122,90,40,.12)}
+.grand-t{font-size:34rpx;color:var(--muted)}.grand-n{font-size:80rpx;font-weight:700;line-height:1;color:var(--accent);margin-top:10rpx}
+.grand-r{font-size:29rpx;color:#666;line-height:1.9;text-align:center;border-top:1rpx dashed #cce3d7;padding-top:23rpx}
+
+.furn-total-card{margin:0 23rpx 15rpx;background:linear-gradient(135deg,#f2f7ee,#e9f2e2);border:1rpx solid #c4d8bc;border-radius:27rpx;padding:27rpx 12rpx;text-align:center;box-shadow:0 8rpx 35rpx rgba(122,90,40,.08);box-sizing:border-box}
+.furn-total-n{font-size:48rpx;font-weight:700;color:var(--price);margin-top:12rpx}
+@media (prefers-color-scheme: dark){
+ .furn-total-card,.price-total-card{background:linear-gradient(135deg,#22301f,#1b281a);border-color:#3f5a3a}
+}
+
+@media (prefers-color-scheme: dark){.grand{background:linear-gradient(135deg,#2e241a,#241b12);border-color:#6b5322}}
+
+/* 手动深色等价（系统浅色时选深色也生效） */
+.theme-dark .furn-total-card,.theme-dark .price-total-card{background:linear-gradient(135deg,#22301f,#1b281a);border-color:#3f5a3a}
+.theme-light .furn-total-card,.theme-light .price-total-card{background:linear-gradient(135deg,#f2f7ee,#e9f2e2);border-color:#c4d8bc}
+.theme-light .grand{background:linear-gradient(135deg,#fdf8ec,#f6ecd2);border-color:var(--gold-soft)}
+.theme-dark .grand{background:linear-gradient(135deg,#2e241a,#241b12);border-color:#6b5322}
+
+/* 横屏整体缩小（2026-12-24）：rpx以屏宽为750，横屏屏宽约2.17倍于竖屏，不处理则字/间距物理放大2.17倍（真机截图字巨大）。横屏所有rpx尺寸×0.38（短边/长边×0.82，用户2026-12-24指横屏仍太大、按移动端网页横屏密度再校准），物理大小约为竖屏82%、横向看得更多，同移动端网页横屏。排行榜表格几何走密度变量不在此列；边框≤3rpx不缩防消失。竖屏不受影响 */
+@media (orientation: landscape){
+.scale-row{gap:5.7rpx;margin:0 8.7rpx}
+.scale-card{border-radius:10.2rpx;padding:11rpx 5rpx}
+.scale-t{font-size:13.5rpx;font-weight:600}
+.scale-n{font-size:27rpx;font-weight:700;margin:4rpx 0 6rpx}
+.unit{font-size:11rpx}
+.detail{padding:3rpx 2rpx;font-size:7.5rpx}
+.theme-grid{margin:0 8.7rpx}
+.theme-btn{margin-bottom:7.2rpx;border-radius:11.7rpx;padding:11.7rpx 7.2rpx 9.4rpx;box-shadow:0 4.5rpx 13.6rpx rgba(51,36,27,.18)}
+.theme-cat-fantasy{box-shadow:inset 0 0 0 1rpx rgba(201,162,39,.65),0 4.5rpx 13.6rpx rgba(23,58,41,.30)}
+.theme-cat-writer{box-shadow:inset 0 0 0 1rpx rgba(217,180,140,.60),0 4.5rpx 13.6rpx rgba(87,24,36,.30)}
+.theme-cat-classic{box-shadow:inset 0 0 0 1rpx rgba(190,200,218,.55),0 4.5rpx 13.6rpx rgba(29,44,66,.30)}
+.theme-cat-scifi{box-shadow:inset 0 0 0 1rpx rgba(155,139,212,.55),0 4.5rpx 13.6rpx rgba(36,28,64,.35)}
+.theme-icon{font-size:19.6rpx}
+.theme-n{font-size:12.8rpx;letter-spacing:2.8rpx;margin:4.5rpx 0 0}
+.theme-s{font-size:9rpx;margin-top:3.8rpx}
+.craft-t{font-size:12.8rpx;margin-bottom:10.9rpx}
+.price-grid{margin:0 8.7rpx;gap:5.7rpx}
+.price-card{margin-bottom:5.7rpx;border-radius:10.2rpx;padding:8.7rpx 4.5rpx}
+.price-t{font-size:9rpx;margin-bottom:3rpx}
+.price-n{font-size:15.8rpx;margin:4.5rpx 0}
+.price-avg{font-size:7.5rpx;padding-top:5.7rpx}
+.price-total-card{margin:0 8.7rpx 5.7rpx;border-radius:10.2rpx;padding:13.2rpx 10.2rpx}
+.price-total-card .price-t{font-size:11.3rpx}
+.price-total-n{font-size:30.2rpx;margin:4.5rpx 0}
+.price-total-card .price-avg{font-size:8.3rpx}
+.furn-grid{margin:0 8.7rpx}
+.furn-card{margin-bottom:5.7rpx;border-radius:10.2rpx;padding:8.7rpx 3rpx}
+.furn-t{font-size:9.8rpx}
+.furn-n{font-size:12.4rpx;margin-top:4.5rpx}
+.grand{box-shadow:0 4.5rpx 16.6rpx rgba(122,90,40,.12);gap:8.7rpx;padding:14.3rpx 11.7rpx}
+.grand-t{font-size:12.8rpx}
+.grand-n{font-size:30.2rpx;margin-top:3.8rpx}
+.grand-r{font-size:10.9rpx;padding-top:8.7rpx}
+.furn-total-card{margin:0 8.7rpx 5.7rpx;border-radius:10.2rpx;padding:10.2rpx 4.5rpx}
+.furn-total-n{font-size:18.1rpx;margin-top:3.8rpx}
+}
+
+/* 横屏布局（2026-12-24）：四大藏书一排四个，同移动端网页横屏 */
+@media (orientation: landscape){
+ .theme-btn{width:23.8%}
+}
+
+/* 顶部金线::before同app.wxss说明：三卡/价格卡/硬件卡改真::before，
+   标题加line-height:1.4防宋体字顶在真机被行高裁淡（移动端h3行高normal） */
+.scale-card,.price-card,.furn-card{position:relative}
+.scale-card::before,.price-card::before,.furn-card::before{content:"";position:absolute;top:0;left:27rpx;right:27rpx;height:6rpx;border-radius:0 0 6rpx 6rpx;background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none}
+.scale-t,.price-t,.furn-t,.craft-t,.grand-t{line-height:1.4}
+@media (orientation: landscape){.scale-card::before,.price-card::before,.furn-card::before{left:10.2rpx;right:10.2rpx;height:2.3rpx;border-radius:0 0 2.3rpx 2.3rpx}}
+/* 四页样式审计对齐移动端（2026-12-24总览）：total卡补金线、grand去金线、
+   单位字重/色、虚线色、主题钮间隙、装帧卡距、深色写死色跟随 */
+.scale-card,.craft{border-top:8rpx solid var(--goldline)}
+.price-total-card,.furn-total-card{position:relative}
+.price-total-card::before,.furn-total-card::before{content:"";position:absolute;top:0;left:27rpx;right:27rpx;height:6rpx;border-radius:0 0 6rpx 6rpx;background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none}
+.grand::before{content:none}
+.grand{border-radius:23rpx}
+.grand-u{font-size:46rpx}
+.grand-r{line-height:1.6}
+.grand-amt{font-weight:700;color:var(--text)}
+.scale-n .unit,.furn-n .unit{font-weight:400}
+.price-n .unit,.price-total-n .unit{color:var(--price);font-weight:700;font-size:23rpx}
+.price-b{color:var(--price)}
+.furn-total-card .furn-t{font-size:28rpx}
+.furn-total-n .unit{font-size:26rpx;font-weight:400}
+.detail:last-child{margin-bottom:0}
+.theme-btn{width:calc(50% - 9.6rpx)}
+.card.craft{margin-top:0;margin-bottom:38rpx}
+.price-avg{border-top:2rpx dashed var(--line)}
+.scale-card .detail:nth-child(3){border-top-width:2rpx}
+.scale-t,.price-t,.furn-t,.craft-t,.grand-t,.theme-n{font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif;line-height:1.6}
+.scale-n,.price-n,.price-total-n,.furn-n,.furn-total-n,.grand-n{font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif}
+.theme-dark .scale-card .detail:nth-child(3){border-top-color:#4a3a2a}
+.theme-dark .price-avg{color:#9a8871}
+.theme-dark .grand-r{color:#b3a189}
+@media (prefers-color-scheme: dark){
+ .scale-card .detail:nth-child(3){border-top-color:#4a3a2a}
+ .price-avg{color:#9a8871}.grand-r{color:#b3a189}
+}
+.theme-light .scale-card .detail:nth-child(3){border-top-color:#e8dcc0}
+.theme-light .price-avg{color:#888}.theme-light .grand-r{color:#666}
+@media (orientation: landscape){
+ .scale-card,.craft{border-top-width:3rpx}
+ .price-total-card::before,.furn-total-card::before{left:10.2rpx;right:10.2rpx;height:2.3rpx;border-radius:0 0 2.3rpx 2.3rpx}
+ .grand{border-radius:8.7rpx}.grand-u{font-size:17.5rpx}
+ .theme-btn{width:23.8%}
+ .card.craft{margin-bottom:14.4rpx}
+ .price-n .unit,.price-total-n .unit{font-size:8.7rpx}
+ .furn-total-card .furn-t{font-size:10.6rpx}
+ .furn-total-n .unit{font-size:9.8rpx}
+}
+
+/* 字体2C Medium：宋体+Palatino 500 */
+.scale-t,.price-t,.furn-t,.craft-t,.grand-t,.theme-n,.scale-n,.price-n,.price-total-n,.furn-n,.furn-total-n,.grand-n{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif;font-weight:500}
+.scale-n .unit,.furn-n .unit,.price-n .unit,.price-total-n .unit,.furn-total-n .unit,.grand-u{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif}
+/* 2026-12-24：总投入明细数字同页其他数字 Palatino+宋体500（原700宋体） */
+.grand-amt{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif;font-weight:500}
+
+/* 2026-12-24总投入明细数字改上框绿色 */
+.grand-amt{color:var(--price)}
+
+/* 2026-12-24小程序横屏四条(同移动端横屏/网页版,竖屏不动):
+   1购入四卡一排+装帧两表一排 2书房总投入左右排同网页 */
+@media (orientation: landscape){
+ .craft-row{display:flex;gap:5.7rpx;margin:0 8.7rpx;align-items:stretch}
+ .craft-row .card.craft{flex:1;min-width:0;margin:0}
+ .price-row{display:flex;gap:5.7rpx;margin:0 8.7rpx;align-items:stretch}
+ .price-row .price-grid{flex:3;margin:0}
+ .price-row .price-card{margin-bottom:0}
+ .price-row .price-total-card{flex:1;min-width:0;margin:0;padding:8.7rpx 4.5rpx;display:flex;flex-direction:column;justify-content:center}
+ .price-row .price-total-card .price-t{font-size:9rpx}
+ .price-row .price-total-n{font-size:15.8rpx;margin:4.5rpx 0}
+ .price-row .price-total-n .unit{font-size:8.7rpx}
+ .price-row .price-total-card .price-avg{font-size:7.5rpx}
+ .grand{flex-direction:row;text-align:left;justify-content:space-between;gap:11rpx;padding:11rpx 14rpx}
+ .grand-r{border-top:none;border-left:1rpx dashed #cce3d7;padding:0 0 0 11rpx;text-align:right}
+}
+
+/* 2026-12-25 比例校准:字+约12% 框内边距-约20% 行高收紧(同app.wxss说明) */
+@media (orientation: portrait){
+.scale-row{gap:12rpx;margin:0 18rpx}
+.scale-card{border-radius:24rpx;padding:18rpx 10rpx}
+.scale-t{font-size:28rpx;margin-bottom:6rpx;line-height:1.35}
+.scale-n{font-size:54rpx;margin:0 0 10rpx}
+.unit{font-size:25rpx}
+.detail{font-size:22rpx;margin-bottom:7rpx;line-height:1.4}
+.scale-card .detail:nth-child(3){padding-top:11rpx}
+.theme-grid{margin:0 18rpx}
+.theme-btn{margin-bottom:14rpx;border-radius:28rpx;padding:24rpx 16rpx 20rpx}
+.theme-icon{font-size:58rpx;line-height:1.2}
+.theme-n{font-size:38rpx;margin:8rpx 0 0;line-height:1.3}
+.theme-s{font-size:27rpx;margin-top:7rpx;line-height:1.35}
+.card.craft{margin-bottom:28rpx}
+.craft-t{font-size:38rpx;margin-bottom:20rpx;line-height:1.35}
+.price-grid{margin:0 18rpx;gap:12rpx}
+.price-card{margin-bottom:12rpx;border-radius:24rpx;padding:18rpx 10rpx}
+.price-t{font-size:27rpx;margin-bottom:6rpx;line-height:1.35}
+.price-n{font-size:47rpx;margin:8rpx 0}
+.price-n .unit,.price-total-n .unit{font-size:26rpx}
+.price-avg{font-size:23rpx;padding-top:11rpx;line-height:1.4}
+.price-total-card{margin:0 18rpx 12rpx;border-radius:24rpx;padding:26rpx 22rpx}
+.price-total-card .price-t{font-size:33rpx}
+.price-total-n{font-size:88rpx;margin:8rpx 0}
+.price-total-card .price-avg{font-size:25rpx}
+.furn-grid{margin:0 18rpx}
+.furn-card{margin-bottom:12rpx;border-radius:24rpx;padding:18rpx 8rpx}
+.furn-t{font-size:29rpx;line-height:1.35}
+.furn-n{font-size:38rpx;margin-top:8rpx}
+.furn-n .unit{font-size:24rpx}
+.furn-total-card{margin:0 18rpx 12rpx;border-radius:24rpx;padding:20rpx 10rpx}
+.furn-total-card .furn-t{font-size:31rpx}
+.furn-total-n{font-size:54rpx;margin-top:8rpx}
+.furn-total-n .unit{font-size:29rpx}
+.grand{gap:16rpx;padding:30rpx 26rpx;border-radius:22rpx}
+.grand-t{font-size:38rpx;line-height:1.35}
+.grand-n{font-size:88rpx;margin-top:6rpx}
+.grand-u{font-size:50rpx}
+.grand-r{font-size:32rpx;line-height:1.55;padding-top:16rpx}
+}
+@media (orientation: landscape){
+.scale-row{gap:5rpx;margin:0 7.6rpx}
+.scale-card{border-radius:10rpx;padding:7.6rpx 4.2rpx}
+.scale-t{font-size:11.8rpx;margin-bottom:2.5rpx;line-height:1.35}
+.scale-n{font-size:22.7rpx;margin:0 0 4.2rpx}
+.unit{font-size:10.5rpx}
+.detail{font-size:9.2rpx;margin-bottom:3rpx;line-height:1.4}
+.theme-grid{margin:0 7.6rpx}
+.theme-btn{width:23.8%;margin-bottom:6rpx;border-radius:11.8rpx;padding:10rpx 6.7rpx 8.4rpx}
+.theme-icon{font-size:24.4rpx;line-height:1.2}
+.theme-n{font-size:16rpx;margin:3.4rpx 0 0;line-height:1.3}
+.theme-s{font-size:11.3rpx;margin-top:3rpx;line-height:1.35}
+.craft-t{font-size:16rpx;margin-bottom:8.4rpx;line-height:1.35}
+.price-grid{margin:0 7.6rpx;gap:5rpx}
+.price-card{margin-bottom:5rpx;border-radius:10rpx;padding:7.6rpx 4.2rpx}
+.price-t{font-size:11.3rpx;margin-bottom:2.5rpx;line-height:1.35}
+.price-n{font-size:19.7rpx;margin:3.4rpx 0}
+.price-avg{font-size:9.7rpx;padding-top:4.6rpx;line-height:1.4}
+.price-total-card{margin:0 7.6rpx 5rpx;border-radius:10rpx;padding:11rpx 9.2rpx}
+.price-total-n{font-size:37rpx;margin:3.4rpx 0}
+.furn-grid{margin:0 7.6rpx}
+.furn-card{margin-bottom:5rpx;border-radius:10rpx;padding:7.6rpx 3.4rpx}
+.furn-t{font-size:12.2rpx;line-height:1.35}
+.furn-n{font-size:16rpx;margin-top:3.4rpx}
+.furn-total-card{margin:0 7.6rpx 5rpx;border-radius:10rpx;padding:8.4rpx 4.2rpx}
+.furn-total-n{font-size:22.7rpx;margin-top:3.4rpx}
+.grand{gap:6.7rpx;padding:12.6rpx 11rpx;border-radius:9.2rpx}
+.grand-t{font-size:16rpx;line-height:1.35}
+.grand-n{font-size:37rpx;margin-top:2.5rpx}
+.grand-r{font-size:13.4rpx;line-height:1.55;padding-top:6.7rpx}
+}
+
+/* 2026-12-25 硬件卡一行:总支出卡移入furn-grid成第7张。竖屏保持
+   三列两行+总支出整行;横屏七张一行像网页端,等分宽度不换行。 */
+.furn-total-card{width:100%;margin:0 0 12rpx}
+@media (orientation: landscape){
+ .furn-grid{flex-wrap:nowrap;gap:5rpx}
+ .furn-card{flex:1;width:auto;min-width:0;margin-bottom:5rpx}
+ .furn-total-card{flex:1.25;width:auto;min-width:0;margin:0 0 5rpx;padding:7.6rpx 3.4rpx;border-radius:10rpx}
+ .furn-total-card .furn-t{font-size:12.2rpx;line-height:1.35}
+ .furn-total-n{font-size:19rpx;margin-top:3.4rpx;white-space:nowrap}
+ .furn-n{white-space:nowrap}
+}
+
+/* ===== 2026-12-25 总览对齐移动端(只总览页,其他三页零影响) =====
+   根源:12-25"比例校准"把字号整体+12%、内边距-20%覆盖了原本正确的
+   px->rpx换算(竖屏1px=750/393=1.908rpx),且买书总支出/硬件总支出等
+   大数字原设计就比移动端大一档(移动端总支出与三卡同号18.88px,小程序
+   曾88rpx=46px);装帧表六列等分flex+overflow:hidden,5字表头68px挤进
+   约52px列宽被裁,移动端是自动列宽(语言/总计窄、中间四列宽)。
+   改法:按最新移动端源码(build 20261225-1008)在393x852/852x393实测
+   computed style逐项换算:竖屏rpx=px*1.908,横屏rpx=px*0.880(750/852),
+   物理px与移动端一致,不随屏宽膨胀。横屏上半部移动端走桌面断点
+   (标题35.2px/藏书数字56px),下半部有横屏缩小规则(装帧/购入/硬件),
+   两段都按实测对齐。字体:标题/数字Palatino+宋体500(2C,原已生效),
+   页眉宋体600/400,明细/表格/副标题PingFang,总投入数字700同移动端
+   span:first-child。全部选择器带.page-root前缀且只在本页wxss。 */
+@media (orientation: portrait){
+.page-root{line-height:1.6}
+.page-root .hero{padding:87.8rpx 38.2rpx 57.3rpx;border-bottom-width:5.7rpx}
+.page-root .hero .t{font-size:50.4rpx;letter-spacing:5.7rpx;line-height:1.6;font-weight:600;padding:0}
+.page-root .hero .s{font-size:26.9rpx;letter-spacing:7.6rpx;line-height:1.6;margin-top:19.1rpx;margin-bottom:26.9rpx}
+.page-root .theme-toggle{top:19.1rpx;right:19.1rpx;padding:9.5rpx 19.1rpx;font-size:23.8rpx;line-height:1.2}
+.page-root .sec2{font-size:33.0rpx;font-weight:500;letter-spacing:3.8rpx;padding-left:19.1rpx;margin:49.6rpx 22.9rpx 26.7rpx;border-left-width:7.6rpx;font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif;line-height:1.6}
+.page-root .scale-row{gap:15.3rpx;margin:0.0rpx 22.9rpx}
+.page-root .scale-card{padding:22.9rpx 11.5rpx;border-radius:26.7rpx;border-top-width:7.6rpx}
+.page-root .scale-t{font-size:25.0rpx;letter-spacing:1.9rpx;margin-bottom:7.6rpx;line-height:1.6}
+.page-root .scale-n{font-size:42.7rpx;line-height:1.1;margin:0.0rpx 0.0rpx 15.3rpx;white-space:nowrap}
+.page-root .scale-n .unit{font-size:22.9rpx;font-weight:400}
+.page-root .detail{font-size:17.7rpx;line-height:1.6;margin-bottom:9.5rpx;padding:0;gap:3.8rpx}
+.page-root .scale-card .detail:nth-child(3){padding-top:15.3rpx}
+.page-root .dk,.page-root .dv{white-space:nowrap}
+.page-root .theme-grid{margin:11.5rpx 22.9rpx 7.6rpx}
+.page-root .theme-btn{width:calc(50% - 9.5rpx);margin-bottom:19.1rpx;border-radius:30.5rpx;padding:30.5rpx 19.1rpx 24.8rpx}
+.page-root .theme-icon{font-size:51.9rpx;line-height:1.18;margin-bottom:11.5rpx}
+.page-root .theme-n{font-size:34.2rpx;letter-spacing:5.7rpx;line-height:1.45;margin:0;white-space:nowrap}
+.page-root .theme-s{font-size:23.8rpx;letter-spacing:1.9rpx;line-height:1.44;margin-top:9.5rpx;white-space:nowrap;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+.page-root .card.craft{margin:0.0rpx 22.9rpx;padding:34.4rpx 26.7rpx;border-radius:26.7rpx;border-top-width:7.6rpx}
+.page-root .craft-row .card.craft:first-child{margin-bottom:38.2rpx}
+.page-root .craft-row .card.craft:last-child{margin-bottom:0.0rpx}
+.page-root .craft-t{font-size:33.6rpx;letter-spacing:1.9rpx;line-height:1.6;margin-bottom:28.6rpx;white-space:nowrap}
+.page-root .th,.page-root .td{font-size:22.0rpx;line-height:1.6;padding:15.3rpx 1.9rpx;white-space:nowrap;overflow:visible;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.page-root .th{font-weight:400;border-bottom-width:3.8rpx}
+.page-root .price-grid{gap:15.3rpx;margin:0.0rpx 22.9rpx}
+.page-root .price-card{padding:22.9rpx 11.5rpx;border-radius:26.7rpx;margin-bottom:0.0rpx}
+.page-root .price-t{font-size:23.8rpx;letter-spacing:1.9rpx;line-height:1.6;margin-bottom:7.6rpx}
+.page-root .price-n{font-size:36.0rpx;line-height:1.1;margin:11.5rpx 0.0rpx;white-space:nowrap}
+.page-root .price-n .unit,.page-root .price-total-n .unit{font-size:22.9rpx;font-weight:500}
+.page-root .price-avg{font-size:20.2rpx;line-height:1.6;padding-top:15.3rpx}
+.page-root .price-total-card{margin:15.3rpx 22.9rpx 0.0rpx;padding:22.9rpx 11.5rpx;border-radius:26.7rpx}
+.page-root .price-total-card .price-t{font-size:23.8rpx;margin-bottom:7.6rpx}
+.page-root .price-total-n{font-size:36.0rpx;line-height:1.1;margin:11.5rpx 0.0rpx;white-space:nowrap}
+.page-root .price-total-card .price-avg{font-size:20.2rpx;padding-top:15.3rpx}
+.page-root .furn-grid{margin:0.0rpx 22.9rpx}
+.page-root .furn-card{width:calc(33.333% - 10.2rpx);margin-bottom:15.3rpx;padding:22.9rpx 7.6rpx;border-radius:26.7rpx;min-height:175.6rpx;display:flex;flex-direction:column}
+.page-root .furn-t{font-size:26.0rpx;letter-spacing:1.9rpx;line-height:1.6}
+.page-root .furn-n{font-size:29.9rpx;line-height:1.6;margin-top:0.0rpx;white-space:nowrap;flex:1;display:flex;align-items:center;justify-content:center}
+.page-root .furn-n .unit{font-size:22.0rpx;font-weight:400}
+.page-root .furn-total-card{width:100%;margin:0.0rpx 0.0rpx;padding:26.7rpx 11.5rpx;border-radius:26.7rpx;min-height:175.6rpx;display:flex;flex-direction:column;justify-content:center}
+.page-root .furn-total-card .furn-t{font-size:27.5rpx;line-height:1.6}
+.page-root .furn-total-n{font-size:47.3rpx;line-height:1.6;margin-top:0.0rpx;white-space:nowrap}
+.page-root .furn-total-n .unit{font-size:26.0rpx;font-weight:400}
+.page-root .grand{margin:38.2rpx 22.9rpx 0.0rpx;padding:38.2rpx 30.5rpx;border-radius:22.9rpx;gap:22.9rpx}
+.page-root .grand-t{font-size:33.6rpx;font-weight:400;letter-spacing:0;line-height:1.6;margin-bottom:9.5rpx;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.page-root .grand-n{font-size:91.6rpx;font-weight:700;line-height:1;margin-top:0.0rpx;white-space:nowrap}
+.page-root .grand-u{font-size:45.8rpx;font-weight:500}
+.page-root .grand-r{font-size:29.0rpx;line-height:1.6;padding-top:22.9rpx;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.page-root .grand-r>view{margin:9.5rpx 0.0rpx}
+.page-root .scale-card::before,.page-root .price-card::before,.page-root .furn-card::before,.page-root .price-total-card::before,.page-root .furn-total-card::before,.page-root .card.craft::before{left:26.7rpx;right:26.7rpx;height:5.7rpx}
+.page-root .bottom-spacer{height:84.0rpx}
+}
+@media (orientation: landscape){
+.page-root{line-height:1.6}
+.page-root .hero{padding:40.5rpx 17.6rpx 26.4rpx;padding-left:calc(17.6rpx + var(--safeL,0px));padding-right:calc(17.6rpx + var(--safeR,0px));border-bottom-width:2.6rpx}
+.page-root .hero .t{font-size:31.0rpx;letter-spacing:5.3rpx;line-height:1.6;font-weight:600;padding:0}
+.page-root .hero .s{font-size:12.7rpx;letter-spacing:3.5rpx;line-height:1.6;margin-top:8.8rpx;margin-bottom:12.7rpx}
+.page-root .theme-toggle{top:14.1rpx;right:14.1rpx;padding:6.2rpx 12.3rpx;font-size:12.0rpx;line-height:1.2}
+.page-root .sec2{font-size:16.9rpx;font-weight:500;letter-spacing:1.8rpx;padding-left:8.8rpx;margin:30.8rpx 14.1rpx 17.6rpx;border-left-width:3.5rpx;font-family:"Palatino Linotype",Palatino,"Book Antiqua","Songti SC","STSong","Noto Serif SC",SimSun,serif;line-height:1.6}
+.page-root .scale-row{gap:17.6rpx;margin:0.0rpx 14.1rpx}
+.page-root .scale-card{padding:22.0rpx 17.6rpx;border-radius:14.1rpx;border-top-width:3.5rpx}
+.page-root .scale-t{font-size:14.1rpx;letter-spacing:0.9rpx;margin-bottom:8.8rpx;line-height:1.6}
+.page-root .scale-n{font-size:49.3rpx;line-height:1.1;margin:0.0rpx 0.0rpx 13.2rpx;white-space:nowrap}
+.page-root .scale-n .unit{font-size:16.9rpx;font-weight:400}
+.page-root .detail{font-size:12.7rpx;line-height:1.6;margin-bottom:7.0rpx;padding:0;gap:1.8rpx}
+.page-root .scale-card .detail:nth-child(3){padding-top:13.2rpx}
+.page-root .dk,.page-root .dv{white-space:nowrap}
+.page-root .theme-grid{margin:5.3rpx 14.1rpx 3.5rpx}
+.page-root .theme-btn{width:calc(25% - 6.6rpx);margin-bottom:8.8rpx;border-radius:14.1rpx;padding:12.3rpx 5.3rpx 10.6rpx}
+.page-root .theme-icon{font-size:23.9rpx;line-height:1.18;margin-bottom:5.3rpx}
+.page-root .theme-n{font-size:14.1rpx;letter-spacing:0.9rpx;line-height:1.5;margin:0;white-space:nowrap}
+.page-root .theme-s{font-size:9.9rpx;letter-spacing:0.9rpx;line-height:1.43;margin-top:4.4rpx;white-space:nowrap;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+.page-root .craft-row{gap:10.6rpx;margin:0.0rpx 14.1rpx}
+.page-root .card.craft{margin:0;padding:12.3rpx 8.8rpx;border-radius:14.1rpx;border-top-width:3.5rpx}
+.page-root .craft-row .card.craft:first-child,.page-root .craft-row .card.craft:last-child{margin-bottom:0.0rpx}
+.page-root .craft-t{font-size:13.4rpx;letter-spacing:0.9rpx;line-height:1.6;margin-bottom:13.2rpx;white-space:nowrap}
+.page-root .th,.page-root .td{font-size:10.1rpx;line-height:1.6;padding:6.2rpx 0.9rpx;white-space:nowrap;overflow:visible;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.page-root .th{font-weight:400;border-bottom-width:1.8rpx}
+.page-root .price-row{gap:8.8rpx;margin:0.0rpx 14.1rpx}
+.page-root .price-grid{gap:8.8rpx;margin:0}
+.page-root .price-card{padding:12.3rpx 3.5rpx;border-radius:14.1rpx;margin-bottom:0.0rpx}
+.page-root .price-t{font-size:11.3rpx;letter-spacing:0.9rpx;line-height:1.6;margin-bottom:8.8rpx}
+.page-root .price-n{font-size:20.4rpx;line-height:1.1;margin:8.8rpx 0.0rpx;white-space:nowrap}
+.page-root .price-n .unit,.page-root .price-total-n .unit{font-size:11.3rpx;font-weight:500}
+.page-root .price-avg{font-size:9.6rpx;line-height:1.6;padding-top:13.2rpx}
+.page-root .price-total-card{margin:0;padding:12.3rpx 3.5rpx;border-radius:14.1rpx}
+.page-root .price-total-card .price-t{font-size:11.3rpx;margin-bottom:8.8rpx}
+.page-root .price-total-n{font-size:20.4rpx;line-height:1.1;margin:8.8rpx 0.0rpx;white-space:nowrap}
+.page-root .price-total-card .price-avg{font-size:9.6rpx;padding-top:13.2rpx}
+.page-root .furn-grid{margin:0.0rpx 14.1rpx;gap:7.0rpx;flex-wrap:nowrap}
+.page-root .furn-card{flex:1;width:auto;min-width:0;margin-bottom:0.0rpx;padding:10.6rpx 3.5rpx;border-radius:14.1rpx;min-height:81.0rpx;display:flex;flex-direction:column}
+.page-root .furn-t{font-size:12.0rpx;letter-spacing:0.9rpx;line-height:1.6}
+.page-root .furn-n{font-size:15.2rpx;line-height:1.6;margin-top:0.0rpx;white-space:nowrap;flex:1;display:flex;align-items:center;justify-content:center}
+.page-root .furn-n .unit{font-size:12.7rpx;font-weight:400}
+.page-root .furn-total-card{flex:1;width:auto;min-width:0;margin:0;padding:10.6rpx 3.5rpx;border-radius:14.1rpx;min-height:81.0rpx;display:flex;flex-direction:column;justify-content:center}
+.page-root .furn-total-card .furn-t{font-size:12.0rpx;line-height:1.6}
+.page-root .furn-total-n{font-size:15.2rpx;line-height:1.6;margin-top:0.0rpx;white-space:nowrap}
+.page-root .furn-total-n .unit{font-size:12.7rpx;font-weight:400}
+.page-root .grand{margin:17.6rpx 14.1rpx 0.0rpx;padding:19.4rpx 26.4rpx;border-radius:10.6rpx;gap:17.6rpx}
+.page-root .grand-t{font-size:15.5rpx;font-weight:400;letter-spacing:0;line-height:1.6;margin-bottom:4.4rpx;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.page-root .grand-n{font-size:42.3rpx;font-weight:700;line-height:1;margin-top:0.0rpx;white-space:nowrap}
+.page-root .grand-u{font-size:21.1rpx;font-weight:500}
+.page-root .grand-r{font-size:13.4rpx;line-height:1.6;padding:0.0rpx 0.0rpx 0.0rpx 26.4rpx;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.page-root .grand-r>view{margin:4.4rpx 0.0rpx}
+.page-root .price-row .price-grid{flex:3.1}
+.page-root .scale-card::before,.page-root .price-card::before,.page-root .furn-card::before,.page-root .price-total-card::before,.page-root .furn-total-card::before,.page-root .card.craft::before{left:12.3rpx;right:12.3rpx;height:2.6rpx}
+.page-root .bottom-spacer{height:35.2rpx}
+}
+/* 装帧表列宽同移动端自动布局:刷边表语言/总计窄列(flex.42)、中间四列
+   等宽(flex1);真皮表四列等宽。表头/单元格nowrap+overflow visible,
+   不重叠不截断不省略。 */
+.page-root .craft-edge .tr>.th:first-child,.page-root .craft-edge .tr>.td:first-child,
+.page-root .craft-edge .tr>.th:last-child,.page-root .craft-edge .tr>.td:last-child{flex:.42}
+.page-root .craft-edge .th,.page-root .craft-edge .td,
+.page-root .craft-leather .th,.page-root .craft-leather .td{flex:1}
+.page-root .craft-edge .tr>.th:first-child,.page-root .craft-edge .tr>.td:first-child,
+.page-root .craft-edge .tr>.th:last-child,.page-root .craft-edge .tr>.td:last-child{flex:.42}
+
+/* 2026-12-25四点之3总览横版:藏书规模三卡改手机端横版图2紧凑样子
+   (原按桌面断点数字49.3rpx=56px/卡高约338px,明细五行挤出屏外;
+   现数字27rpx=30.7px/标题13rpx/明细11.5rpx五行完整,卡高约215rpx=244px,
+   三卡等高stretch)。硬件总支出标题与他卡顶部对齐(原justify-content:
+   center使标题偏下),金额与他卡同法flex居中。竖版不动。 */
+@media (orientation: landscape){
+ .page-root .scale-row{align-items:stretch}
+ .page-root .scale-card{padding:16rpx 14rpx;border-radius:12rpx}
+ .page-root .scale-t{font-size:13rpx;margin-bottom:6rpx;line-height:1.5}
+ .page-root .scale-n{font-size:27rpx;line-height:1.15;margin:0 0 10rpx}
+ .page-root .scale-n .unit{font-size:12rpx}
+ .page-root .detail{font-size:11.5rpx;line-height:1.5;margin-bottom:5rpx}
+ .page-root .scale-card .detail:nth-child(3){padding-top:10rpx}
+ .page-root .furn-total-card{justify-content:flex-start}
+ .page-root .furn-total-n{flex:1;display:flex;align-items:center;justify-content:center}
+}
+
+/* 新增A+B(2026-12-25):横版藏书规模三卡对齐手机端横版放大43%新版
+   (rpx=px*0.880:标题18.76px=16.5rpx/大数字35.46=31.2/单位17.16=15.1/
+   明细14.19=12.5,明细两侧内收10.6rpx=12px,文字距卡边约18px);
+   英文卡三个-竖版横版均定宽6em居中,与上方数值列中心对齐。 */
+.dv.dash{display:inline-block;width:6em;text-align:center}
+@media (orientation: landscape){
+ .page-root .scale-card{padding:14rpx 5.3rpx}
+ .page-root .scale-t{font-size:16.5rpx}
+ .page-root .scale-n{font-size:31.2rpx}
+ .page-root .scale-n .unit{font-size:15.1rpx}
+ .page-root .detail{font-size:12.5rpx;padding:0 10.6rpx;margin-bottom:6rpx}
+}
+
+/* 2026-12-25英文卡三个-向右一点点:定宽居中基础上整体右移约4px,竖横一致 */
+.dv.dash{transform:translateX(8rpx)}
+@media (orientation: landscape){.dv.dash{transform:translateX(4rpx)}}
+
+/* 2026-12-25同步检查:小程序竖版平均每页字数标签已有nowrap不换行,
+   但标签106+定宽6em值106+间隙3.8=216rpx超卡内宽约201.5rpx硬撑;
+   同网站改定宽5em(88.5rpx)总宽约198 fits,中心右移8.9rpx偏移
+   8->-1rpx补偿三-对齐不变,标签flex:none。横版原本fits不动。 */
+@media (orientation: portrait){
+ .page-root .dk{flex:none}
+ .dv.dash{flex:none;width:5em;transform:translateX(-1rpx)}
+}

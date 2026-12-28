@@ -1,0 +1,19 @@
+/* 窄版底部导航（2026-12-25用户要求改到小红框大小）：原生tabBar固定50px+安全区
+   改不动，换自定义。文字行30px，底部固定留白13px写死在WXSS里（不再靠JS
+   动态算safeArea赋值——上一版padBottom由refresh()按safeBottom>0才给20、
+   否则给0，截图量测文字中心距底边仅约17-25px，证明动态值实际落到了
+   0或旧值，文字被Home黑条压住；写死24px后用户真机反馈文字又高了点，
+   2026-12-25先改18px下移约6px，用户两次截图仍反馈高了，
+   再改8px共下移约16px，文字紧贴黑条上方；真机反馈太贴黑条，
+   2026-12-25再上抬约5px（上次下移量约10px的一半）改13px）。
+   文字底边距屏幕底边约22px，黑条顶边约13px，间距约9px，竖横一致。
+   总高43px，仍窄于原生竖版约84px/横版约71px。用px不用rpx，旋转不缩放。颜色与原原生tabBar一致。
+   2026-12-25用户要求导航文字上面的留空再多一丢丢：顶部内边距加3px，
+   总高43→46px，栏顶上移3px，文字相对黑条位置不变。 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;background:#fffaf0;border-top:1px solid rgba(0,0,0,.06);box-sizing:content-box;padding-top:3px;padding-bottom:13px}
+.tabbar.dark{background:#1d1712;border-top-color:rgba(255,255,255,.08)}
+.tab-item{flex:1;height:30px;display:flex;align-items:center;justify-content:center}
+.tab-text{font-size:11px;line-height:1;color:#8a7a68}
+.tab-item.sel .tab-text{color:#8a5a1e}
+.dark .tab-text{color:#b3a189}
+.dark .tab-item.sel .tab-text{color:#d8a94e}

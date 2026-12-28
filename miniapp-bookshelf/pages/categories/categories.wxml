@@ -1,0 +1,39 @@
+<view class="page-root theme-{{theme}} {{landFix?'land-fix':''}}" style="{{safeStyle}}">
+<view class="rpx-probe"></view>
+<view class="hero"><view class="theme-toggle" catchtap="cycleTheme">{{themeLabel}}</view><view bindtap="overallRefresh"><view class="t">📚 LLLLLL的书架</view><view class="s">在字里行间，丈量世界</view></view></view>
+<view class="sec2">📚 图书分类</view>
+<view class="cat-tabs">
+ <view class="cat-tab theme-{{item.theme}} {{active===i?'on':''}}" wx:for="{{cats}}" wx:for-index="i" wx:key="id" bindtap="switchCat" data-i="{{i}}"><view class="cat-tab-icon">{{item.icon}}</view><view class="cat-tab-name">{{item.name}}</view></view>
+</view>
+<block wx:for="{{cats}}" wx:for-index="ci" wx:key="id" wx:if="{{active===ci}}">
+ <view class="card stats-card theme-{{item.theme}}">
+  <view class="stats-t theme-t-{{item.theme}}">{{item.statsTitle}}</view>
+  <scroll-view scroll-x enhanced="{{true}}" show-scrollbar="{{false}}" class="hscroll">
+   <view class="gtbl stats-gtbl" style="width:{{landscape?item.statsGrid.widthL:item.statsGrid.width}};font-size:{{landscape?item.statsGrid.fontL:item.statsGrid.font}}rpx;grid-template-columns:{{item.statsGrid.cols}}">
+    <view class="gcell {{c.head?'ghead':''}} {{c.alt?'alt':''}} {{c.merged?'merged':''}} {{c.lastRow?'lastrow':''}} {{c.last?'last':''}} {{c.first&&!c.head?'bold':''}}" wx:for="{{item.statsGrid.cells}}" wx:for-item="c" wx:key="*this" style="grid-column:{{c.col}};grid-row:{{c.row}} / span {{c.span}}">{{c.t}}</view>
+   </view>
+  </scroll-view>
+ </view>
+ <view class="acc-grid">
+  <view class="acc theme-{{item.theme}} {{open===ai?'acc-on':''}}" wx:for="{{item.items}}" wx:for-index="ai" wx:key="title">
+   <view class="acc-head" bindtap="toggle" data-i="{{ai}}">
+    <view class="acc-title">{{item.title}}</view><view class="arrow">{{open===ai?'▲':'▼'}}</view>
+   </view>
+  </view>
+ </view>
+ <block wx:for="{{item.items}}" wx:for-index="ai" wx:key="title" wx:if="{{open===ai}}">
+  <view class="acc-body theme-{{item.theme}}">
+   <block wx:for="{{item.blocks}}" wx:key="sub">
+    <view class="sub-t" wx:if="{{item.sub}}">{{item.sub}}</view>
+    <scroll-view scroll-x enhanced="{{true}}" show-scrollbar="{{false}}" class="hscroll" wx:if="{{item.grid}}">
+     <view class="gtbl" style="width:{{landscape?item.grid.widthL:item.grid.width}};font-size:{{landscape?item.grid.fontL:item.grid.font}}rpx;grid-template-columns:{{item.grid.cols}}">
+      <view class="gcell {{c.head?'ghead':''}} {{c.alt?'alt':''}} {{c.merged?'merged':''}} {{c.lastRow?'lastrow':''}} {{c.last?'last':''}}" wx:for="{{item.grid.cells}}" wx:for-item="c" wx:key="*this" style="grid-column:{{c.col}};grid-row:{{c.row}} / span {{c.span}}">{{c.t}}</view>
+     </view>
+    </scroll-view>
+   </block>
+  </view>
+ </block>
+</block>
+<view class="bottom-spacer"></view>
+
+</view>
