@@ -7695,5 +7695,22 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-land-btn{padding-left:0;padding-right:0}
 }
 </style>
+<style id="phone-sheetcorner-colbtn-20261228">
+/* 2026-12-28用户两条(只手机端):1列显示底部面板左右下角圆角外
+   灰影:面板内联border-radius:10px盖过底部面板的18px 18px 0 0,
+   底角圆角外露出遮罩灰色;改!important顶圆角保留底角直角贴边,
+   阴影只向上。2竖版全部显示后列显示按钮左对齐+字距-0.8px致
+   文字不居中三角贴字;改整体居中,字距恢复,三角间距拉开,
+   含已隐藏17列仍完整。横版仅面板底角,电脑端小程序不动。 */
+@media (max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rkColPanel:not([hidden]){border-radius:18px 18px 0 0!important;
+    box-shadow:0 -8px 30px rgba(0,0,0,.35)!important}
+}
+@media (max-width:768px) and (orientation:portrait){
+  #rkColBtn{justify-content:center!important;padding-left:2px!important;
+    padding-right:2px!important;gap:2.5px!important;letter-spacing:-0.5px!important}
+  #rkColCount{margin-left:-2px!important}
+}
+</style>
 </body>
 </html>
