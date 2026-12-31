@@ -602,3 +602,33 @@
         }
         window.addEventListener('beforeunload', captureRefreshState);
         window.addEventListener('pagehide', captureRefreshState);
+
+
+// 阅读记录展示：状态只由首段开始日期与末段结束日期是否齐全决定；不改源记录/统计。
+(function initReadingRecordPresentation(){
+    function init(){
+        var nav=document.querySelector('#reading .reading-year-nav');
+        var buttons=nav?Array.prototype.slice.call(nav.querySelectorAll('[data-year]')):[];
+        function activate(year){
+            buttons.forEach(function(btn){var active=btn.getAttribute('data-year')===String(year);btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',active?'true':'false');});
+        }
+        var currentYear=String(new Date().getFullYear());
+        activate(buttons.some(function(btn){return btn.getAttribute('data-year')===currentYear;})?currentYear:'2027');
+        buttons.forEach(function(btn){btn.addEventListener('click',function(){var year=btn.getAttribute('data-year');activate(year);var target=document.getElementById('read-'+year);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});});
+        fetch('reading-records.json').then(function(response){if(!response.ok)throw new Error('reading records unavailable');return response.json();}).then(function(data){
+            Object.keys(data.years||{}).forEach(function(year){
+                var records=(data.years[year]&&data.years[year].records)||[];
+                records.forEach(function(record,index){
+                    var periods=Array.isArray(record.periods)?record.periods:[];
+                    var first=periods.length?periods[0]:[];
+                    var last=periods.length?periods[periods.length-1]:[];
+                    function hasDate(value){return !!value&&String(value).trim()!=='-';}
+                    var complete=hasDate(first[0])&&hasDate(last[1]);
+                    var node=document.getElementById('g'+year.slice(-2)+'book'+(index+1)+'Status');
+                    if(node){node.textContent=complete?'':'在读';node.hidden=complete;}
+                });
+            });
+        }).catch(function(error){console.warn('阅读记录状态展示加载失败:',error);});
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

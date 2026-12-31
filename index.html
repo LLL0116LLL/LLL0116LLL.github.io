@@ -1607,6 +1607,21 @@ html[data-theme="dark"] #categories .cat-tbl-wrap{background:transparent}
 html[data-theme="dark"] #ranking .card{background:linear-gradient(180deg,#2a211a,#221a14) !important}
 html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2d0 !important}
 </style>
+
+<style id="reading-record-presentation">
+#reading .reading-year-nav{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,420px);margin:0 auto 22px;flex-wrap:nowrap;}
+#reading .reading-year-nav-item{flex:1 1 0;min-width:0;max-width:112px;height:36px;padding:0 14px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid var(--border-color);border-radius:999px;background:var(--card-bg);color:var(--text-light);font:600 .88rem/1 "PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s;}
+#reading .reading-year-nav-item.is-active{background:var(--accent-color);border-color:var(--accent-color);color:#fff;box-shadow:0 2px 7px rgba(93,109,126,.18);}
+#reading .reading-year-nav-item:focus-visible{outline:2px solid var(--highlight);outline-offset:2px;}
+#reading .gantt-book-col strong{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;max-width:100%;white-space:nowrap;}
+#reading .gantt-book-col strong>span:first-child{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:0;}
+#reading .gantt-book-col .reading-status{display:inline-flex;align-items:center;flex:0 0 auto;margin:0;padding:2px 7px;border:1px solid #e7cfd3;border-radius:999px;background:#f8e9eb;color:#8a6a70;font-size:.62rem;font-weight:600;line-height:1.25;white-space:nowrap;}
+#reading .gantt-book-col .reading-status[hidden]{display:none!important;}
+@media(max-width:480px){#reading .reading-year-nav{gap:6px;width:100%;}#reading .reading-year-nav-item{height:34px;padding:0 8px;font-size:.82rem;}#reading .gantt-book-col{min-width:0;}#reading .gantt-book-col strong{gap:3px;}#reading .gantt-book-col .reading-status{padding:1px 5px;font-size:.58rem;}}
+html[data-theme="dark"] #reading .reading-year-nav-item{background:var(--card-bg);color:var(--text-light);border-color:var(--border-color);}
+html[data-theme="dark"] #reading .reading-year-nav-item.is-active{background:var(--accent-color);border-color:var(--accent-color);color:#fff;}
+html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a292d;border-color:#69454c;color:#e5b9c0;}
+</style>
 </head>
 <body>
 
@@ -2844,10 +2859,10 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
 
         <!-- ================= 4. 阅读记录 ================= -->
         <div id="reading" class="tab-content">
-<div class="reading-year-nav" style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 22px;">
- <button type="button" onclick="document.getElementById('read-2025').scrollIntoView({behavior:'smooth'})">2025</button>
- <button type="button" onclick="document.getElementById('read-2026').scrollIntoView({behavior:'smooth'})">2026</button>
- <button type="button" onclick="document.getElementById('read-2027').scrollIntoView({behavior:'smooth'})">2027</button>
+<div class="reading-year-nav" aria-label="阅读记录年份导航">
+ <button type="button" class="reading-year-nav-item" data-year="2025" aria-pressed="false">2025</button>
+ <button type="button" class="reading-year-nav-item" data-year="2026" aria-pressed="false">2026</button>
+ <button type="button" class="reading-year-nav-item" data-year="2027" aria-pressed="false">2027</button>
 </div>
 
 
@@ -2879,26 +2894,26 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                     </div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g25book1Name">-</span> <small id="g25book1Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g25book1Pages">-</span>页 / <span id="g25book1Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g25book1Name">-</span> <small id="g25book1" class="reading-status" hidden></small></strong><span><span id="g25book1Pages">-</span>页 / <span id="g25book1Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g25bar1" style="left: 62.19%; width: 4.39%;"><div class="gantt-bar bg-yellow"></div><div class="gantt-label"><span id="g25book1Date1">-</span>~<span id="g25book1Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g25book2Name">-</span> <small id="g25book2Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g25book2Pages">-</span>页 / <span id="g25book2Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g25book2Name">-</span> <small id="g25book2" class="reading-status" hidden></small></strong><span><span id="g25book2Pages">-</span>页 / <span id="g25book2Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g25bar2" style="left: 66.58%; width: 8.22%;"><div class="gantt-bar bg-orange"></div><div class="gantt-label"><span id="g25book2Date1">-</span>~<span id="g25book2Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g25book3Name">-</span> <small id="g25book3Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g25book3Pages">-</span>页 / <span id="g25book3Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g25book3Name">-</span> <small id="g25book3" class="reading-status" hidden></small></strong><span><span id="g25book3Pages">-</span>页 / <span id="g25book3Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g25bar3" style="left: 62.19%; width: 32.33%;"><div class="gantt-bar bg-pink"></div><div class="gantt-label"><span id="g25book3Date1">-</span>~<span id="g25book3Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g25book4Name">-</span> <small id="g25book4Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g25book4Pages">-</span>页 / <span id="g25book4Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g25book4Name">-</span> <small id="g25book4" class="reading-status" hidden></small></strong><span><span id="g25book4Pages">-</span>页 / <span id="g25book4Words">-</span>万字</span></div>
                     <div class="gantt-timeline">
                         <div class="gantt-block" id="g25bar4a" style="left: 74.79%; width: 2.74%;"><div class="gantt-bar bg-green"></div><div class="gantt-label"><span id="g25book4Date1">-</span>~<span id="g25book4Date2">-</span></div></div>
                         <div class="gantt-block" id="g25bar4b" style="left: 94.52%; width: 2.74%;"><div class="gantt-bar bg-green"></div><div class="gantt-label"><span id="g25book4Date3">-</span>~<span id="g25book4Date4">-</span></div></div>
                     </div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g25book5Name">-</span> <small id="g25book5Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g25book5Pages">-</span>页 / <span id="g25book5Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g25book5Name">-</span> <small id="g25book5" class="reading-status" hidden></small></strong><span><span id="g25book5Pages">-</span>页 / <span id="g25book5Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g25bar5" style="left: 97.53%; width: 2.2%;"><div class="gantt-bar bg-blue"></div><div class="gantt-label"><span id="g25book5Date1">-</span>~<span id="g25book5Date2">-</span></div></div></div>
                 </div>
             </div>
@@ -2923,37 +2938,37 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                     </div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book1Name">-</span> <small id="g26book1Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book1Pages">-</span>页 / <span id="g26book1Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book1Name">-</span> <small id="g26book1" class="reading-status" hidden></small></strong><span><span id="g26book1Pages">-</span>页 / <span id="g26book1Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g26bar1" style="left: 0%; width: 13.15%;"><div class="gantt-bar bg-pink"></div><div class="gantt-label"><span id="g26book1Date1">-</span>~<span id="g26book1Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book2Name">-</span> <small id="g26book2Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book2Pages">-</span>页 / <span id="g26book2Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book2Name">-</span> <small id="g26book2" class="reading-status" hidden></small></strong><span><span id="g26book2Pages">-</span>页 / <span id="g26book2Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g26bar2" style="left: 13.15%; width: 5.48%;"><div class="gantt-bar bg-orange"></div><div class="gantt-label"><span id="g26book2Date1">-</span>~<span id="g26book2Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book3Name">-</span> <small id="g26book3Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book3Pages">-</span>页 / <span id="g26book3Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book3Name">-</span> <small id="g26book3" class="reading-status" hidden></small></strong><span><span id="g26book3Pages">-</span>页 / <span id="g26book3Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g26bar3" style="left: 18.63%; width: 13.7%;"><div class="gantt-bar bg-pink"></div><div class="gantt-label"><span id="g26book3Date1">-</span>~<span id="g26book3Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book4Name">-</span> <small id="g26book4Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book4Pages">-</span>页 / <span id="g26book4Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book4Name">-</span> <small id="g26book4" class="reading-status" hidden></small></strong><span><span id="g26book4Pages">-</span>页 / <span id="g26book4Words">-</span>万字</span></div>
                     <div class="gantt-timeline">
                         <div class="gantt-block" id="g26bar4a" style="left: 32.33%; width: 33.15%;"><div class="gantt-bar bg-green"></div><div class="gantt-label"><span id="g26book4Date1">-</span>~<span id="g26book4Date2">-</span></div></div>
                         <div class="gantt-block" id="g26bar4b" style="left: 70.96%; width: 29.04%;"><div class="gantt-bar bg-green"></div><div class="gantt-label right-edge"><span id="g26book4Date3">-</span>~<span id="g26book4Date4">-</span></div></div>
                     </div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book5Name">-</span> <small id="g26book5Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book5Pages">-</span>页 / <span id="g26book5Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book5Name">-</span> <small id="g26book5" class="reading-status" hidden></small></strong><span><span id="g26book5Pages">-</span>页 / <span id="g26book5Words">-</span>万字</span></div>
                     <div class="gantt-timeline">
                         <div class="gantt-block" id="g26bar5a" style="left: 32.33%; width: 33.15%;"><div class="gantt-bar bg-blue"></div><div class="gantt-label"><span id="g26book5Date1">-</span>~<span id="g26book5Date2">-</span></div></div>
                         <div class="gantt-block" id="g26bar5b" style="left: 70.96%; width: 21.09%;"><div class="gantt-bar bg-blue"></div><div class="gantt-label"><span id="g26book5Date3">-</span>~<span id="g26book5Date4">-</span></div></div>
                     </div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book6Name">-</span> <small id="g26book6Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book6Pages">-</span>页 / <span id="g26book6Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book6Name">-</span> <small id="g26book6" class="reading-status" hidden></small></strong><span><span id="g26book6Pages">-</span>页 / <span id="g26book6Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g26bar6" style="left: 65.48%; width: 5.48%;"><div class="gantt-bar bg-yellow"></div><div class="gantt-label"><span id="g26book6Date1">-</span>~<span id="g26book6Date2">-</span></div></div></div>
                 </div>
                 <div class="gantt-row">
-                    <div class="gantt-book-col"><strong><span id="g26book7Name">-</span> <small id="g26book7Status" style="font-size:.72em;color:#8a6a70;font-weight:500;">已读完</small></strong><span><span id="g26book7Pages">-</span>页 / <span id="g26book7Words">-</span>万字</span></div>
+                    <div class="gantt-book-col"><strong><span id="g26book7Name">-</span> <small id="g26book7" class="reading-status" hidden></small></strong><span><span id="g26book7Pages">-</span>页 / <span id="g26book7Words">-</span>万字</span></div>
                     <div class="gantt-timeline"><div class="gantt-block" id="g26bar7" style="left: 92.05%; width: 7.95%;"><div class="gantt-bar bg-orange"></div><div class="gantt-label right-edge"><span id="g26book7Date1">-</span>~<span id="g26book7Date2">-</span></div></div></div>
                 </div>
             </div>

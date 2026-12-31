@@ -333,3 +333,13 @@
 
 .reading-year-nav{display:flex;gap:12rpx;margin:0 23rpx 18rpx;flex-wrap:wrap}
 .reading-year-nav-item{padding:10rpx 24rpx;border:1rpx solid var(--line);border-radius:999rpx;background:var(--card1);color:var(--muted);font-size:23rpx}
+
+
+/* 阅读记录：年份胶囊与书名同行状态；不改变甘特日期与统计布局。 */
+.reading-year-nav{display:flex;flex-wrap:nowrap;align-items:stretch;gap:12rpx;}
+.reading-year-nav-item{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:56rpx;padding:0 12rpx;border:1rpx solid var(--line);border-radius:999rpx;background:var(--card1);color:var(--muted);font-size:23rpx;font-weight:600;line-height:1;white-space:nowrap;text-align:center;}
+.reading-year-nav-item.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.g-name-line{display:flex;align-items:center;justify-content:center;gap:6rpx;min-width:0;max-width:100%;overflow:hidden;}
+.g-name-line .g-name{display:block;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.g-name-line .g-status{display:inline-flex;align-items:center;flex:0 0 auto;box-sizing:border-box;padding:2rpx 8rpx;border:1rpx solid var(--line);border-radius:999rpx;background:var(--card2);color:var(--muted);font-size:19rpx;line-height:1.2;white-space:nowrap;}
+@media(max-width:360px){.reading-year-nav{gap:8rpx;}.reading-year-nav-item{height:52rpx;padding:0 8rpx;font-size:21rpx;}.g-name-line{gap:4rpx;}.g-name-line .g-status{padding:1rpx 6rpx;font-size:17rpx;}}
