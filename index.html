@@ -1645,7 +1645,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         <div id="overview" class="tab-content active">
             <h2 class="section-title">📖 藏书规模</h2>
             <div class="data-grid">
-                <div class="card core-card" style="border-top: 4px solid var(--accent-color); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
+                <div class="card core-card scale-nav-card" style="border-top: 4px solid var(--accent-color); cursor: pointer;" data-scale-target="ranking" role="button" tabindex="0" aria-label="中文书籍：查看书籍排行榜">
                     <h3>中文书籍</h3>
                     <div class="number" style="color: var(--accent-color);"><span id="cnBooksNum">-</span> <span class="unit">本</span></div>
                     <div class="detail-list">
@@ -1656,7 +1656,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                         <div><span>平均每页字数</span> <span class="value"><span id="cnAvgWordsPerPageNum"></span> 字</span></div>
                     </div>
                 </div>
-                <div class="card core-card" style="border-top: 4px solid #81b29a; cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
+                <div class="card core-card scale-nav-card" style="border-top: 4px solid #81b29a; cursor: pointer;" data-scale-target="english" role="button" tabindex="0" aria-label="英文书籍：打开奇幻、漫画、英文分类并展开英文其他经典">
                     <h3>英文书籍</h3>
                     <div class="number" style="color: #81b29a;"><span id="enBooksNum">-</span> <span class="unit">本</span></div>
                     <div class="detail-list">
@@ -1667,7 +1667,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                         <div><span>平均每页字数</span> <span class="value dash-center">-</span></div>
                     </div>
                 </div>
-                <div class="card core-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" onclick="jumpToCategory('cat-fantasy')">
+                <div class="card core-card scale-nav-card" style="border-top: 4px solid var(--highlight); cursor: pointer;" data-scale-target="manga" role="button" tabindex="0" aria-label="漫画收藏：打开奇幻、漫画、英文分类并展开漫画火影海贼王">
                     <h3>漫画收藏</h3>
                     <div class="number" style="color: var(--highlight);"><span id="mnBooksMoneyNum"></span> <span class="unit">本</span></div>
                     <div class="detail-list">

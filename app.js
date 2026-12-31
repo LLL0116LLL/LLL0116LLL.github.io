@@ -58,7 +58,7 @@
             if (opts.top) tabScrollPos[target] = 0;
             restoringScroll = true;
             requestAnimationFrame(() => {
-                window.scrollTo({ top: y, behavior: 'instant' });
+                window.scrollTo({ top: y, behavior: opts.behavior || 'instant' });
                 requestAnimationFrame(() => { restoringScroll = false; });
             });
         }
@@ -119,6 +119,60 @@
             // 从总览进哪个分类，就展开该分类第一个模块表格
             openFirstCategoryItem(panelId);
         }
+
+        // 藏书规模三卡：与小程序一致，中文进排行榜，英文/漫画进入奇幻/漫画/英文并展开指定子项。
+        const SCALE_CARD_TARGETS = {
+            ranking: { tab: 'ranking' },
+            english: { tab: 'categories', panel: 'cat-fantasy', itemIndex: 3, title: '英文 (其他经典)' },
+            manga: { tab: 'categories', panel: 'cat-fantasy', itemIndex: 4, title: '漫画 (火影/海贼王)' }
+        };
+
+        function scrollToScaleTarget(element) {
+            if (!element) return;
+            const top = Math.max(0, window.scrollY + element.getBoundingClientRect().top - 84);
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+
+        function jumpToScaleCard(targetKey) {
+            const config = SCALE_CARD_TARGETS[targetKey];
+            if (!config) return;
+            if (config.tab === 'ranking') {
+                switchTab('ranking', { top: true, behavior: 'smooth' });
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    scrollToScaleTarget(document.querySelector('#ranking > .section-title'));
+                }));
+                return;
+            }
+
+            switchTab('categories', { top: true, behavior: 'smooth' });
+            document.querySelectorAll('#categories .cat-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-cat') === config.panel);
+            });
+            document.querySelectorAll('#categories .cat-panel').forEach(panel => {
+                panel.style.setProperty('display', panel.id === config.panel ? 'grid' : 'none', 'important');
+            });
+
+            const panel = document.getElementById(config.panel);
+            const items = panel ? panel.querySelectorAll('.accordion-item') : [];
+            const item = items[config.itemIndex];
+            const header = item && item.querySelector('.accordion-header');
+            if (!item || !header) return;
+            // 只在目标项尚未展开时触发原有点击逻辑，避免重复点击把它收起。
+            if (!item.classList.contains('active')) header.click();
+            requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+                scrollToScaleTarget(header);
+            })));
+        }
+
+        document.querySelectorAll('#overview .scale-nav-card[data-scale-target]').forEach(card => {
+            card.addEventListener('click', () => jumpToScaleCard(card.dataset.scaleTarget));
+            card.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    jumpToScaleCard(card.dataset.scaleTarget);
+                }
+            });
+        });
 
 		// 跳转到书籍排行榜
 		function jumpToRanking() {
