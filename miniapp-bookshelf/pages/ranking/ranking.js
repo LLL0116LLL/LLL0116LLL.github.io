@@ -58,7 +58,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  rpxFactor:0.5,restView0Px:0,restContentPx:0,landscape:false,density:1,noW:76,safeRpx:0,safeStyle:'',landFix:false,geoShow:true,
  restW:COLS.slice(3).reduce((s,c)=>s+c.w,0),
  geoStyle:geoStyle(SLIDE_MAX,COLS.slice(3).reduce((s,c)=>s+c.w,0),COLS.map(c=>c.w)),
- filters:{},tagFilters:{},filterDisplay:[],tagFilterDisplay:{edge:'刷边·全部',leather:'真皮·全部',read:'阅读·全部'},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
+ filters:{},tagFilters:{},filterDisplay:COLS.map(()=> '全部'),tagFilterDisplay:{edge:'刷边·全部',leather:'真皮·全部',read:'阅读·全部'},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
  onLoad(){const sys=wx.getSystemInfoSync();
   this._screenShort=Math.min(sys.screenWidth||sys.windowWidth,sys.screenHeight||sys.windowHeight);
   this._screenLong=Math.max(sys.screenWidth||sys.windowWidth,sys.screenHeight||sys.windowHeight);
