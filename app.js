@@ -419,8 +419,29 @@
             }).join('');
         }
 
+        // Fit the selected option inside its existing fixed-width filter cell.
+        function fitRankingSelectText(sel) {
+            if (!sel) return;
+            const option = sel.options[sel.selectedIndex];
+            const label = option ? option.textContent : '';
+            sel.style.fontSize = '';
+            const style = window.getComputedStyle(sel);
+            const base = parseFloat(style.fontSize) || 12;
+            const canvas = fitRankingSelectText.canvas || (fitRankingSelectText.canvas = document.createElement('canvas'));
+            const ctx = canvas.getContext && canvas.getContext('2d');
+            const available = Math.max(8, sel.clientWidth - 24);
+            let measured;
+            if (ctx) { ctx.font = (style.fontWeight || '400') + ' ' + base + 'px ' + (style.fontFamily || 'sans-serif'); measured = ctx.measureText(label).width; }
+            else measured = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+            sel.style.fontSize = Math.max(5, Math.min(base, base * available / Math.max(1, measured))).toFixed(2) + 'px';
+        }
+        function fitAllRankingSelects() {
+            document.querySelectorAll('#rankingTable .col-filter').forEach(fitRankingSelectText);
+        }
+
         // ===== 初始化下拉：每个 select 只初始化一次，change 用 onclick 防重复绑定 =====
         let filtersInitialized = false;
+        window.addEventListener('resize', fitAllRankingSelects, { passive: true });
         function initColumnFilters(data) {
             const selects = document.querySelectorAll('#rankingTable .col-filter');
 
@@ -485,10 +506,15 @@
                     sel.value = currentVal;
                 }
 
+                // Keep the native select and its column width fixed; fit only its label font.
+                fitRankingSelectText(sel);
                 // 只绑定一次
                 if (!sel.dataset.bound) {
                     sel.dataset.bound = '1';
-                    sel.addEventListener('change', applyAllColumnFilters);
+                    sel.addEventListener('change', () => {
+                        fitRankingSelectText(sel);
+                        applyAllColumnFilters();
+                    });
                 }
             });
             filtersInitialized = true;

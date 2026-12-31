@@ -46,12 +46,6 @@ function disp(row,i){const v=val(row,i),n=parseFloat(v);
 // 滚动首行二分查找都走它。列显隐/横竖屏变化时重算
 function textW(str,fs){let w=0;for(const ch of String(str)){const c=ch.codePointAt(0);
  w+=fs*(c>0x2e7f?1:(ch==='.'?0.3:ch==='%'?0.9:ch==='-'?0.4:0.55));}return w*1.06;}
-function tagColumnWidth(rows,d,filters){
- const fs=d<1?8.5:19*d,dims=[['edge','刷边'],['leather','真皮'],['read','阅读']];
- const selectedWidth=dims.reduce((sum,[key,label])=>{const v=(filters||{})[key]||'',shown=v==='__has__'?'有值':(v||'全部');return sum+textW(label+'·'+shown,fs)+fs*0.9+8*d;},8*d);
- let contentWidth=0;(rows||[]).forEach(r=>{const tags=[r.edgeType,r.leatherType,r.readStatus].filter(Boolean);const width=tags.reduce((sum,t)=>sum+textW(t,fs)+fs*0.7+12*d,0)+Math.max(0,tags.length-1)*4*d+8*d;contentWidth=Math.max(contentWidth,width);});
- return Math.ceil(Math.max(COLS[3].w*d,selectedWidth,contentWidth)*10)/10;
-}
 Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  tabs:[{k:'all',n:'📊 总排行'},{k:'fantasy',n:'🐉 奇幻'},{k:'poetry',n:'🖋️ 诗&戏剧&中短篇&书信集'},{k:'literature',n:'🏛️ 文学'},{k:'scifi',n:'🚀 科幻'}],
  cat:'all',keyword:'',noSlots:[],slideSlots:[],restSlots:[],bodyH:0,count:0,sortCol:-1,sortDir:'',shift:0,slideW:SLIDE_MAX,
@@ -307,8 +301,6 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   // 去首尾空格，空/纯空格全显。只改搜索条件，筛选/排序逻辑不变
   const kw=(this.data.keyword||'').trim().toLowerCase();
   const F=this.data.filters,TF=this.data.tagFilters;
-  const nextTagW=tagColumnWidth(this.base(true),this._d||1,TF);
-  if(!this._tagColW||Math.abs(nextTagW-this._tagColW)>1)this.applyColVis(this._hiddenCols||[],true);
   let rows=this.base().filter(r=>{
    if(kw&&r.name.toLowerCase().indexOf(kw)<0&&r.author.toLowerCase().indexOf(kw)<0)return false;
    const tags={edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||''};
@@ -331,7 +323,12 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   }
   const filterDisplay=COLS.map((c,i)=>{const v=F[i];if(!v)return '全部';if(v==='__green__')return '绿色行';if(v==='__white__')return '白色行';return String(v);});
   const tagFilterDisplay={};[['edge','刷边'],['leather','真皮'],['read','阅读']].forEach(([dim,label])=>{const v=TF[dim]||'';tagFilterDisplay[dim]=label+'·'+(v==='__has__'?'有值':(v||'全部'));});
-  this.setData({filterDisplay,tagFilterDisplay});
+  const d=this._d||1,baseFont=d<1?8.8:17*d,minFont=Math.max(4.5,5.5*d);
+  const fitFont=(label,width)=>{const measured=textW(label,baseFont),available=Math.max(8,width);return Math.max(minFont,Math.min(baseFont,baseFont*available/Math.max(1,measured)));};
+  const filterFontSizes=COLS.map((c,i)=>fitFont(filterDisplay[i]+'▼',c.w*d-10*d));
+  const tagAvail=(COLS[3].w*d-20*d)/3;
+  const tagFilterFontSizes={edge:fitFont(tagFilterDisplay.edge+'▼',tagAvail),leather:fitFont(tagFilterDisplay.leather+'▼',tagAvail),read:fitFont(tagFilterDisplay.read+'▼',tagAvail)};
+  this.setData({filterDisplay,tagFilterDisplay,filterFontSizes,tagFilterFontSizes});
   this._allRows=rows.map((r,idx)=>({id:r.no,alt:idx%2===1,green:r.green,
    edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||'',
    no:disp(r,0),slide:[disp(r,1),disp(r,2)],cells:COLS.slice(3).map((c,j)=>disp(r,j+3))}));
@@ -356,13 +353,10 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
   const slideW=r2(((colVis[1]?COLS[1].w:0)+(colVis[2]?COLS[2].w:0))*d);
   const shift=Math.max(0,Math.min(slideW,this.data.shift||0));
-  const baseWidths=COLS.map(c=>r2(c.w*d));
-  const tagW=tagColumnWidth(this.base(true),d,this.data.tagFilters||{});
-  baseWidths[3]=tagW;this._tagColW=tagW;
-  const sumW=r2(baseWidths.slice(3).reduce((sum,w,j)=>sum+(colVis[j+3]?w:0),0));
+  const sumW=r2(COLS.slice(3).reduce((sum,c,j)=>sum+(colVis[j+3]?c.w:0),0)*d);
   const viewRpx=(this._landscape?704.4:687.4)-(this._safeRpx||0)-76*d-slideW+shift; // 内宽竖687.4/横704.4(白卡内缩后)-安全区-序号76d-书/分册可见宽+已隐藏量
   const restW=Math.max(sumW,r2(viewRpx+(this._landscape?(this._fillExtraRpx||0):Math.min(0,this._fillExtraRpx||0)))); // 横版校准双向（偏窄补回排名贴右、偏宽收缩不裁），竖版只许负值收缩不变
-  const colW=baseWidths.slice();
+  const colW=COLS.map(c=>r2(c.w*d));
   const scaled=sumW>0&&restW>sumW;
   if(scaled){const scale=restW/sumW;let acc=0,last=-1;
    COLS.forEach((c,i)=>{if(i>=3&&colVis[i]){colW[i]=Math.round(c.w*d*scale*100)/100;acc+=colW[i];last=i;}}); // 必须乘密度d：漏乘时横屏列宽和=restW/d≈2.17倍，标签列撑成空白、右列挤出表外（2026-12-24真机红框空白根源）

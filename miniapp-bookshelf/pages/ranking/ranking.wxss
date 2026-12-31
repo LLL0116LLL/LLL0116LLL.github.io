@@ -984,10 +984,6 @@
  .page-root.landscape .table-frame{width:100%;margin-left:0;margin-right:0;margin-bottom:0}
 }
 
-/* ranking-filter-content-fit */
-.head-bar,.no-head,.slide-head-clip,.rest-head{height:auto}
-.rtr.rfilter{height:auto;min-height:var(--filterh,40rpx)}.rfcell{height:auto;min-height:var(--filterh,40rpx)}
-.fpick-v{width:100%;height:auto;min-height:var(--fpickh,32rpx);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.2;padding:2rpx 4rpx;box-sizing:border-box}
-.tag-cell{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4rpx}.tag-cell .fpick{flex:1 1 0;min-width:0;height:auto}
-.tag-td{flex-wrap:nowrap;overflow:visible}.tag-td .tag{flex:0 0 auto;white-space:nowrap;overflow:visible}
+
+/* Empty-filter message only; keep original compact filter-row geometry. */
 .rank-empty{margin:24rpx;padding:30rpx 18rpx;text-align:center;border:1rpx solid var(--line);border-radius:18rpx;background:var(--tbl);color:var(--muted);font-size:25rpx;line-height:1.6}
