@@ -143,30 +143,6 @@ def main():
         if avg_words is not None:
             values[f"{prefix}AvgWords"] = fmt_fixed(avg_words, 2)
 
-    # ---- 阅读甘特条位置 ----
-    bar_specs = [
-        ("g25bar1", 6), ("g25bar2", 7), ("g25bar3", 8),
-        ("g25bar4a", 9), ("g25bar4b", 10), ("g25bar5", 11),
-        ("g26bar1", 17), ("g26bar2", 18), ("g26bar3", 19),
-        ("g26bar4a", 20), ("g26bar4b", 21), ("g26bar5a", 22),
-        ("g26bar5b", 23), ("g26bar6", 24), ("g26bar7", 25),
-    ]
-    bars = {}
-    for bar_id, row in bar_specs:
-        start = cell("读书记录", f"F{row}")
-        end = cell("读书记录", f"H{row}")
-        if not start or not end:
-            warnings.append(f"甘特条日期缺失: {bar_id}（读书记录 F{row}/H{row}）")
-            continue
-        s, e = day_of_year(start), day_of_year(end)
-        if e < s:
-            warnings.append(f"甘特条日期倒置: {bar_id}")
-            continue
-        bars[bar_id] = {
-            "left": f"{(s - 1) / 365 * 100}%",
-            "width": f"{(e - s + 1) / 365 * 100}%",
-        }
-
     # ---- 阅读记录以 reading-records.json 为唯一维护源，避免旧工作簿缓存覆盖新年度 ----
     reading = json.loads(READING_FILE.read_text(encoding="utf-8"))
     total = reading["total"]
