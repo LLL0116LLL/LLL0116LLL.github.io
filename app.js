@@ -340,11 +340,28 @@
 
         // ===== 标签三维度独立取值 =====
         function getTagValues(row) {
-            return {
-                edge: row.edgeType || '',
-                leather: row.leatherType || '',
-                read: row.readStatus || ''
-            };
+            return { edge: row.edgeType || '', leather: row.leatherType || '', read: row.readStatus || '' };
+        }
+        const RANK_NUMERIC_COLUMNS=new Set([0,6,7,8,9,10,11,12,13,14,15,16,17]);
+        function sortFilteredRankingRows(rows){
+            if(lastSortCol===null||!sortState[lastSortCol])return rows;
+            const col=lastSortCol,dir=sortState[col]==='asc'?1:-1;
+            return rows.map((row,index)=>({row,index})).sort((a,b)=>{
+                const av=getRowValues(a.row)[col],bv=getRowValues(b.row)[col],ae=av===''||av==null,be=bv===''||bv==null;
+                if(ae!==be)return ae?1:-1;if(ae)return a.index-b.index;
+                let cmp=0;
+                if(RANK_NUMERIC_COLUMNS.has(col)){const x=Number(av),y=Number(bv);cmp=Number.isFinite(x)&&Number.isFinite(y)?x-y:String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true});}
+                else cmp=String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true,sensitivity:'base'});
+                return cmp===0?a.index-b.index:dir*cmp;
+            }).map(x=>x.row);
+        }
+        function syncRankingSortIndicators(){
+            document.querySelectorAll('#rankingTable thead tr:first-child th').forEach((th,i)=>{
+                const label=th.dataset.sortLabel||th.textContent.replace(/\s*[↕↑↓]\s*$/,'').trim();
+                th.dataset.sortLabel=label;const active=lastSortCol===i&&sortState[i];
+                th.textContent=label+(active?(sortState[i]==='asc'?' ↑':' ↓'):' ↕');
+                if(active)th.setAttribute('aria-sort',sortState[i]==='asc'?'ascending':'descending');else th.removeAttribute('aria-sort');
+            });
         }
 
         // ===== 排行榜 5 个模块按钮点击 =====
@@ -364,6 +381,7 @@
         // ===== 渲染（只负责画表，不再重复过滤大分类） =====
         function renderRanking(data) {
             if (!rBody) return;
+            if(!data.length){rBody.innerHTML='<tr class="rank-empty-row"><td colspan="18">当前筛选条件下没有符合条件的书籍（0 本）</td></tr>';return;}
             rBody.innerHTML = data.map(row => {
                 const isGreen = row.green === true;
                 const greenClass = isGreen ? 'green-cell' : '';
@@ -417,7 +435,8 @@
 						if (v) counts[v] = (counts[v] || 0) + 1;
 					});
 					// 该维度「有值」的总数
-					counts['__has__'] = data.filter(row => (getTagValues(row)[tagDim] || '') !== '').length;   // 👈 加这行
+					counts['__has__'] = data.filter(row => (getTagValues(row)[tagDim] || '') !== '').length;
+                    if(tagDim==='read'&&!Object.prototype.hasOwnProperty.call(counts,'在读'))counts['在读']=0;
 				} else {
                     data.forEach(row => {
                         const v = getRowValues(row)[colIdx];
@@ -519,28 +538,13 @@
                 });
             });
 
-            renderRanking(filtered);
+            renderRanking(sortFilteredRankingRows(filtered));
         }
-
-        // ===== 排序 =====
-        function sortRanking(colIdx) {
-            lastSortCol = colIdx;
-            sortState[colIdx] = sortState[colIdx] === 'asc' ? 'desc' : 'asc';
-            const dir = sortState[colIdx];
-            document.querySelectorAll('#rankingTable thead tr:first-child th').forEach((th, i) => {
-                th.classList.remove('sort-asc', 'sort-desc');
-                if (i === colIdx) th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
-            });
-
-            const rows = Array.from(rBody.querySelectorAll('tr'));
-            rows.sort((a, b) => {
-                const va = a.children[colIdx].dataset.v;
-                const vb = b.children[colIdx].dataset.v;
-                const na = parseFloat(va), nb = parseFloat(vb);
-                const res = (!isNaN(na) && !isNaN(nb)) ? (na - nb) : String(va).localeCompare(String(vb), 'zh-Hans-CN');
-                return dir === 'asc' ? res : -res;
-            });
-            rows.forEach(row => rBody.appendChild(row));
+        function sortRanking(colIdx){
+            if(lastSortCol!==colIdx){lastSortCol=colIdx;sortState={[colIdx]:'asc'};}
+            else if(sortState[colIdx]==='asc')sortState={[colIdx]:'desc'};
+            else{lastSortCol=null;sortState={};}
+            syncRankingSortIndicators();applyAllColumnFilters();
         }
 
         // ===== 加载 data.json（由 tools/build-data.py 从 书.xlsx / 排名.csv 预先生成） =====
@@ -580,7 +584,7 @@
                         b.classList.toggle('active', b.dataset.rankCat === rs.cat));
                 }
                 const base = filterRankingByCategory(allRankingData, currentRankCategory);
-                initColumnFilters(base);
+                initColumnFilters(base);syncRankingSortIndicators();
                 if (rs) {
                     document.querySelectorAll('#rankingTable .col-filter').forEach((sel, i) => {
                         const v = (rs.filters || [])[i] || '';
@@ -588,12 +592,11 @@
                     });
                     const si = document.getElementById('rankingSearch');
                     if (si) si.value = rs.search || '';
-                    applyAllColumnFilters();
-                    if (rs.sortCol !== null && rs.sortCol !== undefined && rs.sortState && rs.sortState[rs.sortCol]) {
-                        sortState = { ...rs.sortState };
-                        sortState[rs.sortCol] = rs.sortState[rs.sortCol] === 'asc' ? 'desc' : 'asc';
-                        sortRanking(rs.sortCol);
+                    lastSortCol=null;sortState={};
+                    if(rs.sortCol!==null&&rs.sortCol!==undefined&&rs.sortState&&(rs.sortState[rs.sortCol]==='asc'||rs.sortState[rs.sortCol]==='desc')){
+                        lastSortCol=Number(rs.sortCol);sortState={[lastSortCol]:rs.sortState[rs.sortCol]};
                     }
+                    syncRankingSortIndicators();applyAllColumnFilters();
                 } else {
                     renderRanking(base);
                 }

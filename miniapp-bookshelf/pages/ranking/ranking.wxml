@@ -10,7 +10,7 @@
   <view class="tab tab-{{item.k}} {{cat===item.k?'on':''}}" wx:for="{{tabs}}" wx:key="k" wx:if="{{item.k!=='all'}}" bindtap="switchTab" data-k="{{item.k}}">{{item.n}}</view>
  </view>
 </view>
-<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
+<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头按正序→倒序→还原原始顺序循环排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
 <view class="search-row">
  <input class="search" placeholder-class="search-ph" placeholder="🔍 搜索书名 / 作者" value="{{keyword}}" bindinput="onSearch"/>
  <view class="colvis-btn" bindtap="openColPanel">列显示{{hiddenCount?'（已隐藏'+hiddenCount+'列）':''}} ▾</view>
@@ -28,7 +28,7 @@
   <view class="rtr rhead"><view class="rth c0" bindtap="onSort" data-i="0">{{cols[0].t}}{{sortCol===0?(sortDir==='asc'?'↑':'↓'):'↕'}}</view></view>
   <view class="rtr rfilter">
    <view class="rfcell c0" bindtap="openFilter" data-i="0">
-    <view class="fpick-v">{{filters[0]?'✓':'全部'}}▼</view>
+    <view class="fpick-v">{{filterDisplay[0]||'全部'}}▼</view>
    </view>
   </view>
  </view>
@@ -39,7 +39,7 @@
    </view>
    <view class="rtr rfilter">
     <view class="rfcell c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{(i===1||i===2)&&colVis[i]}}" bindtap="openFilter" data-i="{{i}}">
-     <view class="fpick-v">{{filters[i]?'✓':'全部'}}▼</view>
+     <view class="fpick-v">{{filterDisplay[i]||'全部'}}▼</view>
     </view>
    </view>
   </view>
@@ -52,12 +52,12 @@
    <view class="rtr rfilter">
     <block wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{i>=3&&colVis[i]}}">
      <view class="rfcell tag-cell c3" wx:if="{{i===3}}">
-      <view class="fpick" bindtap="openTagFilter" data-dim="edge"><view class="fpick-v">刷边{{tagFilters.edge?'✓':''}}▼</view></view>
-      <view class="fpick" bindtap="openTagFilter" data-dim="leather"><view class="fpick-v">真皮{{tagFilters.leather?'✓':''}}▼</view></view>
-      <view class="fpick" bindtap="openTagFilter" data-dim="read"><view class="fpick-v">阅读{{tagFilters.read?'✓':''}}▼</view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="edge"><view class="fpick-v">{{tagFilterDisplay.edge||'刷边·全部'}}▼</view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="leather"><view class="fpick-v">{{tagFilterDisplay.leather||'真皮·全部'}}▼</view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="read"><view class="fpick-v">{{tagFilterDisplay.read||'阅读·全部'}}▼</view></view>
      </view>
      <view class="rfcell c{{i}}" wx:else bindtap="openFilter" data-i="{{i}}">
-      <view class="fpick-v">{{filters[i]?'✓':'全部'}}▼</view>
+      <view class="fpick-v">{{filterDisplay[i]||'全部'}}▼</view>
      </view>
     </block>
    </view>
@@ -100,6 +100,7 @@
   </view>
  </view>
 </view></view>
+<view class="rank-empty" wx:if="{{count===0}}">当前筛选条件下没有符合条件的书籍（0 本）</view>
 <view class="fixed-toggle" wx:if="{{slideW>0}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtap="{{drag.toggle}}">{{shift>0?'⇥ 显示书/分册':'⇤ 隐藏书/分册'}}</view>
 <view class="bottom-spacer"></view>
 <!-- 自绘筛选面板（替代原生 picker：原生 picker 切 tab 后会残留弹窗盖到别的界面，

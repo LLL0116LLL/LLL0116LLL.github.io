@@ -28,6 +28,7 @@ function geoStyle(slideW,restW,colW,d){
 const ROW_H=46; // 行高rpx（横屏按密度缩放，见onResize）；虚拟列表大缓冲槽位回收，见renderSlots
 const RANGES={all:null,fantasy:[[1,47]],poetry:[[57,57],[64,64],[66,106],[110,126],[135,137],[146,147]],
  literature:[[48,56],[58,63],[65,65],[107,109],[127,134],[138,145],[148,274]],scifi:[[275,334]]};
+const NUMERIC_KEYS=new Set(['words','pages','price','wpp','ppw','wRatio','pRatio','prRatio','wppRatio','ppwRatio','total','rank']);
 function inRanges(n,rs){return !rs||rs.some(r=>n>=r[0]&&n<=r[1])}
 function val(row,i){if(i===3)return (row.edgeType||'')+(row.leatherType||'')+(row.readStatus||'');const v=row[COLS[i].k];return v==null?'':String(v)}
 function disp(row,i){const v=val(row,i),n=parseFloat(v);
@@ -45,13 +46,19 @@ function disp(row,i){const v=val(row,i),n=parseFloat(v);
 // 滚动首行二分查找都走它。列显隐/横竖屏变化时重算
 function textW(str,fs){let w=0;for(const ch of String(str)){const c=ch.codePointAt(0);
  w+=fs*(c>0x2e7f?1:(ch==='.'?0.3:ch==='%'?0.9:ch==='-'?0.4:0.55));}return w*1.06;}
+function tagColumnWidth(rows,d,filters){
+ const fs=d<1?8.5:19*d,dims=[['edge','刷边'],['leather','真皮'],['read','阅读']];
+ const selectedWidth=dims.reduce((sum,[key,label])=>{const v=(filters||{})[key]||'',shown=v==='__has__'?'有值':(v||'全部');return sum+textW(label+'·'+shown,fs)+fs*0.9+8*d;},8*d);
+ let contentWidth=0;(rows||[]).forEach(r=>{const tags=[r.edgeType,r.leatherType,r.readStatus].filter(Boolean);const width=tags.reduce((sum,t)=>sum+textW(t,fs)+fs*0.7+12*d,0)+Math.max(0,tags.length-1)*4*d+8*d;contentWidth=Math.max(contentWidth,width);});
+ return Math.ceil(Math.max(COLS[3].w*d,selectedWidth,contentWidth)*10)/10;
+}
 Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  tabs:[{k:'all',n:'📊 总排行'},{k:'fantasy',n:'🐉 奇幻'},{k:'poetry',n:'🖋️ 诗&戏剧&中短篇&书信集'},{k:'literature',n:'🏛️ 文学'},{k:'scifi',n:'🚀 科幻'}],
  cat:'all',keyword:'',noSlots:[],slideSlots:[],restSlots:[],bodyH:0,count:0,sortCol:-1,sortDir:'',shift:0,slideW:SLIDE_MAX,
  rpxFactor:0.5,restView0Px:0,restContentPx:0,landscape:false,density:1,noW:76,safeRpx:0,safeStyle:'',landFix:false,geoShow:true,
  restW:COLS.slice(3).reduce((s,c)=>s+c.w,0),
  geoStyle:geoStyle(SLIDE_MAX,COLS.slice(3).reduce((s,c)=>s+c.w,0),COLS.map(c=>c.w)),
- filters:{},tagFilters:{},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
+ filters:{},tagFilters:{},filterDisplay:[],tagFilterDisplay:{edge:'刷边·全部',leather:'真皮·全部',read:'阅读·全部'},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
  onLoad(){const sys=wx.getSystemInfoSync();
   this._screenShort=Math.min(sys.screenWidth||sys.windowWidth,sys.screenHeight||sys.windowHeight);
   this._screenLong=Math.max(sys.screenWidth||sys.windowWidth,sys.screenHeight||sys.windowHeight);
@@ -289,6 +296,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   [['edge','edgeType','刷边','刷边总'],['leather','leatherType','真皮','真皮总'],['read','readStatus','阅读','阅读总']].forEach(([dim,key,all,has])=>{
    const counts={};base.forEach(r=>{const v=r[key]||'';if(v)counts[v]=(counts[v]||0)+1});
    const hasN=base.filter(r=>(r[key]||'')!=='').length;
+   if(dim==='read'&&!Object.prototype.hasOwnProperty.call(counts,'在读'))counts['在读']=0;
    tagOptions[dim]=[{v:'',label:all},{v:'__has__',label:has+' ('+hasN+')'}]
     .concat(Object.keys(counts).sort((a,b)=>a.localeCompare(b,'zh-Hans-CN')).map(k=>({v:k,label:k+' ('+counts[k]+')'})));
   });
@@ -299,6 +307,8 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   // 去首尾空格，空/纯空格全显。只改搜索条件，筛选/排序逻辑不变
   const kw=(this.data.keyword||'').trim().toLowerCase();
   const F=this.data.filters,TF=this.data.tagFilters;
+  const nextTagW=tagColumnWidth(this.base(true),this._d||1,TF);
+  if(!this._tagColW||Math.abs(nextTagW-this._tagColW)>1)this.applyColVis(this._hiddenCols||[],true);
   let rows=this.base().filter(r=>{
    if(kw&&r.name.toLowerCase().indexOf(kw)<0&&r.author.toLowerCase().indexOf(kw)<0)return false;
    const tags={edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||''};
@@ -307,9 +317,21 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
     if(i===0){if(v==='__green__'){if(!r.green)return false;}else if(v==='__white__'){if(r.green)return false;}else if(val(r,0)!==v)return false;}
     else if(val(r,i)!==v)return false;}
    return true;});
-  if(this.data.sortCol>=0){const i=this.data.sortCol,dir=this.data.sortDir==='asc'?1:-1;
-   rows=rows.slice().sort((a,b)=>{const va=val(a,i),vb=val(b,i),na=parseFloat(va),nb=parseFloat(vb);
-    const res=!isNaN(na)&&!isNaN(nb)?na-nb:String(va).localeCompare(String(vb),'zh-Hans-CN');return dir*res;});}
+  if(this.data.sortCol>=0){
+   const i=this.data.sortCol,dir=this.data.sortDir==='asc'?1:-1,key=COLS[i].k;
+   rows=rows.map((row,index)=>({row,index})).sort((x,y)=>{
+    const av=val(x.row,i),bv=val(y.row,i),ae=av==null||String(av).trim()==='',be=bv==null||String(bv).trim()==='';
+    if(ae!==be)return ae?1:-1;if(ae)return x.index-y.index;
+    let cmp=0;
+    if(NUMERIC_KEYS.has(key)){const an=Number(av),bn=Number(bv);cmp=Number.isFinite(an)&&Number.isFinite(bn)?an-bn:String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true});}
+    else if(key==='no'){const an=Number(av),bn=Number(bv);cmp=Number.isFinite(an)&&Number.isFinite(bn)?an-bn:String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true});}
+    else cmp=String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true,sensitivity:'base'});
+    return cmp===0?x.index-y.index:dir*cmp;
+   }).map(x=>x.row);
+  }
+  const filterDisplay=COLS.map((c,i)=>{const v=F[i];if(!v)return '全部';if(v==='__green__')return '绿色行';if(v==='__white__')return '白色行';return String(v);});
+  const tagFilterDisplay={};[['edge','刷边'],['leather','真皮'],['read','阅读']].forEach(([dim,label])=>{const v=TF[dim]||'';tagFilterDisplay[dim]=label+'·'+(v==='__has__'?'有值':(v||'全部'));});
+  this.setData({filterDisplay,tagFilterDisplay});
   this._allRows=rows.map((r,idx)=>({id:r.no,alt:idx%2===1,green:r.green,
    edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||'',
    no:disp(r,0),slide:[disp(r,1),disp(r,2)],cells:COLS.slice(3).map((c,j)=>disp(r,j+3))}));
@@ -334,10 +356,13 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
   const slideW=r2(((colVis[1]?COLS[1].w:0)+(colVis[2]?COLS[2].w:0))*d);
   const shift=Math.max(0,Math.min(slideW,this.data.shift||0));
-  const sumW=r2(COLS.slice(3).reduce((sum,c,j)=>sum+(colVis[j+3]?c.w:0),0)*d);
+  const baseWidths=COLS.map(c=>r2(c.w*d));
+  const tagW=tagColumnWidth(this.base(true),d,this.data.tagFilters||{});
+  baseWidths[3]=tagW;this._tagColW=tagW;
+  const sumW=r2(baseWidths.slice(3).reduce((sum,w,j)=>sum+(colVis[j+3]?w:0),0));
   const viewRpx=(this._landscape?704.4:687.4)-(this._safeRpx||0)-76*d-slideW+shift; // 内宽竖687.4/横704.4(白卡内缩后)-安全区-序号76d-书/分册可见宽+已隐藏量
   const restW=Math.max(sumW,r2(viewRpx+(this._landscape?(this._fillExtraRpx||0):Math.min(0,this._fillExtraRpx||0)))); // 横版校准双向（偏窄补回排名贴右、偏宽收缩不裁），竖版只许负值收缩不变
-  const colW=COLS.map(c=>r2(c.w*d));
+  const colW=baseWidths.slice();
   const scaled=sumW>0&&restW>sumW;
   if(scaled){const scale=restW/sumW;let acc=0,last=-1;
    COLS.forEach((c,i)=>{if(i>=3&&colVis[i]){colW[i]=Math.round(c.w*d*scale*100)/100;acc+=colW[i];last=i;}}); // 必须乘密度d：漏乘时横屏列宽和=restW/d≈2.17倍，标签列撑成空白、右列挤出表外（2026-12-24真机红框空白根源）
@@ -404,8 +429,10 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
    if(!v)delete F[this._selCol];else F[this._selCol]=v;
    this.setData({filters:F},()=>this.apply());}},
  onSort(e){if(Date.now()-(this._dragAt||0)<400)return;const i=+e.currentTarget.dataset.i;
-  const dir=(this.data.sortCol===i&&this.data.sortDir==='asc')?'desc':'asc';
-  this.setData({sortCol:i,sortDir:dir},()=>this.apply());},
+  let sortCol=i,sortDir='asc';
+  if(this.data.sortCol===i&&this.data.sortDir==='asc')sortDir='desc';
+  else if(this.data.sortCol===i&&this.data.sortDir==='desc'){sortCol=-1;sortDir='';}
+  this.setData({sortCol,sortDir},()=>this.apply());},
  // 横滑几何由 WXS (hdrag.wxs) 独占，拖动全程零 setData，WXML style
  // 不绑 shift；松手后 WXS 回调同步 shift 仅供切换按钮文案
  syncShift(e){const shift=Math.max(0,Math.min(this.data.slideW,Math.round(e.shift)));
