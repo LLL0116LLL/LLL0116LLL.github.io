@@ -24,17 +24,22 @@
 <view class="page-root theme-{{theme}} {{landFix?'land-fix':''}}" style="{{safeStyle}}">
 <view class="rpx-probe"></view>
 <view class="hero"><view class="theme-toggle" catchtap="cycleTheme">{{themeLabel}}</view><view bindtap="overallRefresh"><view class="t">📚 LLLLLL的书架</view><view class="s">在字里行间，丈量世界</view></view></view>
-<view class="sec2">📈 2025~2026 年度总汇总</view>
+<view class="sec2">📈 2025~2027 年度总汇总</view>
 <template is="cards" data="{{list:total}}"/>
-<view class="sec2">📚 2025 年度阅读统计</view>
+<view class="reading-year-nav">
+ <view class="reading-year-nav-item" data-year="2025" bindtap="jumpYear">2025</view>
+ <view class="reading-year-nav-item" data-year="2026" bindtap="jumpYear">2026</view>
+ <view class="reading-year-nav-item" data-year="2027" bindtap="jumpYear">2027</view>
+</view>
+<view class="sec2" id="read-year-2025">📚 2025 年度阅读统计</view>
 <template is="cards" data="{{list:y25}}"/>
 <view class="sec2">🗓️ 2025 阅读足迹 (按月份)</view>
 <template is="gantt" data="{{rows:g25,months:months}}"/>
-<view class="sec2">📚 2026 年度阅读统计</view>
+<view class="sec2" id="read-year-2026">📚 2026 年度阅读统计</view>
 <template is="cards" data="{{list:y26}}"/>
 <view class="sec2">🗓️ 2026 阅读足迹 (按月份)</view>
 <template is="gantt" data="{{rows:g26,months:months}}"/>
-<view class="sec2">2027 年度阅读统计</view>
+<view class="sec2" id="read-year-2027">2027 年度阅读统计</view>
 <template is="cards" data="{{list:y27}}"/>
 <view class="sec2">️ 2027 阅读足迹 (按月份)</view>
 <template is="gantt" data="{{rows:g27,months:months}}"/>

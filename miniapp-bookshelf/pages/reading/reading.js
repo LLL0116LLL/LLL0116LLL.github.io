@@ -19,6 +19,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',safeStyle:''
  g25:fixGantt(d.reading['25'],'25'),g26:fixGantt(d.reading['26'],'26'),g27:fixGantt(d.reading['27'],'27')},
  onResize(res){getApp().handleRotate(this,res);this.setData({safeStyle:getApp().safeInfo().style});getApp().checkRpxBase(this,'/pages/reading/reading');},
  onPageScroll(e){getApp().noteScroll(this,e.scrollTop);},
+ jumpYear(e){const y=e.currentTarget.dataset.year;wx.createSelectorQuery().select('#read-year-'+y).boundingClientRect().selectViewport().scrollOffset().exec(r=>{if(r[0]&&r[1])wx.pageScrollTo({scrollTop:r[0].top+r[1].scrollTop,duration:250});});},
  onShow(){const _l=getApp().safeInfo().land;if(this._land!=null&&this._land!==_l)getApp().restoreScrollFrac(this,this._scrollFrac||0);this._land=_l;try{const tb=this.getTabBar&&this.getTabBar();if(tb)tb.setData({selected:3});}catch(e){}this.setData({safeStyle:getApp().safeInfo().style,theme:getApp().globalData.theme,themeMode:getApp().globalData.themeMode,themeLabel:getApp().themeLabel()});getApp().checkRpxBase(this,'/pages/reading/reading');getApp().consumeScrollRestore(this,'/pages/reading/reading');}, cycleTheme(){getApp().cycleTheme();},
  overallRefresh(){getApp().overallRefresh();},
  onPullDownRefresh(){wx.pageScrollTo({scrollTop:0,duration:0});wx.stopPullDownRefresh();}});
