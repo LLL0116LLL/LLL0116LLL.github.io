@@ -10,7 +10,7 @@
    <view class="g-inner">
     <view class="g-row g-head"><view class="g-book">书</view><view class="g-months"><view class="g-month" wx:for="{{months}}" wx:key="*this">{{item}}</view></view></view>
     <view class="g-row" wx:for="{{rows}}" wx:key="name">
-     <view class="g-book"><view class="g-name">{{item.name}}</view><view class="g-meta">{{item.pages}}页 / {{item.words}}万字</view></view>
+     <view class="g-book"><view class="g-name">{{item.name}}</view><view class="g-meta">{{item.pages}}页 / {{item.words}}万字<text wx:if="{{item.status}}"> · {{item.status}}</text></view></view>
      <view class="g-timeline">
       <view class="g-block" wx:for="{{item.bars}}" wx:for-item="b" wx:key="*this" style="left:{{b.left}}%;width:{{b.width}}%">
        <view class="g-bar bg-{{b.color}}"></view><view class="g-label {{b.labelCls}}">{{b.label}}</view>
@@ -34,6 +34,10 @@
 <template is="cards" data="{{list:y26}}"/>
 <view class="sec2">🗓️ 2026 阅读足迹 (按月份)</view>
 <template is="gantt" data="{{rows:g26,months:months}}"/>
+<view class="sec2">2027 年度阅读统计</view>
+<template is="cards" data="{{list:y27}}"/>
+<view class="sec2">️ 2027 阅读足迹 (按月份)</view>
+<template is="gantt" data="{{rows:g27,months:months}}"/>
 <view class="bottom-spacer"></view>
 
 </view>

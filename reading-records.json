@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "description": "年度阅读记录唯一维护源；每条记录含书名、页数、字数、阅读区间与完成状态。",
+  "total": {
+    "books": 12,
+    "pages": 7105,
+    "words": 487.8,
+    "avgPages": 14.1,
+    "avgWords": 0.97
+  },
+  "years": {
+    "2025": {
+      "summary": {
+        "books": 5,
+        "pages": 1943,
+        "words": 128.1,
+        "avgPages": 13.98,
+        "avgWords": 0.92
+      },
+      "records": [
+        {
+          "name": "银河系搭车客指南",
+          "pages": 279,
+          "words": 10.2,
+          "status": "已读完",
+          "periods": [
+            [
+              "8/15",
+              "8/31",
+              "g25bar1"
+            ]
+          ]
+        },
+        {
+          "name": "银河帝国1基地",
+          "pages": 277,
+          "words": 20.8,
+          "status": "已读完",
+          "periods": [
+            [
+              "9/1",
+              "9/30",
+              "g25bar2"
+            ]
+          ]
+        },
+        {
+          "name": "卡拉马佐夫兄弟",
+          "pages": 985,
+          "words": 69.7,
+          "status": "已读完",
+          "periods": [
+            [
+              "8/15",
+              "12/11",
+              "g25bar3"
+            ]
+          ]
+        },
+        {
+          "name": "银河帝国2基地与帝国",
+          "pages": 274,
+          "words": 20.8,
+          "status": "已读完",
+          "periods": [
+            [
+              "10/1",
+              "10/10",
+              "g25bar4a"
+            ],
+            [
+              "12/12",
+              "12/21",
+              "g25bar4b"
+            ]
+          ]
+        },
+        {
+          "name": "局外人",
+          "pages": 128,
+          "words": 6.6,
+          "status": "已读完",
+          "periods": [
+            [
+              "12/22",
+              "12/30",
+              "g25bar5"
+            ]
+          ]
+        }
+      ]
+    },
+    "2026": {
+      "summary": {
+        "books": 7,
+        "pages": 5162,
+        "words": 359.7,
+        "avgPages": 14.14,
+        "avgWords": 0.99
+      },
+      "records": [
+        {
+          "name": "都柏林人",
+          "pages": 262,
+          "words": 12.8,
+          "status": "已读完",
+          "periods": [
+            [
+              "1/1",
+              "2/18",
+              "g26bar1"
+            ]
+          ]
+        },
+        {
+          "name": "银河帝国3第二基地",
+          "pages": 261,
+          "words": 19.8,
+          "status": "已读完",
+          "periods": [
+            [
+              "2/19",
+              "3/10",
+              "g26bar2"
+            ]
+          ]
+        },
+        {
+          "name": "基督山伯爵",
+          "pages": 1723,
+          "words": 146.7,
+          "status": "已读完",
+          "periods": [
+            [
+              "3/11",
+              "4/28",
+              "g26bar3"
+            ]
+          ]
+        },
+        {
+          "name": "银河帝国4基地前奏",
+          "pages": 501,
+          "words": 37.7,
+          "status": "已读完",
+          "periods": [
+            [
+              "4/29",
+              "8/27",
+              "g26bar4a"
+            ],
+            [
+              "9/17",
+              "12/30",
+              "g26bar4b"
+            ]
+          ]
+        },
+        {
+          "name": "战争与和平",
+          "pages": 1714,
+          "words": 101.6,
+          "status": "已读完",
+          "periods": [
+            [
+              "4/29",
+              "8/27",
+              "g26bar5a"
+            ],
+            [
+              "9/17",
+              "12/2",
+              "g26bar5b"
+            ]
+          ]
+        },
+        {
+          "name": "三体1",
+          "pages": 330,
+          "words": 26.1,
+          "status": "已读完",
+          "periods": [
+            [
+              "8/28",
+              "9/16",
+              "g26bar6"
+            ]
+          ]
+        },
+        {
+          "name": "月亮和六便士",
+          "pages": 371,
+          "words": 15,
+          "status": "已读完",
+          "periods": [
+            [
+              "12/3",
+              "12/31",
+              "g26bar7"
+            ]
+          ]
+        }
+      ]
+    },
+    "2027": {
+      "summary": {
+        "books": 0,
+        "pages": 0,
+        "words": 0,
+        "avgPages": 0,
+        "avgWords": 0
+      },
+      "records": []
+    }
+  }
+}
