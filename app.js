@@ -423,17 +423,27 @@
         function fitRankingSelectText(sel) {
             if (!sel) return;
             const option = sel.options[sel.selectedIndex];
-            const label = option ? option.textContent : '';
+            if (!option) return;
+            if (!option.dataset.fullLabel) option.dataset.fullLabel = option.textContent;
+            const value = sel.value;
+            const label = value === '__has__' ? '有值' : value === '__green__' ? '绿色行' : value === '__white__' ? '白色行' : (value || '全部');
+            option.textContent = label;
             sel.style.fontSize = '';
             const style = window.getComputedStyle(sel);
             const base = parseFloat(style.fontSize) || 12;
             const canvas = fitRankingSelectText.canvas || (fitRankingSelectText.canvas = document.createElement('canvas'));
             const ctx = canvas.getContext && canvas.getContext('2d');
-            const available = Math.max(8, sel.clientWidth - 24);
+            const available = Math.max(8, sel.clientWidth - 14);
             let measured;
             if (ctx) { ctx.font = (style.fontWeight || '400') + ' ' + base + 'px ' + (style.fontFamily || 'sans-serif'); measured = ctx.measureText(label).width; }
             else measured = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
             sel.style.fontSize = Math.max(5, Math.min(base, base * available / Math.max(1, measured))).toFixed(2) + 'px';
+        }
+        function restoreRankingSelectOptions(sel) {
+            if (!sel) return;
+            Array.from(sel.options).forEach(option => {
+                if (option.dataset.fullLabel) option.textContent = option.dataset.fullLabel;
+            });
         }
         function fitAllRankingSelects() {
             document.querySelectorAll('#rankingTable .col-filter').forEach(fitRankingSelectText);
@@ -511,6 +521,9 @@
                 // 只绑定一次
                 if (!sel.dataset.bound) {
                     sel.dataset.bound = '1';
+                    sel.addEventListener('pointerdown', () => restoreRankingSelectOptions(sel));
+                    sel.addEventListener('mousedown', () => restoreRankingSelectOptions(sel));
+                    sel.addEventListener('blur', () => fitRankingSelectText(sel));
                     sel.addEventListener('change', () => {
                         fitRankingSelectText(sel);
                         applyAllColumnFilters();
