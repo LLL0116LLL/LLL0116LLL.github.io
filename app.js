@@ -447,6 +447,47 @@
                 if (option.dataset.fullLabel) option.textContent = option.dataset.fullLabel;
             });
         }
+
+        // Tag controls keep content-proportional widths inside the fixed tag column.
+        // Their combined width never feeds back into the table's BASE/colgroup track.
+        function fitLandscapeTagFilterControls() {
+            const table = document.getElementById('rankingTable');
+            const filterRow = document.getElementById('filterRow');
+            if (!table || !filterRow ||
+                !window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) return;
+            const cell = filterRow.querySelector('th.tag-filter-cell');
+            if (!cell || table.classList.contains('rk-hide-' + (cell.cellIndex + 1))) return;
+            const selects = Array.from(cell.querySelectorAll('select.tag-filter'));
+            if (!selects.length) return;
+            const canvas = fitLandscapeTagFilterControls.canvas ||
+                (fitLandscapeTagFilterControls.canvas = document.createElement('canvas'));
+            const ctx = canvas.getContext && canvas.getContext('2d');
+            const needs = selects.map(sel => {
+                const option = sel.options[sel.selectedIndex];
+                if (!option) return 1;
+                const full = option.dataset.fullLabel || option.textContent;
+                const label = sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
+                    : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
+                const style = window.getComputedStyle(sel);
+                let width = 0;
+                if (ctx) {
+                    ctx.font = (style.fontWeight || '400') + ' 10px ' + (style.fontFamily || 'sans-serif');
+                    width = ctx.measureText(label).width;
+                } else {
+                    width = Array.from(label).reduce((sum, ch) => sum + 10 * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+                }
+                return Math.max(1, width + 10);
+            });
+            const total = needs.reduce((sum, width) => sum + width, 0);
+            selects.forEach((sel, i) => {
+                const ratio = total > 0 ? needs[i] / total : 1 / selects.length;
+                sel.style.setProperty('width', 'calc(' + (ratio * 100).toFixed(4) + '% - ' +
+                    (ratio * 2).toFixed(4) + 'px)', 'important');
+                sel.style.setProperty('min-width', '0px', 'important');
+                sel.style.setProperty('max-width', 'none', 'important');
+            });
+        }
+        window.__rkFitLandscapeTagFilters = fitLandscapeTagFilterControls;
         function updateRankingFilterColumnWidths() {
             const table = document.getElementById('rankingTable');
             const filterRow = document.getElementById('filterRow');
