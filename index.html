@@ -3474,8 +3474,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         function resetFillWidth() {
             var cols=table.querySelectorAll('colgroup col'),fi=window.__rkFillColIndex;
-            if(fi>=0&&fi<cols.length)cols[fi].style.width=(window.__rkFillColWidth||0)+'px';
-            if(window.__rkFillBaseWidth)table.style.width=window.__rkFillBaseWidth+'px';
+            if(fi>=0&&fi<cols.length)cols[fi].style.width=((window.__rkFillColWidth||0)+(window.__rkFillCorrection||0))+'px';
+            if(window.__rkFillBaseWidth)table.style.width=(window.__rkFillBaseWidth+(window.__rkFillCorrection||0))+'px';
         }
         function applyShift(v) {
             shift = Math.max(minShift(), Math.min(0, Number(v) || 0));
@@ -3485,8 +3485,9 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             var fillBase=window.__rkFillBaseWidth||tableW;
             if(fillCols.length&&fi>=0&&fi<fillCols.length&&fillBase){
                 var extra=Math.max(0,-shift),baseCol=window.__rkFillColWidth||0;
-                fillCols[fi].style.width=(baseCol+extra)+'px';
-                table.style.width=(fillBase+extra)+'px';
+                var correction=Number(window.__rkFillCorrection)||0;
+                fillCols[fi].style.width=(baseCol+extra+correction)+'px';
+                table.style.width=(fillBase+extra+correction)+'px';
             }
             syncShiftVar();
             if (isMobilePortrait()) {
@@ -6058,6 +6059,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   var c=document.getElementById('rankingContainer');
   // 基准列宽只在初始化/窗口尺寸或筛选宽度变化时测量；列显隐点击路径不读布局。
   var baseWidths=[],containerWidth=0,tableBorderWidth=2;
+  var fillCorrection=0,fillCalRaf=0;
   function measureBaseWidths(forceAll){
    if(!c)return;
    // 尺寸/筛选变更时短暂解除列隐藏类，在同一JS任务内测齐所有18列；
@@ -6089,20 +6091,42 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    if(last<0)last=0;
    var tableBase=Math.max(sum,containerWidth),fill=Math.max(0,tableBase-sum);
    var extra=Math.max(0,-(Number(window.__rkShift)||0));
-   if(colgroup.children[last])colgroup.children[last].style.width=((baseWidths[last]||0)+fill+extra)+'px';
+   if(colgroup.children[last])colgroup.children[last].style.width=((baseWidths[last]||0)+fill+extra+fillCorrection)+'px';
    table.style.tableLayout='fixed';
    table.style.minWidth='0';
-   table.style.width=(tableBase+extra)+'px';
+   table.style.width=(tableBase+extra+fillCorrection)+'px';
    table.setAttribute('data-rk-fill-last',String(last+1));
    window.__rkFillBaseWidth=tableBase;
    window.__rkFillColIndex=last;
    window.__rkFillColWidth=(baseWidths[last]||0)+fill;
+   window.__rkFillCorrection=fillCorrection;
+   calibrateFillWidth();
   }
-  function fitWidth(){measureBaseWidths(true);applyCachedWidths();}
+  // 在列显隐/尺寸变更后的下一帧读取真实容器与表格右缘，校正CSS表格盒模型/分数像素差。
+  // 校正量只在基准状态测一次；拖动帧继续用同一 correction + |shift|，不逐帧强制布局。
+  function calibrateFillWidth(){
+   if(!c||fillCalRaf)return;
+   var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,0);};
+   fillCalRaf=raf(function(){fillCalRaf=0;
+    if(!c||Math.abs(c.scrollLeft)>1)return;
+    var gap=c.getBoundingClientRect().right-table.getBoundingClientRect().right;
+    if(!(gap>0.75))return;
+    fillCorrection+=gap;
+    var fi=window.__rkFillColIndex,cols=colgroup.children;
+    if(fi<0||fi>=cols.length)return;
+    var extra=Math.max(0,-(Number(window.__rkShift)||0));
+    cols[fi].style.width=((window.__rkFillColWidth||0)+extra+fillCorrection)+'px';
+    table.style.width=((window.__rkFillBaseWidth||0)+extra+fillCorrection)+'px';
+    window.__rkFillCorrection=fillCorrection;
+   });
+  }
+  function fitWidth(){fillCorrection=0;measureBaseWidths(true);applyCachedWidths();}
   // 允许 app.js 在筛选器动态宽度完成后刷新可见列基准；隐藏列沿用最后一次可见宽度。
   window.__rkRefreshColMetrics=function(){measureBaseWidths(false);applyCachedWidths();};
   var applySeq=0;
   function apply(){
+   // 列显隐切换后重测一次表格盒模型差；测量在首帧之后的rAF中完成。
+   fillCorrection=0;window.__rkFillCorrection=0;
    // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
    for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
    applyCachedWidths();
