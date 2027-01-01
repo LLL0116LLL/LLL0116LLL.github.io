@@ -3063,6 +3063,15 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 if (ids[i].tagName !== 'TR' && ids[i].tagName !== 'TABLE')
                     ids[i].removeAttribute('id');
             }
+            var cells = root.querySelectorAll('th,td');
+            for (var c = 0; c < cells.length; c++) {
+                // 切片层自身承担唯一位移；克隆格不能再叠加 sticky left/top 或 --rk-shift。
+                cells[c].style.setProperty('position', 'static', 'important');
+                cells[c].style.setProperty('left', 'auto', 'important');
+                cells[c].style.setProperty('top', 'auto', 'important');
+                cells[c].style.setProperty('transform', 'none', 'important');
+                cells[c].style.setProperty('z-index', 'auto', 'important');
+            }
             var sels = root.querySelectorAll('select');
             for (var j = 0; j < sels.length; j++) {
                 sels[j].classList.remove('col-filter');
