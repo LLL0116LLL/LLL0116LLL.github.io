@@ -359,7 +359,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   if(!keepFill){this._fillExtraRpx=0;this._fillTries=0;this._fillPendingSig=null;}
   const d=this._d||1,r2=v=>Math.round(v*100)/100;
   const fd=this.data.filterDisplay,td=this.data.tagFilterDisplay;
-  if(fd&&td){
+  if(fd&&td&&!resetGeometry){
    const fs=d<1?8.8:17*d;
    this._filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,textW((fd[i]||'全部')+'▼',fs)+12*d));
    this._filterColWidths[3]=Math.max(this._filterColWidths[3],
