@@ -557,7 +557,25 @@
                 const structuralClass = value => String(value||'').split(/\s+/)
                     .filter(name => name && !/^rk-hide-\d+$/.test(name)).sort().join(' ');
                 let lastStructuralClass = structuralClass(table.className);
+                let lastHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
+                
                 table.__rankingClassObserver = new MutationObserver(() => {
+                    const nextHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
+                    if (nextHideSignature !== lastHideSignature) {
+                        const previous = lastHideSignature;
+                        lastHideSignature = nextHideSignature;
+                        /* Drop stale per-cell inline widths only for columns whose visibility changed.
+                           This is a write-only pass: no row-height scan and no forced layout reads. */
+                        for (let i=0;i<18;i++) if (previous[i] !== nextHideSignature[i]) {
+                            table.querySelectorAll('tr > :nth-child('+(i+1)+')').forEach(cell => {
+                                cell.style.removeProperty('width');
+                                cell.style.removeProperty('min-width');
+                                cell.style.removeProperty('max-width');
+                            });
+                        }
+                        const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+                        if (landscape && typeof window.__rkLandApply === 'function') window.__rkLandApply();
+                    }
                     const nextStructuralClass = structuralClass(table.className);
                     if (nextStructuralClass === lastStructuralClass) return;
                     lastStructuralClass = nextStructuralClass;
