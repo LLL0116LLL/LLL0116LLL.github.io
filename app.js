@@ -468,6 +468,14 @@
                 else width = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
                 return width + 20;
             };
+            // 只从未被动态扩宽的首行表头读取一次基准列宽；不能从新建的 tbody 行
+            // 逐行缓存，否则表头已扩宽后新行会把扩宽值误当基准，之后“全部”无法收回。
+            const headerCells = table.tHead && table.tHead.rows[0]
+                ? Array.from(table.tHead.rows[0].cells) : [];
+            const baseWidths = headerCells.map(cell => {
+                if (!cell.dataset.filterBaseWidth) cell.dataset.filterBaseWidth = String(cell.getBoundingClientRect().width);
+                return parseFloat(cell.dataset.filterBaseWidth) || 0;
+            });
             const widths = new Map();
             selects.forEach(sel => {
                 const cell = sel.closest('th');
@@ -485,8 +493,7 @@
                 Array.from(table.rows).forEach(row => {
                     const cell = row.cells[index];
                     if (!cell) return;
-                    if (!cell.dataset.filterBaseWidth) cell.dataset.filterBaseWidth = String(cell.getBoundingClientRect().width);
-                    const width = Math.max(parseFloat(cell.dataset.filterBaseWidth) || 0, need);
+                    const width = Math.max(baseWidths[index] || 0, need);
                     cell.style.setProperty('width', width.toFixed(1) + 'px', 'important');
                     cell.style.setProperty('min-width', width.toFixed(1) + 'px', 'important');
                     cell.style.setProperty('max-width', 'none', 'important');
