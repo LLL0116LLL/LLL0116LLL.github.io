@@ -278,11 +278,18 @@ function setGeometry(){
  const next=activeWidths(),vw=Math.max(0,shell.clientWidth||window.innerWidth);
  let sum=0;
  for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
- // Expand only the final visible column so the visible column tracks exactly fill
- // the viewport when their natural widths are narrower; never let hidden tracks
- // participate in the table's intrinsic/fixed-layout width calculation.
+ // Scale all visible tracks proportionally when they are narrower than the
+ // viewport. This preserves each column's intended ratio instead of dumping all
+ // remaining desktop width into the rank column; hidden tracks stay at zero.
  const last=visible.lastIndexOf(true);
- if(last>=0&&sum<vw){widths[last]+=vw-sum;sum=vw}
+ if(last>=0&&sum>0&&sum<vw){
+  const scale=vw/sum;let allocated=0;
+  for(let i=0;i<18;i++){
+   if(!visible[i]||i===last)continue;
+   widths[i]=Math.max(1,Math.floor(widths[i]*scale));allocated+=widths[i];
+  }
+  widths[last]=Math.max(1,vw-allocated);sum=widths.reduce((a,w,i)=>a+(visible[i]?w:0),0);
+ }
  shift=clampShift(shift);
  for(let i=0;i<18;i++){
   const col=cols.children[i],hidden=!visible[i];
