@@ -987,3 +987,8 @@
 
 /* Empty-filter message only; keep original compact filter-row geometry. */
 .rank-empty{margin:24rpx;padding:30rpx 18rpx;text-align:center;border:1rpx solid var(--line);border-radius:18rpx;background:var(--tbl);color:var(--muted);font-size:25rpx;line-height:1.6}
+
+/* 2027-01-01 排行榜筛选控件：筛选文字与表头同字号/字重，箭头独立缩小并贴近文字；不改行高或几何。 */
+.fpick-v{font-weight:600}
+.fpick-label{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;line-height:1}
+.fpick-arrow{flex:none;font-size:.68em;font-weight:400;line-height:1;margin-left:1rpx}
