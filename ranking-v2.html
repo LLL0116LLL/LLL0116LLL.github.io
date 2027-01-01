@@ -405,9 +405,9 @@ function rowCell(r,i){
  const v=getVals(r)[i];return escapeHTML(v||'—')
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let displayRows=[],renderedStart=-1,renderedEnd=-1,virtualRaf=0;
+let displayRows=[],renderedStart=-1,renderedEnd=-1;
 const VIRTUAL_ROW_HEIGHT=22,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
-const rowPool=[];
+let activeRows=new Map();
 let topSpacer=null,bottomSpacer=null,emptyRow=null;
 function measureViewport(){
  const internalScroll=usesInternalVerticalScroll();
@@ -423,7 +423,8 @@ function updateSpacer(which,height){
 }
 function patchVirtualRow(tr,r,index,count){
  if(!tr._cells)tr._cells=new Map();
- tr.className=(index%2?'virtual-even':'virtual-odd')+(r.green===true?' green-row':'')+(index===count-1?' virtual-final':'');
+ const rowClass=(index%2?'virtual-even':'virtual-odd')+(r.green===true?' green-row':'')+(index===count-1?' virtual-final':'');
+ if(tr.className!==rowClass)tr.className=rowClass;
  const cells=tr._cells;let cursor=tr.firstElementChild;
  for(let i=0;i<18;i++){
   if(!visible[i])continue;
@@ -458,7 +459,7 @@ function renderVirtualWindow(force=false,metrics=null){
  if(!count){
   if(!emptyRow){emptyRow=document.createElement('tr');const td=document.createElement('td');td.className='empty';emptyRow.appendChild(td)}
   const td=emptyRow.firstElementChild;td.colSpan=visible.filter(Boolean).length;td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';
-  rowPool.forEach(tr=>tr.remove());rowPool.length=0;
+  activeRows.forEach(tr=>tr.remove());activeRows.clear();
   syncBodyChildren([emptyRow]);renderedStart=0;renderedEnd=0;return;
  }
  const headerHeight=(isPhone()?22:30)+18;
@@ -469,14 +470,16 @@ function renderVirtualWindow(force=false,metrics=null){
  const proposedStart=Math.floor(Math.max(0,rawStart-VIRTUAL_OVERSCAN)/VIRTUAL_STEP)*VIRTUAL_STEP;
  const start=Math.min(Math.max(0,count-windowSize),proposedStart),end=Math.min(count,start+windowSize);
  if(!force&&start===renderedStart&&end===renderedEnd)return;
- const visibleCount=end-start;
- while(rowPool.length<visibleCount)rowPool.push(document.createElement('tr'));
- const nodes=[],top=updateSpacer('top',start*VIRTUAL_ROW_HEIGHT);
+ const nodes=[],nextRows=new Map(),top=updateSpacer('top',start*VIRTUAL_ROW_HEIGHT);
  if(top)nodes.push(top);
- for(let n=0;n<visibleCount;n++)nodes.push(patchVirtualRow(rowPool[n],displayRows[start+n],start+n,count));
+ for(let index=start;index<end;index++){
+  const r=displayRows[index];let tr=activeRows.get(r);
+  if(!tr)tr=document.createElement('tr');
+  nextRows.set(r,tr);nodes.push(patchVirtualRow(tr,r,index,count));
+ }
+ activeRows.forEach((tr,r)=>{if(!nextRows.has(r))tr.remove()});activeRows=nextRows;
  const bottom=updateSpacer('bottom',(count-end)*VIRTUAL_ROW_HEIGHT);
  if(bottom)nodes.push(bottom);
- for(let n=visibleCount;n<rowPool.length;n++)rowPool[n].remove();
  syncBodyChildren(nodes);
  renderedStart=start;renderedEnd=end;
 }
