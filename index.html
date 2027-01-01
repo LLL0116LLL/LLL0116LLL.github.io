@@ -1624,36 +1624,7 @@ html[data-theme="dark"] #reading .reading-year-nav-item.is-active{background:var
 html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a292d;border-color:#69454c;color:#e5b9c0;}
 </style>
 
-<style id="ranking-filter-compact-20270101">
-/* 排行榜第二行筛选：文字字号与本断点第一行表头一致；仅改控件内部排版，不改筛选行/单元格高度。 */
-@media (min-width:769px) {
-  #rankingTable #filterRow select.col-filter,
-  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
-    font-size:.42rem!important; font-weight:inherit!important;
-    padding:0 5px 0 1px!important;
-    background-size:4px 3px!important; background-position:right 1px center!important;
-  }
-}
-@media (max-width:768px) {
-  #rankingTable #filterRow select.col-filter,
-  .rk-ov #rankingTable #filterRow select,
-  .rk-ov select,
-  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
-    font-size:.52rem!important; font-weight:inherit!important;
-    padding:0 5px 0 1px!important;
-    background-size:4px 3px!important; background-position:right 1px center!important;
-  }
-  #rankingTable #filterRow th.col-a select {font-size:.52rem!important}
-}
-@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
-  #rankingTable #filterRow select.col-filter,
-  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
-    font-size:9px!important; font-weight:inherit!important;
-    padding:0 5px 0 1px!important;
-    background-size:4px 3px!important; background-position:right 1px center!important;
-  }
-}
-</style>
+
 
 </head>
 <body>
@@ -7804,6 +7775,36 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 </style>
 <style id="ranking-empty-row-style">
 #rankingTable .rank-empty-row td{text-align:center!important;padding:24px!important;white-space:normal!important;color:var(--muted,#777)!important}
+</style>
+<style id="ranking-filter-compact-20270101">
+/* 排行榜第二行筛选：文字字号与本断点第一行表头一致；仅改控件内部排版，不改筛选行/单元格高度。 */
+@media (min-width:769px) {
+  #rankingTable #filterRow select.col-filter,
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
+    font-size:.42rem!important; font-weight:inherit!important;
+    padding:0 5px 0 1px!important;
+    background-size:4px 3px!important; background-position:right 1px center!important;
+  }
+}
+@media (max-width:768px) {
+  #rankingTable #filterRow select.col-filter,
+  .rk-ov #rankingTable #filterRow select,
+  .rk-ov select,
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
+    font-size:.52rem!important; font-weight:inherit!important;
+    padding:0 5px 0 1px!important;
+    background-size:4px 3px!important; background-position:right 1px center!important;
+  }
+  #rankingTable #filterRow th.col-a select {font-size:.52rem!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
+  #rankingTable #filterRow select.col-filter,
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
+    font-size:9px!important; font-weight:inherit!important;
+    padding:0 5px 0 1px!important;
+    background-size:4px 3px!important; background-position:right 1px center!important;
+  }
+}
 </style>
 </body>
 
