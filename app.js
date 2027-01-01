@@ -455,12 +455,12 @@
             // 先撤销上一次动态扩宽，再从当前断点下的真实 CSS 几何重新测基准。
             // 不再把首次加载时的 data-filter-base-width 永久当成桌面/手机共用基准。
             // One colgroup controls header, filter row and every body row.
-            let widthGroup = table.querySelector('colgroup[data-rk-widths]');
+            let widthGroup = table.querySelector('colgroup');
             if (!widthGroup) {
                 widthGroup = document.createElement('colgroup');
-                widthGroup.setAttribute('data-rk-widths', '1');
                 table.insertBefore(widthGroup, table.tHead);
             }
+            widthGroup.setAttribute('data-rk-widths', '1');
             while (widthGroup.children.length < 18) widthGroup.appendChild(document.createElement('col'));
             while (widthGroup.children.length > 18) widthGroup.removeChild(widthGroup.lastElementChild);
             Array.from(widthGroup.children).forEach(col => col.style.removeProperty('width'));
@@ -560,34 +560,7 @@
                 let hideApplyFrame = 0;
                 table.__rankingClassObserver = new MutationObserver(() => {
                     const nextHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
-                    if (nextHideSignature !== lastHideSignature) {
-                        lastHideSignature = nextHideSignature;
-                        // Rapid checkbox changes collapse to one latest-state frame.
-                        if (hideApplyFrame) cancelAnimationFrame(hideApplyFrame);
-                        hideApplyFrame = requestAnimationFrame(() => {
-                            hideApplyFrame = 0;
-                            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
-                            if (landscape && typeof window.__rkLandApply === 'function') {
-                                window.__rkLandApply();
-                            } else {
-                                // 18 col elements only; never touch the 334 body rows.
-                                const group = table.querySelector('colgroup[data-rk-widths]');
-                                if (!group) return;
-                                for (let i = 0; i < 18; i++) {
-                                    const col = group.children[i];
-                                    if (!col) continue;
-                                    if (table.classList.contains('rk-hide-' + (i + 1))) {
-                                        col.style.width = '0px';
-                                    } else {
-                                        const base = (table.__rkBaseWidths || [])[i] || 0;
-                                        const filter = parseFloat(table.style.getPropertyValue('--rk-filter-w' + (i + 1))) || 0;
-                                        const width = Math.max(base, filter);
-                                        col.style.width = width > 0 ? width.toFixed(1) + 'px' : '';
-                                    }
-                                }
-                            }
-                        });
-                    }
+                    if (nextHideSignature !== lastHideSignature) lastHideSignature = nextHideSignature;
                     const nextStructuralClass = structuralClass(table.className);
                     if (nextStructuralClass === lastStructuralClass) return;
                     lastStructuralClass = nextStructuralClass;

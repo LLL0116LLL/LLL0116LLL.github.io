@@ -1624,13 +1624,12 @@ html[data-theme="dark"] #reading .reading-year-nav-item.is-active{background:var
 html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a292d;border-color:#69454c;color:#e5b9c0;}
 </style>
 <style id="ranking-filter-geometry-final">
-/* Final filter geometry in the document head: 20px row, 18px controls, 1px inset on all four sides.
-   High-specificity selectors also win over later body-level responsive styles. */
-html body #rankingContainer #rankingTable thead tr#filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:18px!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;line-height:18px!important;vertical-align:middle!important;box-sizing:border-box!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th select.col-filter{display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th.tag-filter-cell{padding:1px!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th.tag-filter-cell select.col-filter{height:18px!important;min-height:18px!important;max-height:18px!important}
+/* Single owner: 20px filter row = 18px control + 1px inset.
+   Zero the parent line box and vertical cell borders to avoid table baseline expansion. */
+html body #rankingContainer #rankingTable thead tr#filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:0!important}
+html body #rankingContainer #rankingTable thead tr#filterRow>th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;line-height:0!important;vertical-align:middle!important;box-sizing:border-box!important;border-top-width:0!important;border-bottom-width:0!important}
+html body #rankingContainer #rankingTable thead tr#filterRow>th select.col-filter:not(.tag-filter){display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
+html body #rankingContainer #rankingTable thead tr#filterRow>th.tag-filter-cell select.tag-filter{display:inline-block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
 </style>
 </head>
 <body>
@@ -6223,7 +6222,6 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    window.__rkFillColIndex=last;
    window.__rkFillColWidth=(baseWidths[last]||0)+fill;
    window.__rkFillCorrection=fillCorrection;
-   calibrateFillWidth();
   }
   // 在列显隐/尺寸变更后的下一帧读取真实容器与表格右缘，校正CSS表格盒模型/分数像素差。
   // 校正量只在基准状态测一次；拖动帧继续用同一 correction + |shift|，不逐帧强制布局。
@@ -6243,13 +6241,12 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     window.__rkFillCorrection=fillCorrection;
    },0);});
   }
-  function fitWidth(){fillCorrection=0;measureBaseWidths(true);applyCachedWidths();}
+  function fitWidth(){fillCorrection=0;measureBaseWidths(true);applyCachedWidths();calibrateFillWidth();}
   // 允许 app.js 在筛选器动态宽度完成后刷新可见列基准；隐藏列沿用最后一次可见宽度。
   window.__rkRefreshColMetrics=function(){measureBaseWidths(false);applyCachedWidths();};
   var applySeq=0;
   function apply(){
-   // 列显隐切换后重测一次表格盒模型差；测量在首帧之后的rAF中完成。
-   fillCorrection=0;window.__rkFillCorrection=0;
+   // 显隐只使用已测量的容器/列宽缓存；交互路径不重置校准量或强制同步布局。
    // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
    var nextClasses=String(table.className||'').split(/\s+/)
      .filter(function(name){return name&&!/^rk-hide-\d+$/.test(name);});
@@ -6257,19 +6254,20 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    var nextClassName=nextClasses.join(' ');
    if(nextClassName!==table.className)table.className=nextClassName;
    table.__rkHiddenCache=hidden.slice();
-   applyCachedWidths();   applyCachedWidths();
+   applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
    var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
    var finish=function(){
     if(seq!==applySeq)return;
-    if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
-    applyCachedWidths(); // resetShift可能归零书/分册偏移，末列宽同步回到同一基准
+    var phoneLandscape=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+    if(resetSlide&&!phoneLandscape&&window.__rkResetShift){window.__rkResetShift();applyCachedWidths();}
     // 使用缓存宽度计算滚动边界，避免读 scrollWidth 强制布局。
     var max=Math.max(0,(window.__rkFillBaseWidth||0)+Math.max(0,-(Number(window.__rkShift)||0))-containerWidth);
     if(c&&c.scrollLeft>max)c.scrollLeft=max;
     if(typeof window.__rkHeadSync==='function')window.__rkHeadSync();
-    if(typeof window.__rkLandApply==='function')window.__rkLandApply();
+    // 横屏列宽/冻结几何由此控制器单独提交；app.js 观察器不再重复调用。
+    if(phoneLandscape&&typeof window.__rkLandApply==='function')window.__rkLandApply();
    };
    // 先让浏览器绘制列显隐首帧，再做非首帧的拖动状态/同步收尾。
    if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.requestAnimationFrame(finish);});
@@ -8224,13 +8222,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 
-<style id="ranking-filter-vertical-space-half-20270101">
-/* 排行榜第二行筛选框上下留白减半；不改变筛选行高度、列宽和横向滚动。 */
-#rankingTable #filterRow th {
-  padding-top: .5px !important;
-  padding-bottom: .5px !important;
-}
-</style>
+
 
 <style id="ranking-six-fixes-20270101">
 /* 横向排行榜列名完整显示：不缩字号、不截断；加宽较长表头列，表头/筛选/表体仍共用同一列网格。 */
@@ -8247,18 +8239,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable thead tr:first-child th:nth-child(16) { min-width:108px!important; }
   #rankingTable thead tr:first-child th:nth-child(17) { min-width:60px!important; }
 }
-/* 第二行筛选框四边留白统一；固定控件盒高，防原生下拉箭头/文字被单元格裁切。 */
-@media (max-width:768px) {
-  #rankingTable #filterRow th { padding:1px!important; vertical-align:middle!important; }
-  #rankingTable #filterRow select {
-    height:18px!important; min-height:18px!important; box-sizing:border-box!important;
-    line-height:16px!important; vertical-align:middle!important;
-  }
-}
-@media (min-width:769px) {
-  #rankingTable #filterRow th { padding:4px!important; vertical-align:middle!important; }
-  #rankingTable #filterRow select { box-sizing:border-box!important; vertical-align:middle!important; }
-}
 /* 三个横版控件只压缩左右留白，不改高度、字号、触控区域或事件。 */
 #rkColBtn,#rkLandBook,#rkLandVol,.rk-land-btn {
   padding-left:4px!important; padding-right:4px!important;
@@ -8266,9 +8246,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 </style>
 
 <style id="ranking-unmet-2-5-6-20270101">
-#rankingTable #filterRow{height:20px!important}
-#rankingTable #filterRow th{height:20px!important;min-height:20px!important;max-height:20px!important;padding-top:1px!important;padding-bottom:1px!important;box-sizing:border-box!important;vertical-align:middle!important}
-#rankingTable #filterRow select{display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;line-height:16px!important;box-sizing:border-box!important}
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
  #ranking .card{grid-template-columns:minmax(0,1fr) max-content!important}
  #rkColBar{display:grid!important;width:max-content!important;min-width:0!important;grid-template-columns:max-content max-content!important;grid-template-areas:"col book" "col vol"!important;grid-template-rows:34px 34px!important;gap:4px!important;justify-content:start!important;align-items:stretch!important}
