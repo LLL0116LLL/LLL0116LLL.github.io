@@ -593,15 +593,9 @@
                     sel.addEventListener('mousedown', () => restoreRankingSelectOptions(sel));
                     sel.addEventListener('blur', () => fitRankingSelectText(sel));
                     sel.addEventListener('change', () => {
-                        if (sel.dataset.tag) {
-                            const tagSelects = document.querySelectorAll('#rankingTable select[data-tag]');
-                            if (sel.value === '') {
-                                // 任一标签维度选“全部”即清空整组，避免其他维度残留继续 AND。
-                                tagSelects.forEach(tagSel => { tagSel.value = ''; });
-                            } else {
-                                // 标签筛选互斥：只保留本次主动选择的一个维度。
-                                tagSelects.forEach(tagSel => { if (tagSel !== sel) tagSel.value = ''; });
-                            }
+                        if (sel.dataset.tag && sel.value === '') {
+                            // 任一标签维度选“全部”即清空整组标签条件；非空选择仍允许多维 AND 组合。
+                            document.querySelectorAll('#rankingTable select[data-tag]').forEach(tagSel => { tagSel.value = ''; });
                         }
                         applyAllColumnFilters();
                     });
@@ -617,12 +611,6 @@
             fitAllRankingSelects();
             const filters = {};
             const tagFilters = {};
-            // 兼容旧 sessionStorage 快照：若恢复出旧版允许的多维 AND 状态，整组清空，
-            // 避免旧 __has__ 或旧标签值在新互斥规则下继续残留。
-            const activeTagSelects = Array.from(document.querySelectorAll('#rankingTable select[data-tag]'))
-                .filter(sel => sel.value !== '');
-            if (activeTagSelects.length > 1) activeTagSelects.forEach(sel => { sel.value = ''; });
-
             document.querySelectorAll('#rankingTable .col-filter').forEach(sel => {
                 const colIdx = parseInt(sel.dataset.col, 10);
                 const tagDim = sel.dataset.tag;
