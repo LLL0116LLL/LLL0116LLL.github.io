@@ -1218,7 +1218,15 @@
                 transform: translate3d(0, 0, 0);
             }
         }
-    </style>
+    
+/* Portrait author width stays responsive; phone landscape uses BASE[5] and the colgroup exclusively. */
+@media (max-width:768px) and (orientation:portrait){
+ #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:88px!important;min-width:0!important;max-width:none!important}
+}
+@media (max-width:480px) and (orientation:portrait){
+ #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:132px!important;min-width:0!important;max-width:none!important}
+}
+</style>
 <style id="beauty-preview">
 
 /* ===== 美化预览层（私人图书馆）: 只改视觉，不改功能/几何 ===== */
