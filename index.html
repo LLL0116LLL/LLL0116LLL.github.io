@@ -3474,7 +3474,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         function resetFillWidth() {
             var cols=table.querySelectorAll('colgroup col'),fi=window.__rkFillColIndex;
-            if(fi>=0&&fi<cols.length)cols[fi].style.width='';
+            if(fi>=0&&fi<cols.length)cols[fi].style.width=(window.__rkFillColWidth||0)+'px';
             if(window.__rkFillBaseWidth)table.style.width=window.__rkFillBaseWidth+'px';
         }
         function applyShift(v) {
@@ -3485,7 +3485,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             var fillBase=window.__rkFillBaseWidth||tableW;
             if(fillCols.length&&fi>=0&&fi<fillCols.length&&fillBase){
                 var extra=Math.max(0,-shift),baseCol=window.__rkFillColWidth||0;
-                fillCols[fi].style.width=extra>0?(baseCol+extra)+'px':'';
+                fillCols[fi].style.width=(baseCol+extra)+'px';
                 table.style.width=(fillBase+extra)+'px';
             }
             syncShiftVar();
