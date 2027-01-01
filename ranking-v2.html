@@ -178,10 +178,7 @@ html,body{background:#f5efe3!important;color:#33291f!important}body{padding:0!im
 </head>
 <body>
 <div class="page">
-<header class="top">
- <div><div class="eyebrow">书籍排行榜</div><h1>🏆 书籍排行榜 (基于《排名》Sheet)</h1></div>
- <div class="top-actions"><a class="action" href="./index.html" style="display:inline-flex;align-items:center;text-decoration:none">返回书架</a><div class="status" id="dataStatus">正在读取排行榜数据…</div></div>
-</header>
+<header class="ranking-heading"><h1>🏆 书籍排行榜 (基于《排名》Sheet)</h1></header><div id="dataStatus" class="status" hidden>正在读取排行榜数据…</div>
 <main class="panel">
  <section class="tools">
   <nav class="tabs" id="categoryTabs" aria-label="排行榜分类">
@@ -191,18 +188,15 @@ html,body{background:#f5efe3!important;color:#33291f!important}body{padding:0!im
    <button class="tab" data-cat="literature" aria-pressed="false">🏛️ 文学</button>
    <button class="tab" data-cat="scifi" aria-pressed="false">🚀 科幻</button>
   </nav>
-  <div class="control-row">
-   <input class="search" id="search" type="search" placeholder="搜索书名 / 作者" aria-label="按书名或作者搜索">
-   <button class="action primary" id="columnButton" aria-expanded="false">列显示 <span id="columnCount"></span> ▾</button>
-   <button class="action" id="showAll" type="button">全部显示</button>
-   <button class="action" id="helpButton" type="button" aria-expanded="false">操作说明</button><span class="drag-hint">书 / 分册可拖动横移 · 其余列原生横滑</span>
+  <div class="legacy-hint"><button type="button" id="helpButton" aria-expanded="false">💡 提示 ▾</button><div id="helpPanel" hidden>左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；绿色底色为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可在「列显示」里勾选隐藏书/分册及其余列。共334行。</div></div>
+  <div class="legacy-controls">
+   <input class="search" id="search" type="search" placeholder="🔍 搜索书名 / 作者" aria-label="按书名或作者搜索">
+   <div id="rkColBar"><button type="button" id="rkColBtn">列显示 <span id="rkColCount"></span> ▾</button><span id="rkColHint">勾选显示的列（序号常显）</span><span class="legacy-spacer"></span><button type="button" id="rkColAll" hidden>全部显示</button><button type="button" id="rkColDone" hidden>完成</button></div>
   </div>
  </section>
  </div>
  <div id="helpPanel" hidden style="padding:10px 18px;border-top:1px solid #edf0f0;color:#69777b;font-size:12px;line-height:1.7">点击表头切换升序 / 降序，再点一次取消；可按书名或作者搜索；各列筛选可组合，标签的刷边、真皮、阅读三个维度彼此独立；勾选「列显示」隐藏或恢复列（序号始终固定）；书、分册可在冻结区内横向拖动；隐藏或恢复列请使用「列显示」，其他数据列使用浏览器原生横向滚动。绿色底色表示原始数据中的绿色标记行。</div>
- <section class="col-panel" id="columnPanel" hidden>
-  <div class="col-grid" id="columnChoices"></div>
- </section>
+ <section class="col-panel" id="rkColPanel" hidden><div id="rkColList"></div></section>
  <div class="table-meta"><span>当前结果 <strong id="resultCount">—</strong></span><span id="tableMode">固定序号 · 冻结书/分册 · 表头与筛选吸顶</span></div>
  <div class="scroll-shell" id="scrollShell">
   <table id="rankingTable" aria-label="书籍排行榜">
@@ -367,7 +361,10 @@ function initEvents(){
  $('showAll').addEventListener('click',()=>{visible=LABELS.map(()=>true);buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i))});
  $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden))});
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
- window.addEventListener('resize',resizeGeometry,{passive:true});window.addEventListener('orientationchange',resizeGeometry,{passive:true});
+ window.addEventListener('resize',resizeGeometry,{passive:true});
+ window.addEventListener('orientationchange',()=>{cancelAnimationFrame(resizeRaf);resizeRaf=0;setTimeout(()=>{shift=0;setGeometry()},140);},{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGeometry,{passive:true});
+ if(window.ResizeObserver){const geometryObserver=new ResizeObserver(resizeGeometry);geometryObserver.observe(shell);}
 }
 async function init(){
  try{const response=await fetch('./data.json',{cache:'no-cache'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();rows=Array.isArray(data.ranking)?data.ranking:[];if(rows.length!==334)throw new Error('排行榜数据行数异常：'+rows.length);
