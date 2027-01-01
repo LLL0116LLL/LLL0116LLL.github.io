@@ -6954,12 +6954,15 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   if(!container||!table)return;
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
   function apply(){
-    if(!mq.matches){table.style.removeProperty('width');var h=table.tHead&&table.tHead.rows[0];if(h)for(var q=0;q<h.cells.length;q++){h.cells[q].style.removeProperty('width');h.cells[q].style.removeProperty('min-width');h.cells[q].style.removeProperty('max-width');}return;}
-    if(window.__rkLandShift)return; /* headfix13:整列滑动隐藏中不重置列宽,防右列补宽被抹掉出空白 */
+    if(!mq.matches){table.style.removeProperty('width');return;}
     var cw=container.clientWidth; if(cw<50)return;
-    var vis=[],sum=0;
-    for(var i=0;i<18;i++){if(!table.classList.contains('rk-hide-'+(i+1))){vis.push(i);sum+=BASE[i];}}
-    var w=BASE.slice();
+    var vis=[],sum=0,w=BASE.slice();
+    // 与 app.js 的动态筛选宽度共用一份数据；长筛选值不会被横屏整数宽重置。
+    for(var i=0;i<18;i++){
+      var filterW=parseFloat(table.style.getPropertyValue('--rk-filter-w'+(i+1)))||0;
+      w[i]=Math.max(BASE[i],filterW);
+      if(!table.classList.contains('rk-hide-'+(i+1))){vis.push(i);sum+=w[i];}
+    }
     if(sum<cw){var extra=cw-sum,order=[3,5,1,2,9,10,15,16,6,0].filter(function(i){return vis.indexOf(i)>=0}),k=0;
       while(extra>0&&order.length){w[order[k%order.length]]++;extra--;k++;}}
     for(var j=0;j<18;j++){
@@ -6976,6 +6979,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     table.style.setProperty('width',(sum<cw?cw:sum)+'px','important');
     if(window.__rkResetShift)window.__rkResetShift();
     table.style.removeProperty('--rk-ml');
+    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged();
   }
 
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
@@ -7061,6 +7065,14 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
   }
+  // 动态列宽/筛选文字变化后刷新冻结列基准；保留当前隐藏量并按新宽度钳制。
+  window.__rkLandGeometryChanged=function(){
+    if(!mq.matches)return;
+    bases=null;readBases();
+    applyShift(shift);
+    var max=Math.max(0,container.scrollWidth-container.clientWidth);
+    if(container.scrollLeft>max)container.scrollLeft=max;
+  };
   /* 列显示/按钮隐藏切换:先清滑动状态再按新可见列重算基准列宽 */
   if(window.MutationObserver)new MutationObserver(function(){reset(true);})
     .observe(table,{attributes:true,attributeFilter:['class']});
