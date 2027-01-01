@@ -493,6 +493,9 @@
             const headerCells = table.tHead && table.tHead.rows[0]
                 ? Array.from(table.tHead.rows[0].cells) : [];
             const baseWidths = headerCells.map(cell => cell.getBoundingClientRect().width);
+            // Preserve a fresh measurable baseline even while a column is hidden.
+            const priorBaseWidths = table.__rkBaseWidths || [];
+            table.__rkBaseWidths = baseWidths.map((width, index) => width || priorBaseWidths[index] || 0);
             const widths = new Map();
             selects.forEach(sel => {
                 const cell = sel.closest('th');
@@ -561,15 +564,31 @@
                     const nextHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
                     if (nextHideSignature !== lastHideSignature) {
                         lastHideSignature = nextHideSignature;
-                        const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
-                        if (landscape && typeof window.__rkLandApply === 'function') {
-                            // Rapid checkbox changes collapse to one latest-state frame.
-                            if (hideApplyFrame) cancelAnimationFrame(hideApplyFrame);
-                            hideApplyFrame = requestAnimationFrame(() => {
-                                hideApplyFrame = 0;
+                        // Rapid checkbox changes collapse to one latest-state frame.
+                        if (hideApplyFrame) cancelAnimationFrame(hideApplyFrame);
+                        hideApplyFrame = requestAnimationFrame(() => {
+                            hideApplyFrame = 0;
+                            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+                            if (landscape && typeof window.__rkLandApply === 'function') {
                                 window.__rkLandApply();
-                            });
-                        }
+                            } else {
+                                // 18 col elements only; never touch the 334 body rows.
+                                const group = table.querySelector('colgroup[data-rk-widths]');
+                                if (!group) return;
+                                for (let i = 0; i < 18; i++) {
+                                    const col = group.children[i];
+                                    if (!col) continue;
+                                    if (table.classList.contains('rk-hide-' + (i + 1))) {
+                                        col.style.width = '0px';
+                                    } else {
+                                        const base = (table.__rkBaseWidths || [])[i] || 0;
+                                        const filter = parseFloat(table.style.getPropertyValue('--rk-filter-w' + (i + 1))) || 0;
+                                        const width = Math.max(base, filter);
+                                        col.style.width = width > 0 ? width.toFixed(1) + 'px' : '';
+                                    }
+                                }
+                            }
+                        });
                     }
                     const nextStructuralClass = structuralClass(table.className);
                     if (nextStructuralClass === lastStructuralClass) return;
