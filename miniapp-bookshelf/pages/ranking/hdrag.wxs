@@ -221,7 +221,12 @@ function move(zone, e, instance) {
     // 本手势 start 漏送达且 identifier 被复用，按当前区域重建，绝不让
     // 右列的 move 改 shift（或反之）。同区位置大跳变同样按新手势重建。
     var jump = Math.abs(t.clientX - G.lastX);
-    if (jump > 110 || zone !== G.zone) {
+    if (zone !== G.zone) {
+      // 动态裁切边缘移动后，单次手势仍锁定起始 pane；跨区不接管、不转移位移。
+      return true;
+    }
+    if (jump > 110) {
+      // 同一 pane 内坐标突跳，只重新锚定，不允许换区。
       begin(zone, e, instance);
       return true;
     }
