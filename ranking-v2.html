@@ -449,11 +449,22 @@ function patchVirtualRow(tr,r,index,count){
 function syncBodyChildren(nodes){
  const keep=new Set(nodes);
  let child=body.firstElementChild;
- while(child){const next=child.nextElementSibling;if(!keep.has(child))child.remove();child=next}
+ while(child){
+  const next=child.nextElementSibling;
+  if(!keep.has(child)&&child.parentNode===body)body.removeChild(child);
+  child=next;
+ }
  let anchor=null;
  for(let i=nodes.length-1;i>=0;i--){
   const node=nodes[i];
-  if(node.nextElementSibling!==anchor)body.insertBefore(node,anchor);
+  // A null or detached anchor is not an insertion point. This occurs when a
+  // virtual spacer/new row has not yet been attached during this render pass.
+  if(node.parentNode===body&&node.nextElementSibling===anchor){
+   anchor=node;
+   continue;
+  }
+  if(anchor&&anchor.parentNode===body)body.insertBefore(node,anchor);
+  else body.appendChild(node);
   anchor=node;
  }
 }
