@@ -358,6 +358,7 @@ function appendVirtualSpacer(fragment,height){
 function renderVirtualWindow(force=false){
  const count=displayRows.length,fragment=document.createDocumentFragment();
  if(!count){
+  if(!force&&renderedStart===0&&renderedEnd===0)return;
   const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=18;td.className='empty';td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';tr.appendChild(td);fragment.appendChild(tr);
   body.replaceChildren(fragment);renderedStart=0;renderedEnd=0;return;
  }
@@ -374,8 +375,7 @@ function renderVirtualWindow(force=false){
   for(let i=0;i<18;i++){
    const td=document.createElement('td');td.dataset.col=String(i);
    if(i===1)td.classList.add('book-cell','drag-zone');if(i===2||i===0)td.classList.add('drag-zone');
-   td.innerHTML=rowCell(r,i);
-   if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.replaceChildren(span)}
+   if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.appendChild(span)}else td.innerHTML=rowCell(r,i)
    tr.appendChild(td);
   }
   fragment.appendChild(tr);
@@ -580,6 +580,8 @@ init();
 /* A 23px data row with a 13px line box leaves 4.5px vertical breathing room after its 1px bottom rule. */
 #rankingTable tbody td{height:23px!important;min-height:23px!important;padding:0 1px!important;line-height:13px!important;vertical-align:middle!important}
 #rankingTable tbody td.empty{height:auto!important;min-height:0!important;padding:26px!important;line-height:1.5!important}#rankingTable tbody td.empty{border-bottom:0!important}
+
+#rankingTable tbody td[data-col="0"],#rankingTable tbody td[data-col="1"],#rankingTable tbody td[data-col="2"],#rankingTable tbody td[data-col="3"]{padding:0 1px!important}
 /* Fixed-height row window: all 334 records remain in data/filter/sort; only viewport rows enter DOM. */
 #rankingTable tbody tr.virtual-spacer td{height:var(--virtual-space)!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;line-height:0!important;font-size:0!important;background:transparent!important}
 #rankingTable tbody tr.virtual-spacer{height:var(--virtual-space)!important}
