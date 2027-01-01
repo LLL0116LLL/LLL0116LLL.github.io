@@ -427,7 +427,7 @@
             if (!option.dataset.fullLabel) option.dataset.fullLabel = option.textContent;
             const value = sel.value;
             const fullLabel = option.dataset.fullLabel || option.textContent;
-            const label = value === '__has__' ? fullLabel.replace(/\\s+\\(\\d+\\)$/, '') : value === '__green__' ? '绿色行' : value === '__white__' ? '白色行' : (value || '全部');
+            const label = value === '__has__' ? fullLabel.replace(/\s+\(\d+\)$/, '') : value === '__green__' ? '绿色行' : value === '__white__' ? '白色行' : (value || '全部');
             option.textContent = label;
             sel.style.fontSize = '';
             const style = window.getComputedStyle(sel);
@@ -456,7 +456,7 @@
                 const option = sel.options[sel.selectedIndex];
                 if (!option) return 0;
                 const full = option.dataset.fullLabel || option.textContent;
-                const label = sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
+                const label = sel.value === '__has__' ? full.replace(/\s+\(\d+\)$/, '')
                     : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
                 sel.style.fontSize = '';
                 const style = window.getComputedStyle(sel);
@@ -474,6 +474,9 @@
                 if (!cell) return;
                 const index = cell.cellIndex;
                 const need = measure(sel);
+                sel.style.setProperty('width', need.toFixed(1) + 'px', 'important');
+                sel.style.setProperty('min-width', need.toFixed(1) + 'px', 'important');
+                sel.style.setProperty('max-width', 'none', 'important');
                 widths.set(index, Math.max(widths.get(index) || 0, need));
             });
             const tagCell = filterRow.querySelector('th.tag-filter-cell');
@@ -484,9 +487,9 @@
                     if (!cell) return;
                     if (!cell.dataset.filterBaseWidth) cell.dataset.filterBaseWidth = String(cell.getBoundingClientRect().width);
                     const width = Math.max(parseFloat(cell.dataset.filterBaseWidth) || 0, need);
-                    cell.style.width = width.toFixed(1) + 'px';
-                    cell.style.minWidth = width.toFixed(1) + 'px';
-                    cell.style.maxWidth = 'none';
+                    cell.style.setProperty('width', width.toFixed(1) + 'px', 'important');
+                    cell.style.setProperty('min-width', width.toFixed(1) + 'px', 'important');
+                    cell.style.setProperty('max-width', 'none', 'important');
                 });
             });
             const head = table.tHead && table.tHead.rows[0];
@@ -494,7 +497,10 @@
                 const a = head.querySelector('th.col-a');
                 const b = head.querySelector('th.col-b');
                 const c = head.querySelector('th.col-c');
-                if (a && b && c) c.style.left = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) + 'px';
+                if (a && b && c) {
+                    const left = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) + 'px';
+                    table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', left, 'important'));
+                }
             }
         }
 
