@@ -132,7 +132,7 @@ function readConstants(e) {
   var dn = parseFloat(ds.density), nw = parseFloat(ds.now), sf = parseFloat(ds.safe);
   var gv = parseFloat(ds.geometry);
   if (fin(gv) && gv >= 0 && gv !== geometryVersion) {
-    if (geometryVersion >= 0) { shift = 0; restX = 0; view0Px = 0; restPx = 0; }
+    shift = 0; restX = 0; view0Px = 0; restPx = 0;
     geometryVersion = gv;
   }
   if (fin(a) && a >= 0 && a < 2000) slideMax = a;
