@@ -169,7 +169,7 @@ function readConstants(e, owner) {
   if (fin(sf) && sf >= 0 && sf < 300) safeRpx = sf;
   if (fin(dn) && dn > 0 && dn <= 1 && Math.abs(dn - density) > 0.001) {
     // 横竖屏旋转：横滑位置归零，与JS重建节点/重置shift一致，防旧几何残留
-    density = dn; shift = 0; restX = 0;
+    density = dn; shift = 0; restX = 0; restTarget = 0;
   }
   clampState();
 }
