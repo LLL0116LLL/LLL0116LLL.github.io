@@ -189,11 +189,10 @@
 				const sel = document.querySelector(`#rankingTable .col-filter[data-tag="${dim}"]`);
 				if (!sel) return false;
 				if (!Array.from(sel.options).some(o => o.value === '__has__')) return false;
-				// 装帧单选互斥：点刷边只筛刷边、点真皮只筛真皮。
-				// 真表与吸顶克隆条的三个标签下拉全部同步，清掉另两个维度，
-				// 避免克隆条残留旧值显示双选、或被筛选读取叠加成 AND。
+				// 三个标签维度独立组合 AND：快捷入口只设置当前维度为“总”，
+				// 真表与吸顶克隆条同步当前维度，其他维度已选条件保持不变。
 				document.querySelectorAll('select[data-tag]').forEach(s => {
-					s.value = s.dataset.tag === dim ? '__has__' : '';
+					if (s.dataset.tag === dim) s.value = '__has__';
 				});
 				applyAllColumnFilters();
 				return true;
