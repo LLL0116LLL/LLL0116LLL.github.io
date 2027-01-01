@@ -584,8 +584,16 @@
                     sel.addEventListener('mousedown', () => restoreRankingSelectOptions(sel));
                     sel.addEventListener('blur', () => fitRankingSelectText(sel));
                     sel.addEventListener('change', () => {
-                        updateRankingFilterColumnWidths();
-                        fitAllRankingSelects();
+                        if (sel.dataset.tag) {
+                            const tagSelects = document.querySelectorAll('#rankingTable select[data-tag]');
+                            if (sel.value === '') {
+                                // 任一标签维度选“全部”即清空整组，避免其他维度残留继续 AND。
+                                tagSelects.forEach(tagSel => { tagSel.value = ''; });
+                            } else {
+                                // 标签筛选互斥：只保留本次主动选择的一个维度。
+                                tagSelects.forEach(tagSel => { if (tagSel !== sel) tagSel.value = ''; });
+                            }
+                        }
                         applyAllColumnFilters();
                     });
                 }
@@ -597,7 +605,6 @@
 
         // ===== 应用全部筛选（大分类 + 标签三维度 AND + 其它列） =====
         function applyAllColumnFilters() {
-            updateRankingFilterColumnWidths();
             fitAllRankingSelects();
             const filters = {};
             const tagFilters = {};
@@ -642,6 +649,10 @@
             });
 
             renderRanking(sortFilteredRankingRows(filtered));
+            // renderRanking 会重建 tbody；必须在重建后重新应用列宽与冻结列偏移，
+            // 否则新数据行仍是旧宽度，横向滚动时表头/筛选行/表体错位。
+            updateRankingFilterColumnWidths();
+            fitAllRankingSelects();
         }
         function sortRanking(colIdx){
             if(lastSortCol!==colIdx){lastSortCol=colIdx;sortState={[colIdx]:'asc'};}
