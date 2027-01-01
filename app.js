@@ -465,6 +465,7 @@
             while (widthGroup.children.length > 18) widthGroup.removeChild(widthGroup.lastElementChild);
             Array.from(widthGroup.children).forEach(col => col.style.removeProperty('width'));
             const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
+            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
             selects.forEach(sel => {
                 sel.style.removeProperty('width');
                 sel.style.removeProperty('min-width');
@@ -490,10 +491,13 @@
 
             const headerCells = table.tHead && table.tHead.rows[0]
                 ? Array.from(table.tHead.rows[0].cells) : [];
-            const baseWidths = headerCells.map(cell => cell.getBoundingClientRect().width);
-            // Preserve a fresh measurable baseline even while a column is hidden.
-            const priorBaseWidths = table.__rkBaseWidths || [];
-            table.__rkBaseWidths = baseWidths.map((width, index) => width || priorBaseWidths[index] || 0);
+            // Phone-landscape columns have fixed integer baselines in __rkLandApply;
+            // reading 18 old responsive cells here only forces a stale layout pass.
+            const baseWidths = landscape ? [] : headerCells.map(cell => cell.getBoundingClientRect().width);
+            if (!landscape) {
+                const priorBaseWidths = table.__rkBaseWidths || [];
+                table.__rkBaseWidths = baseWidths.map((width, index) => width || priorBaseWidths[index] || 0);
+            }
             const widths = new Map();
             selects.forEach(sel => {
                 const cell = sel.closest('th');
@@ -526,7 +530,6 @@
             });
             table.__rankingDynamicWidthCols = Array.from(widths.keys());
 
-            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
             if (landscape && typeof window.__rkLandApply === 'function') {
                 // 横屏以 --w1..--w18 作为唯一列宽源；控制器会把动态筛选宽度纳入整数几何。
                 window.__rkLandApply();
@@ -582,7 +585,7 @@
                 table.__rankingClassObserver.observe(table, { attributes: true, attributeFilter: ['class'] });
             }
             // 筛选项宽度可能刚更新；让列显隐宽度缓存下一帧采样，不阻塞当前交互帧。
-            if (typeof window.__rkRefreshColMetrics === 'function') {
+            if (!landscape && typeof window.__rkRefreshColMetrics === 'function') {
                 requestAnimationFrame(() => window.__rkRefreshColMetrics());
             }
         }
