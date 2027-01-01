@@ -5939,17 +5939,26 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    /* 锁定像素宽而非100%：左移书/分册负边距时100%会随边距重算拉宽右列、行高变；像素宽列宽行高不变 */
    if(table.offsetWidth<c.clientWidth)table.style.width=c.clientWidth+'px';
   }
+  var applySeq=0;
   function apply(){
+   // 先只同步可见状态：checkbox/隐藏 class/计数在当前点击任务内立即更新。
+   // 334行表格的宽度测量、scrollWidth读取和全局布局监听延后，避免同步强制重排卡住点击。
    for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
-   // 隐藏书/分册：重置移动端横滑隐藏偏移（负边距/shift），防错位空白
-   if((hidden.indexOf(2)>=0||hidden.indexOf(3)>=0)&&window.__rkResetShift)window.__rkResetShift();
-   fitWidth();
-   // 隐藏后横滑范围自适应：若已滑过新右界，钳回不留空白
-   if(c){var max=Math.max(0,c.scrollWidth-c.clientWidth);if(c.scrollLeft>max)c.scrollLeft=max;}
-   // 列状态和表宽先同步更新；全局布局控制器延后一帧，避免点击被 resize 监听链阻塞。
-   if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.dispatchEvent(new Event('resize'));});
-   else setTimeout(function(){window.dispatchEvent(new Event('resize'));},0);
+   var seq=++applySeq;
+   var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
+   var finish=function(){
+    if(seq!==applySeq)return;
+    // 隐藏书/分册：重置移动端横滑隐藏偏移，防旧负边距/shift残留。
+    if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
+    fitWidth();
+    // 隐藏后横滑范围自适应：若已滑过新右界，钳回不留空白。
+    if(c){var max=Math.max(0,c.scrollWidth-c.clientWidth);if(c.scrollLeft>max)c.scrollLeft=max;}
+    window.dispatchEvent(new Event('resize'));
+   };
+   // 双 RAF 保证先让勾选/隐藏状态完成一帧绘制，再做表格几何重算。
+   if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.requestAnimationFrame(finish);});
+   else setTimeout(finish,0);
   }
   window.addEventListener('resize',fitWidth);
   for(var n=2;n<=heads.length;n++)(function(n){
