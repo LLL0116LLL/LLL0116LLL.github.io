@@ -5947,7 +5947,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    fitWidth();
    // 隐藏后横滑范围自适应：若已滑过新右界，钳回不留空白
    if(c){var max=Math.max(0,c.scrollWidth-c.clientWidth);if(c.scrollLeft>max)c.scrollLeft=max;}
-   window.dispatchEvent(new Event('resize'));
+   // 列状态和表宽先同步更新；全局布局控制器延后一帧，避免点击被 resize 监听链阻塞。
+   if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.dispatchEvent(new Event('resize'));});
+   else setTimeout(function(){window.dispatchEvent(new Event('resize'));},0);
   }
   window.addEventListener('resize',fitWidth);
   for(var n=2;n<=heads.length;n++)(function(n){
