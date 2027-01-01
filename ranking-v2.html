@@ -231,8 +231,8 @@ a{color:#d8bd8a}
  #rankingTable thead tr.labels th{height:22px!important;top:0!important}
  #rankingTable thead tr.filters th{top:22px!important}
  #rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{left:0!important}
- #rankingTable th[data-col="1"],#rankingTable td[data-col="1"]{left:calc(34px + var(--shift,0px))!important}
- #rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{left:calc(86px + var(--shift,0px))!important}
+ #rankingTable th[data-col="1"],#rankingTable td[data-col="1"]{left:calc(var(--serial-w,34px) + var(--shift,0px))!important}
+ #rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{left:calc(var(--serial-w,34px) + var(--book-w,0px) + var(--shift,0px))!important}
  .tag-filters{gap:2px}
  #rankingTable td[data-col="3"] .tag-chip{white-space:nowrap}
 }
@@ -289,14 +289,13 @@ a{color:#d8bd8a}
  </section>
  </div>
  <section class="col-panel" id="rkColPanel" hidden><div id="rkColList" class="col-grid"></div><div class="col-actions"><button type="button" class="action" id="rkColDefault">恢复默认（13/18）</button></div></section>
- <div class="table-meta"><span>当前结果 <strong id="resultCount">—</strong></span><span id="tableMode">固定序号 · 冻结书/分册 · 表头与筛选吸顶</span></div>
+ <div class="table-meta"><span>当前结果 <strong id="resultCount">—</strong></span><span id="tableMode">固定序号 · 冻结书/分册 · 表头与筛选吸顶</span><div class="restore-grip" id="rankingRestoreGrip" role="button" tabindex="0" aria-label="向右拖动恢复书和分册" title="向右拖动恢复书/分册" hidden><span></span><span></span><span></span></div></div>
  <div class="scroll-shell" id="scrollShell">
   <table id="rankingTable" aria-label="书籍排行榜">
    <colgroup id="rankingCols"></colgroup>
    <thead id="rankingHead"></thead>
    <tbody id="rankingBody"><tr><td class="empty" colspan="18">数据加载中…</td></tr></tbody>
   </table>
-  <div class="restore-grip" id="rankingRestoreGrip" role="button" tabindex="0" aria-label="向右拖动恢复书和分册" title="向右拖动恢复书/分册" hidden><span></span><span></span><span></span></div>
  </div>
  <div class="footer-note">绿色底色为原始数据中的绿色标记行。点击表头切换升序 / 降序；再次点击取消排序。三个标签筛选维度可独立组合。横向滚动区域由浏览器原生处理，书 / 分册拖动仅更新共享几何变量，不重建表格。</div>
 </main>
@@ -557,7 +556,6 @@ function setGeometry(metrics){
  if(table.dataset.lastVisible!==String(last))table.dataset.lastVisible=String(last);
  table.dataset.visibleColumns=signature;table.dataset.fillExtra=String(fillExtra);table.dataset.containerWidth=String(containerWidth);
  restoreGrip.hidden=visible[1]&&visible[2];
- shell.style.setProperty('--restore-x',Math.max(16,widths[0]-9)+'px');
  const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;
  const maxScrollLeft=Math.max(0,sum-containerWidth),oldScroll=metrics?metrics.shellScrollLeft:shell.scrollLeft;
  if(oldScroll>maxScrollLeft)shell.scrollLeft=maxScrollLeft;
@@ -664,7 +662,8 @@ function initEvents(){
  all.addEventListener('click',()=>{visible=LABELS.map(()=>true);shift=0;cancelInertia();buildColumnChoices();syncQuickButtons();scheduleGeometry(null,true)});
  defaults.addEventListener('click',restoreDefaultColumns);
  $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden));$('helpButton').textContent=p.hidden?'💡 提示 ▾':'💡 提示 ▴'});
- shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',cancelDragState);shell.addEventListener('lostpointercapture',cancelDragState);
+ shell.addEventListener('pointerdown',onPointerDown,{passive:true});restoreGrip.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',cancelDragState);shell.addEventListener('lostpointercapture',cancelDragState);
+ restoreGrip.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const col=!visible[1]?1:(!visible[2]?2:-1);if(col>=0){visible[col]=true;shift=0;cancelInertia();buildColumnChoices();syncQuickButtons();scheduleGeometry([col],true)}}});
  shell.addEventListener('scroll',queueVirtualRender,{passive:true});
  window.addEventListener('scroll',queueVirtualRender,{passive:true});
  window.addEventListener('resize',resizeGeometry,{passive:true});
@@ -725,7 +724,7 @@ init();
 .scroll-shell{border:1px solid #4a3a2a!important;border-radius:8px!important;box-shadow:none!important;outline:0!important}
 .tag-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:16px!important;min-height:16px!important;max-height:16px!important;overflow:visible!important;box-sizing:border-box!important;margin:0!important;padding:0!important}
 .tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;height:16px!important;min-height:16px!important;max-height:16px!important;margin:0!important;padding:0 8px 0 1px!important;box-sizing:border-box!important;font:500 8px/14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:0!important;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 4px) 6px,calc(100% - 2px) 6px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
-  .restore-grip{position:absolute;z-index:80;left:var(--restore-x,25px);top:0;bottom:auto;width:8px;height:var(--ranking-label-height,30px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(216,169,78,.22);border-left:1px solid #d8a94e;border-right:1px solid #80602f;border-radius:3px;touch-action:pan-y!important;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+  .table-meta .restore-grip{position:static;z-index:2;flex:0 0 28px;width:28px;height:22px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;margin-left:4px;padding:0;background:rgba(216,169,78,.22);border:1px solid #80602f;border-radius:5px;touch-action:pan-y!important;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .restore-grip[hidden]{display:none!important}
  .restore-grip span{display:block;width:3px;height:3px;border-radius:50%;background:#e8d5a8;pointer-events:none}
 @media(max-width:768px){
