@@ -10,11 +10,11 @@
   <view class="tab tab-{{item.k}} {{cat===item.k?'on':''}}" wx:for="{{tabs}}" wx:key="k" wx:if="{{item.k!=='all'}}" bindtap="switchTab" data-k="{{item.k}}">{{item.n}}</view>
  </view>
 </view>
-<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头按正序→倒序→还原原始顺序循环排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
+<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头按正序→倒序→还原原始顺序循环排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉互斥，选择一个维度筛选；任一维度选“全部”会清空全部标签筛选。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
 <view class="search-row">
  <input class="search" placeholder-class="search-ph" placeholder="🔍 搜索书名 / 作者" value="{{keyword}}" bindinput="onSearch"/>
  <view class="colvis-btn" bindtap="openColPanel">列显示{{hiddenCount?'（已隐藏'+hiddenCount+'列）':''}} ▾</view>
- <view class="hide-btns" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" catchtap="{{drag.resetShift}}">
+ <view class="hide-btns" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" catchtap="{{drag.resetShift}}">
   <view class="colvis-btn" bindtap="toggleColBtn" data-i="1">{{colVis[1]?'隐藏书':'显示书'}}</view>
   <view class="colvis-btn" bindtap="toggleColBtn" data-i="2">{{colVis[2]?'隐藏分册':'显示分册'}}</view>
  </view>
@@ -24,7 +24,7 @@
      完全解耦、到头停住不互拉，见 hdrag.wxs -->
 <view class="head-sticky {{stuck?'stuck':''}}" wx:if="{{geoShow}}">
 <view class="head-bar" bindtouchend="{{drag.resetAll}}" bindtouchcancel="{{drag.resetAll}}">
- <view class="no-head" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}">
+ <view class="no-head" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}">
   <view class="rtr rhead"><view class="rth c0" bindtap="onSort" data-i="0">{{cols[0].t}}{{sortCol===0?(sortDir==='asc'?'↑':'↓'):'↕'}}</view></view>
   <view class="rtr rfilter">
    <view class="rfcell c0" bindtap="openFilter" data-i="0">
@@ -32,7 +32,7 @@
    </view>
   </view>
  </view>
- <view class="slide-head-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}">
+ <view class="slide-head-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}">
   <view class="rtable slide-head-table">
    <view class="rtr rhead">
     <view class="rth c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{(i===1||i===2)&&colVis[i]}}" bindtap="onSort" data-i="{{i}}">{{item.t}}{{sortCol===i?(sortDir==='asc'?'↑':'↓'):'↕'}}</view>
@@ -44,7 +44,7 @@
    </view>
   </view>
  </view>
- <view class="rest-head" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.restStart}}" bindtouchmove="{{drag.restMove}}" bindtouchend="{{drag.restEnd}}" bindtouchcancel="{{drag.restCancel}}">
+ <view class="rest-head" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtouchstart="{{drag.restStart}}" bindtouchmove="{{drag.restMove}}" bindtouchend="{{drag.restEnd}}" bindtouchcancel="{{drag.restCancel}}">
   <view class="rtable rest-head-inner">
    <view class="rtr rhead">
     <view class="rth c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{i>=3&&colVis[i]}}" bindtap="onSort" data-i="{{i}}">{{item.t}}{{sortCol===i?(sortDir==='asc'?'↑':'↓'):'↕'}}</view>
@@ -69,14 +69,14 @@
  <view class="corner-mask corner-r"></view>
 </view><view class="table-wrap" wx:if="{{geoShow}}" bindtouchend="{{drag.resetAll}}" bindtouchcancel="{{drag.resetAll}}"><view class="table-frame">
  <!-- 序号列：独立固定，永不移动 -->
- <view class="no-col" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}"><view class="rbody" style="height:{{bodyH}}rpx">
+ <view class="no-col" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}"><view class="rbody" style="height:{{bodyH}}rpx">
    <view class="rtr slot {{item.alt?'alt':''}}" wx:for="{{noSlots}}" wx:key="slot" style="transform:translateY({{item.top}}rpx);height:{{item.h}}rpx;z-index:{{100000-item.top}}">
     <view class="rtd c0 {{item.green?'green-cell':''}}">{{item.no}}</view>
    </view>
   </view>
  </view>
  <!-- 书/分册：裁切区内左滑隐藏、右滑恢复，序号不动 -->
- <view class="slide-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}"><view class="rtable slide-table"><view class="rbody" style="height:{{bodyH}}rpx">
+ <view class="slide-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtouchstart="{{drag.touchstart}}" bindtouchmove="{{drag.touchmove}}" bindtouchend="{{drag.touchend}}" bindtouchcancel="{{drag.touchcancel}}"><view class="rtable slide-table"><view class="rbody" style="height:{{bodyH}}rpx">
     <view class="rtr slot {{item.alt?'alt':''}}" wx:for="{{slideSlots}}" wx:key="slot" style="transform:translateY({{item.top}}rpx);height:{{item.h}}rpx;z-index:{{100000-item.top}}">
      <view class="rtd c{{ci+1}}" wx:for="{{item.cells}}" wx:for-item="c" wx:for-index="ci" wx:key="ci" wx:if="{{colVis[ci+1]}}">{{c}}</view>
     </view>
@@ -85,7 +85,7 @@
  </view>
  <!-- 其余列横滑：WXS 触摸拖动同帧驱动表体+吸顶表头（原生 scroll-view 的
       scroll 事件滞后于动量滚动，快速滑必错位，已弃用） -->
- <view class="rest-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtouchstart="{{drag.restStart}}" bindtouchmove="{{drag.restMove}}" bindtouchend="{{drag.restEnd}}" bindtouchcancel="{{drag.restCancel}}"><view class="rtable rest-table"><view class="rbody" style="height:{{bodyH}}rpx">
+ <view class="rest-clip" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtouchstart="{{drag.restStart}}" bindtouchmove="{{drag.restMove}}" bindtouchend="{{drag.restEnd}}" bindtouchcancel="{{drag.restCancel}}"><view class="rtable rest-table"><view class="rbody" style="height:{{bodyH}}rpx">
    <view class="rtr slot {{item.alt?'alt':''}}" wx:for="{{restSlots}}" wx:key="slot" style="transform:translateY({{item.top}}rpx);height:{{item.h}}rpx;z-index:{{100000-item.top}}">
     <block wx:for="{{item.cells}}" wx:for-item="c" wx:for-index="ci" wx:key="ci">
      <view class="rtd tag-td c3" wx:if="{{ci===0&&colVis[3]}}">
@@ -101,7 +101,7 @@
  </view>
 </view></view>
 <view class="rank-empty" wx:if="{{count===0}}">当前筛选条件下没有符合条件的书籍（0 本）</view>
-<view class="fixed-toggle" wx:if="{{slideW>0}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtap="{{drag.toggle}}">{{shift>0?'⇥ 显示书/分册':'⇤ 隐藏书/分册'}}</view>
+<view class="fixed-toggle" wx:if="{{slideW>0}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtap="{{drag.toggle}}">{{shift>0?'⇥ 显示书/分册':'⇤ 隐藏书/分册'}}</view>
 <view class="bottom-spacer"></view>
 <!-- 自绘筛选面板（替代原生 picker：原生 picker 切 tab 后会残留弹窗盖到别的界面，
      且每列数百选项渲染卡；自绘面板随页面隐藏，onHide 主动关闭） -->
@@ -124,8 +124,8 @@
      冒泡sheet的catchtap drag.refresh（同时挡住遮罩关闭），refresh按
      最新dataset重钳shift/restX并重写几何，关面板即贴边无空白 -->
 <view class="sel-mask" wx:if="{{colPanelShow}}" bindtap="closeColPanel" catchtouchmove="noop">
- <view class="colvis-backdrop" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" bindtap="{{drag.refresh}}"></view>
- <view class="sel-sheet" catchtap="{{drag.refresh}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}">
+ <view class="colvis-backdrop" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}" bindtap="{{drag.refresh}}"></view>
+ <view class="sel-sheet" catchtap="{{drag.refresh}}" data-slidemax="{{slideW}}" data-rpx="{{rpxFactor}}" data-restw="{{restW}}" data-view0px="{{restView0Px}}" data-restpx="{{restContentPx}}" data-density="{{density}}" data-now="{{noW}}" data-safe="{{safeRpx}}" data-geometry="{{geometryVersion}}">
   <view class="sel-head"><text class="sel-title">列显示（序号常显）</text><text class="sel-close" bindtap="closeColPanel">完成</text></view>
   <scroll-view scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" class="colvis-scroll">
   <view class="colvis-grid">
