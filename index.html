@@ -7283,8 +7283,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     table.style.setProperty('width',baseTableWidth+'px','important');
     // 归零旧拖动量并废弃拖动缓存；不在显隐帧内再 readBases/applyShift。
     if(window.__rkResetShift)window.__rkResetShift();
-    if(window.__rkInvalidateLandBases)window.__rkInvalidateLandBases();
     table.style.removeProperty('--rk-ml');
+    // The drag cache is refreshed once here, after the new --w/colgroup values land.
+    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged();
   }
 
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
@@ -7309,6 +7310,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
   // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
   // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
+  window.__rkLandGeometryChanged=function(){
+    if(!mq.matches)return;
+    bases=null;readBases();
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
+    applyShift(shift);
+  };
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
   if(window.MutationObserver)new MutationObserver(function(){
@@ -7389,9 +7396,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     bases.right=[];bases.rightSum=0;
     for(var j=5;j<=18;j++)if(!table.classList.contains('rk-hide-'+j)){bases.right.push(j);bases.rightSum+=bases.w[j];}
   }
-  // The primary visibility controller has already written fresh --w values and
-  // colgroup tracks. Defer the next measurement until a real drag needs the cache.
-  window.__rkInvalidateLandBases=function(){bases=null;};
   function setPhysicalScroll(v){
     var n=Math.max(0,v);
     if(Math.abs(container.scrollLeft-n)<0.5)return;
