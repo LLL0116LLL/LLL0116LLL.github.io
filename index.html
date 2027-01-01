@@ -3590,35 +3590,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             wrap.classList.remove('rk-dragging');
             if (window.__rkHeadInvalidate) window.__rkHeadInvalidate();
         }
-        function moveDelta(dx) {
-            var target = shift + dx;
-            if (target > 0) { /* 书/分册已回位，余量转为表格回滚 */
-                if (isMobile()) {
-                    var base = (dragBase !== null ? dragBase : container.scrollLeft + shift - rkMargin);
-                    dragBase = Math.max(0, base - target);
-                } else if (container.scrollLeft > 0) container.scrollLeft = Math.max(0, container.scrollLeft - target);
-                target = 0;
-            }
-            applyShift(target);
-        }
-        function queueShift(dx) {
-            pendingDx += dx;
-            if (rafId) return;
-            rafId = requestAnimationFrame(function () {
-                rafId = 0;
-                if (pendingDx) { moveDelta(pendingDx); pendingDx = 0; }
-                if (inertiaV) {
-                    var before = shift, beforeScroll = container.scrollLeft;
-                    moveDelta(inertiaV);
-                    inertiaV *= 0.94;
-                    if (Math.abs(inertiaV) < 0.3 || (shift === before && container.scrollLeft === beforeScroll)) {
-                        inertiaV = 0; settleSpacer(); return;
-                    }
-                    queueShift(0);
-                }
-            });
-        }
-
+        /* 旧版 moveDelta/queueShift 曾把书/分册拖动越界量转给整表 scrollLeft；
+           已移除。书/分册现在只在 minShift..0 的独立区间内变化。 */
         /* mobilefix30：右列横滑 JS 接管（mobilefix28/29 的 rightDrag+
            guard）整体删除——负左边距架构下右列原生横滚下限即隐藏
            位置，JS 接管只剩卡顿与和原生滚动打架两个副作用。
