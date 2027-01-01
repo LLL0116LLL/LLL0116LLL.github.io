@@ -195,7 +195,6 @@ html,body{background:#f5efe3!important;color:#33291f!important}body{padding:0!im
   </div>
  </section>
  </div>
- <div id="helpPanel" hidden style="padding:10px 18px;border-top:1px solid #edf0f0;color:#69777b;font-size:12px;line-height:1.7">点击表头切换升序 / 降序，再点一次取消；可按书名或作者搜索；各列筛选可组合，标签的刷边、真皮、阅读三个维度彼此独立；勾选「列显示」隐藏或恢复列（序号始终固定）；书、分册可在冻结区内横向拖动；隐藏或恢复列请使用「列显示」，其他数据列使用浏览器原生横向滚动。绿色底色表示原始数据中的绿色标记行。</div>
  <section class="col-panel" id="rkColPanel" hidden><div id="rkColList"></div></section>
  <div class="table-meta"><span>当前结果 <strong id="resultCount">—</strong></span><span id="tableMode">固定序号 · 冻结书/分册 · 表头与筛选吸顶</span></div>
  <div class="scroll-shell" id="scrollShell">
@@ -244,11 +243,11 @@ function buildColumns(){
  cols.innerHTML='';for(let i=0;i<18;i++){const c=document.createElement('col');c.dataset.col=String(i);cols.appendChild(c)}
 }
 function buildColumnChoices(){
- const box=$('columnChoices');box.innerHTML='';
- LABELS.forEach((label,i)=>{const l=document.createElement('label');l.className='col-choice';const cb=document.createElement('input');cb.type='checkbox';cb.checked=visible[i];cb.disabled=i===0;cb.dataset.col=String(i);cb.addEventListener('change',()=>{visible[i]=cb.checked;scheduleGeometry([i])});l.append(cb,document.createTextNode(label));box.appendChild(l)});
+ const box=$('rkColList');box.innerHTML='';
+ LABELS.forEach((label,i)=>{if(i===0)return;const l=document.createElement('label');l.className='col-choice';const cb=document.createElement('input');cb.type='checkbox';cb.checked=visible[i];cb.dataset.col=String(i);cb.addEventListener('change',()=>{visible[i]=cb.checked;scheduleGeometry([i])});l.append(cb,document.createTextNode(label));box.appendChild(l)});
  updateColumnCount();
 }
-function updateColumnCount(){$('columnCount').textContent=visible.filter(Boolean).length+'/18'}
+function updateColumnCount(){$('rkColCount').textContent=visible.filter(Boolean).length+'/18'}
 function rowCell(r,i){
  if(i>=11&&i<=15){const n=Number(r[['wRatio','pRatio','prRatio','wppRatio','ppwRatio'][i-11]]);return Number.isFinite(n)?(n*100).toFixed(4)+'%':escapeHTML(getVals(r)[i]||'—')}
  if(i===3){const items=[];if(r.edgeType)items.push('<span class="tag-chip tag-edge">'+escapeHTML(r.edgeType)+'</span>');if(r.leatherType)items.push('<span class="tag-chip tag-leather">'+escapeHTML(r.leatherType)+'</span>');if(r.readStatus)items.push('<span class="tag-chip '+(r.readStatus==='已读'?'tag-read':'tag-unread')+'">'+escapeHTML(r.readStatus)+'</span>');return items.join('')||'—'}
@@ -357,9 +356,12 @@ function initEvents(){
  document.documentElement.removeAttribute('data-theme');
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
  $('search').addEventListener('input',e=>{search=e.target.value;applyFilters()});
- $('columnButton').addEventListener('click',()=>{const p=$('columnPanel');p.hidden=!p.hidden;$('columnButton').setAttribute('aria-expanded',String(!p.hidden))});
- $('showAll').addEventListener('click',()=>{visible=LABELS.map(()=>true);buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i))});
- $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden))});
+ const panel=$('rkColPanel'),btn=$('rkColBtn'),all=$('rkColAll'),done=$('rkColDone');
+ const setPanel=open=>{panel.hidden=!open;all.hidden=!open;done.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
+ btn.addEventListener('click',()=>setPanel(panel.hidden));
+ done.addEventListener('click',()=>setPanel(false));
+ all.addEventListener('click',()=>{visible=LABELS.map(()=>true);buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i))});
+ $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden));$('helpButton').textContent=p.hidden?'💡 提示 ▾':'💡 提示 ▴'});
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
  window.addEventListener('resize',resizeGeometry,{passive:true});
  window.addEventListener('orientationchange',()=>{cancelAnimationFrame(resizeRaf);resizeRaf=0;setTimeout(()=>{shift=0;setGeometry()},140);},{passive:true});
