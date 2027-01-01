@@ -595,7 +595,26 @@
                     sel.addEventListener('change', () => {
                         if (sel.dataset.tag && sel.value === '') {
                             // 任一标签维度选“全部”即清空整组标签条件；非空选择仍允许多维 AND 组合。
-                            document.querySelectorAll('#rankingTable select[data-tag]').forEach(tagSel => { tagSel.value = ''; });
+                            const tagSelects = Array.from(document.querySelectorAll('#rankingTable select[data-tag]'));
+                            tagSelects.forEach(tagSel => { tagSel.value = ''; });
+                            // 同步清掉浏览器刷新快照里的三个标签下拉值，防旧 sessionStorage 再次恢复残留条件。
+                            try {
+                                const snapshot = JSON.parse(sessionStorage.getItem(REFRESH_KEY) || 'null');
+                                const allSelects = Array.from(document.querySelectorAll('#rankingTable .col-filter'));
+                                if (snapshot && snapshot.ranking && Array.isArray(snapshot.ranking.filters)) {
+                                    tagSelects.forEach(tagSel => {
+                                        const index = allSelects.indexOf(tagSel);
+                                        if (index >= 0) snapshot.ranking.filters[index] = '';
+                                    });
+                                    sessionStorage.setItem(REFRESH_KEY, JSON.stringify(snapshot));
+                                }
+                                if (reloadSnapshot && reloadSnapshot.ranking && Array.isArray(reloadSnapshot.ranking.filters)) {
+                                    tagSelects.forEach(tagSel => {
+                                        const index = allSelects.indexOf(tagSel);
+                                        if (index >= 0) reloadSnapshot.ranking.filters[index] = '';
+                                    });
+                                }
+                            } catch (e) {}
                         }
                         applyAllColumnFilters();
                     });
