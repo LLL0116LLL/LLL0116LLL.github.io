@@ -47,7 +47,7 @@ h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:5px 0 4px;font-we
 #rankingTable tbody tr:nth-child(even) td{background:#fbfcfc}
 #rankingTable tbody tr.green-row td{background:var(--green)}
 #rankingTable tbody tr:hover td{background:#edf5f3}
-#rankingTable th:first-child,#rankingTable td:first-child{position:sticky;left:calc(-1 * var(--shift,0px));z-index:14;background:#f8faf9;font-weight:720}
+#rankingTable th:first-child,#rankingTable td:first-child{position:sticky;left:calc(0px - var(--shift,0px));z-index:14;background:#f8faf9;font-weight:720}
 #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){position:sticky;left:calc(var(--serial-w,34px) + var(--shift,0px));z-index:13;text-align:left}
 #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){position:sticky;left:calc(var(--serial-w,34px) + var(--book-w,0px) + var(--shift,0px));z-index:12}
 #rankingTable thead th:first-child,#rankingTable thead th:nth-child(2),#rankingTable thead th:nth-child(3){z-index:30;background:#edf4f2}
@@ -65,7 +65,7 @@ h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:5px 0 4px;font-we
 .drag-hint{font-size:11px;color:#7b898b}
 .drag-zone{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .dragging{cursor:grabbing!important}
-#rankingTable col.is-hidden{display:none}
+#rankingTable col.is-hidden{display:none;visibility:collapse;width:0}
 #rankingTable .book-cell{touch-action:pan-y}
 #rankingTable .book-cell .book-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .footer-note{padding:12px 18px 15px;color:#879397;font-size:11px;line-height:1.6}
@@ -193,6 +193,7 @@ function buildColumnChoices(){
 }
 function updateColumnCount(){$('columnCount').textContent=visible.filter(Boolean).length+'/18'}
 function rowCell(r,i){
+ if(i>=11&&i<=15){const n=Number(r[['wRatio','pRatio','prRatio','wppRatio','ppwRatio'][i-11]]);return Number.isFinite(n)?(n*100).toFixed(4)+'%':escapeHTML(getVals(r)[i]||'—')}
  if(i===3){const items=[];if(r.edgeType)items.push('<span class="tag-chip tag-edge">'+escapeHTML(r.edgeType)+'</span>');if(r.leatherType)items.push('<span class="tag-chip tag-leather">'+escapeHTML(r.leatherType)+'</span>');if(r.readStatus)items.push('<span class="tag-chip '+(r.readStatus==='已读'?'tag-read':'tag-unread')+'">'+escapeHTML(r.readStatus)+'</span>');return items.join('')||'—'}
  const v=getVals(r)[i];return escapeHTML(v||'—')
 }
@@ -277,7 +278,7 @@ function fitTagControls(){
  const needs=sels.map(s=>{const text=labelForTag(s);if(ctx){ctx.font='500 10px -apple-system,BlinkMacSystemFont,sans-serif';return Math.max(1,ctx.measureText(text).width+10)}return Math.max(1,Array.from(text).length*10)});
  const total=needs.reduce((a,b)=>a+b,0)||3;sels.forEach((s,i)=>{s.style.setProperty('--weight',String(needs[i]/total*100));const avail=wrap.clientWidth*needs[i]/total;s.style.fontSize=Math.max(5,Math.min(10,10*avail/Math.max(1,needs[i]-8)))+'px'});
 }
-function resizeGeometry(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;shift=clampShift(shift);setGeometry()})}
+function resizeGeometry(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;setGeometry();shift=clampShift(shift);setShift(shift)})}
 function setShift(v){shift=clampShift(v);table.style.setProperty('--shift',shift+'px');table.style.marginLeft=shift+'px';table.style.width=(widths.reduce((a,b)=>a+b,0)-shift)+'px';const last=visible.lastIndexOf(true)<0?0:visible.lastIndexOf(true);cols.children[last].style.setProperty('--cw',(widths[last]-shift)+'px')}
 function onPointerDown(e){
  const cell=e.target.closest('td[data-col],th[data-col]');if(!cell)return;const col=Number(cell.dataset.col);if(col>2||col<0||!visible[col])return;
