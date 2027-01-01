@@ -214,17 +214,11 @@ function move(zone, e, instance) {
   if (e.touches && e.touches.length >= 2) { multiLock = true; G = null; inertiaId++; return true; }
   if (multiLock) return true; // 双指后剩余单指不串拖
   if (!G) { begin(zone, e, instance); return true; } // touchstart 漏送达：按当前区域自建接管
+  // 每次手势固定归属起始 pane；即使 touch id/坐标异常，也不能由另一 pane 接管。
+  if (zone !== G.zone) return true;
   var t = findTouch(e, G.id);
   if (t && touchXY(t)) {
-    // 残留手势串列防护：触摸事件派发给 touchstart 的区域，正常拖动中
-    // move 区域必与起始 zone 一致；不一致只可能是上一手势 end 漏送达、
-    // 本手势 start 漏送达且 identifier 被复用，按当前区域重建，绝不让
-    // 右列的 move 改 shift（或反之）。同区位置大跳变同样按新手势重建。
     var jump = Math.abs(t.clientX - G.lastX);
-    if (zone !== G.zone) {
-      // 动态裁切边缘移动后，单次手势仍锁定起始 pane；跨区不接管、不转移位移。
-      return true;
-    }
     if (jump > 110) {
       // 同一 pane 内坐标突跳，只重新锚定，不允许换区。
       begin(zone, e, instance);
@@ -238,7 +232,6 @@ function move(zone, e, instance) {
     for (var i = 0; i < list.length; i++) { if (touchXY(list[i])) { cand = list[i]; break; } }
     if (!cand) { endGesture(e, instance, false); return true; }
     if (cand.identifier == G.id) return G.captured ? false : true; // 同指异常帧：忽略本帧
-    G.zone = zone;
     G.id = cand.identifier;
     G.startX = G.lastX = cand.clientX;
     G.startY = cand.clientY;
