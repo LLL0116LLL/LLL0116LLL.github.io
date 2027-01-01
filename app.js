@@ -456,11 +456,13 @@
             // 不再把首次加载时的 data-filter-base-width 永久当成桌面/手机共用基准。
             const previous = Array.isArray(table.__rankingDynamicWidthCols)
                 ? table.__rankingDynamicWidthCols : [];
-            const colgroup = table.querySelector('colgroup');
-            previous.forEach(index => {
-                const col = colgroup && colgroup.children[index];
-                if (col) col.style.removeProperty('width');
-            });
+            previous.forEach(index => Array.from(table.rows).forEach(row => {
+                const cell = row.cells[index];
+                if (!cell) return;
+                cell.style.removeProperty('width');
+                cell.style.removeProperty('min-width');
+                cell.style.removeProperty('max-width');
+            }));
             const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
             selects.forEach(sel => {
                 sel.style.removeProperty('width');
@@ -516,9 +518,17 @@
                 window.__rkLandApply();
             } else {
                 widths.forEach((need, index) => {
+                    // 隐藏列不再写入单元格 inline !important 宽度；否则旋转到横屏时
+                    // 样式表的 width:0 无法覆盖旧 inline 宽度，分册/作者之间会留下占位。
+                    if (table.classList.contains('rk-hide-' + (index + 1))) return;
                     const width = Math.max(baseWidths[index] || 0, need);
-                    const col = colgroup && colgroup.children[index];
-                    if (col) col.style.width = width.toFixed(1) + 'px';
+                    Array.from(table.rows).forEach(row => {
+                        const cell = row.cells[index];
+                        if (!cell) return;
+                        cell.style.setProperty('width', width.toFixed(1) + 'px', 'important');
+                        cell.style.setProperty('min-width', width.toFixed(1) + 'px', 'important');
+                        cell.style.setProperty('max-width', 'none', 'important');
+                    });
                 });
             }
 
