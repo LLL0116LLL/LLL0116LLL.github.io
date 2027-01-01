@@ -6063,6 +6063,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    var finish=function(){
     if(seq!==applySeq)return;
     if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
+    applyCachedWidths(); // resetShift可能归零书/分册偏移，末列宽同步回到同一基准
     // 使用缓存宽度计算滚动边界，避免读 scrollWidth 强制布局。
     var max=Math.max(0,(window.__rkFillBaseWidth||0)+Math.max(0,-(Number(window.__rkShift)||0))-containerWidth);
     if(c&&c.scrollLeft>max)c.scrollLeft=max;
