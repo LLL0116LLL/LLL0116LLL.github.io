@@ -3713,7 +3713,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             if (drag) endDrag();
         }
         container.addEventListener('mousedown', function (e) {
-            if (isMobile() || e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+            if (window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches || e.button !== 0 || Date.now() - lastTouchAt < 800) return;
             if (e.target.closest('select,input,button')) return;
             var cell = e.target.closest('th,td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
