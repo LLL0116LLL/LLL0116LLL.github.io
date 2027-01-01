@@ -7350,12 +7350,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
   // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
   // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
-  window.__rkLandGeometryChanged=function(containerWidth){
-    if(!mq.matches)return;
-    bases=null;readBases(containerWidth);
-    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
-    applyShift(shift);
-  };
+  // Geometry refresh is installed by the drag-controller IIFE that owns readBases().
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
   if(window.MutationObserver)new MutationObserver(function(){
@@ -7437,6 +7432,14 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     bases.right=[];bases.rightSum=0;
     for(var j=5;j<=18;j++)if(!table.classList.contains('rk-hide-'+j)){bases.right.push(j);bases.rightSum+=bases.w[j];}
   }
+  // Keep this callback in the same lexical scope as readBases/applyShift.
+  window.__rkLandGeometryChanged=function(containerWidth){
+    if(!mq.matches)return;
+    bases=null;
+    readBases(containerWidth);
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
+    applyShift(shift);
+  };
   function setPhysicalScroll(v){
     var n=Math.max(0,v);
     if(Math.abs(container.scrollLeft-n)<0.5)return;
@@ -8348,6 +8351,16 @@ html body #rankingTable.ranking-table thead tr#filterRow>th>select.col-filter:no
 html body .rk-clone tr#filterRow>th>select.col-filter:not(.tag-filter){display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
 html body #rankingTable.ranking-table thead tr#filterRow>th.tag-filter-cell>select.tag-filter,
 html body .rk-clone tr#filterRow>th.tag-filter-cell>select.tag-filter{display:inline-block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
+</style>
+
+<style id="ranking-filter-controls-final-20270102">
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+#rankingTable #filterRow th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;box-sizing:border-box!important;vertical-align:top!important}
+#rankingTable #filterRow th select.col-filter{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding:0 9px 0 1px!important;box-sizing:border-box!important;line-height:16px!important;vertical-align:top!important}
+#rankingTable #filterRow th:nth-child(1) select.col-filter{width:100%!important;min-width:0!important}
+#rankingTable #filterRow th.tag-filter-cell .tag-filter{width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:none!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0 1px 0 0!important;padding:0 7px 0 1px!important;box-sizing:border-box!important}
+#rankingTable #filterRow th.tag-filter-cell .tag-filter:last-child{margin-right:0!important}
+}
 </style>
 </body>
 

@@ -463,7 +463,8 @@
             widthGroup.setAttribute('data-rk-widths', '1');
             while (widthGroup.children.length < 18) widthGroup.appendChild(document.createElement('col'));
             while (widthGroup.children.length > 18) widthGroup.removeChild(widthGroup.lastElementChild);
-            Array.from(widthGroup.children).forEach(col => col.style.removeProperty('width'));
+            // Landscape writes final track widths once; avoid clear-then-write table reflow.
+            if (!landscape) Array.from(widthGroup.children).forEach(col => col.style.removeProperty('width'));
             const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
             const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
             selects.forEach(sel => {
