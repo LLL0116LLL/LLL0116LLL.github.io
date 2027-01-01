@@ -6242,7 +6242,12 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    // 列显隐切换后重测一次表格盒模型差；测量在首帧之后的rAF中完成。
    fillCorrection=0;window.__rkFillCorrection=0;
    // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
-   for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
+   var previousHidden=table.__rkHiddenCache||[];
+   for(var n=2;n<=heads.length;n++){
+    var wasHidden=previousHidden.indexOf(n)>=0,nowHidden=hidden.indexOf(n)>=0;
+    if(wasHidden!==nowHidden)table.classList.toggle('rk-hide-'+n,nowHidden);
+   }
+   table.__rkHiddenCache=hidden.slice();
    applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
@@ -6262,6 +6267,14 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    else setTimeout(finish,0);
   }
   window.addEventListener('resize',fitWidth);
+  /* 旋转后重新测量当前可见列集合：保留筛选/列显示状态，但废弃旧方向的列宽与拖动几何。 */
+  window.addEventListener('orientationchange',function(){
+   setTimeout(function(){
+    if(window.__rkResetShift)window.__rkResetShift();
+    fitWidth();
+    if(window.__rkLandApply)window.__rkLandApply();
+   },140);
+  });
   if(window.ResizeObserver){var colvisRO=new ResizeObserver(fitWidth);colvisRO.observe(c);}
   for(var n=2;n<=heads.length;n++)(function(n){
    var name=(heads[n-1].textContent||'').replace(/[↕↑↓]/g,'').trim();
