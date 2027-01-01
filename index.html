@@ -7285,7 +7285,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     if(window.__rkResetShift)window.__rkResetShift();
     table.style.removeProperty('--rk-ml');
     // The drag cache is refreshed once here, after the new --w/colgroup values land.
-    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged();
+    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(cw);
   }
 
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
@@ -7310,10 +7310,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
   // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
   // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
-  window.__rkLandGeometryChanged=function(){
+  window.__rkLandGeometryChanged=function(containerWidth){
     if(!mq.matches)return;
-    bases=null;readBases();
-    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
+    bases=null;readBases(containerWidth);
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
     applyShift(shift);
   };
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
@@ -7382,15 +7382,16 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   if(!container||!table)return;
   var shift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
   var scrollIntent=container.scrollLeft,expectedScroll=null,lastTouchAt=0;
-  function readBases(){
+  function readBases(containerWidth){
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
-    bases={w:[],tableW:0,lastVisible:0};
+    var measuredWidth=Number(containerWidth)>0?Number(containerWidth):container.clientWidth;
+    bases={w:[],tableW:0,lastVisible:0,containerW:measuredWidth};
     for(var i=1;i<=18;i++){
       var hidden=table.classList.contains('rk-hide-'+i);
       bases.w[i]=hidden?0:v('--w'+i,40);
       if(!hidden){bases.lastVisible=i;bases.tableW+=bases.w[i];}
     }
-    bases.tableW=Math.max(bases.tableW,container.clientWidth);
+    bases.tableW=Math.max(bases.tableW,bases.containerW);
     bases.maxHide=(table.classList.contains('rk-hide-2')?0:bases.w[2])+
                   (table.classList.contains('rk-hide-3')?0:bases.w[3]);
     bases.right=[];bases.rightSum=0;
@@ -7403,7 +7404,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     container.scrollLeft=n;
   }
   // 末列补宽与负 margin 等量抵消，整体布局宽度不变，右列原生滚动上限保持基准值。
-  function maxScrollAt(s){return Math.max(0,bases.tableW-container.clientWidth);}
+  function maxScrollAt(s){return Math.max(0,bases.tableW-bases.containerW);}
   function applyShift(s){
     if(!bases)readBases();
     shift=Math.max(-bases.maxHide,Math.min(0,Number(s)||0));
@@ -7419,7 +7420,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       table.style.setProperty('--rk-land-fill-extra',fillExtra+'px');
     }
     table.style.setProperty('width',(bases.tableW+fillExtra)+'px','important');
-    var baseMax=Math.max(0,bases.tableW-container.clientWidth);
+    var baseMax=Math.max(0,bases.tableW-bases.containerW);
     scrollIntent=Math.max(0,Math.min(baseMax,scrollIntent));
     setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
   }
@@ -7432,7 +7433,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
     readBases();
-    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),keepIntent));
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),keepIntent));
     setPhysicalScroll(scrollIntent);
   }
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
