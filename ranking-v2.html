@@ -466,6 +466,7 @@ function setGeometry(){
  restoreGrip.hidden=visible[1]&&visible[2];
  shell.style.setProperty('--restore-x',Math.max(16,widths[0]-9)+'px');
  const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;
+ const maxScrollLeft=Math.max(0,sum-containerWidth);if(shell.scrollLeft>maxScrollLeft)shell.scrollLeft=maxScrollLeft;
  const vars=[['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px']];
  for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
 }
