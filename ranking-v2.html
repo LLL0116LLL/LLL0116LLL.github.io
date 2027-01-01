@@ -276,16 +276,25 @@ function activeWidths(){
 let lastAppliedWidths=[],lastAppliedVisibility=[];
 function setGeometry(){
  const next=activeWidths(),vw=Math.max(0,shell.clientWidth||window.innerWidth);
- let sum=0;for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
- const last=visible.lastIndexOf(true);if(last>=0&&sum<vw){widths[last]+=vw-sum;sum=vw}
+ let sum=0;
+ for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
+ // Expand only the final visible column so the visible column tracks exactly fill
+ // the viewport when their natural widths are narrower; never let hidden tracks
+ // participate in the table's intrinsic/fixed-layout width calculation.
+ const last=visible.lastIndexOf(true);
+ if(last>=0&&sum<vw){widths[last]+=vw-sum;sum=vw}
  shift=clampShift(shift);
  for(let i=0;i<18;i++){
   const col=cols.children[i],hidden=!visible[i];
-  if(lastAppliedVisibility[i]!==visible[i])table.classList.toggle('hide-col-'+i,hidden);
-  if(lastAppliedWidths[i]!==widths[i])col.style.setProperty('--cw',widths[i]+'px');
+  table.classList.toggle('hide-col-'+i,hidden);
+  col.style.display=hidden?'none':'';
+  col.style.width=hidden?'0px':widths[i]+'px';
   lastAppliedWidths[i]=widths[i];lastAppliedVisibility[i]=visible[i];
  }
+ // Keep the table box, colgroup tracks, and sum of visible tracks on the same
+ // explicit width. This avoids WebKit retaining zero-width hidden col tracks.
  table.style.width=sum+'px';
+ table.style.minWidth=sum+'px';
  table.style.setProperty('--shift',shift+'px');
  table.style.setProperty('--serial-w',widths[0]+'px');
  table.style.setProperty('--book-w',visible[1]?widths[1]+'px':'0px');
