@@ -6242,8 +6242,8 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    // 列显隐切换后重测一次表格盒模型差；测量在首帧之后的rAF中完成。
    fillCorrection=0;window.__rkFillCorrection=0;
    // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
-   var nextClasses=String(table.className||'').split(/\\s+/)
-     .filter(function(name){return name&&!/^rk-hide-\\d+$/.test(name);});
+   var nextClasses=String(table.className||'').split(/\s+/)
+     .filter(function(name){return name&&!/^rk-hide-\d+$/.test(name);});
    for(var hi=0;hi<hidden.length;hi++)nextClasses.push('rk-hide-'+hidden[hi]);
    var nextClassName=nextClasses.join(' ');
    if(nextClassName!==table.className)table.className=nextClassName;
@@ -7414,7 +7414,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
     applyShift(shift);
   };
-  function structuralClass(value){return String(value||'').split(/\\s+/).filter(function(n){return n&&!/^rk-hide-\\d+$/.test(n);}).sort().join(' ');}
+  function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
   if(window.MutationObserver)new MutationObserver(function(){
     var next=structuralClass(table.className);
