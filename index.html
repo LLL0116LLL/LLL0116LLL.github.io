@@ -3008,7 +3008,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
         var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
-        var shiftedOn = false, rkMargin = 0, rkPad = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
+        var shiftedOn = false, rkMargin = 0;
+        var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
         /* mobilefix34：书/分册横拖改 transform 架构（见 onDragMove 注释）。
            transformState={base,dx,anchorScroll,maxScroll}，拖动/惯性期间
@@ -3203,9 +3204,14 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         function applyTransformDx(dx) {
             if (slice && transformState) {
-                // 竖版书/分册拖动只移动冻结区；右列在拖动中保持原横向坐标。
-                slice.rest.style.transform = 'translate3d(' + (-transformState.anchorScroll) + 'px,0,0)';
-                slice.bc.style.transform = 'translate3d(' + (dx + slice.bcBase) + 'px,0,0)';
+                // 表头/筛选/表体右区使用同一个 shift；边界处按新 scroll 上限计算，
+                // 防止整表横向溢出被误算成书/分册拖动距离。
+                var nextShift = Math.max(transformState.minShift,
+                    Math.min(0, transformState.baseShift + dx));
+                var maxScroll = Math.max(0, tableW + nextShift - containerW);
+                var nextScroll = Math.max(0, Math.min(maxScroll, portraitScrollIntent));
+                slice.rest.style.transform = 'translate3d(' + (nextShift - nextScroll) + 'px,0,0)';
+                slice.bc.style.transform = 'translate3d(' + nextShift + 'px,0,0)';
                 return;
             }
             findTdragRules();
@@ -3530,44 +3536,37 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         function isMobilePortrait() {
             return window.matchMedia('(max-width:768px) and (orientation:portrait)').matches;
         }
-        function ensurePortraitPad() {
-            if (!isMobilePortrait()) return;
-            var need = Math.max(0, -minShift());
-            if (need > rkPad) {
-                var oldMargin = rkMargin;
-                rkPad = need;
-                var nextMargin = rkPad + shift;
-                table.style.setProperty('--rk-ml', nextMargin + 'px');
-                container.scrollLeft = Math.max(0, container.scrollLeft + nextMargin - oldMargin);
-                rkMargin = nextMargin;
-            }
+        function setPortraitScroll(v) {
+            var n = Math.max(0, v);
+            if (Math.abs(container.scrollLeft - n) < 0.5) return;
+            expectedPortraitScroll = n;
+            container.scrollLeft = n;
         }
         function applyShift(v) {
             shift = Math.max(minShift(), Math.min(0, Number(v) || 0));
             syncShiftVar();
             if (isMobilePortrait()) {
-                ensurePortraitPad();
                 findDragRules();
                 if (dragRule) dragRule.style.transform = 'none';
                 if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
                 if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
-                /* 竖版用固定前置滚动余量：margin 与 scrollLeft 同量变化，
-                   右侧内容坐标不变；不把书/分册拖动余量转成右列横滚。 */
-                var nextMargin = Math.max(0, rkPad + shift);
-                var deltaMargin = nextMargin - rkMargin;
+                /* 竖版右区只随真实 shift 移动；scrollLeft 只在新边界不合法时钳制。
+                   保存逻辑 scroll 意图，恢复书/分册时可回到原横向位置。 */
+                var nextMargin = shift;
                 if (nextMargin) table.style.setProperty('--rk-ml', nextMargin + 'px');
                 else table.style.removeProperty('--rk-ml');
                 table.style.marginRight = '';
-                var nextScroll = container.scrollLeft + deltaMargin;
-                var maxScroll = Math.max(nextMargin, nextMargin + tableW - containerW);
-                container.scrollLeft = Math.max(nextMargin, Math.min(maxScroll, nextScroll));
+                var baseMax = Math.max(0, tableW - containerW);
+                var maxScroll = Math.max(0, tableW + shift - containerW);
+                portraitScrollIntent = Math.max(0, Math.min(baseMax, portraitScrollIntent));
+                setPortraitScroll(Math.max(0, Math.min(maxScroll, portraitScrollIntent)));
                 rkMargin = nextMargin;
                 window.__rkShift = shift;
                 syncShiftedClass();
                 return;
             }
             if (isMobile()) {
-                shift = 0; rkPad = 0; rkMargin = 0;
+                shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
                 window.__rkShift = 0; syncShiftVar();
                 return;
@@ -3758,7 +3757,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             var t = e.touches[0];
             tableW = table.offsetWidth;
             containerW = container.clientWidth;
-            if (isMobilePortrait()) ensurePortraitPad();
+            if (isMobilePortrait() && expectedPortraitScroll === null)
+                portraitScrollIntent = container.scrollLeft;
             clearTimeout(settleTimer);
             var reuseNative = !!nativeState;
             if (reuseNative) {
@@ -3798,10 +3798,13 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             } else if (nativeState && !jsInertiaRaf) scheduleSettle();
         }
         container.addEventListener('scroll', function () {
-            if (nativeState) syncShiftFromScroll(); /* 原生拖动中同步 shift/边界钉住 */
-            /* mobilefix30：其余情况不写 scrollLeft、不钳制——负左边距
-               架构下原生下限 0 即隐藏位置，右滑带不出书/分册，
-               原生动量全程由合成器驱动，不卡不闪。 */
+            if (nativeState) syncShiftFromScroll();
+            if (isMobilePortrait()) {
+                if (expectedPortraitScroll !== null &&
+                    Math.abs(container.scrollLeft - expectedPortraitScroll) < 0.5) {
+                    expectedPortraitScroll = null;
+                } else portraitScrollIntent = container.scrollLeft;
+            }
         }, { passive: true });
         /* mobilefix21：筛选/搜索重建 tbody 后 Safari 会把容器 scrollLeft
            重置为 0，但 --rk-shift 还在，分册与标签列之间露出大片空白+
@@ -3832,10 +3835,11 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         function resetPortraitShift() {
             cancelJsInertia();
             if (transformState) { clearTransformDx(); transformState = null; }
-            var oldMargin = rkMargin;
-            shift = 0; rkPad = 0; rkMargin = 0;
+            shift = 0; rkMargin = 0;
             table.style.removeProperty('--rk-ml');
-            container.scrollLeft = Math.max(0, container.scrollLeft - oldMargin);
+            tableW = table.offsetWidth; containerW = container.clientWidth;
+            portraitScrollIntent = Math.max(0, Math.min(Math.max(0, tableW - containerW), portraitScrollIntent));
+            setPortraitScroll(portraitScrollIntent);
             syncShiftVar(); window.__rkShift = 0;
             findDragRules();
             if (leftBRule) leftBRule.style.left = leftBaseB() + 'px';
@@ -3844,7 +3848,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         window.__rkResetShift = function () {
             if (isMobilePortrait()) resetPortraitShift();
             else {
-                shift = 0; rkPad = 0; rkMargin = 0;
+                shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
                 syncShiftVar(); window.__rkShift = 0;
             }
