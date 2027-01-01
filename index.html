@@ -3772,10 +3772,12 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         container.addEventListener('scroll', function () {
             if (nativeState) syncShiftFromScroll();
             if (isMobilePortrait()) {
-                if (expectedPortraitScroll !== null &&
-                    Math.abs(container.scrollLeft - expectedPortraitScroll) < 0.5) {
+                if (expectedPortraitScroll !== null) {
+                    var expectedMatch = Math.abs(container.scrollLeft - expectedPortraitScroll) < 0.5;
                     expectedPortraitScroll = null;
-                } else portraitScrollIntent = container.scrollLeft;
+                    if (expectedMatch) return;
+                }
+                portraitScrollIntent = container.scrollLeft;
             }
         }, { passive: true });
         /* mobilefix21：筛选/搜索重建 tbody 后 Safari 会把容器 scrollLeft
@@ -7104,7 +7106,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   window.addEventListener('resize',function(){setTimeout(function(){reset(true);},120);});
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(function(){reset(true);},120);});
   container.addEventListener('scroll',function(){
-    if(expectedScroll!==null&&Math.abs(container.scrollLeft-expectedScroll)<0.5){expectedScroll=null;return;}
+    if(expectedScroll!==null){
+      var expectedMatch=Math.abs(container.scrollLeft-expectedScroll)<0.5;
+      expectedScroll=null;
+      if(expectedMatch)return;
+    }
     scrollIntent=container.scrollLeft;
   },{passive:true});
   container.addEventListener('touchstart',function(e){
