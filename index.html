@@ -6989,7 +6989,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
   var shift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
-  var scrollIntent=container.scrollLeft,expectedScroll=null;
+  var scrollIntent=container.scrollLeft,expectedScroll=null,lastTouchAt=0;
   function readBases(){
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
     bases={w:[],tableW:table.offsetWidth};
@@ -7048,6 +7048,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     scrollIntent=container.scrollLeft;
   },{passive:true});
   container.addEventListener('touchstart',function(e){
+    lastTouchAt=Date.now();
     if(!mq.matches||e.touches.length!==1)return;
     if(inertia){cancelAnimationFrame(inertia);inertia=0;}
     if(e.target.closest('select,input,button'))return;
@@ -7098,6 +7099,46 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   }
   container.addEventListener('touchend',endDrag,{passive:true});
   container.addEventListener('touchcancel',endDrag,{passive:true});
+  function mouseMove(e){
+    if(!drag)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    drag.moved=Math.max(drag.moved,Math.abs(dx));
+    var now=performance.now(),dt=now-drag.lastT;
+    if(dt>0)drag.vx=drag.vx*0.7+((e.clientX-drag.lastX)/dt)*0.3;
+    drag.lastX=e.clientX;drag.lastT=now;
+    if(drag.locked==='v')return;
+    if(!drag.locked){
+      if(Math.abs(dy)>=8&&Math.abs(dy)>Math.abs(dx)*1.2){drag.locked='v';return;}
+      if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
+      drag.locked='h';drag.anchorDx=dx>0?6:-6;
+    }
+    e.preventDefault();
+    pending=drag.startShift+(dx-drag.anchorDx);
+    if(!raf)raf=requestAnimationFrame(function(){raf=0;if(pending!==null){applyShift(pending);pending=null;}});
+  }
+  function mouseUp(){
+    window.removeEventListener('mousemove',mouseMove,true);
+    window.removeEventListener('mouseup',mouseUp,true);
+    window.removeEventListener('blur',mouseUp,true);
+    if(drag)endDrag();
+  }
+  container.addEventListener('mousedown',function(e){
+    if(!mq.matches||e.button!==0||Date.now()-lastTouchAt<800)return;
+    if(e.target.closest('select,input,button'))return;
+    var cell=e.target.closest('th,td');if(!cell)return;
+    var col=cell.cellIndex;if(col!==0&&col!==1&&col!==2)return;
+    e.stopImmediatePropagation(); // 冻结列手势不交给 app.js 整表横滚
+    if(inertia){cancelAnimationFrame(inertia);inertia=0;}
+    readBases();
+    if(expectedScroll===null)scrollIntent=container.scrollLeft;
+    shift=Math.max(-bases.maxHide,Math.min(0,shift));applyShift(shift);
+    if(!bases||bases.maxHide<=0)return;
+    drag={x:e.clientX,y:e.clientY,startShift:shift,locked:null,moved:0,
+          lastX:e.clientX,lastT:performance.now(),vx:0};
+    window.addEventListener('mousemove',mouseMove,true);
+    window.addEventListener('mouseup',mouseUp,true);
+    window.addEventListener('blur',mouseUp,true);
+  },true);
   container.addEventListener('click',function(e){
     if(Date.now()<suppressUntil){e.stopPropagation();e.preventDefault();}
   },true);
