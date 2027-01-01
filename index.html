@@ -7459,7 +7459,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     if(!mq.matches)return;
     requestAnimationFrame(function(){
       readBases();
-      scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
+      scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
       setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
     });
   }).observe(table.tBodies[0],{childList:true});
