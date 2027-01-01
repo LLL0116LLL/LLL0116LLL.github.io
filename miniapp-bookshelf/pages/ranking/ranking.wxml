@@ -10,7 +10,7 @@
   <view class="tab tab-{{item.k}} {{cat===item.k?'on':''}}" wx:for="{{tabs}}" wx:key="k" wx:if="{{item.k!=='all'}}" bindtap="switchTab" data-k="{{item.k}}">{{item.n}}</view>
  </view>
 </view>
-<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头按正序→倒序→还原原始顺序循环排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉互斥，选择一个维度筛选；任一维度选“全部”会清空全部标签筛选。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
+<view class="hint-btn" bindtap="toggleHint">💡 提示 {{hintShow?'▴':'▾'}}</view><view class="hint" wx:if="{{hintShow}}">左右滑动查看完整数据；点击表头按正序→倒序→还原原始顺序循环排序；<text class="green-box"></text> 为原表绿色标记行。标签列三个下拉可组合筛选；任一维度选“全部”会清空全部标签筛选。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可点「隐藏书/隐藏分册」按钮，或在「列显示」里勾选隐藏书/分册及其余列（列少时显示列自动变宽占满表格）；右列拖到头停住，不会拉出书/分册；手机横过来可看到更多列。共 {{count}} 行</view>
 <view class="search-row">
  <input class="search" placeholder-class="search-ph" placeholder="🔍 搜索书名 / 作者" value="{{keyword}}" bindinput="onSearch"/>
  <view class="colvis-btn" bindtap="openColPanel">列显示{{hiddenCount?'（已隐藏'+hiddenCount+'列）':''}} ▾</view>
