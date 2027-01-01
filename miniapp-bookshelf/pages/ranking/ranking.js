@@ -362,6 +362,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   const fd=this.data.filterDisplay,td=this.data.tagFilterDisplay;
   if(fd&&td&&!resetGeometry){
    const fs=d<1?8.5:20*d;
+   const filterTextWidth=(label,size)=>textW(label,size)+textW('▼',size*.68)+1*d;
    this._filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,filterTextWidth(fd[i]||'全部',fs)+6*d));
    this._filterColWidths[3]=Math.max(this._filterColWidths[3],
     ['edge','leather','read'].reduce((sum,dim)=>sum+filterTextWidth(td[dim]||'全部',fs),0)+18*d);
