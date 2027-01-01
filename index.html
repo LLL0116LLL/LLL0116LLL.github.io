@@ -3190,7 +3190,12 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             el.style.width = container.clientWidth + 'px';
             el.style.height = container.clientHeight + 'px';
             el.appendChild(restLayer); el.appendChild(bcLayer); el.appendChild(aLayer);
-            return { el: el, rest: restLayer, bc: bcLayer, bcBase: 0 };
+            var restTables=Array.prototype.slice.call(restLayer.querySelectorAll('table'));
+            var restColGroups=restTables.map(function(t){return t.querySelector('colgroup');});
+            var restLast=-1;for(i=widths.length-1;i>=0;i--)if(widths[i]>0){restLast=i;break;}
+            return { el: el, rest: restLayer, bc: bcLayer, bcBase: 0,
+                restTables:restTables,restColGroups:restColGroups,restBaseWidth:totalW,
+                restLast:restLast,restLastWidth:restLast>=0?widths[restLast]:0 };
         }
         function showSlice(anchorScroll) {
             if (slice) return true;
@@ -3217,6 +3222,14 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                     Math.min(0, transformState.baseShift + dx));
                 var maxScroll = Math.max(0, tableW + nextShift - containerW);
                 var nextScroll = Math.max(0, Math.min(maxScroll, portraitScrollIntent));
+                // 裁切区随shift同步扩宽，故切片右侧也必须把同一增量交给末列；
+                // 否则拖动过程中末列右缘先退缩，松手后才补宽。
+                var fillExtra=Math.max(0,-nextShift);
+                slice.rest.style.width=(slice.restBaseWidth+fillExtra)+'px';
+                slice.restTables.forEach(function(t){t.style.width=(slice.restBaseWidth+fillExtra)+'px';});
+                if(slice.restLast>=0)slice.restColGroups.forEach(function(g){
+                    if(g&&g.children[slice.restLast])g.children[slice.restLast].style.width=(slice.restLastWidth+fillExtra)+'px';
+                });
                 slice.rest.style.transform = 'translate3d(' + (nextShift - nextScroll) + 'px,0,0)';
                 slice.bc.style.transform = 'translate3d(' + nextShift + 'px,0,0)';
                 return;
@@ -5951,8 +5964,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    if(last<0)last=0;
    window.__rkFillBaseWidth=base;
    window.__rkFillColIndex=last;
-   window.__rkFillColWidth=heads[last]?heads[last].getBoundingClientRect().width:0;
    if(base>0)table.style.width=base+'px';
+   // 在表格完成基础铺宽后取末列真实基准宽，后续只让该列吸收shift增量。
+   window.__rkFillColWidth=heads[last]?heads[last].getBoundingClientRect().width:0;
   }
   var applySeq=0;
   function apply(){
