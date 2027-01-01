@@ -7285,6 +7285,30 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         actualColgroup.children[j].style.width=w[j]>0?w[j]+'px':'0px';
       }
     }
+    // A hidden th still contains native select controls. Their inline min-width
+    // can keep a zero-width table track alive in Safari; collapse only those
+    // controls, then restore the normal responsive sizing when the column returns.
+    var filterRow=table.tHead&&table.tHead.rows[1];
+    if(filterRow)for(var k=0;k<18;k++){
+      var filterCell=filterRow.cells[k];
+      if(!filterCell)continue;
+      var filterSelects=filterCell.querySelectorAll('select.col-filter');
+      var isHidden=table.classList.contains('rk-hide-'+(k+1));
+      for(var si=0;si<filterSelects.length;si++){
+        var filterSelect=filterSelects[si];
+        if(isHidden){
+          filterSelect.dataset.rkLandHiddenWidth='1';
+          filterSelect.style.setProperty('width','0px','important');
+          filterSelect.style.setProperty('min-width','0px','important');
+          filterSelect.style.setProperty('max-width','0px','important');
+        }else if(filterSelect.dataset.rkLandHiddenWidth==='1'){
+          filterSelect.style.removeProperty('width');
+          filterSelect.style.removeProperty('min-width');
+          filterSelect.style.removeProperty('max-width');
+          delete filterSelect.dataset.rkLandHiddenWidth;
+        }
+      }
+    }
     var head=table.tHead&&table.tHead.rows[0];
     if(head)for(var c=0;c<head.cells.length&&c<18;c++){
       head.cells[c].style.removeProperty('width');
