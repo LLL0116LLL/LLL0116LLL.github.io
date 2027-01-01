@@ -3005,9 +3005,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var tbody = document.getElementById('rankingBody');
         if (!container || !table || !tbody) return;
         var shift = 0, drag = null, suppressClickUntil = 0;
-        var dragBase = null;
         var tableW = 0, containerW = 0, dragRule = null;
-        var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
+        var leftBRule = null, leftCRule = null;
         var shiftedOn = false, rkMargin = 0;
         var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
@@ -3446,92 +3445,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
            base 使解除 sticky 不跳位；全程 JS 不写任何样式。
            松手后等原生动量停稳，再把书/分册冻结回 sticky
            （left=34+shift/86+shift），其余列之后可独立横滑。 */
-        function startNativeDrag() {
-            if (!drag || drag.native) return;
-            drag.native = true;
-            /* mobilefix30：拖动前把负左边距状态等价换回无边距状态
-               （marginLeft 清零、scrollLeft 增加 -shift，各列视觉位置
-               不变），再走原原生拖动逻辑。 */
-            if (rkMargin) { container.scrollLeft -= rkMargin; table.style.removeProperty('--rk-ml'); rkMargin = 0; }
-            nativeState = { base: drag.base, settling: false, lastScroll: container.scrollLeft, lastTop: container.scrollTop, pinned: null };
-            findDragRules();
-            /* mobilefix31：base=0（最常见起拖位）不写 transform，
-               书/分册 static 自然位即正确位置，少 668 格建合成层。 */
-            if (dragRule) dragRule.style.transform = drag.base ? 'translate3d(' + drag.base + 'px,0,0)' : 'none';
-            wrap.classList.add('rk-native-drag');
-        }
-        function syncShiftFromScroll() {
-            if (!nativeState) return;
-            var raw = nativeState.base - container.scrollLeft;
-            shift = Math.max(minShift(), Math.min(0, raw));
-            window.__rkShift = shift; syncShiftVar();
-            syncShiftedClass();
-            /* mobilefix27 闪烁根治：拖过头（书已全隐藏/已回原位）后，
-               旧版在每次 scroll 事件里给书/分册 668 格写 transform
-               钉住位置——主线程写样式与合成器原生滚动脱节，整表
-               重影双像来回闪（视频 74aa37da）。改为边界处一次性
-               切回 sticky left 钉住（类切换只发生一次），之后滚动
-               全程 JS 不写任何样式；拖回正常区间再一次性解除。
-               正常区间 transform 恒为 base，同样不写。 */
-            findDragRules();
-            if (raw <= minShift() + 0.5 || raw >= -0.5) {
-                var pin = raw <= minShift() + 0.5 ? 'min' : 'zero';
-                if (nativeState.pinned !== pin) {
-                    nativeState.pinned = pin;
-                    if (dragRule) dragRule.style.transform = 'none';
-                    if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
-                    if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
-                    wrap.classList.remove('rk-native-drag');
-                }
-            } else if (nativeState.pinned) {
-                if (raw > minShift() + 1 && raw < -1) {
-                    nativeState.pinned = null;
-                    if (dragRule) dragRule.style.transform = nativeState.base ? 'translate3d(' + nativeState.base + 'px,0,0)' : 'none';
-                    wrap.classList.add('rk-native-drag');
-                }
-            }
-        }
-        function settleNative() {
-            cancelJsInertia();
-            if (!nativeState) return;
-            syncShiftFromScroll();
-            nativeState = null;
-            findDragRules();
-            if (dragRule) dragRule.style.transform = 'none';
-            if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
-            if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
-            wrap.classList.remove('rk-native-drag');
-            /* mobilefix30 核心：隐藏量改记在表格负左边距上，
-               scrollLeft 同步减少 -shift（等价换算，各列位置不变）。
-               此后右列原生横滚的物理下限 scrollLeft=0 正好是
-               书/分册隐藏位置，滑右列永远带不出隐藏部分，
-               不再需要 JS 钳制/guard 与原生滚动打架。 */
-            table.style.marginRight = '';
-            if (shift) table.style.setProperty('--rk-ml', shift + 'px'); else table.style.removeProperty('--rk-ml');
-            rkMargin = shift;
-            container.scrollLeft = Math.max(0, container.scrollLeft + shift);
-            dragBase = null;
-            syncShiftedClass();
-        }
-        function scheduleSettle() {
-            if (!nativeState) return;
-            nativeState.settling = true;
-            nativeState.lastScroll = container.scrollLeft;
-            nativeState.lastTop = container.scrollTop;
-            clearTimeout(settleTimer);
-            settleTimer = setTimeout(function check() {
-                if (!nativeState) return;
-                /* mobilefix31：横竖双轴都停稳才结算。起拖即转换后，
-                   从书/分册起手的竖滑也带 nativeState，只看 scrollLeft
-                   会在竖滑惯性中写 margin/scrollLeft 杀惯性。 */
-                if (Math.abs(container.scrollLeft - nativeState.lastScroll) > 0.5 ||
-                    Math.abs(container.scrollTop - nativeState.lastTop) > 0.5) {
-                    nativeState.lastScroll = container.scrollLeft;
-                    nativeState.lastTop = container.scrollTop;
-                    settleTimer = setTimeout(check, 90);
-                } else settleNative();
-            }, 90);
-        }
+        /* 旧版 nativeState/scrollLeft 反推 shift 路径已移除；
+           书/分册现在只由可见切片预览和独立 shift 状态机驱动。 */
         function isMobilePortrait() {
             return window.matchMedia('(max-width:768px) and (orientation:portrait)').matches;
         }
@@ -3582,7 +3497,6 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             }
         }
         function settleSpacer() {
-            dragBase = null;
             spacer.style.width = '0px';
             /* 右外边距负移结算：横滑到头表右缘贴容器右缘，不留空白 */
             table.style.marginRight = '';
@@ -3687,8 +3601,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             /* mobilefix34：惯性同样走 transform 衰减（合成器移动），
                停稳/撞界时 commitTransform 一次结算，不再逐帧写
                scrollLeft 重绘 sticky 大表。vx=手指速度 px/ms。 */
-            if (!transformState) { if (nativeState) scheduleSettle(); return; }
-            clearTimeout(settleTimer);
+            if (!transformState) return;
             var v = vx * 16.7; /* dx px/帧，与手指同向 */
             (function step() {
                 if (!transformState) { jsInertiaRaf = 0; return; }
@@ -3714,34 +3627,21 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                一次结算（按住即停），再按结算后状态起新拖动。 */
             if (jsInertiaRaf) { cancelJsInertia(); commitTransform(); }
             pendingSlice = null;
-            if (e.target.closest('select, input, button')) { if (nativeState && nativeState.settling) settleNative(); drag = null; return; }
+            if (e.target.closest('select, input, button')) { drag = null; return; }
             var cell = e.target.closest('th, td');
             var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
             /* 列显示隐藏了书/分册时禁用横滑偏移拖动（偏移已在隐藏时重置，
                右列仍可原生横滑），避免 sticky left 与负边距状态打架 */
             if (table.classList.contains('rk-hide-2') && table.classList.contains('rk-hide-3')) { drag = null; return; } /* 只隐藏其一时另一列仍可拖动隐藏/恢复，与原来一样 */
-            if (col !== 0 && col !== 1 && col !== 2) {
-                if (nativeState && nativeState.settling) settleNative();
-                drag = null;
-                return;
-            } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
+            if (col !== 0 && col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
             tableW = table.offsetWidth;
             containerW = container.clientWidth;
             if (isMobilePortrait() && expectedPortraitScroll === null)
                 portraitScrollIntent = container.scrollLeft;
-            clearTimeout(settleTimer);
-            var reuseNative = !!nativeState;
-            if (reuseNative) {
-                nativeState.settling = false;
-                syncShiftFromScroll();
-                dragBase = nativeState.base;
-            } else {
-                dragBase = container.scrollLeft + shift - rkMargin; /* mobilefix30：换算到无边距坐标 */
-            }
             drag = { x: t.clientX, y: t.clientY, startShift: shift, lastX: t.clientX,
                      lastT: performance.now(), vx: 0, locked: null, moved: 0,
-                     base: dragBase, native: reuseNative, anchorScroll: 0, anchorDx: 0, maxScroll: 0 };
+                     anchorScroll: 0, anchorDx: 0 };
             /* mobilefix34：touchstart 不再做任何转换（不解除 sticky、
                不改 scrollLeft/负边距、不读 scrollWidth 强制布局），
                点按/竖滑完全原生零干预；横向锁定后才启动 transform
@@ -3766,10 +3666,9 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 var vx = (performance.now() - d.lastT > 80) ? 0 : d.vx;
                 if (Math.abs(vx) > 0.25) startJsInertia(vx);
                 else commitTransform();
-            } else if (nativeState && !jsInertiaRaf) scheduleSettle();
+            }
         }
         container.addEventListener('scroll', function () {
-            if (nativeState) syncShiftFromScroll();
             if (isMobilePortrait()) {
                 if (expectedPortraitScroll !== null) {
                     var expectedMatch = Math.abs(container.scrollLeft - expectedPortraitScroll) < 0.5;
@@ -3793,7 +3692,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); flushDragFrame(); drag = null; pendingSlice = null; if (transformState) commitTransform(); else if (nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); flushDragFrame(); drag = null; pendingSlice = null; if (transformState) commitTransform(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
