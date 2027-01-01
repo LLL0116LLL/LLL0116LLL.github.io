@@ -3085,7 +3085,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             for (var j = 0; j < sels.length; j++) {
                 sels[j].classList.remove('col-filter');
                 sels[j].tabIndex = -1;
-                if (window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) {
+                if (window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches &&
+                    !sels[j].classList.contains('tag-filter')) {
                     sels[j].style.removeProperty('width');
                     sels[j].style.removeProperty('min-width');
                     sels[j].style.removeProperty('max-width');
@@ -6015,7 +6016,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 #rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-5 colgroup>col:nth-child(5){width:0!important}
 @media (orientation:landscape), (min-width:769px){
 #rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 thead tr>th:nth-child(6),
-#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 tbody tr:not(.rank-empty-row)>td:nth-child(6){visibility:hidden!important;padding:0!important;border-overflow:hidden!important;font-size:0!important;line-height:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 tbody tr:not(.rank-empty-row)>td:nth-child(6){visibility:hidden!important;padding:0!important;border-width:0!important;overflow:hidden!important;font-size:0!important;line-height:0!important}
 }
 @media (orientation:portrait) and (max-width:768px){
 #rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 thead tr>th:nth-child(6),
@@ -7194,7 +7195,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable #filterRow th{top:26px!important}
   #rankingTable #filterRow select{font-size:10px!important;padding-left:1px!important;padding-right:10px!important}
   #rankingTable th.tag-filter-cell{padding:1px!important;font-size:0!important;line-height:0!important;box-sizing:border-box!important}
-  #rankingTable th.tag-filter-cell .tag-filter{height:20px!important;margin-right:1px!important;font-size:10px!important;padding:0 11px 0 1px!important}
+  #rankingTable th.tag-filter-cell .tag-filter{height:18px!important;min-height:18px!important;max-height:18px!important;margin-right:1px!important;font-size:10px!important;padding:0 11px 0 1px!important;line-height:16px!important;box-sizing:border-box!important;vertical-align:top!important}
   #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0!important}
   #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){}
   #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){}
@@ -7290,6 +7291,7 @@ for(var j=0;j<18;j++){
 
 
     table.style.setProperty('width',baseTableWidth+'px','important');
+    if(typeof window.__rkFitLandscapeTagFilters==='function')window.__rkFitLandscapeTagFilters();
     // 归零旧拖动量并废弃拖动缓存；不在显隐帧内再 readBases/applyShift。
     if(window.__rkResetShift)window.__rkResetShift();
     table.style.removeProperty('--rk-ml');
