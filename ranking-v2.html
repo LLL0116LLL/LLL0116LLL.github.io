@@ -350,7 +350,7 @@ function rowCell(r,i){
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let displayRows=[],renderedStart=-1,renderedEnd=-1,virtualRaf=0;
-const VIRTUAL_ROW_HEIGHT=31,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
+const VIRTUAL_ROW_HEIGHT=23,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
 function appendVirtualSpacer(fragment,height){
  if(height<=0)return;const tr=document.createElement('tr'),td=document.createElement('td');
  tr.className='virtual-spacer';td.colSpan=18;td.style.setProperty('--virtual-space',height+'px');tr.appendChild(td);fragment.appendChild(tr);
@@ -579,6 +579,10 @@ init();
 }
 
 
+
+/* A 23px data row with a 13px line box leaves 4.5px vertical breathing room after its 1px bottom rule. */
+#rankingTable tbody td{height:23px!important;min-height:23px!important;padding:0 1px!important;line-height:13px!important;vertical-align:middle!important}
+#rankingTable tbody td.empty{height:auto!important;min-height:0!important;padding:26px!important;line-height:1.5!important}
 /* Fixed-height row window: all 334 records remain in data/filter/sort; only viewport rows enter DOM. */
 #rankingTable tbody tr.virtual-spacer td{height:var(--virtual-space)!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;line-height:0!important;font-size:0!important;background:transparent!important}
 #rankingTable tbody tr.virtual-spacer{height:var(--virtual-space)!important}
