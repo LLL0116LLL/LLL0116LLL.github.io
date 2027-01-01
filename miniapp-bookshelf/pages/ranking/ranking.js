@@ -138,7 +138,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
    this._scrollTop=res[0].scrollTop;
    if(res[3]&&res[4]&&res[5]&&res[6]&&res[7]&&res[8]){
     const view0=Math.max(res[3].width,res[4].width)-this.data.shift*this._rpx;
-    const content=Math.min(res[7].right-res[5].left,res[8].right-res[6].left);
+    const content=Math.min(res[7].width,res[8].width); // width 不受 translateX(transform) 影响，避免把 restX 误算进内容宽
     if(view0>50&&content>50&&content<2000&&
        (Math.abs(view0-this.data.restView0Px)>0.5||Math.abs(content-this.data.restContentPx)>0.5))
      this.setData({restView0Px:view0,restContentPx:content});
