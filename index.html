@@ -7050,17 +7050,18 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   }
   function applyShift(s){
     if(!bases)readBases();
+    var previous=shift;
     shift=Math.max(-bases.maxHide,Math.min(0,Math.round(s)));
+    var delta=shift-previous;
     window.__rkLandShift=shift;
     table.style.setProperty('--rk-lshift',shift+'px');
     table.style.setProperty('--rk-lml',shift+'px');
-    /* headfix15:所有列宽拖动全程恒定,不再右列补宽(用户09:43图3/4
-       右列每列微微变宽就是补宽摊出来的)。整表负边距左移,右缘
-       留白=-shift,或全部显示时原生横滚;列宽/表宽一字不改。 */
+    /* 与竖屏同一坐标基准：margin-left 和冻结列 left 使用同一绝对 shift；
+       scrollLeft 同步 delta，右侧列在拖书/分册时保持原横向位置。 */
     table.style.setProperty('width',bases.tableW+'px','important');
-    // 负左边距缩短右侧可滚动边界；横移过程中同步钳制，避免旧 scrollLeft 越过新边界。
     var maxScroll=Math.max(0,bases.tableW+shift-container.clientWidth);
-    if(container.scrollLeft>maxScroll)container.scrollLeft=maxScroll;
+    var nextScroll=container.scrollLeft+delta;
+    container.scrollLeft=Math.max(0,Math.min(maxScroll,nextScroll));
   }
   function reset(reapply){
     if(shift!==0||bases){shift=0;window.__rkLandShift=0;
