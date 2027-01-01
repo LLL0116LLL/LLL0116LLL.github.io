@@ -3516,7 +3516,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             window.__rkShift = shift;
             if (window.__rkHeadSync) window.__rkHeadSync();
             if (tableW) {
-                var maxScroll = Math.max(0, tableW + shift - containerW);
+                var maxScroll = Math.max(0, tableW - containerW);
                 if (container.scrollLeft > maxScroll) container.scrollLeft = maxScroll;
             }
         }
