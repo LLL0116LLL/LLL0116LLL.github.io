@@ -6075,6 +6075,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    else setTimeout(finish,0);
   }
   window.addEventListener('resize',fitWidth);
+  if(window.ResizeObserver){var colvisRO=new ResizeObserver(fitWidth);colvisRO.observe(c);}
   for(var n=2;n<=heads.length;n++)(function(n){
    var name=(heads[n-1].textContent||'').replace(/[↕↑↓]/g,'').trim();
    var lab=document.createElement('label');
