@@ -6697,8 +6697,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   function curHideSig(){return (table.className.match(/rk-hide-\d+/g)||[]).join(' ');}
   function visible(i){return !table.classList.contains('rk-hide-'+(i+1));}
   function leftCols(){return [0,1,2];}
-  function rightCols(){var c=[];for(var i=3;i<18;i++)c.push(i);return c;}
-  function cloneHideSig(){return (table.className.match(/rk-hide-\\d+/g)||[]).join(' ');}
+  function rightCols(){var c=[];for(var i=3;i<18;i++)if(visible(i))c.push(i);return c;}
+  function rightCloneCols(){var c=[];for(var i=3;i<18;i++)c.push(i);return c;}
+  function cloneHideSig(){return curHideSig();}
   function syncCloneVisibility(){var sig=curHideSig();[lt,ht,rht,stH,stB].forEach(function(t){if(t)t.className='real-table ranking-table rk-clone '+sig;});hideSig=sig;}
   function metrics(){
     var S=0,R=0,i;
@@ -6810,7 +6811,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   function rebuildClones(){
     lt=cloneTable(leftCols(),false,true);
     ht=cloneTable(leftCols(),true,false);
-    rht=cloneTable(rightCols(),true,false);
+    rht=cloneTable(rightCloneCols(),true,false);
     stH=cloneTable([0],true,false);
     stB=cloneTable([0],false,true);
     lBodyInner.innerHTML='';lBodyInner.appendChild(lt);
@@ -6846,9 +6847,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var m=metrics();
     if(h>m.frozenW)h=m.frozenW;
     var restScale=m.R>0?(m.R*m.s0+h)/m.R:1;
-    var rw=rightCols().map(function(i){return (visible(i)?BASE[i]:0)*restScale;});
+    var rw=rightCols().map(function(i){return BASE[i]*restScale;});
+    var rcw=rightCloneCols().map(function(i){return (visible(i)?BASE[i]:0)*restScale;});
     var lw=leftCols().map(function(i){return (visible(i)?BASE[i]:0)*m.s0;});
-    setCols(table,rw);setCols(rht,rw);
+    setCols(table,rw);setCols(rht,rcw);
     setCols(lt,lw);setCols(ht,lw);
     setCols(stH,[BASE[0]*m.s0]);setCols(stB,[BASE[0]*m.s0]);
     applyH(m);
