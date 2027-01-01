@@ -597,6 +597,8 @@
 
         // ===== 应用全部筛选（大分类 + 标签三维度 AND + 其它列） =====
         function applyAllColumnFilters() {
+            updateRankingFilterColumnWidths();
+            fitAllRankingSelects();
             const filters = {};
             const tagFilters = {};
 
