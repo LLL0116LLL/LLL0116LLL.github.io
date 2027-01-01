@@ -3008,7 +3008,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
         var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
-        var shiftedOn = false, rkMargin = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
+        var shiftedOn = false, rkMargin = 0, rkPad = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
         /* mobilefix34：书/分册横拖改 transform 架构（见 onDragMove 注释）。
            transformState={base,dx,anchorScroll,maxScroll}，拖动/惯性期间
@@ -3203,7 +3203,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         function applyTransformDx(dx) {
             if (slice && transformState) {
-                slice.rest.style.transform = 'translate3d(' + (dx - transformState.anchorScroll) + 'px,0,0)';
+                // 竖版书/分册拖动只移动冻结区；右列在拖动中保持原横向坐标。
+                slice.rest.style.transform = 'translate3d(' + (-transformState.anchorScroll) + 'px,0,0)';
                 slice.bc.style.transform = 'translate3d(' + (dx + slice.bcBase) + 'px,0,0)';
                 return;
             }
@@ -3220,19 +3221,12 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         function commitTransform() {
             if (!transformState) return;
-            var ts = transformState; transformState = null;
-            var equiv = Math.max(0, Math.min(ts.maxScroll, ts.anchorScroll - ts.dx));
-            nativeState = { base: ts.base, settling: false, lastScroll: equiv, lastTop: container.scrollTop, pinned: null };
-            /* 同一任务内清 transform+负边距并写等价 scrollLeft，浏览器
-               只画最终帧，各列位置与 transform 末帧逐像素一致不跳变；
-               随后 settleNative 把隐藏量结算回负边距状态。 */
+            var ts = transformState;
+            transformState = null;
+            var nextShift = Math.max(ts.minShift, Math.min(0, ts.baseShift + ts.dx));
             clearTransformDx();
-            if (rkMargin) { table.style.removeProperty('--rk-ml'); rkMargin = 0; }
-            /* headfix9:横屏铺满时表宽=容器宽,先按隐藏量扩右列再写
-               scrollLeft,否则等价位置被钳回0、隐藏状态丢失弹回 */
-            if (window.__rkSetExtra) window.__rkSetExtra(Math.max(0, equiv - Math.max(0, container.scrollWidth - container.clientWidth)));
-            container.scrollLeft = equiv;
-            settleNative();
+            // 直接提交冻结列偏移；不把拖动距离换算成整表 scrollLeft。
+            applyShift(nextShift);
         }
         function cancelJsInertia() { if (jsInertiaRaf) { cancelAnimationFrame(jsInertiaRaf); jsInertiaRaf = 0; } }
         /* mobilefix28：书/分册部分隐藏（shift<0）时给 wrap 加类，
@@ -3533,30 +3527,51 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 } else settleNative();
             }, 90);
         }
+        function isMobilePortrait() {
+            return window.matchMedia('(max-width:768px) and (orientation:portrait)').matches;
+        }
+        function ensurePortraitPad() {
+            if (!isMobilePortrait()) return;
+            var need = Math.max(0, -minShift());
+            if (need > rkPad) {
+                var oldMargin = rkMargin;
+                rkPad = need;
+                var nextMargin = rkPad + shift;
+                table.style.setProperty('--rk-ml', nextMargin + 'px');
+                container.scrollLeft = Math.max(0, container.scrollLeft + nextMargin - oldMargin);
+                rkMargin = nextMargin;
+            }
+        }
         function applyShift(v) {
-            var oldShift = shift;
-            shift = Math.max(minShift(), Math.min(0, v)); syncShiftVar();
-            if (isMobile()) {
-                /* mobilefix24：书/分册位置只用 sticky left 偏移表示
-                   （34+shift / 86+shift），transform 恒 0，不再程序写
-                   scrollLeft 与 transform 双管线同步——那是空白带
-                   （scrollLeft 没跟上）与卡顿（668 格 transform 重绘+
-                   整表滚动重绘）的共同根源。拖动走原生横滚，见下。 */
+            shift = Math.max(minShift(), Math.min(0, Number(v) || 0));
+            syncShiftVar();
+            if (isMobilePortrait()) {
+                ensurePortraitPad();
                 findDragRules();
                 if (dragRule) dragRule.style.transform = 'none';
                 if (leftBRule) leftBRule.style.left = (leftBaseB() + shift) + 'px';
                 if (leftCRule) leftCRule.style.left = (leftBaseC() + shift) + 'px';
-                /* mobilefix30：负左边距与 shift 同步等价换算 */
-                container.scrollLeft = Math.max(0, container.scrollLeft + shift - rkMargin);
-                if (shift) table.style.setProperty('--rk-ml', shift + 'px'); else table.style.removeProperty('--rk-ml');
+                /* 竖版用固定前置滚动余量：margin 与 scrollLeft 同量变化，
+                   右侧内容坐标不变；不把书/分册拖动余量转成右列横滚。 */
+                var nextMargin = Math.max(0, rkPad + shift);
+                var deltaMargin = nextMargin - rkMargin;
+                if (nextMargin) table.style.setProperty('--rk-ml', nextMargin + 'px');
+                else table.style.removeProperty('--rk-ml');
                 table.style.marginRight = '';
-                rkMargin = shift;
+                var nextScroll = container.scrollLeft + deltaMargin;
+                var maxScroll = Math.max(nextMargin, nextMargin + tableW - containerW);
+                container.scrollLeft = Math.max(nextMargin, Math.min(maxScroll, nextScroll));
+                rkMargin = nextMargin;
                 window.__rkShift = shift;
                 syncShiftedClass();
                 return;
             }
-            /* shift=0 时清除 transform：整表常驻合成层在 Safari 会让
-               sticky 表头失效（顶部空白）且下滑时右侧瓷砖空白 */
+            if (isMobile()) {
+                shift = 0; rkPad = 0; rkMargin = 0;
+                table.style.removeProperty('--rk-ml');
+                window.__rkShift = 0; syncShiftVar();
+                return;
+            }
             var tr = shift ? 'translate3d(' + shift + 'px,0,0)' : '';
             slide.style.transform = tr;
             slideHead.style.transform = tr;
@@ -3664,10 +3679,10 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                    不被整段吞掉），之后严格 1:1 跟手。 */
                 /* headfix9:横屏等比铺满表宽=容器宽,可滚量0,但书/分册仍可
                    拖隐藏,最大拖动量须加上可隐藏量,否则dx被钳死拖不动 */
-                var maxScroll = Math.max(0, ((tableW && containerW) ? tableW - containerW
-                    : container.scrollWidth - container.clientWidth) - minShift());
-                transformState = { base: drag.base, dx: 0,
-                    anchorScroll: container.scrollLeft - rkMargin, maxScroll: maxScroll };
+                transformState = {
+                    baseShift: drag.startShift, minShift: minShift(), dx: 0,
+                    anchorScroll: container.scrollLeft - rkMargin
+                };
                 drag.anchorDx = dxTotal > 0 ? 6 : -6;
                 /* mobilefix35：优先显示可见切片克隆（只 transform 视口
                    大小的一层）；克隆失败才回退整表 transform。 */
@@ -3685,8 +3700,9 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             dragRaf = 0;
             if (!drag || !transformState || pendingDxTotal === null) return;
             var dxTotal = pendingDxTotal; pendingDxTotal = null;
-            var dx = Math.max(transformState.anchorScroll - transformState.maxScroll,
-                Math.min(transformState.anchorScroll, dxTotal - drag.anchorDx));
+            var lo = transformState.minShift - transformState.baseShift;
+            var hi = -transformState.baseShift;
+            var dx = Math.max(lo, Math.min(hi, dxTotal - drag.anchorDx));
             if (Math.abs(dx - transformState.dx) > 0.01) {
                 transformState.dx = dx;
                 applyTransformDx(dx);
@@ -3705,8 +3721,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             var v = vx * 16.7; /* dx px/帧，与手指同向 */
             (function step() {
                 if (!transformState) { jsInertiaRaf = 0; return; }
-                var lo = transformState.anchorScroll - transformState.maxScroll;
-                var hi = transformState.anchorScroll;
+                var lo = transformState.minShift - transformState.baseShift;
+                var hi = -transformState.baseShift;
                 var next = transformState.dx + v;
                 if (next <= lo || next >= hi || Math.abs(v) < 0.4) {
                     transformState.dx = Math.max(lo, Math.min(hi, next));
@@ -3740,7 +3756,9 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 return;
             } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
-            if (!tableW) { tableW = table.offsetWidth; containerW = container.clientWidth; }
+            tableW = table.offsetWidth;
+            containerW = container.clientWidth;
+            if (isMobilePortrait()) ensurePortraitPad();
             clearTimeout(settleTimer);
             var reuseNative = !!nativeState;
             if (reuseNative) {
@@ -3806,11 +3824,31 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             }
         }, true);
         window.addEventListener('resize', function () {
-            if (!isMobile() && shift !== 0) { applyShift(0); settleSpacer(); }
+            if (!isMobilePortrait() && (shift !== 0 || rkPad || rkMargin)) resetPortraitShift();
+            if (!isMobile()) settleSpacer();
         });
         /* 列显示隐藏书/分册时由列显示脚本调用：把横滑隐藏偏移等价重置为 0
            （负边距清零、scrollLeft 等量补偿，各列视觉位置不跳） */
-        window.__rkResetShift = function () { if (shift !== 0 || rkMargin) applyShift(0); };
+        function resetPortraitShift() {
+            cancelJsInertia();
+            if (transformState) { clearTransformDx(); transformState = null; }
+            var oldMargin = rkMargin;
+            shift = 0; rkPad = 0; rkMargin = 0;
+            table.style.removeProperty('--rk-ml');
+            container.scrollLeft = Math.max(0, container.scrollLeft - oldMargin);
+            syncShiftVar(); window.__rkShift = 0;
+            findDragRules();
+            if (leftBRule) leftBRule.style.left = leftBaseB() + 'px';
+            if (leftCRule) leftCRule.style.left = leftBaseC() + 'px';
+        }
+        window.__rkResetShift = function () {
+            if (isMobilePortrait()) resetPortraitShift();
+            else {
+                shift = 0; rkPad = 0; rkMargin = 0;
+                table.style.removeProperty('--rk-ml');
+                syncShiftVar(); window.__rkShift = 0;
+            }
+        };
         /* 防顶部下拉露出空白：页面已在最顶时拦截向下拉的橡皮筋手势
            （Safari 对 overscroll-behavior 支持不全，JS 兜底；只拦下拉，
            上滑/横滑/下拉框不受影响） */
@@ -7039,6 +7077,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
   var shift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
+  var scrollIntent=container.scrollLeft,expectedScroll=null;
   function readBases(){
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
     bases={w:[],tableW:table.offsetWidth};
@@ -7048,46 +7087,47 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     bases.right=[];bases.rightSum=0;
     for(var j=5;j<=18;j++)if(!table.classList.contains('rk-hide-'+j)){bases.right.push(j);bases.rightSum+=bases.w[j];}
   }
+  function setPhysicalScroll(v){
+    var n=Math.max(0,v);
+    if(Math.abs(container.scrollLeft-n)<0.5)return;
+    expectedScroll=n;
+    container.scrollLeft=n;
+  }
+  function maxScrollAt(s){return Math.max(0,bases.tableW+s-container.clientWidth);}
   function applyShift(s){
     if(!bases)readBases();
-    var previous=shift;
-    shift=Math.max(-bases.maxHide,Math.min(0,Math.round(s)));
-    var delta=shift-previous;
+    shift=Math.max(-bases.maxHide,Math.min(0,Number(s)||0));
     window.__rkLandShift=shift;
     table.style.setProperty('--rk-lshift',shift+'px');
     table.style.setProperty('--rk-lml',shift+'px');
-    /* 与竖屏同一坐标基准：margin-left 和冻结列 left 使用同一绝对 shift；
-       scrollLeft 同步 delta，右侧列在拖书/分册时保持原横向位置。 */
-    table.style.setProperty('width',bases.tableW+'px','important');
-    var maxScroll=Math.max(0,bases.tableW+shift-container.clientWidth);
-    var nextScroll=container.scrollLeft+delta;
-    container.scrollLeft=Math.max(0,Math.min(maxScroll,nextScroll));
-  }
-  function reset(reapply){
-    var previous=shift;
-    if(shift!==0||bases){shift=0;window.__rkLandShift=0;
-      table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');}
+    /* 横版联动：右侧随 table margin-left 精确移动 delta；不再把 delta
+       再加到 scrollLeft，否则会抵消/重复计算右区位移并在边界丢失反向基准。 */
+    table.style.setProperty('width',bases.tableW+'px','importan  function reset(reapply){
+    var keepIntent=scrollIntent;
+    shift=0;window.__rkLandShift=0;
+    table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
-    // 反向撤销旧 shift 对 scrollLeft 的补偿；用新布局的实际边界钳制。
-    if(previous!==0){
-      var max=Math.max(0,container.scrollWidth-container.clientWidth);
-      container.scrollLeft=Math.max(0,Math.min(max,container.scrollLeft-previous));
-    }
+    readBases();
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),keepIntent));
+    setPhysicalScroll(scrollIntent);
   }
   // 动态列宽/筛选文字变化后刷新冻结列基准；保留当前隐藏量并按新宽度钳制。
   window.__rkLandGeometryChanged=function(){
     if(!mq.matches)return;
     bases=null;readBases();
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
     applyShift(shift);
-    var max=Math.max(0,container.scrollWidth-container.clientWidth);
-    if(container.scrollLeft>max)container.scrollLeft=max;
   };
   /* 列显示/按钮隐藏切换:先清滑动状态再按新可见列重算基准列宽 */
   if(window.MutationObserver)new MutationObserver(function(){reset(true);})
     .observe(table,{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',function(){setTimeout(function(){reset(true);},120);});
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(function(){reset(true);},120);});
+  container.addEventListener('scroll',function(){
+    if(expectedScroll!==null&&Math.abs(container.scrollLeft-expectedScroll)<0.5){expectedScroll=null;return;}
+    scrollIntent=container.scrollLeft;
+  },{passive:true});
   container.addEventListener('touchstart',function(e){
     if(!mq.matches||e.touches.length!==1)return;
     if(inertia){cancelAnimationFrame(inertia);inertia=0;}
@@ -7095,7 +7135,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var cell=e.target.closest('th,td');if(!cell)return;
     var col=cell.cellIndex;
     if(col!==0&&col!==1&&col!==2)return;
-    if(shift===0)readBases();
+    readBases();
+    shift=Math.max(-bases.maxHide,Math.min(0,shift));
+    applyShift(shift);
     if(!bases||bases.maxHide<=0)return;
     var t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,startShift:shift,locked:null,moved:0,
