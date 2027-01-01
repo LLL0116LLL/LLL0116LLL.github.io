@@ -452,7 +452,7 @@ function setGeometry(){
  shift=clampShift(shift);
  const signature=visibleCols.join(',');
  if(signature!==lastColSignature){
-  buildColumns();buildHead();rebuildFilterOptions();syncSortMarks();
+  buildColumns();lastAppliedWidths=[];buildHead();rebuildFilterOptions();syncSortMarks();
   renderedStart=-1;renderedEnd=-1;
   if(displayRows)renderVirtualWindow(true);
  }
