@@ -6037,7 +6037,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    for(var i=0;i<heads.length;i++){
     var visible=(i===0||hidden.indexOf(i+1)<0);
     if(colgroup.children[i])colgroup.children[i].style.width=visible?(baseWidths[i]||0)+'px':'0px';
-    if(i>0&&visible){sum+=baseWidths[i]||0;last=i;}
+    if(visible){sum+=baseWidths[i]||0;if(i>0)last=i;}
    }
    if(last<0)last=0;
    var tableBase=Math.max(sum,containerWidth),fill=Math.max(0,tableBase-sum);
@@ -6093,6 +6093,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   allBtn.addEventListener('click',function(){
    hidden=[];list.querySelectorAll('input').forEach(function(cb){cb.checked=true});apply();
   });
+  measureBaseWidths();
   apply();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
