@@ -46,7 +46,7 @@ var restX = 0;  // 右列横滑 px，[0, restMaxPx()]，只由右列拖动/惯�
 var G = null;   // 当前手势 {zone,id,startX,startY,lastX,lastT,vel,captured,dead}
 var els = null;
 var inertiaId = 0;
-var density = 1, noW = 76, safeRpx = 0; // 横屏密度/序号宽/安全区rpx（dataset），旋转时重置横滑
+var density = 1, noW = 76, safeRpx = 0, geometryVersion = -1; // 布局版本变化时清零旧横滑偏移
 var multiLock = false; // 双指触摸期间锁横滑，全部手指抬起才解锁，防剩余手指串拖
 
 function fin(v) { return typeof v === 'number' && v === v && v !== Infinity && v !== -Infinity; }
@@ -114,15 +114,13 @@ function getEls(instance) {
 function apply(instance) {
   clampState();
   var e = getEls(instance);
-  var w = ((slideMax - shift) * rpx) + 'px';
   var trSlide = 'translate3d(' + (-shift * rpx) + 'px,0,0)';
   var trRest = 'translate3d(' + (-restX) + 'px,0,0)';
-  if (e.clip) e.clip.setStyle({ width: w });
+  // 宽度只由 page-root CSS 变量控制；WXS 只写 transform，避免旧 inline width 覆盖动态列宽。
   if (e.tbl) e.tbl.setStyle({ transform: trSlide });
-  if (e.hclip) e.hclip.setStyle({ width: w });
   if (e.htbl) e.htbl.setStyle({ transform: trSlide });
-  if (e.restHead) e.restHead.setStyle({ transform: trRest, width: restW + 'rpx' });
-  if (e.restBody) e.restBody.setStyle({ transform: trRest, width: restW + 'rpx' });
+  if (e.restHead) e.restHead.setStyle({ transform: trRest });
+  if (e.restBody) e.restBody.setStyle({ transform: trRest });
 }
 
 function readConstants(e) {
@@ -132,6 +130,11 @@ function readConstants(e) {
   var a = parseFloat(ds.slidemax), b = parseFloat(ds.restw), c = parseFloat(ds.rpx);
   var v0 = parseFloat(ds.view0px), rp = parseFloat(ds.restpx);
   var dn = parseFloat(ds.density), nw = parseFloat(ds.now), sf = parseFloat(ds.safe);
+  var gv = parseFloat(ds.geometry);
+  if (fin(gv) && gv >= 0 && gv !== geometryVersion) {
+    if (geometryVersion >= 0) { shift = 0; restX = 0; view0Px = 0; restPx = 0; }
+    geometryVersion = gv;
+  }
   if (fin(a) && a >= 0 && a < 2000) slideMax = a;
   if (fin(b) && b > 0 && b < 10000) restW = b;
   if (fin(c) && c > 0.1 && c < 2) rpx = c;
