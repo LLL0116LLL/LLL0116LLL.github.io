@@ -3008,7 +3008,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var tableW = 0, containerW = 0, dragRule = null;
         var leftBRule = null, leftCRule = null;
         var shiftedOn = false, rkMargin = 0;
-        var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null, lastTouchAt = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
+        var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null, lastTouchAt = 0, bodyMutationPending = false; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
         /* 书/分册拖动状态只保存 baseShift/minShift/dx；
            可见切片的书/分册层与右区层使用同一 clamp 结果预览，
@@ -3673,6 +3673,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         container.addEventListener('scroll', function () {
             if (isMobilePortrait()) {
+                if (bodyMutationPending && container.scrollLeft < 1) return;
                 if (expectedPortraitScroll !== null) {
                     var expectedMatch = Math.abs(container.scrollLeft - expectedPortraitScroll) < 0.5;
                     expectedPortraitScroll = null;
@@ -3685,13 +3686,15 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
            重置为 0，但 --rk-shift 还在，分册与标签列之间露出大片空白+
            白块（截图 8AC5BED6）。重建后按 shift 恢复 scrollLeft。 */
         if (table.tBodies[0]) new MutationObserver(function () {
-            if (!isMobile()) return;
+            if (!isMobilePortrait()) return;
+            bodyMutationPending = true;
             requestAnimationFrame(function () {
-                /* mobilefix30：重建后 Safari 把 scrollLeft 重置为 0，
-                   负左边距下 0 正是隐藏位置不会出空白；若用户此前
-                   已滑到右列深处，恢复保存位置。 */
-                if (isMobile() && savedScrollLeft > 2 && container.scrollLeft < savedScrollLeft - 2)
-                    container.scrollLeft = savedScrollLeft;
+                tableW = table.offsetWidth; containerW = container.clientWidth;
+                var baseMax = Math.max(0, tableW - containerW);
+                var maxScroll = Math.max(0, tableW + shift - containerW);
+                portraitScrollIntent = Math.max(0, Math.min(baseMax, portraitScrollIntent));
+                setPortraitScroll(Math.max(0, Math.min(maxScroll, portraitScrollIntent)));
+                bodyMutationPending = false;
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
