@@ -455,6 +455,7 @@
             // 先撤销上一次动态扩宽，再从当前断点下的真实 CSS 几何重新测基准。
             // 不再把首次加载时的 data-filter-base-width 永久当成桌面/手机共用基准。
             // One colgroup controls header, filter row and every body row.
+            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
             let widthGroup = table.querySelector('colgroup');
             if (!widthGroup) {
                 widthGroup = document.createElement('colgroup');
@@ -466,7 +467,6 @@
             // Landscape writes final track widths once; avoid clear-then-write table reflow.
             if (!landscape) Array.from(widthGroup.children).forEach(col => col.style.removeProperty('width'));
             const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
-            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
             selects.forEach(sel => {
                 sel.style.removeProperty('width');
                 sel.style.removeProperty('min-width');
