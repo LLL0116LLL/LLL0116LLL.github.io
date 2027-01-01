@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5efe3">
 <title>书籍排行榜 · 私人图书馆</title>
-<script>document.documentElement.removeAttribute("data-theme");</script>
+<script>document.documentElement.setAttribute("data-theme","dark");</script>
 <style>
 :root{
  color-scheme:light;
@@ -141,20 +141,23 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
 @media(prefers-reduced-motion:no-preference){.tab,.action{transition:background .15s ease,border-color .15s ease,transform .12s ease}}
 </style>
 <style id="legacy-walnut-parity">
-:root{color-scheme:light;--ink:#33291f;--muted:#7a6a58;--line:#e3d5bd;--paper:#f5efe3;--card:#fffdf7;--walnut:#5b4232;--walnut-deep:#3d2b20;--gold:#b8862f}
-html,body{background:#f5efe3!important;color:#33291f!important}body{padding:clamp(5px,1.2vw,14px)!important;background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 260px)!important}
-.page{max-width:1800px;margin:0 auto;padding:0 clamp(5px,1vw,14px)}.ranking-heading h1{font-family:"Songti SC","STSong",serif;font-size:clamp(21px,2.4vw,28px);letter-spacing:.1em;color:#5b4232;border:0;padding:0;margin:12px 0}
-.panel{background:#fffdf7;border:1px solid #e3d5bd;border-radius:14px;box-shadow:0 10px 30px rgba(74,52,40,.10);overflow:hidden}.tools{padding:12px 16px 10px;background:rgba(184,134,47,.035);border-bottom:1px solid #e3d5bd}
-.tabs{display:flex;gap:7px;margin:0;padding:0 0 10px;overflow-x:auto}.tab{flex:0 0 auto;min-width:0;min-height:34px;padding:7px 12px;border:1px solid #e3d5bd;border-radius:999px;background:#fffdf7;color:#5b4232;font:650 12px "Songti SC","STSong",serif}.tab[aria-pressed=true]{background:linear-gradient(135deg,#5b4232,#3d2b20);border-color:#b8862f;color:#f7ead0;box-shadow:0 4px 12px rgba(74,52,40,.22)}
-#helpButton,.action,#rkColBtn,.rk-land-btn{border:1px solid #cdbb9b;border-radius:8px;background:#fffdf7;color:#5b4232;font-weight:650}.action.primary{background:linear-gradient(135deg,#5b4232,#3d2b20);border-color:#b8862f;color:#f7ead0}.search{background:#fffdf7;color:#33291f;border:1px solid #e3d5bd}
-.col-panel{background:#fffaf0;border:1px solid #d8c5a4;border-radius:10px}.col-choice{color:#33291f}.table-meta,.footer-note{color:#7a6a58}.scroll-shell,#rankingTable{background:#fffdf7}
-#rankingTable th,#rankingTable td{background:#fffdf7;color:#33291f;border-color:#e3d5bd}#rankingTable thead tr.labels th{background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba;border-right-color:#765a3d;border-bottom-color:#b8862f}#rankingTable thead tr.filters th{background:#f3ead9;color:#514333}
-#rankingTable tbody tr:nth-child(even) td{background:#faf5e9}#rankingTable tbody tr.green-row td{background:#e3eee1;color:#31583c}#rankingTable tbody tr:hover td{background:#f2e7d2}
-#rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{background:#f0e5d1}#rankingTable th[data-col="1"],#rankingTable td[data-col="1"],#rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{background:#f8f0e2}#rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{background:#f3ead9}
-.filter-select{height:18px;min-height:18px;max-height:18px;padding:0 1px!important;border:1px solid #cdbb9b;border-radius:3px;background:#fffdf7;color:#514333;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+:root{color-scheme:dark;--ink:#ece2d0;--muted:#b3a189;--line:#4a3a2a;--paper:#171310;--card:#241c16;--walnut:#d8bd8a;--walnut-deep:#33241b;--gold:#d8a94e;--green:#293b2c}
+html,body{background:#171310!important;color:#ece2d0!important}body{padding:clamp(5px,1.2vw,14px)!important;background:linear-gradient(180deg,#1d1712 0,#171310 260px)!important}
+.page{max-width:1800px;margin:0 auto;padding:0 clamp(5px,1vw,14px)}.ranking-heading h1{font-family:"Songti SC","STSong",serif;font-size:clamp(21px,2.4vw,28px);letter-spacing:.1em;color:#d8bd8a;border:0;padding:0;margin:12px 0}
+.panel{background:#241c16;border:1px solid #4a3a2a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}.tools{padding:12px 16px 10px;background:rgba(216,169,78,.045);border-bottom:1px solid #4a3a2a}
+.tabs{display:flex;gap:7px;margin:0;padding:0 0 10px;overflow-x:auto}.tab{flex:0 0 auto;min-width:0;min-height:34px;padding:7px 12px;border:1px solid #4a3a2a;border-radius:999px;background:#241c16;color:#d8bd8a;font:650 12px "Songti SC","STSong",serif}.tab[aria-pressed=true]{background:linear-gradient(135deg,#594331,#33241b);border-color:#d8a94e;color:#f4e6c8;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#helpButton,.action,#rkColBtn,.rk-land-btn{border:1px solid #806543;border-radius:8px;background:#241c16;color:#d8bd8a;font-weight:650}.action.primary{background:linear-gradient(135deg,#594331,#33241b);border-color:#d8a94e;color:#f4e6c8}.search{background:#211811;color:#ece2d0;border:1px solid #4a3a2a}
+.col-panel{background:#241c16;border:1px solid #4a3a2a;border-radius:10px}.col-choice{color:#ece2d0}.table-meta,.footer-note{color:#b3a189}.scroll-shell,#rankingTable{background:#241c16}
+#rankingTable th,#rankingTable td{background:#241c16;color:#ece2d0;border-color:#4a3a2a}#rankingTable thead tr.labels th{background:linear-gradient(180deg,#594331,#33241b);color:#f4e6c8;border-right-color:#5a4430;border-bottom-color:#d8a94e}#rankingTable thead tr.filters th{background:#33271d;color:#eadfc9}
+#rankingTable tbody tr:nth-child(even) td{background:#2a211a}#rankingTable tbody tr.green-row td{background:#293b2c;color:#c8e1c9}#rankingTable tbody tr:hover td{background:#3a2b1d}
+#rankingTable th[data-col="0"],#rankingTable td[data-col="0"],#rankingTable th[data-col="1"],#rankingTable td[data-col="1"],#rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{background:#33271d}
+#rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{background:#33271d}
+.filter-select{height:18px;min-height:18px;max-height:18px;padding:0 1px!important;border:1px solid #806543;border-radius:3px;background-color:#211811;color:#eadfc9;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
 .tag-filters{height:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px;width:100%;min-width:0;max-width:100%;overflow:hidden}.tag-filters .filter-select{display:block;flex:none;width:100%;min-width:0;max-width:100%;padding:0 8px 0 1px!important;box-sizing:border-box}
+.tag-chip{background:#493a2a;color:#e7d3ad}.tag-edge{background:#4b3b2a;color:#e3cda5}.tag-leather{background:#493a2a;color:#e7d3ad}.tag-read{background:#29402e;color:#c8e1c9}.tag-unread{background:#4a2e2b;color:#e8c5bd}
 .col-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.rk-sheet-mask{background:rgba(24,16,10,.58)}#rkColPanel:not([hidden]){background:#fffaf0!important;border-top:1px solid #b89b70!important;box-shadow:0 -8px 30px rgba(32,21,13,.34)!important}.rk-sheet-head{color:#5b4232}.rk-sheet-done,.rk-sheet-all{border:1px solid #b8862f;border-radius:8px;background:linear-gradient(135deg,#5b4232,#3d2b20);color:#f7ead0}
+.rk-sheet-mask{background:rgba(0,0,0,.68)}#rkColPanel:not([hidden]){background:#241c16!important;border-top:1px solid #806543!important;box-shadow:0 -8px 30px rgba(0,0,0,.5)!important}.rk-sheet-head{color:#d8bd8a}.rk-sheet-done,.rk-sheet-all{border:1px solid #d8a94e;border-radius:8px;background:linear-gradient(135deg,#594331,#33241b);color:#f4e6c8}
+a{color:#d8bd8a}
 @media(max-width:768px){body{padding:5px!important}.page{padding:0 5px}.ranking-heading h1{font-size:20px;margin:9px 0}.tools{padding:8px}.tabs{gap:5px;padding-bottom:7px}.tab{padding:6px 9px;font-size:10px}.col-actions{gap:6px}.col-actions .action{height:30px;padding:0 9px;font-size:10px}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:1024px){body{padding:4px!important}.page{padding:0 4px}.ranking-heading h1{font-size:17px;margin:5px 0}.tools{padding:5px 8px}.tabs{gap:4px;padding-bottom:4px}.tab{padding:4px 7px;font-size:9px}.col-actions{gap:5px}.col-actions .action{height:27px;padding:0 7px;font-size:9px}}
 </style>
@@ -428,7 +431,7 @@ function onPointerMove(e){
 }
 function onPointerUp(e){if(!drag||e.pointerId!==drag.id)return;const v=drag.locked?drag.vx:0;drag=null;shell.classList.remove('dragging');if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;setShift(pendingShift)}startInertia(v)}
 function initEvents(){
- document.documentElement.removeAttribute('data-theme');
+ document.documentElement.setAttribute('data-theme','dark');
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
  $('search').addEventListener('input',e=>{search=e.target.value;applyFilters()});
  const panel=$('rkColPanel'),btn=$('rkColBtn'),all=$('rkColAll'),done=$('rkColDone'),defaults=$('rkColDefault');
