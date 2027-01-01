@@ -7281,9 +7281,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     table.style.removeProperty('--rk-land-fill-base');
     table.style.removeProperty('--rk-land-fill-extra');
     table.style.setProperty('width',baseTableWidth+'px','important');
-    // resetShift 已重读真实 colgroup/CSS 宽度并归零拖动量；
-    // 不再紧接着第二次 readBases/applyShift，避免同一显隐事务重复提交。
+    // 归零旧拖动量并废弃拖动缓存；不在显隐帧内再 readBases/applyShift。
     if(window.__rkResetShift)window.__rkResetShift();
+    if(window.__rkInvalidateLandBases)window.__rkInvalidateLandBases();
     table.style.removeProperty('--rk-ml');
   }
 
@@ -7389,6 +7389,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     bases.right=[];bases.rightSum=0;
     for(var j=5;j<=18;j++)if(!table.classList.contains('rk-hide-'+j)){bases.right.push(j);bases.rightSum+=bases.w[j];}
   }
+  // The primary visibility controller has already written fresh --w values and
+  // colgroup tracks. Defer the next measurement until a real drag needs the cache.
+  window.__rkInvalidateLandBases=function(){bases=null;};
   function setPhysicalScroll(v){
     var n=Math.max(0,v);
     if(Math.abs(container.scrollLeft-n)<0.5)return;
