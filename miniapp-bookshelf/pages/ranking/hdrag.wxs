@@ -200,7 +200,6 @@ function begin(zone, e, instance) {
   els = null;  // 每手势刷新节点缓存，防写到已回收节点
   if (!touchXY(t)) { G = null; apply(instance); return; } // 无有效触点：清残留手势，不留锁
   readConstants(e);
-  if (zone === 'rest') restTarget = restX;
   G = {
     zone: zone, id: t.identifier,
     startX: t.clientX, startY: t.clientY,
