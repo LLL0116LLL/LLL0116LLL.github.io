@@ -134,9 +134,11 @@ h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:5px 0 4px;font-we
    <input class="search" id="search" type="search" placeholder="搜索书名 / 作者" aria-label="按书名或作者搜索">
    <button class="action primary" id="columnButton" aria-expanded="false">列显示 <span id="columnCount"></span> ▾</button>
    <button class="action" id="showAll" type="button">全部显示</button>
-   <span class="drag-hint">书 / 分册可左右拖动 · 其余列原生横滑</span>
+   <button class="action" id="helpButton" type="button" aria-expanded="false">操作说明</button><span class="drag-hint">书 / 分册可左右拖动 · 其余列原生横滑</span>
   </div>
  </section>
+ </div>
+ <div id="helpPanel" hidden style="padding:10px 18px;border-top:1px solid #edf0f0;color:#69777b;font-size:12px;line-height:1.7">点击表头切换升序 / 降序，再点一次取消；可按书名或作者搜索；各列筛选可组合，标签的刷边、真皮、阅读三个维度彼此独立；勾选「列显示」隐藏或恢复列（序号始终固定）；在序号、书或分册上左右拖动可隐藏 / 恢复书与分册，其他数据列使用浏览器原生横向滚动。绿色底色表示原始数据中的绿色标记行。</div>
  <section class="col-panel" id="columnPanel" hidden>
   <div class="col-grid" id="columnChoices"></div>
  </section>
@@ -163,7 +165,7 @@ const LAND=[34,90,42,58,40,76,44,40,40,42,42,42,42,42,42,42,42,34];
 const TAGS=[{key:'edgeType',label:'刷边',id:'edge'},{key:'leatherType',label:'真皮',id:'leather'},{key:'readStatus',label:'阅读',id:'read'}];
 const $=id=>document.getElementById(id);
 const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell');
-let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=LABELS.map(()=>true),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,resizeRaf=0,tagWeights=[1,1,1];
+let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=LABELS.map(()=>true),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,resizeRaf=0,inertiaRaf=0;
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
 function isLand(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches}
 function isPhone(){return matchMedia('(max-width:768px)').matches||isLand()}
@@ -204,6 +206,7 @@ function render(list){
  else list.forEach(r=>{const tr=document.createElement('tr');if(r.green===true)tr.className='green-row';for(let i=0;i<18;i++){const td=document.createElement('td');td.dataset.col=String(i);if(i===1)td.classList.add('book-cell','drag-zone');if(i===2)td.classList.add('drag-zone');if(i===0)td.classList.add('drag-zone');td.innerHTML=rowCell(r,i);if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.replaceChildren(span)}tr.appendChild(td)}frag.appendChild(tr)});
  body.replaceChildren(frag);$('resultCount').textContent=list.length+' / '+rows.length;
 }
+function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
 function applyFilters(){
  const active=filters.filter(f=>f.value!=='');
  const keyword=search.trim().toLocaleLowerCase();
@@ -219,7 +222,7 @@ function applyFilters(){
   return true;
  });
  if(sortCol>=0&&sortDir){out=out.map((r,i)=>({r,i})).sort((a,b)=>{const x=getVals(a.r)[sortCol],y=getVals(b.r)[sortCol];if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;if(x===''&&y==='')return a.i-b.i;let c;if(NUMERIC.has(sortCol)){const nx=Number(x),ny=Number(y);c=Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:String(x).localeCompare(String(y),'zh-Hans-CN',{numeric:true})}else c=String(x).localeCompare(String(y),'zh-Hans-CN',{numeric:true,sensitivity:'base'});return c===0?a.i-b.i:sortDir*c}).map(x=>x.r)}
- render(out);syncSortMarks();
+ render(out);syncSortMarks();saveState();
 }
 function syncSortMarks(){head.querySelectorAll('.labels th').forEach(th=>{const i=Number(th.dataset.col),m=th.querySelector('.sort-mark');m.textContent=sortCol===i?(sortDir===1?'↑':'↓'):'↕';th.setAttribute('aria-sort',sortCol===i?(sortDir===1?'ascending':'descending'):'none')})}
 function sortBy(i){if(sortCol!==i){sortCol=i;sortDir=1}else if(sortDir===1)sortDir=-1;else{sortCol=-1;sortDir=0}applyFilters()}
@@ -280,29 +283,42 @@ function fitTagControls(){
 }
 function resizeGeometry(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;setGeometry();shift=clampShift(shift);setShift(shift)})}
 function setShift(v){shift=clampShift(v);table.style.setProperty('--shift',shift+'px');table.style.marginLeft=shift+'px';table.style.width=(widths.reduce((a,b)=>a+b,0)-shift)+'px';const last=visible.lastIndexOf(true)<0?0:visible.lastIndexOf(true);cols.children[last].style.setProperty('--cw',(widths[last]-shift)+'px')}
+function cancelInertia(){if(inertiaRaf){cancelAnimationFrame(inertiaRaf);inertiaRaf=0}}
+function startInertia(velocity){
+ let v=Math.max(-2.4,Math.min(2.4,velocity));if(Math.abs(v)<.08)return;
+ let previous=performance.now();
+ const step=now=>{const dt=Math.min(32,now-previous||16);previous=now;const before=shift;setShift(shift+v*dt);if(Math.abs(shift-before)<.01){inertiaRaf=0;return}v*=Math.pow(.92,dt/16);if(Math.abs(v)<.025){inertiaRaf=0;return}inertiaRaf=requestAnimationFrame(step)};
+ inertiaRaf=requestAnimationFrame(step);
+}
 function onPointerDown(e){
  const cell=e.target.closest('td[data-col],th[data-col]');if(!cell)return;const col=Number(cell.dataset.col);if(col>2||col<0||!visible[col])return;
  if(e.pointerType==='mouse'&&e.button!==0)return;
- drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,base:shift,locked:false,cell};try{cell.setPointerCapture(e.pointerId)}catch(_){}
+ cancelInertia();
+ drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastT:performance.now(),vx:0,base:shift,locked:false,cell};try{cell.setPointerCapture(e.pointerId)}catch(_){}
 }
 function onPointerMove(e){
- if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+ if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY,now=performance.now(),dt=Math.max(1,now-drag.lastT);
  if(!drag.locked){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}drag.locked=true;shell.classList.add('dragging');}
+ drag.vx=(e.clientX-drag.lastX)/dt;drag.lastX=e.clientX;drag.lastT=now;
  e.preventDefault();pendingShift=clampShift(drag.base+dx);if(!dragRaf)dragRaf=requestAnimationFrame(()=>{dragRaf=0;setShift(pendingShift)});
 }
-function onPointerUp(e){if(!drag||e.pointerId!==drag.id)return;drag=null;shell.classList.remove('dragging');if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;setShift(pendingShift)}}
+function onPointerUp(e){if(!drag||e.pointerId!==drag.id)return;const v=drag.locked?drag.vx:0;drag=null;shell.classList.remove('dragging');if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;setShift(pendingShift)}startInertia(v)}
 function initEvents(){
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
  $('search').addEventListener('input',e=>{search=e.target.value;applyFilters()});
  $('columnButton').addEventListener('click',()=>{const p=$('columnPanel');p.hidden=!p.hidden;$('columnButton').setAttribute('aria-expanded',String(!p.hidden))});
  $('showAll').addEventListener('click',()=>{visible=LABELS.map(()=>true);buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i))});
+ $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden))});
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
  window.addEventListener('resize',resizeGeometry,{passive:true});window.addEventListener('orientationchange',resizeGeometry,{passive:true});
 }
 async function init(){
  try{const response=await fetch('./data.json',{cache:'no-cache'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();rows=Array.isArray(data.ranking)?data.ranking:[];if(rows.length!==334)throw new Error('排行榜数据行数异常：'+rows.length);
  filters=Array.from({length:18},(_,i)=>({col:i,value:''}));TAGS.forEach(t=>filters.push({tag:t.id,value:''}));
- buildColumns();buildHead();rebuildFilterOptions();buildColumnChoices();render(rows);setGeometry();initEvents();$('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ranking-v2-state')||'null')}catch(_){}
+ if(saved){if(CATS[saved.category]!==undefined)category=saved.category;search=String(saved.search||'');sortCol=Number.isInteger(saved.sortCol)?saved.sortCol:-1;sortDir=saved.sortDir===1||saved.sortDir===-1?saved.sortDir:0;if(Array.isArray(saved.filters))filters.forEach((f,i)=>{f.value=String(saved.filters[i]||'')})}
+ $('search').value=search;
+ buildColumns();buildHead();rebuildFilterOptions();buildColumnChoices();initEvents();applyFilters();setGeometry();$('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
  }catch(err){$('dataStatus').textContent='加载失败';body.innerHTML='<tr><td class="empty" colspan="18">'+escapeHTML(err.message)+'</td></tr>'}
 }
 init();
