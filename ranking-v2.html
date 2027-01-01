@@ -446,12 +446,15 @@ function patchVirtualRow(tr,r,index,count){
  return tr;
 }
 function syncBodyChildren(nodes){
- let cursor=body.firstElementChild;
- for(const node of nodes){
-  if(node!==cursor)body.insertBefore(node,cursor);
-  cursor=node.nextElementSibling;
+ const keep=new Set(nodes);
+ let child=body.firstElementChild;
+ while(child){const next=child.nextElementSibling;if(!keep.has(child))child.remove();child=next}
+ let anchor=null;
+ for(let i=nodes.length-1;i>=0;i--){
+  const node=nodes[i];
+  if(node.nextElementSibling!==anchor)body.insertBefore(node,anchor);
+  anchor=node;
  }
- while(cursor){const next=cursor.nextElementSibling;cursor.remove();cursor=next}
 }
 function renderVirtualWindow(force=false,metrics=null){
  metrics=metrics||measureViewport();
