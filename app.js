@@ -549,8 +549,22 @@
             }
             // 列显示切换会改变序号/书/分册的真实宽度；同步重算 left 与横屏 slide 基准。
             if (!table.__rankingClassObserver && window.MutationObserver) {
-                table.__rankingClassObserver = new MutationObserver(() => updateRankingFilterColumnWidths());
+                // 列显隐只改变 rk-hide-N：不重新扫描334行筛选宽度/冻结列。
+                // 旧观察器对每次列切换都调用本函数，逐行读写动态宽度，是首帧0.7–1.2s长任务来源。
+                const structuralClass = value => String(value||'').split(/\\s+/)
+                    .filter(name => name && !/^rk-hide-\\d+$/.test(name)).sort().join(' ');
+                let lastStructuralClass = structuralClass(table.className);
+                table.__rankingClassObserver = new MutationObserver(() => {
+                    const nextStructuralClass = structuralClass(table.className);
+                    if (nextStructuralClass === lastStructuralClass) return;
+                    lastStructuralClass = nextStructuralClass;
+                    updateRankingFilterColumnWidths();
+                });
                 table.__rankingClassObserver.observe(table, { attributes: true, attributeFilter: ['class'] });
+            }
+            // 筛选项宽度可能刚更新；让列显隐宽度缓存下一帧采样，不阻塞当前交互帧。
+            if (typeof window.__rkRefreshColMetrics === 'function') {
+                requestAnimationFrame(() => window.__rkRefreshColMetrics());
             }
         }
 
