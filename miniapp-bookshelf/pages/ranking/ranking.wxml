@@ -28,7 +28,7 @@
   <view class="rtr rhead"><view class="rth c0" bindtap="onSort" data-i="0">{{cols[0].t}}{{sortCol===0?(sortDir==='asc'?'↑':'↓'):'↕'}}</view></view>
   <view class="rtr rfilter">
    <view class="rfcell c0" bindtap="openFilter" data-i="0">
-    <view class="fpick-v" style="font-size:{{filterFontSizes[0]}}rpx">{{filterDisplay[0]}}▼</view>
+    <view class="fpick-v" style="font-size:{{filterFontSizes[0]}}rpx"><text class="fpick-label">{{filterDisplay[0]}}</text><text class="fpick-arrow">▼</text></view>
    </view>
   </view>
  </view>
@@ -39,7 +39,7 @@
    </view>
    <view class="rtr rfilter">
     <view class="rfcell c{{i}}" wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{(i===1||i===2)&&colVis[i]}}" bindtap="openFilter" data-i="{{i}}">
-     <view class="fpick-v" style="font-size:{{filterFontSizes[i]}}rpx">{{filterDisplay[i]}}▼</view>
+     <view class="fpick-v" style="font-size:{{filterFontSizes[i]}}rpx"><text class="fpick-label">{{filterDisplay[i]}}</text><text class="fpick-arrow">▼</text></view>
     </view>
    </view>
   </view>
@@ -52,12 +52,12 @@
    <view class="rtr rfilter">
     <block wx:for="{{cols}}" wx:for-index="i" wx:key="t" wx:if="{{i>=3&&colVis[i]}}">
      <view class="rfcell tag-cell c3" wx:if="{{i===3}}">
-      <view class="fpick" bindtap="openTagFilter" data-dim="edge"><view class="fpick-v" style="font-size:{{tagFilterFontSizes.edge}}rpx">{{tagFilterDisplay.edge}}▼</view></view>
-      <view class="fpick" bindtap="openTagFilter" data-dim="leather"><view class="fpick-v" style="font-size:{{tagFilterFontSizes.leather}}rpx">{{tagFilterDisplay.leather}}▼</view></view>
-      <view class="fpick" bindtap="openTagFilter" data-dim="read"><view class="fpick-v" style="font-size:{{tagFilterFontSizes.read}}rpx">{{tagFilterDisplay.read}}▼</view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="edge"><view class="fpick-v" style="font-size:{{tagFilterFontSizes.edge}}rpx"><text class="fpick-label">{{tagFilterDisplay.edge}}</text><text class="fpick-arrow">▼</text></view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="leather"><view class="fpick-v" style="font-size:{{tagFilterFontSizes.leather}}rpx"><text class="fpick-label">{{tagFilterDisplay.leather}}</text><text class="fpick-arrow">▼</text></view></view>
+      <view class="fpick" bindtap="openTagFilter" data-dim="read"><view class="fpick-v" style="font-size:{{tagFilterFontSizes.read}}rpx"><text class="fpick-label">{{tagFilterDisplay.read}}</text><text class="fpick-arrow">▼</text></view></view>
      </view>
      <view class="rfcell c{{i}}" wx:else bindtap="openFilter" data-i="{{i}}">
-      <view class="fpick-v" style="font-size:{{filterFontSizes[i]}}rpx">{{filterDisplay[i]}}▼</view>
+      <view class="fpick-v" style="font-size:{{filterFontSizes[i]}}rpx"><text class="fpick-label">{{filterDisplay[i]}}</text><text class="fpick-arrow">▼</text></view>
      </view>
     </block>
    </view>
