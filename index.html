@@ -7104,9 +7104,14 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     window.__rkLandShift=shift;
     table.style.setProperty('--rk-lshift',shift+'px');
     table.style.setProperty('--rk-lml',shift+'px');
-    /* 横版联动：右侧随 table margin-left 精确移动 delta；不再把 delta
-       再加到 scrollLeft，否则会抵消/重复计算右区位移并在边界丢失反向基准。 */
-    table.style.setProperty('width',bases.tableW+'px','importan  function reset(reapply){
+    /* 横版联动：右区随书/分册的真实偏移同量移动；scrollLeft 不重复补偿。
+       右区自身滚动只保存在 scrollIntent，边界收缩时临时钳制，恢复后还原。 */
+    table.style.setProperty('width',bases.tableW+'px','important');
+    var baseMax=Math.max(0,bases.tableW-container.clientWidth);
+    scrollIntent=Math.max(0,Math.min(baseMax,scrollIntent));
+    setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
+  }
+  function reset(reapply){
     var keepIntent=scrollIntent;
     shift=0;window.__rkLandShift=0;
     table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');
@@ -7116,14 +7121,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),keepIntent));
     setPhysicalScroll(scrollIntent);
   }
-  // 动态列宽/筛选文字变化后刷新冻结列基准；保留当前隐藏量并按新宽度钳制。
   window.__rkLandGeometryChanged=function(){
     if(!mq.matches)return;
     bases=null;readBases();
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
     applyShift(shift);
   };
-  /* 列显示/按钮隐藏切换:先清滑动状态再按新可见列重算基准列宽 */
   if(window.MutationObserver)new MutationObserver(function(){reset(true);})
     .observe(table,{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',function(){setTimeout(function(){reset(true);},120);});
@@ -7140,6 +7143,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var col=cell.cellIndex;
     if(col!==0&&col!==1&&col!==2)return;
     readBases();
+    if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
     applyShift(shift);
     if(!bases||bases.maxHide<=0)return;
