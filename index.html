@@ -7425,7 +7425,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   };
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
+  var lastHideSig=curHideSig();
   if(window.MutationObserver)new MutationObserver(function(){
+    var nextHide=curHideSig();
+    if(nextHide!==lastHideSig){
+      lastHideSig=nextHide;bases=null;readBases();applyShift(shift);return;
+    }
     var next=structuralClass(table.className);
     if(next===lastStructuralClass)return;
     lastStructuralClass=next;reset(true);
