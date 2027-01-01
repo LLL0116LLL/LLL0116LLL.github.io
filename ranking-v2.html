@@ -67,7 +67,7 @@ html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td{background:#2a
 html[data-theme="dark"] #rankingTable tbody tr.green-row td{background:#293b2c;color:#c8e1c9}
 html[data-theme="dark"] #rankingTable tbody tr:hover td{background:#3a2b1d}
 #rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{position:sticky;left:0;z-index:14;background:#f0e5d1;font-weight:750}
-#rankingTable th[data-col="1"],#rankingTable td[data-col="1"]{position:sticky;left:var(--serial-w,42px);z-index:13;text-align:left;background:#f8f0e2}
+#rankingTable th[data-col="1"],#rankingTable td[data-col="1"]{position:sticky;left:calc(var(--serial-w,42px) + var(--shift,0px));z-index:13;text-align:left;background:#f8f0e2}
 #rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{position:sticky;left:calc(var(--serial-w,42px) + var(--book-w,0px) + var(--shift,0px));z-index:12;background:#f8f0e2}
 #rankingTable thead th[data-col="0"],#rankingTable thead th[data-col="1"],#rankingTable thead th[data-col="2"]{z-index:30;background:linear-gradient(180deg,#594331,#3d2b20);color:#f4e6c8}
 #rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{z-index:34;background:#f3ead9}
