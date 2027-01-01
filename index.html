@@ -3207,12 +3207,24 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             slice.rest.style.transform = 'translate3d(' + (-anchorScroll) + 'px,0,0)';
             slice.bc.style.transform = 'translate3d(' + slice.bcBase + 'px,0,0)';
             wrap.appendChild(slice.el);
+            slice.el.style.background = 'transparent';
             container.classList.add('rk-slice-on');
+            /* Safari 首帧交接：先让切片在真表仍可见时完成两次绘制机会，
+               再隐藏真表。否则新合成层尚未栅格化就撤掉真表，会出现拖动中空白。 */
+            var warmingSlice = slice;
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    if (slice !== warmingSlice || !container.classList.contains('rk-slice-on')) return;
+                    warmingSlice.el.style.background = 'var(--card-bg)';
+                    container.classList.add('rk-slice-ready');
+                });
+            });
             return true;
         }
         function removeSlice() {
             if (slice && slice.el.parentNode) slice.el.parentNode.removeChild(slice.el);
             slice = null; pendingSlice = null;
+            container.classList.remove('rk-slice-ready');
             container.classList.remove('rk-slice-on');
         }
         function applyTransformDx(dx) {
@@ -5353,7 +5365,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     font-size:0!important;line-height:0!important;white-space:nowrap!important}
   .rk-slice #rankingTable.rk-hide-2 th.col-b select,
   .rk-slice #rankingTable.rk-hide-3 th.col-c select{visibility:hidden!important}
-  #rankingContainer.rk-slice-on #rankingTable{visibility:hidden}
+  #rankingContainer.rk-slice-ready #rankingTable{visibility:hidden}
 }
 </style>
 <style id="desktopfix-headbar-corner8">
@@ -7104,7 +7116,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   .rk-slice #rankingTable.rk-hide-17 th:nth-child(17),.rk-slice #rankingTable.rk-hide-17 td:nth-child(17),
   .rk-slice #rankingTable.rk-hide-18 th:nth-child(18),.rk-slice #rankingTable.rk-hide-18 td:nth-child(18){display:table-cell!important;visibility:hidden!important;width:auto!important;min-width:0!important;max-width:0!important;padding:0!important;border:none!important;overflow:hidden!important;font-size:0!important;line-height:0!important;white-space:nowrap!important}
   .rk-slice #rankingTable.rk-hide-2 th.col-b select,.rk-slice #rankingTable.rk-hide-3 th.col-c select{visibility:hidden!important}
-  #rankingContainer.rk-slice-on #rankingTable{visibility:hidden}
+  #rankingContainer.rk-slice-ready #rankingTable{visibility:hidden}
 }
 </style>
 <script>
@@ -8173,6 +8185,38 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 #rankingTable #filterRow th {
   padding-top: .5px !important;
   padding-bottom: .5px !important;
+}
+</style>
+
+<style id="ranking-six-fixes-20270101">
+/* 横向排行榜列名完整显示：不缩字号、不截断；加宽较长表头列，表头/筛选/表体仍共用同一列网格。 */
+@media (orientation:landscape), (min-width:769px) {
+  #rankingTable thead tr:first-child th {
+    overflow:visible!important;
+    text-overflow:clip!important;
+    white-space:nowrap!important;
+  }
+  #rankingTable thead tr:first-child th:nth-child(10) { min-width:72px!important; }
+  #rankingTable thead tr:first-child th:nth-child(11) { min-width:84px!important; }
+  #rankingTable thead tr:first-child th:nth-child(15) { min-width:90px!important; }
+  #rankingTable thead tr:first-child th:nth-child(16) { min-width:108px!important; }
+  #rankingTable thead tr:first-child th:nth-child(17) { min-width:60px!important; }
+}
+/* 第二行筛选框四边留白统一；固定控件盒高，防原生下拉箭头/文字被单元格裁切。 */
+@media (max-width:768px) {
+  #rankingTable #filterRow th { padding:1px!important; vertical-align:middle!important; }
+  #rankingTable #filterRow select {
+    height:18px!important; min-height:18px!important; box-sizing:border-box!important;
+    line-height:16px!important; vertical-align:middle!important;
+  }
+}
+@media (min-width:769px) {
+  #rankingTable #filterRow th { padding:4px!important; vertical-align:middle!important; }
+  #rankingTable #filterRow select { box-sizing:border-box!important; vertical-align:middle!important; }
+}
+/* 三个横版控件只压缩左右留白，不改高度、字号、触控区域或事件。 */
+#rkColBtn,#rkLandBook,#rkLandVol,.rk-land-btn {
+  padding-left:4px!important; padding-right:4px!important;
 }
 </style>
 </body>
