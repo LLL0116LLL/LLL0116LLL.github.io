@@ -7266,7 +7266,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
   // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
   // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
-  function structuralClass(value){return String(value||'').split(/\\s+/).filter(function(n){return n&&!/^rk-hide-\\d+$/.test(n);}).sort().join(' ');}
+  function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
   if(window.MutationObserver)new MutationObserver(function(){
     var next=structuralClass(table.className);
