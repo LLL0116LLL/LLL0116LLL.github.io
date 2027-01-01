@@ -8207,7 +8207,11 @@ for(var j=0;j<18;j++){
   #rankingTable #filterRow th.col-a select {font-size:.52rem!important}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
-  #rankingTable #filterRow select.col-filter, #rankingTable #filterRow th.tag-filter-cell select.tag-filter { font-size:9px!important; font-weight:inherit!important; padding:0 1px!important; background-size:4px 3px!important; background-position:right 1px center!important;  height:18px!important;min-height:18px!important;max-height:18px!important;box-sizing:border-box!important;margin:0!important;}
+  #rankingTable #filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:0!important}
+  #rankingTable #filterRow th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;box-sizing:border-box!important;line-height:0!important;border-top-width:0!important;border-bottom-width:0!important;vertical-align:top!important}
+  #rankingTable #filterRow select.col-filter{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;box-sizing:border-box!important;line-height:16px!important}
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter{display:inline-block!important;width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0 1px 0 0!important;box-sizing:border-box!important;line-height:16px!important}
+  #rankingTable #filterRow select.col-filter, #rankingTable #filterRow th.tag-filter-cell select.tag-filter { font-size:9px!important; font-weight:inherit!important; padding:0 1px!important; background-size:4px 3px!important; background-position:right 1px center!important; }
 }
 </style>
 
