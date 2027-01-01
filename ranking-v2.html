@@ -628,7 +628,9 @@ function onPointerMove(e){
 }
 function onPointerUp(e){
  const d=drag;if(!d||e.pointerId!==d.id)return;
- const isUp=e.type==='pointerup',allowCommit=isUp&&d.axis==='x'&&!d.committed;
+ const isUp=e.type==='pointerup';
+ if(isUp&&d.axis==='x')d.dx=e.clientX-d.startX;
+ const allowCommit=isUp&&d.axis==='x'&&!d.committed;
  d.committed=allowCommit;drag=null;shell.classList.remove('dragging');
  if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;if(d.mode==='slide')setShift(pendingShift)}
  releaseDragCapture(d.id);
