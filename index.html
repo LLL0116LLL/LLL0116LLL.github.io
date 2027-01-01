@@ -3471,6 +3471,11 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             expectedPortraitScroll = n;
             container.scrollLeft = n;
         }
+        function resetFillWidth() {
+            var cols=table.querySelectorAll('colgroup col'),fi=window.__rkFillColIndex;
+            if(fi>=0&&fi<cols.length)cols[fi].style.width='';
+            if(window.__rkFillBaseWidth)table.style.width=window.__rkFillBaseWidth+'px';
+        }
         function applyShift(v) {
             shift = Math.max(minShift(), Math.min(0, Number(v) || 0));
             // 书/分册左移后可视区等量变宽；把这段宽度交给最右可见列，
@@ -3506,6 +3511,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             if (isMobile()) {
                 shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
+                resetFillWidth();
                 window.__rkShift = 0; syncShiftVar();
                 return;
             }
@@ -3770,6 +3776,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             if (transformState) { clearTransformDx(); transformState = null; }
             shift = 0; rkMargin = 0; expectedPortraitScroll = null;
             table.style.removeProperty('--rk-ml');
+            resetFillWidth();
             tableW = window.__rkFillBaseWidth || table.offsetWidth; containerW = container.clientWidth;
             portraitScrollIntent = Math.max(0, Math.min(Math.max(0, tableW - containerW), portraitScrollIntent));
             setPortraitScroll(portraitScrollIntent);
@@ -3783,6 +3790,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             else {
                 shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
+                resetFillWidth();
                 syncShiftVar(); window.__rkShift = 0;
             }
         };
