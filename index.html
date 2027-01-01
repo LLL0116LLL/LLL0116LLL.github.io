@@ -7225,8 +7225,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     }
     for(var j=0;j<18;j++){
       table.style.setProperty('--w'+(j+1),w[j]+'px');
-      var cells=table.querySelectorAll('th:nth-child('+(j+1)+'),td:nth-child('+(j+1)+')');
-      /* 只写表头格宽(table-layout:fixed由首行决定),避免334行样式失效 */
+      /* 只更新18个列宽变量，不遍历334行单元格。 */
     }
     var head=table.tHead&&table.tHead.rows[0];
     if(head)for(var c=0;c<head.cells.length&&c<18;c++){
@@ -7234,7 +7233,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       head.cells[c].style.removeProperty('min-width');
       head.cells[c].style.removeProperty('max-width');
     } /* headfix11:列宽只走--w变量,表头/筛选/表体同源,拖动改变量三行同步 */
-    table.style.setProperty('width',(sum<cw?cw:sum)+'px','important');
+    var baseTableWidth=(sum<cw?cw:sum);
+    table.style.setProperty('--rk-land-base-table-width',baseTableWidth+'px');
+    table.removeAttribute('data-rk-land-fill-last');
+    table.style.removeProperty('--rk-land-fill-base');
+    table.style.removeProperty('--rk-land-fill-extra');
+    table.style.setProperty('width',baseTableWidth+'px','important');
     if(window.__rkResetShift)window.__rkResetShift();
     table.style.removeProperty('--rk-ml');
     if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged();
@@ -7260,7 +7264,15 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   window.__rkLandApply=apply;
   window.addEventListener('resize',function(){apply();setTimeout(apply,80);});
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
-  if(window.MutationObserver)new MutationObserver(function(){apply();}).observe(table,{attributes:true,attributeFilter:['class']});
+  // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
+  // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
+  function structuralClass(value){return String(value||'').split(/\\s+/).filter(function(n){return n&&!/^rk-hide-\\d+$/.test(n);}).sort().join(' ');}
+  var lastStructuralClass=structuralClass(table.className);
+  if(window.MutationObserver)new MutationObserver(function(){
+    var next=structuralClass(table.className);
+    if(next===lastStructuralClass)return;
+    lastStructuralClass=next;apply();
+  }).observe(table,{attributes:true,attributeFilter:['class']});
   document.addEventListener('click',function(e){if(e.target.closest('.nav-btn')&&mq.matches)[80,350,800].forEach(function(ms){setTimeout(apply,ms);});});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);
   apply();window.addEventListener('load',apply);
@@ -7290,6 +7302,28 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable th.tag-filter-cell .tag-filter{width:42px!important;min-width:42px!important;max-width:42px!important}
   #rankingTable tbody tr td:nth-child(2),#rankingTable tbody tr td:nth-child(3){text-overflow:clip!important}
 }
+
+/* During book/subvolume slide, grow only the rightmost visible column by -shift. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+#rankingTable[data-rk-land-fill-last="1"] th:nth-child(1),#rankingTable[data-rk-land-fill-last="1"] td:nth-child(1){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="2"] th:nth-child(2),#rankingTable[data-rk-land-fill-last="2"] td:nth-child(2){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="3"] th:nth-child(3),#rankingTable[data-rk-land-fill-last="3"] td:nth-child(3){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="4"] th:nth-child(4),#rankingTable[data-rk-land-fill-last="4"] td:nth-child(4){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="5"] th:nth-child(5),#rankingTable[data-rk-land-fill-last="5"] td:nth-child(5){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="6"] th:nth-child(6),#rankingTable[data-rk-land-fill-last="6"] td:nth-child(6){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="7"] th:nth-child(7),#rankingTable[data-rk-land-fill-last="7"] td:nth-child(7){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="8"] th:nth-child(8),#rankingTable[data-rk-land-fill-last="8"] td:nth-child(8){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="9"] th:nth-child(9),#rankingTable[data-rk-land-fill-last="9"] td:nth-child(9){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="10"] th:nth-child(10),#rankingTable[data-rk-land-fill-last="10"] td:nth-child(10){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="11"] th:nth-child(11),#rankingTable[data-rk-land-fill-last="11"] td:nth-child(11){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="12"] th:nth-child(12),#rankingTable[data-rk-land-fill-last="12"] td:nth-child(12){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="13"] th:nth-child(13),#rankingTable[data-rk-land-fill-last="13"] td:nth-child(13){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="14"] th:nth-child(14),#rankingTable[data-rk-land-fill-last="14"] td:nth-child(14){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="15"] th:nth-child(15),#rankingTable[data-rk-land-fill-last="15"] td:nth-child(15){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="16"] th:nth-child(16),#rankingTable[data-rk-land-fill-last="16"] td:nth-child(16){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="17"] th:nth-child(17),#rankingTable[data-rk-land-fill-last="17"] td:nth-child(17){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[data-rk-land-fill-last="18"] th:nth-child(18),#rankingTable[data-rk-land-fill-last="18"] td:nth-child(18){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+}
 </style>
 <script>
 (function(){
@@ -7300,8 +7334,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var scrollIntent=container.scrollLeft,expectedScroll=null,lastTouchAt=0;
   function readBases(){
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
-    bases={w:[],tableW:table.offsetWidth};
-    for(var i=1;i<=18;i++)bases.w[i]=v('--w'+i,40);
+    var baseTableWidth=parseFloat(table.style.getPropertyValue('--rk-land-base-table-width'))||table.offsetWidth;
+    bases={w:[],tableW:baseTableWidth,lastVisible:0};
+    for(var i=1;i<=18;i++){
+      bases.w[i]=v('--w'+i,40);
+      if(!table.classList.contains('rk-hide-'+i))bases.lastVisible=i;
+    }
     bases.maxHide=(table.classList.contains('rk-hide-2')?0:bases.w[2])+
                   (table.classList.contains('rk-hide-3')?0:bases.w[3]);
     bases.right=[];bases.rightSum=0;
@@ -7313,7 +7351,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     expectedScroll=n;
     container.scrollLeft=n;
   }
-  function maxScrollAt(s){return Math.max(0,bases.tableW+s-container.clientWidth);}
+  // 末列补宽与负 margin 等量抵消，整体布局宽度不变，右列原生滚动上限保持基准值。
+  function maxScrollAt(s){return Math.max(0,bases.tableW-container.clientWidth);}
   function applyShift(s){
     if(!bases)readBases();
     shift=Math.max(-bases.maxHide,Math.min(0,Number(s)||0));
@@ -7322,7 +7361,13 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     table.style.setProperty('--rk-lml',shift+'px');
     /* 横版联动：右区随书/分册的真实偏移同量移动；scrollLeft 不重复补偿。
        右区自身滚动只保存在 scrollIntent，边界收缩时临时钳制，恢复后还原。 */
-    table.style.setProperty('width',bases.tableW+'px','important');
+    var fillExtra=Math.max(0,-shift);
+    if(bases.lastVisible){
+      table.setAttribute('data-rk-land-fill-last',String(bases.lastVisible));
+      table.style.setProperty('--rk-land-fill-base',bases.w[bases.lastVisible]+'px');
+      table.style.setProperty('--rk-land-fill-extra',fillExtra+'px');
+    }
+    table.style.setProperty('width',(bases.tableW+fillExtra)+'px','important');
     var baseMax=Math.max(0,bases.tableW-container.clientWidth);
     scrollIntent=Math.max(0,Math.min(baseMax,scrollIntent));
     setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
