@@ -6175,6 +6175,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   // 基准列宽只在初始化/窗口尺寸或筛选宽度变化时测量；列显隐点击路径不读布局。
   var baseWidths=[],containerWidth=0,tableBorderWidth=2;
   var fillCorrection=0,fillCalRaf=0;
+  function isPhoneLandscape(){
+    return window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+  }
   function measureBaseWidths(forceAll){
    if(!c)return;
    // 尺寸/筛选变更时短暂解除列隐藏类，在同一JS任务内测齐所有18列；
@@ -6219,7 +6222,8 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   // 在列显隐/尺寸变更后的下一帧读取真实容器与表格右缘，校正CSS表格盒模型/分数像素差。
   // 校正量只在基准状态测一次；拖动帧继续用同一 correction + |shift|，不逐帧强制布局。
   function calibrateFillWidth(){
-   if((!window.matchMedia('(orientation:landscape)').matches&&!window.matchMedia('(min-width:769px)').matches)||!c||fillCalRaf)return;
+   // Phone-landscape integer geometry already allocates the exact final column.
+   if(isPhoneLandscape()||(!window.matchMedia('(orientation:landscape)').matches&&!window.matchMedia('(min-width:769px)').matches)||!c||fillCalRaf)return;
    var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,0);};
    fillCalRaf=raf(function(){fillCalRaf=0;setTimeout(function(){
     if(!c||Math.abs(c.scrollLeft)>1)return;
@@ -6234,9 +6238,20 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     window.__rkFillCorrection=fillCorrection;
    },0);});
   }
-  function fitWidth(){fillCorrection=0;measureBaseWidths(true);applyCachedWidths();calibrateFillWidth();}
-  // 允许 app.js 在筛选器动态宽度完成后刷新可见列基准；隐藏列沿用最后一次可见宽度。
-  window.__rkRefreshColMetrics=function(){measureBaseWidths(false);applyCachedWidths();};
+  function fitWidth(){
+   if(isPhoneLandscape()){
+    if(window.__rkLandApply)window.__rkLandApply();
+    return;
+   }
+   fillCorrection=0;measureBaseWidths(true);applyCachedWidths();calibrateFillWidth();
+  }
+  // Phone landscape has one width owner: updateRankingFilterColumnWidths -> __rkLandApply.
+  // The old cache measured portrait CSS (tag 126px, author 44px, hidden rank 0px)
+  // and then rewrote colgroup after fresh 132/40/76/40 landscape widths had landed.
+  window.__rkRefreshColMetrics=function(){
+   if(isPhoneLandscape())return;
+   measureBaseWidths(false);applyCachedWidths();
+  };
   var applySeq=0;
   function apply(){
    // 显隐只使用已测量的容器/列宽缓存；交互路径不重置校准量或强制同步布局。
@@ -6247,7 +6262,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    var nextClassName=nextClasses.join(' ');
    if(nextClassName!==table.className)table.className=nextClassName;
    table.__rkHiddenCache=hidden.slice();
-   applyCachedWidths();
+   // On phone landscape the main integer controller commits class + all 18 tracks
+   // once in finish(); do not first publish stale cached portrait widths.
+   if(!isPhoneLandscape())applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
    var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
@@ -6274,7 +6291,6 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    setTimeout(function(){
     if(window.__rkResetShift)window.__rkResetShift();
     fitWidth();
-    if(window.__rkLandApply)window.__rkLandApply();
    },140);
   });
   if(window.ResizeObserver){var colvisRO=new ResizeObserver(fitWidth);colvisRO.observe(c);}
@@ -6297,7 +6313,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   allBtn.addEventListener('click',function(){
    hidden=[];list.querySelectorAll('input').forEach(function(cb){cb.checked=true});apply();
   });
-  measureBaseWidths();
+  if(!isPhoneLandscape())measureBaseWidths();
   apply();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

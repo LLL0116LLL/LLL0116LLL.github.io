@@ -499,6 +499,14 @@
                 const cell = sel.closest('th');
                 if (!cell) return;
                 const index = cell.cellIndex;
+                // Hidden table columns must not retain a select min-content width.
+                // Three 42px tag selects otherwise keep a 126px track alive.
+                if (table.classList.contains('rk-hide-' + (index + 1))) {
+                    sel.style.setProperty('width', '0px', 'important');
+                    sel.style.setProperty('min-width', '0px', 'important');
+                    sel.style.setProperty('max-width', '0px', 'important');
+                    return;
+                }
                 const need = measure(sel);
                 sel.style.setProperty('width', need.toFixed(1) + 'px', 'important');
                 sel.style.setProperty('min-width', need.toFixed(1) + 'px', 'important');
@@ -506,8 +514,10 @@
                 widths.set(index, Math.max(widths.get(index) || 0, need));
             });
             const tagCell = filterRow.querySelector('th.tag-filter-cell');
-            if (tagCell) widths.set(tagCell.cellIndex,
-                selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 6);
+            if (tagCell && !table.classList.contains('rk-hide-' + (tagCell.cellIndex + 1))) {
+                widths.set(tagCell.cellIndex,
+                    selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 6);
+            }
 
             // 供横屏整数列宽控制器读取；先清全量旧值，避免筛选文字变短后残留扩宽。
             for (let i = 0; i < 18; i++) table.style.removeProperty('--rk-filter-w' + (i + 1));
@@ -535,19 +545,23 @@
 
             // 冻结列 left 与拖动量使用同一表达式；表头、筛选行、334 行表体不再
             // 各自持有静态 left。竖屏 --rk-shift、横屏 --rk-lshift 均可直接参与。
-            const head = table.tHead && table.tHead.rows[0];
-            if (head) {
-                const a = head.querySelector('th.col-a');
-                const b = head.querySelector('th.col-b');
-                const c = head.querySelector('th.col-c');
-                if (a && b && c) {
-                    const aWidth = a.getBoundingClientRect().width;
-                    const bWidth = table.classList.contains('rk-hide-2') ? 0 : b.getBoundingClientRect().width;
-                    if (aWidth > 0) {
-                        const leftB = 'calc(' + aWidth.toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
-                        const leftC = 'calc(' + (aWidth + bWidth).toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
-                        table.querySelectorAll('.col-b').forEach(cell => cell.style.setProperty('left', leftB, 'important'));
-                        table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', leftC, 'important'));
+            // Phone landscape owns frozen offsets through --w1/--w2 CSS variables.
+            // Do not query and rewrite .col-b/.col-c across 334 rows in that path.
+            if (!landscape) {
+                const head = table.tHead && table.tHead.rows[0];
+                if (head) {
+                    const a = head.querySelector('th.col-a');
+                    const b = head.querySelector('th.col-b');
+                    const c = head.querySelector('th.col-c');
+                    if (a && b && c) {
+                        const aWidth = a.getBoundingClientRect().width;
+                        const bWidth = table.classList.contains('rk-hide-2') ? 0 : b.getBoundingClientRect().width;
+                        if (aWidth > 0) {
+                            const leftB = 'calc(' + aWidth.toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+                            const leftC = 'calc(' + (aWidth + bWidth).toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+                            table.querySelectorAll('.col-b').forEach(cell => cell.style.setProperty('left', leftB, 'important'));
+                            table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', leftC, 'important'));
+                        }
                     }
                 }
             }
