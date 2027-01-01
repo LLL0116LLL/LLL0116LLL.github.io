@@ -324,13 +324,14 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   }
   const filterDisplay=COLS.map((c,i)=>{const v=F[i];if(!v)return '全部';if(v==='__green__')return '绿色行';if(v==='__white__')return '白色行';return String(v);});
   const tagFilterDisplay={};[['edge','刷边','刷边总'],['leather','真皮','真皮总'],['read','阅读','阅读总']].forEach(([dim,label,hasLabel])=>{const v=TF[dim]||'';tagFilterDisplay[dim]=v==='__has__'?hasLabel:(v||label+'·全部');});
-  const d=this._d||1,baseFont=d<1?8.8:17*d,minFont=Math.max(4.5,5.5*d);
-  const fitFont=(label,width)=>{const measured=textW(label,baseFont),available=Math.max(8,width);return Math.max(minFont,Math.min(baseFont,baseFont*available/Math.max(1,measured)));};
-  const filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,textW(filterDisplay[i]+'▼',baseFont)+12*d));
-  const tagRequired=['edge','leather','read'].reduce((sum,dim)=>sum+textW(tagFilterDisplay[dim]+'▼',baseFont),0)+28*d;
+  const d=this._d||1,baseFont=d<1?8.5:20*d,minFont=Math.max(4.5,5.5*d);
+  const filterTextWidth=(label,fs)=>textW(label,fs)+textW('▼',fs*.68)+1*d;
+  const fitFont=(label,width)=>{const measured=filterTextWidth(label,baseFont),available=Math.max(8,width);return Math.max(minFont,Math.min(baseFont,baseFont*available/Math.max(1,measured)));};
+  const filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,filterTextWidth(filterDisplay[i],baseFont)+6*d));
+  const tagRequired=['edge','leather','read'].reduce((sum,dim)=>sum+filterTextWidth(tagFilterDisplay[dim],baseFont),0)+18*d;
   filterColWidths[3]=Math.max(filterColWidths[3],tagRequired);
-  const filterFontSizes=COLS.map((c,i)=>fitFont(filterDisplay[i]+'▼',filterColWidths[i]-10*d));
-  const tagAvail=(filterColWidths[3]-20*d)/3;
+  const filterFontSizes=COLS.map((c,i)=>fitFont(filterDisplay[i],filterColWidths[i]-6*d));
+  const tagAvail=(filterColWidths[3]-18*d)/3;
   const tagFilterFontSizes={edge:fitFont(tagFilterDisplay.edge+'▼',tagAvail),leather:fitFont(tagFilterDisplay.leather+'▼',tagAvail),read:fitFont(tagFilterDisplay.read+'▼',tagAvail)};
   const oldWidths=this._filterColWidths||[];
   const filterWidthsChanged=filterColWidths.some((w,i)=>Math.abs(w-(oldWidths[i]||0))>0.5);
@@ -360,10 +361,10 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   const d=this._d||1,r2=v=>Math.round(v*100)/100;
   const fd=this.data.filterDisplay,td=this.data.tagFilterDisplay;
   if(fd&&td&&!resetGeometry){
-   const fs=d<1?8.8:17*d;
-   this._filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,textW((fd[i]||'全部')+'▼',fs)+12*d));
+   const fs=d<1?8.5:20*d;
+   this._filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,filterTextWidth(fd[i]||'全部',fs)+6*d));
    this._filterColWidths[3]=Math.max(this._filterColWidths[3],
-    ['edge','leather','read'].reduce((sum,dim)=>sum+textW((td[dim]||'全部')+'▼',fs),0)+28*d);
+    ['edge','leather','read'].reduce((sum,dim)=>sum+filterTextWidth(td[dim]||'全部',fs),0)+18*d);
   }
   const baseWidths=COLS.map((c,i)=>r2(Math.max(c.w*d,(this._filterColWidths||[])[i]||0)));
   const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
