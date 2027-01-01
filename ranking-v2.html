@@ -239,6 +239,25 @@ html,body{background:#f5efe3!important;color:#33291f!important}body{padding:0!im
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="legacy-mobile-table-parity">
+@media(max-width:768px){
+ .scroll-shell{max-height:calc(100dvh - 48px)!important;min-height:0!important;border:1px solid #e0ddd5;border-radius:12px}
+ #rankingTable thead tr.labels th{height:22px!important;top:0!important}
+ #rankingTable thead tr.filters th{top:22px!important}
+ #rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{left:0!important}
+ #rankingTable th[data-col="1"],#rankingTable td[data-col="1"]{left:calc(34px + var(--shift,0px))!important}
+ #rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{left:calc(86px + var(--shift,0px))!important}
+ .tag-filters{gap:2px}
+ #rankingTable td[data-col="3"] .tag-chip{white-space:nowrap}
+}
+@media(min-width:769px){.scroll-shell{max-height:none;min-height:0;overflow-x:auto;overflow-y:visible}}
+.tag-list{display:flex;gap:2px;justify-content:center;flex-wrap:nowrap}
+.tag-chip{display:inline-block;padding:0 3px;margin:0 1px;font-size:.36rem;line-height:1.2;border-radius:3px;border:1px solid;white-space:nowrap}
+.tag-edge{background:#fff3cd;border-color:#ffe69c;color:#8a6d3b}
+.tag-leather{background:#f8d7da;border-color:#f5c2c7;color:#842029}
+.tag-read{background:#d1e7dd;border-color:#badbcc;color:#0f5132}
+.tag-unread{background:#f1f3f5;border-color:#dee2e6;color:#6c757d}
+</style>
 </head>
 <body>
 <div class="page">
@@ -314,7 +333,7 @@ function buildColumnChoices(){
 function updateColumnCount(){$('rkColCount').textContent=visible.filter(Boolean).length+'/18'}
 function rowCell(r,i){
  if(i>=11&&i<=15){const n=Number(r[['wRatio','pRatio','prRatio','wppRatio','ppwRatio'][i-11]]);return Number.isFinite(n)?(n*100).toFixed(4)+'%':escapeHTML(getVals(r)[i]||'—')}
- if(i===3){const items=[];if(r.edgeType)items.push('<span class="tag-chip tag-edge">'+escapeHTML(r.edgeType)+'</span>');if(r.leatherType)items.push('<span class="tag-chip tag-leather">'+escapeHTML(r.leatherType)+'</span>');if(r.readStatus)items.push('<span class="tag-chip '+(r.readStatus==='已读'?'tag-read':'tag-unread')+'">'+escapeHTML(r.readStatus)+'</span>');return items.join('')||'—'}
+ if(i===3){const items=[];if(r.edgeType)items.push('<span class="tag-chip tag-edge">'+escapeHTML(r.edgeType)+'</span>');if(r.leatherType)items.push('<span class="tag-chip tag-leather">'+escapeHTML(r.leatherType)+'</span>');if(r.readStatus)items.push('<span class="tag-chip '+(r.readStatus==='已读'?'tag-read':'tag-unread')+'">'+escapeHTML(r.readStatus)+'</span>');return items.length?'<span class="tag-list">'+items.join('')+'</span>':'—'}
  const v=getVals(r)[i];return escapeHTML(v||'—')
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
