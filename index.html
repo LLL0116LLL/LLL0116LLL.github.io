@@ -3237,10 +3237,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
            右列单元格 touch-action 改 pan-y（见 mobilefix28 样式），
            右列横滑改 JS 单写 scrollLeft 并钳制下限 -shift。 */
         function syncShiftedClass() {
-            /* mobilefix30：不再给右列加 rk-shifted（那会关原生横滚、
-               改 JS 接管，是卡顿与带出隐藏列的共同来源）。隐藏状态
-               改由表格负左边距维持（见 settleNative），右列全程原生
-               横滚，scrollLeft 物理下限 0 即隐藏位置，带不出来。 */
+            /* 右列保持原生横滚；书/分册偏移由表格 margin 与 sticky shift
+               同步表达，scrollLeft 在新几何边界内钳制并保留逻辑位置。 */
             if (shiftedOn) { shiftedOn = false; wrap.classList.remove('rk-shifted'); }
         }
 
@@ -3437,14 +3435,9 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 }
             }
         }
-        /* mobilefix24 原生拖动：手指按书/分册横拖时，临时解除书/分册
-           sticky（表体 static、表头只吸顶不吸左），整表由容器原生
-           横滚驱动——书/分册与标签列同一滚动层同帧移动，物理上
-           不可能出空白带，且是合成器滚动不卡。base=scrollLeft+shift
-           为拖动前标签列相对分册的贴合量，恒定 transform 补齐
-           base 使解除 sticky 不跳位；全程 JS 不写任何样式。
-           松手后等原生动量停稳，再把书/分册冻结回 sticky
-           （left=34+shift/86+shift），其余列之后可独立横滑。 */
+        /* 冻结列几何：表头/筛选行通过 left 规则使用 shift，
+           表体冻结格通过 --rk-shift transform；右侧列由 table margin-left
+           同量移动，整表 scrollIntent 单独保存。 */
         /* 旧版 nativeState/scrollLeft 反推 shift 路径已移除；
            书/分册现在只由可见切片预览和独立 shift 状态机驱动。 */
         function isMobilePortrait() {
@@ -3656,7 +3649,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         function endDrag() {
             wrap.removeEventListener('touchmove', onDragMove);
             flushDragFrame(); /* 松手前把最后一帧位移落到切片上 */
-            if (!drag) { pendingSlice = null; if (nativeState && !jsInertiaRaf) scheduleSettle(); return; }
+            if (!drag) { pendingSlice = null; return; }
             var d = drag;
             drag = null;
             pendingSlice = null;
