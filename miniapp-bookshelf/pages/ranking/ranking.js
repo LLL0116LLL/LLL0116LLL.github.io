@@ -51,6 +51,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  cat:'all',keyword:'',noSlots:[],slideSlots:[],restSlots:[],bodyH:0,count:0,sortCol:-1,sortDir:'',shift:0,slideW:SLIDE_MAX,
  rpxFactor:0.5,restView0Px:0,restContentPx:0,landscape:false,density:1,noW:76,safeRpx:0,safeStyle:'',landFix:false,geoShow:true,
  restW:COLS.slice(3).reduce((s,c)=>s+c.w,0),
+ geometryVersion:0,
  geoStyle:geoStyle(SLIDE_MAX,COLS.slice(3).reduce((s,c)=>s+c.w,0),COLS.map(c=>c.w)),
  filters:{},tagFilters:{},filterDisplay:COLS.map(()=> '全部'),tagFilterDisplay:{edge:'刷边·全部',leather:'真皮·全部',read:'阅读·全部'},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
  onLoad(){const sys=wx.getSystemInfoSync();
@@ -338,7 +339,7 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   this._allRows=rows.map((r,idx)=>({id:r.no,alt:idx%2===1,green:r.green,
    edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||'',
    no:disp(r,0),slide:[disp(r,1),disp(r,2)],cells:COLS.slice(3).map((c,j)=>disp(r,j+3))}));
-  if(filterWidthsChanged)this.applyColVis(this._hiddenCols||[],true);
+  if(filterWidthsChanged)this.applyColVis(this._hiddenCols||[],true,false,true);
   this.computeHeights();
   this.renderAll();
   // 筛选/排序后若已滚到表格深处，回到表格顶部，避免停在空白占位区
@@ -353,11 +354,10 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  // 表体同读 --cw* 变量同步变宽，横滑上限随 restW/实测锚定钳到约 0，
  // 不露右侧空白；列多时保持原宽可横滑。keepFill=实测校准重算时保留
  // 已记的填充差值（见 measureTable），用户勾选/拖动结束则清零重校
- applyColVis(hidden,silent,keepFill){
+ applyColVis(hidden,silent,keepFill,resetGeometry){
   hidden=Array.from(new Set((hidden||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<COLS.length)));
   if(!keepFill){this._fillExtraRpx=0;this._fillTries=0;this._fillPendingSig=null;}
   const d=this._d||1,r2=v=>Math.round(v*100)/100;
-  // 密度/横竖屏变化时也按当前筛选文案重算宽度，避免沿用旧方向的rpx宽度。
   const fd=this.data.filterDisplay,td=this.data.tagFilterDisplay;
   if(fd&&td){
    const fs=d<1?8.8:17*d;
@@ -365,24 +365,32 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
    this._filterColWidths[3]=Math.max(this._filterColWidths[3],
     ['edge','leather','read'].reduce((sum,dim)=>sum+textW((td[dim]||'全部')+'▼',fs),0)+28*d);
   }
-  const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
-  const slideW=r2(((colVis[1]?COLS[1].w:0)+(colVis[2]?COLS[2].w:0))*d);
-  const shift=Math.max(0,Math.min(slideW,this.data.shift||0));
   const baseWidths=COLS.map((c,i)=>r2(Math.max(c.w*d,(this._filterColWidths||[])[i]||0)));
+  const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
+  const slideW=r2((colVis[1]?baseWidths[1]:0)+(colVis[2]?baseWidths[2]:0));
+  const shift=resetGeometry?0:Math.max(0,Math.min(slideW,this.data.shift||0));
   const sumW=baseWidths.slice(3).reduce((sum,w,j)=>sum+(colVis[j+3]?w:0),0);
-  const viewRpx=(this._landscape?704.4:687.4)-(this._safeRpx||0)-76*d-slideW+shift; // 内宽竖687.4/横704.4(白卡内缩后)-安全区-序号76d-书/分册可见宽+已隐藏量
+  const viewRpx=(this._landscape?704.4:687.4)-(this._safeRpx||0)-76*d-slideW+shift;
   const restW=Math.max(sumW,r2(viewRpx+(this._landscape?(this._fillExtraRpx||0):Math.min(0,this._fillExtraRpx||0))));
   const colW=baseWidths.slice();
   const scaled=sumW>0&&restW>sumW;
   if(scaled){const scale=restW/sumW;let acc=0,last=-1;
-   COLS.forEach((c,i)=>{if(i>=3&&colVis[i]){colW[i]=Math.round(baseWidths[i]*scale*100)/100;acc+=colW[i];last=i;}}); // 必须乘密度d：漏乘时横屏列宽和=restW/d≈2.17倍，标签列撑成空白、右列挤出表外（2026-12-24真机红框空白根源）
-   if(last>=0)colW[last]=Math.round((colW[last]+restW-acc)*100)/100;} // 末列补齐舍入差，列宽和=restW
+   COLS.forEach((c,i)=>{if(i>=3&&colVis[i]){colW[i]=Math.round(baseWidths[i]*scale*100)/100;acc+=colW[i];last=i;}});
+   if(last>=0)colW[last]=Math.round((colW[last]+restW-acc)*100)/100;}
   this._hiddenCols=hidden.slice();this._restScaled=scaled;this._colW=colW;
-  this.setData({colVis,hiddenCount:hidden.length,slideW,shift,restW,
-   geoStyle:geoStyle(slideW,restW,colW,d),restContentPx:0},()=>{
-   if(this._allRows&&this._allRows.length){this.computeHeights();this.refreshSlots();}
-   this.measureTable();});
-},
+  const geometryVersion=resetGeometry?((this.data.geometryVersion||0)+1):(this.data.geometryVersion||0);
+  const payload={colVis,hiddenCount:hidden.length,slideW,shift,restW,
+   geoStyle:geoStyle(slideW,restW,colW,d),restContentPx:0};
+  if(resetGeometry){payload.geoShow=false;payload.geometryVersion=geometryVersion;payload.restView0Px=0;}
+  const afterRender=()=>{
+   const finish=()=>{
+    if(this._allRows&&this._allRows.length){this.computeHeights();this.refreshSlots();}
+    this.measureTable();
+   };
+   if(resetGeometry)this.setData({geoShow:true},finish);else finish();
+  };
+  this.setData(payload,afterRender);
+ },
  toggleHint(){this.setData({hintShow:!this.data.hintShow});},
  openColPanel(){this.setData({colPanelShow:true});},
  closeColPanel(){this.setData({colPanelShow:false},()=>this.measureTable());},
@@ -432,9 +440,11 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  closeSelector(){this.setData({selShow:false,selOptions:[]});},
  onSelectorPick(e){const v=e.currentTarget.dataset.v;
   this.closeSelector();
-  if(this._selKind==='tag'){const TF=Object.assign({},this.data.tagFilters);
-   if(!v)delete TF[this._selDim];else TF[this._selDim]=v;
-   this.setData({tagFilters:TF},()=>this.apply());}
+  if(this._selKind==='tag'){
+   // 三个标签维度互斥；任一维度选“全部”即清空整组标签筛选。
+   const TF=v?{[this._selDim]:v}:{};
+   this.setData({tagFilters:TF},()=>this.apply());
+  }
   else{const F=Object.assign({},this.data.filters);
    if(!v)delete F[this._selCol];else F[this._selCol]=v;
    this.setData({filters:F},()=>this.apply());}},
