@@ -140,40 +140,23 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
 }
 @media(prefers-reduced-motion:no-preference){.tab,.action{transition:background .15s ease,border-color .15s ease,transform .12s ease}}
 </style>
-<style id="legacy-light-parity">
-:root{color-scheme:light;--bg-color:#f5efe3;--text-main:#33291f;--text-light:#7a6a58;--accent-color:#5b4232;--card-bg:#fffdf7;--border-color:#e3d5bd;--highlight:#b8862f;--price-color:#4e7a5a}
-html,body{background:#f5efe3!important;color:#33291f!important}body{padding:0!important;overflow-x:clip;background:linear-gradient(180deg,#fbf9f4 0,#f5efe3 220px)!important}
-.page{max-width:1800px;margin:0 auto;padding:0 clamp(8px,2vw,22px)}.ranking-heading{max-width:1800px;margin:0 auto}
-.ranking-heading h1{font-family:inherit;font-size:1.2rem;letter-spacing:.5px;color:#5d6d7e;border-left:4px solid #d4a373;padding-left:10px;margin:24px 0 18px;font-weight:500}
-.panel{background:#fff;border:1px solid #e0ddd5;border-radius:12px;box-shadow:0 3px 14px rgba(70,80,90,.06);overflow:visible}
-.tools{padding:12px 15px 10px;background:#fff;border:0}.tabs{display:flex;gap:10px;margin:0 0 16px;padding:0 0 6px;overflow-x:auto}
-.tab{flex:1 0 auto;min-width:150px;min-height:54px;padding:12px 8px;border:2px solid #e0ddd5;border-radius:14px;background:#fff;color:#333;font-size:.98rem;font-weight:500;font-family:inherit}
-.tab[aria-pressed=true]{background:linear-gradient(135deg,#66798c,#4c5d6e);border-color:#4c5d6e;color:#fff;box-shadow:0 6px 15px rgba(93,109,126,.3)}
-.control-row{display:flex;align-items:stretch;gap:8px}.search{height:44px;min-height:44px;flex:1 1 auto;min-width:0;border:1px solid #e0ddd5;border-radius:10px;padding:3px 10px;font-size:16px;background:#fff;color:#333}
-.action{height:44px;border:1px solid #e0ddd5;border-radius:8px;background:#fff;color:#333;font-size:.8rem}
-.col-panel{padding:6px 8px;border:1px solid #e0ddd5;border-radius:10px;background:#fff}
-.col-grid{display:flex;flex-wrap:wrap;gap:2px 10px}.col-choice{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;color:#333}
-.table-meta{padding:8px 12px;color:#7a6a58;font-size:10px;border-bottom:1px solid #e0ddd5}
-.scroll-shell{background:#fff;max-height:min(76vh,820px);min-height:240px;overflow:auto;-webkit-overflow-scrolling:touch}
-#rankingTable{background:#fff;font-size:11px;border-collapse:separate;border-spacing:0;table-layout:fixed}
-#rankingTable th,#rankingTable td{padding:2px;border-right:1px solid #e0ddd5;border-bottom:1px solid #e0ddd5;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#333}
-#rankingTable thead tr.labels th{position:sticky;top:0;z-index:20;height:40px;padding:3px 5px;background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba;border-right-color:#765a3d;border-bottom:1px solid #b8862f;font-size:11px;font-weight:700;line-height:1;overflow:visible;text-overflow:clip;cursor:pointer}
-#rankingTable thead tr.filters th{position:sticky;top:40px;z-index:21;height:24px;padding:1px;background:#f3ead9;line-height:1}
-#rankingTable tbody td{height:31px}#rankingTable tbody tr:nth-child(even) td{background:#faf5e9}
-#rankingTable tbody tr.green-row td{background:#e3eee1;color:#31583c}#rankingTable tbody tr:hover td{background:#f2e7d2}
-#rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{position:sticky;left:0;z-index:14;background:#f0e5d1;font-weight:750}
-#rankingTable th[data-col="1"],#rankingTable td[data-col="1"]{position:sticky;left:calc(var(--serial-w,30px) + var(--shift,0px));z-index:13;text-align:left;background:#f8f0e2}
-#rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{position:sticky;left:calc(var(--serial-w,30px) + var(--book-w,58px) + var(--shift,0px));z-index:12;background:#f8f0e2}
-#rankingTable thead th[data-col="0"],#rankingTable thead th[data-col="1"],#rankingTable thead th[data-col="2"]{z-index:30;background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba}
-#rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{z-index:34;background:#f3ead9}
-#rankingTable tbody td[data-col="1"]{font-weight:650}#rankingTable tbody td[data-col="3"]{padding:3px 4px}
-.filter-select{height:18px;min-height:18px;max-height:18px;padding:0 1px!important;border:1px solid #cdbb9b;border-radius:3px;background:#fff;color:#514333;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none}
-.tag-filters{height:22px;display:flex;align-items:stretch;gap:1px;width:100%;min-width:0}.tag-filters .filter-select{flex:1 1 0;width:0;min-width:0;padding:0 7px 0 1px!important}
-.tag-chip{display:inline-block;padding:2px 5px;margin:1px 2px;border-radius:4px;background:#eee3ce;color:#5b4232;font-size:10px}
-.tag-edge{background:#e8dcc4}.tag-leather{background:#f0e6d5;color:#80613d}.tag-read{background:#e4eadf;color:#496448}.tag-unread{background:#f2e4df;color:#8d5d50}
-#rankingTable.hide-col-1 th[data-col="1"],#rankingTable.hide-col-1 td[data-col="1"],#rankingTable.hide-col-2 th[data-col="2"],#rankingTable.hide-col-2 td[data-col="2"],#rankingTable.hide-col-3 th[data-col="3"],#rankingTable.hide-col-3 td[data-col="3"],#rankingTable.hide-col-4 th[data-col="4"],#rankingTable.hide-col-4 td[data-col="4"],#rankingTable.hide-col-5 th[data-col="5"],#rankingTable.hide-col-5 td[data-col="5"],#rankingTable.hide-col-6 th[data-col="6"],#rankingTable.hide-col-6 td[data-col="6"],#rankingTable.hide-col-7 th[data-col="7"],#rankingTable.hide-col-7 td[data-col="7"],#rankingTable.hide-col-8 th[data-col="8"],#rankingTable.hide-col-8 td[data-col="8"],#rankingTable.hide-col-9 th[data-col="9"],#rankingTable.hide-col-9 td[data-col="9"],#rankingTable.hide-col-10 th[data-col="10"],#rankingTable.hide-col-10 td[data-col="10"],#rankingTable.hide-col-11 th[data-col="11"],#rankingTable.hide-col-11 td[data-col="11"],#rankingTable.hide-col-12 th[data-col="12"],#rankingTable.hide-col-12 td[data-col="12"],#rankingTable.hide-col-13 th[data-col="13"],#rankingTable.hide-col-13 td[data-col="13"],#rankingTable.hide-col-14 th[data-col="14"],#rankingTable.hide-col-14 td[data-col="14"],#rankingTable.hide-col-15 th[data-col="15"],#rankingTable.hide-col-15 td[data-col="15"],#rankingTable.hide-col-16 th[data-col="16"],#rankingTable.hide-col-16 td[data-col="16"],#rankingTable.hide-col-17 th[data-col="17"],#rankingTable.hide-col-17 td[data-col="17"]{display:none!important}
-@media(max-width:768px){.page{padding:0 7px}.ranking-heading h1{font-size:1.1rem;margin:14px 0 10px}.tools{padding:8px}.tabs{gap:5px;margin-bottom:10px}.tab{min-width:0;min-height:42px;padding:8px 6px;font-size:.78rem}.control-row{gap:6px}.search{font-size:16px!important}.col-grid{gap:2px 8px}.scroll-shell{max-height:calc(100dvh - 240px);min-height:210px}}
-@media(orientation:landscape) and (max-height:520px) and (max-width:1024px){.page{padding:0 5px}.ranking-heading h1{margin:8px 0;font-size:1rem}.tools{padding:5px 8px}.tabs{gap:4px;margin-bottom:5px}.tab{min-height:32px;padding:4px 6px;font-size:.72rem}.control-row{gap:6px}.search{height:33px;min-height:33px}.scroll-shell{max-height:calc(100dvh - 125px);min-height:130px}#rankingTable tbody td{height:24px}#rankingTable thead tr.labels th{height:26px;font-size:9px;padding:2px 0}#rankingTable thead tr.filters th{top:26px;height:20px;padding:1px}#rankingTable .tag-filters{height:18px}}
+<style id="legacy-walnut-parity">
+:root{color-scheme:light;--ink:#33291f;--muted:#7a6a58;--line:#e3d5bd;--paper:#f5efe3;--card:#fffdf7;--walnut:#5b4232;--walnut-deep:#3d2b20;--gold:#b8862f}
+html,body{background:#f5efe3!important;color:#33291f!important}body{padding:clamp(5px,1.2vw,14px)!important;background:linear-gradient(180deg,#f8f2e4 0,#f5efe3 260px)!important}
+.page{max-width:1800px;margin:0 auto;padding:0 clamp(5px,1vw,14px)}.ranking-heading h1{font-family:"Songti SC","STSong",serif;font-size:clamp(21px,2.4vw,28px);letter-spacing:.1em;color:#5b4232;border:0;padding:0;margin:12px 0}
+.panel{background:#fffdf7;border:1px solid #e3d5bd;border-radius:14px;box-shadow:0 10px 30px rgba(74,52,40,.10);overflow:hidden}.tools{padding:12px 16px 10px;background:rgba(184,134,47,.035);border-bottom:1px solid #e3d5bd}
+.tabs{display:flex;gap:7px;margin:0;padding:0 0 10px;overflow-x:auto}.tab{flex:0 0 auto;min-width:0;min-height:34px;padding:7px 12px;border:1px solid #e3d5bd;border-radius:999px;background:#fffdf7;color:#5b4232;font:650 12px "Songti SC","STSong",serif}.tab[aria-pressed=true]{background:linear-gradient(135deg,#5b4232,#3d2b20);border-color:#b8862f;color:#f7ead0;box-shadow:0 4px 12px rgba(74,52,40,.22)}
+#helpButton,.action,#rkColBtn,.rk-land-btn{border:1px solid #cdbb9b;border-radius:8px;background:#fffdf7;color:#5b4232;font-weight:650}.action.primary{background:linear-gradient(135deg,#5b4232,#3d2b20);border-color:#b8862f;color:#f7ead0}.search{background:#fffdf7;color:#33291f;border:1px solid #e3d5bd}
+.col-panel{background:#fffaf0;border:1px solid #d8c5a4;border-radius:10px}.col-choice{color:#33291f}.table-meta,.footer-note{color:#7a6a58}.scroll-shell,#rankingTable{background:#fffdf7}
+#rankingTable th,#rankingTable td{background:#fffdf7;color:#33291f;border-color:#e3d5bd}#rankingTable thead tr.labels th{background:linear-gradient(180deg,#54402f,#3d2b20);color:#f0dfba;border-right-color:#765a3d;border-bottom-color:#b8862f}#rankingTable thead tr.filters th{background:#f3ead9;color:#514333}
+#rankingTable tbody tr:nth-child(even) td{background:#faf5e9}#rankingTable tbody tr.green-row td{background:#e3eee1;color:#31583c}#rankingTable tbody tr:hover td{background:#f2e7d2}
+#rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{background:#f0e5d1}#rankingTable th[data-col="1"],#rankingTable td[data-col="1"],#rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{background:#f8f0e2}#rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{background:#f3ead9}
+.filter-select{height:18px;min-height:18px;max-height:18px;padding:0 1px!important;border:1px solid #cdbb9b;border-radius:3px;background:#fffdf7;color:#514333;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.tag-filters{height:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:4px;width:100%;min-width:0;max-width:100%;overflow:hidden}.tag-filters .filter-select{display:block;flex:none;width:100%;min-width:0;max-width:100%;padding:0 8px 0 1px!important;box-sizing:border-box}
+.col-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rk-sheet-mask{background:rgba(24,16,10,.58)}#rkColPanel:not([hidden]){background:#fffaf0!important;border-top:1px solid #b89b70!important;box-shadow:0 -8px 30px rgba(32,21,13,.34)!important}.rk-sheet-head{color:#5b4232}.rk-sheet-done,.rk-sheet-all{border:1px solid #b8862f;border-radius:8px;background:linear-gradient(135deg,#5b4232,#3d2b20);color:#f7ead0}
+@media(max-width:768px){body{padding:5px!important}.page{padding:0 5px}.ranking-heading h1{font-size:20px;margin:9px 0}.tools{padding:8px}.tabs{gap:5px;padding-bottom:7px}.tab{padding:6px 9px;font-size:10px}.col-actions{gap:6px}.col-actions .action{height:30px;padding:0 9px;font-size:10px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1024px){body{padding:4px!important}.page{padding:0 4px}.ranking-heading h1{font-size:17px;margin:5px 0}.tools{padding:5px 8px}.tabs{gap:4px;padding-bottom:4px}.tab{padding:4px 7px;font-size:9px}.col-actions{gap:5px}.col-actions .action{height:27px;padding:0 7px;font-size:9px}}
 </style>
 <style id="legacy-column-quick-buttons">
 #rkColBar button{display:inline-flex;align-items:center;justify-content:center}
@@ -278,7 +261,7 @@ html,body{background:#f5efe3!important;color:#33291f!important}body{padding:0!im
   </div>
  </section>
  </div>
- <section class="col-panel" id="rkColPanel" hidden><div id="rkColList"></div></section>
+ <section class="col-panel" id="rkColPanel" hidden><div id="rkColList" class="col-grid"></div><div class="col-actions"><button type="button" class="action" id="rkColDefault">恢复默认（13/18）</button></div></section>
  <div class="table-meta"><span>当前结果 <strong id="resultCount">—</strong></span><span id="tableMode">固定序号 · 冻结书/分册 · 表头与筛选吸顶</span></div>
  <div class="scroll-shell" id="scrollShell">
   <table id="rankingTable" aria-label="书籍排行榜">
@@ -302,7 +285,8 @@ const LAND=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,90,108,70,40];
 const TAGS=[{key:'edgeType',label:'刷边',id:'edge'},{key:'leatherType',label:'真皮',id:'leather'},{key:'readStatus',label:'阅读',id:'read'}];
 const $=id=>document.getElementById(id);
 const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell');
-let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=LABELS.map(()=>true),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,resizeRaf=0,inertiaRaf=0,suppressClickUntil=0;
+const DEFAULT_VISIBLE=LABELS.map((_,i)=>!(i>=11&&i<=15));
+let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=DEFAULT_VISIBLE.slice(),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,resizeRaf=0,inertiaRaf=0,suppressClickUntil=0;
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
 function isLand(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches}
 function isPhone(){return matchMedia('(max-width:768px)').matches||isLand()}
@@ -343,7 +327,8 @@ function render(list){
  else list.forEach(r=>{const tr=document.createElement('tr');if(r.green===true)tr.className='green-row';for(let i=0;i<18;i++){const td=document.createElement('td');td.dataset.col=String(i);if(i===1)td.classList.add('book-cell','drag-zone');if(i===2)td.classList.add('drag-zone');if(i===0)td.classList.add('drag-zone');td.innerHTML=rowCell(r,i);if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.replaceChildren(span)}tr.appendChild(td)}frag.appendChild(tr)});
  body.replaceChildren(frag);$('resultCount').textContent=list.length+' / '+rows.length;
 }
-function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,visible,filters:filters.map(f=>f.value)}))}catch(_){}}
+function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({visibilityVersion:2,category,search,sortCol,sortDir,visible,filters:filters.map(f=>f.value)}))}catch(_){}}
+function restoreDefaultColumns(){visible=DEFAULT_VISIBLE.slice();buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i));}
 function applyFilters(){
  const active=filters.filter(f=>f.value!=='');
  const keyword=search.trim().toLocaleLowerCase();
@@ -390,8 +375,11 @@ function setGeometry(){
  const next=activeWidths();
  let sum=0;
  for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
- // Do not scale natural legacy column widths or distribute spare width to rank.
+ // Fill genuine spare container width into the last visible column; preserve natural widths when overflowing.
+ const containerWidth=shell?Math.max(0,shell.clientWidth):0;
  const last=visible.lastIndexOf(true);
+ const fillExtra=Math.max(0,containerWidth-sum);
+ if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
  for(let i=0;i<18;i++){
   const col=cols.children[i],hidden=!visible[i];
@@ -404,6 +392,9 @@ function setGeometry(){
  // explicit width. This avoids WebKit retaining zero-width hidden col tracks.
  table.style.width=sum+'px';
  table.style.minWidth=sum+'px';
+ table.style.maxWidth='none';
+ table.style.setProperty('--visible-track-total',sum+'px');
+ table.style.setProperty('--last-fill',fillExtra+'px');
  table.style.setProperty('--shift',shift+'px');
  table.style.setProperty('--serial-w',widths[0]+'px');
  table.style.setProperty('--book-w',visible[1]?widths[1]+'px':'0px');
@@ -413,7 +404,7 @@ function setGeometry(){
 let geometryPending=false,changedColumns=new Set();
 function scheduleGeometry(indices){indices.forEach(i=>changedColumns.add(i));if(geometryPending)return;geometryPending=true;requestAnimationFrame(()=>{geometryPending=false;setGeometry();updateColumnCount();saveState();changedColumns.clear()})}
 function clampShift(v){const max=-((visible[1]?widths[1]||MOBILE[1]:0)+(visible[2]?widths[2]||MOBILE[2]:0));return Math.max(max,Math.min(0,v))}
-function fitTagControls(){const wrap=head.querySelector('.tag-filters');if(!wrap)return;wrap.querySelectorAll('select').forEach(sel=>{sel.style.removeProperty('--weight');sel.style.removeProperty('font-size')})}
+function fitTagControls(){const wrap=head.querySelector('.tag-filters');if(!wrap)return;wrap.querySelectorAll('select').forEach(sel=>{sel.style.removeProperty('--weight');sel.style.removeProperty('font-size');sel.style.minWidth='0';sel.style.width='100%'})}
 function resizeGeometry(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;setGeometry()})}
 function setShift(v){shift=clampShift(v);table.style.setProperty('--shift',shift+'px')}
 function cancelInertia(){if(inertiaRaf){cancelAnimationFrame(inertiaRaf);inertiaRaf=0}}
@@ -440,13 +431,14 @@ function initEvents(){
  document.documentElement.removeAttribute('data-theme');
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
  $('search').addEventListener('input',e=>{search=e.target.value;applyFilters()});
- const panel=$('rkColPanel'),btn=$('rkColBtn'),all=$('rkColAll'),done=$('rkColDone');
+ const panel=$('rkColPanel'),btn=$('rkColBtn'),all=$('rkColAll'),done=$('rkColDone'),defaults=$('rkColDefault');
  const quick=(id,index,label)=>{const q=$(id);const sync=()=>{q.textContent=(visible[index]?'隐藏':'显示')+label;q.hidden=!isPhone()};q.addEventListener('click',()=>{visible[index]=!visible[index];buildColumnChoices();scheduleGeometry([index]);sync()});window.addEventListener('resize',sync);window.addEventListener('orientationchange',sync);sync()};
  quick('rkLandBook',1,'书');quick('rkLandVol',2,'分册');
  const setPanel=open=>{panel.hidden=!open;all.hidden=!open;done.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
  btn.addEventListener('click',()=>setPanel(panel.hidden));
  done.addEventListener('click',()=>setPanel(false));
  all.addEventListener('click',()=>{visible=LABELS.map(()=>true);buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i))});
+ defaults.addEventListener('click',restoreDefaultColumns);
  $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden));$('helpButton').textContent=p.hidden?'💡 提示 ▾':'💡 提示 ▴'});
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
  window.addEventListener('resize',resizeGeometry,{passive:true});
@@ -458,7 +450,9 @@ async function init(){
  try{const response=await fetch('./data.json',{cache:'no-cache'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();rows=Array.isArray(data.ranking)?data.ranking:[];if(rows.length!==334)throw new Error('排行榜数据行数异常：'+rows.length);
  filters=Array.from({length:18},(_,i)=>({col:i,value:''}));TAGS.forEach(t=>filters.push({tag:t.id,value:''}));
  let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ranking-v2-state')||'null')}catch(_){}
- if(saved){if(CATS[saved.category]!==undefined)category=saved.category;search=String(saved.search||'');sortCol=Number.isInteger(saved.sortCol)?saved.sortCol:-1;sortDir=saved.sortDir===1||saved.sortDir===-1?saved.sortDir:0;if(Array.isArray(saved.filters))filters.forEach((f,i)=>{f.value=String(saved.filters[i]||'')})}visible=LABELS.map(()=>true)
+ if(saved){if(CATS[saved.category]!==undefined)category=saved.category;search=String(saved.search||'');sortCol=Number.isInteger(saved.sortCol)?saved.sortCol:-1;sortDir=saved.sortDir===1||saved.sortDir===-1?saved.sortDir:0;if(Array.isArray(saved.filters))filters.forEach((f,i)=>{f.value=String(saved.filters[i]||'')})}
+ visible=DEFAULT_VISIBLE.slice();
+ if(saved&&saved.visibilityVersion===2&&Array.isArray(saved.visible)&&saved.visible.length===18&&saved.visible.every(v=>typeof v==='boolean'))visible=saved.visible.slice();
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===category)));
  $('search').value=search;
  buildColumns();buildHead();rebuildFilterOptions();buildColumnChoices();initEvents();applyFilters();setGeometry();$('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
