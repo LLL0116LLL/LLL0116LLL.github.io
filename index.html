@@ -283,26 +283,18 @@
             font-size: 0.46rem;
         }
         #rankingTable thead tr:first-child th:nth-child(4) {
-            width: 80px; min-width: 80px; max-width: 110px;
+              
             padding-left: 1px; padding-right: 1px;
             font-size: 0.46rem;
         }
         /* 第4列：表头行 + 筛选行都收缩到内容宽 */
-		#rankingTable th.tag-filter-cell {
-			width: 104px; min-width: 104px; max-width: 112px;
-			padding: 2px 1px;          /* 左右 padding 从 2px → 1px */
-		}
-		#rankingTable th.tag-filter-cell .tag-filter {
-			width: 32px; min-width: 32px; max-width: 32px;   /* 36 → 32 */
-			font-size: 0.42rem;
-			padding: 0 6px 0 1px;      /* 右侧箭头留 6px */
-			margin-right: 1px;         /* 间距 2 → 1 */
-		}
+		#rankingTable th.tag-filter-cell { padding: 2px 1px; /* 左右 padding 从 2px → 1px */ }
+		#rankingTable th.tag-filter-cell .tag-filter { /* 36 → 32 */ font-size: 0.42rem; padding: 0 6px 0 1px; /* 右侧箭头留 6px */ margin-right: 1px; /* 间距 2 → 1 */ }
 		#rankingTable th.tag-filter-cell .tag-filter:last-child { margin-right: 0; }
 
 		/* 数据行标签列也同步收 */
 		#rankingTable tbody td:nth-child(4) {
-			width: 104px; min-width: 104px; max-width: 112px;
+			  
 			padding-left: 1px; padding-right: 1px;
 		}
 
@@ -313,7 +305,7 @@
 		#rankingTable thead tr:first-child th:nth-child(11),
 		#filterRow th:nth-child(10),
 		#filterRow th:nth-child(11) {
-			width: 46px; min-width: 46px; max-width: 50px;
+			  
 			padding-left: 1px; padding-right: 1px;
 			overflow: hidden;
 			text-overflow: ellipsis;
@@ -334,9 +326,9 @@
 		#rankingTable thead tr:first-child th:nth-child(16),
 		#rankingTable tbody td:nth-child(15),
 		#rankingTable tbody td:nth-child(16) {
-			width: 1px !important;
-			min-width: 0 !important;
-			max-width: none !important;
+			
+			
+			
 			white-space: nowrap;
 			overflow: visible;
 			text-overflow: clip;
@@ -347,7 +339,7 @@
 		#rankingTable tbody td:nth-child(17),
 		#rankingTable thead tr:first-child th:nth-child(17),
 		#filterRow th:nth-child(17) {
-			width: 44px; min-width: 44px; max-width: 48px;
+			  
 			padding-left: 1px; padding-right: 1px;
 			overflow: hidden;
 			text-overflow: ellipsis;
@@ -366,7 +358,7 @@
 		#rankingTable tbody td:nth-child(18),
 		#rankingTable thead tr:first-child th:nth-child(18),
 		#filterRow th:nth-child(18) {
-			width: 34px; min-width: 34px; max-width: 38px;
+			  
 			padding-left: 1px; padding-right: 1px;
 			overflow: hidden;
 			text-overflow: clip;
@@ -385,9 +377,9 @@
 		#rankingTable th:nth-child(1),
 		#rankingTable td:nth-child(1),
 		#rankingTable .col-a {
-			width: 30px !important;
-			min-width: 30px !important;
-			max-width: 30px !important;
+			
+			
+			
 			padding-left: 0 !important;
 			padding-right: 0 !important;
 			text-align: center;
@@ -410,9 +402,9 @@
 		/* 作者列：内容自适应，不截断 */
 		#rankingTable th:nth-child(6),
 		#rankingTable td:nth-child(6) {
-			width: 1px;
-			min-width: 0;
-			max-width: none;
+			
+			
+			
 			white-space: nowrap;
 			overflow: visible;
 			text-overflow: clip;
@@ -479,7 +471,7 @@
             .grand-total-right { border-left: none; border-top: 1px dashed #cce3d7; padding: 12px 0 0; }
             .ranking-table { font-size: 0.42rem; }
             #filterRow select { font-size: 0.42rem; }
-            #filterRow th { min-width: 44px; }
+            
             .cat-panel { grid-template-columns: repeat(2, 1fr) !important; }
             .gantt-book-col { width: 110px; }
             .gantt-book-col strong { font-size: 0.78rem; }
@@ -536,27 +528,27 @@
         #rankingTable .col-a { left: 0; }
         #rankingTable .col-b { left: var(--rk-a); }
         #rankingTable .col-c { left: calc(var(--rk-a) + var(--rk-b)); box-shadow: 8px 0 10px -8px rgba(70,80,90,.45); }
-        #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) { width: var(--rk-a) !important; min-width: var(--rk-a) !important; max-width: var(--rk-a) !important; }
-        #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) { width: var(--rk-b) !important; min-width: var(--rk-b) !important; max-width: var(--rk-b) !important; white-space: normal; word-break: break-word; text-align: left; }
-        #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { width: var(--rk-c) !important; min-width: var(--rk-c) !important; max-width: var(--rk-c) !important; white-space: normal; word-break: break-word; text-align: left; }
+        #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) {    }
+        #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) {    white-space: normal; word-break: break-word; text-align: left; }
+        #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) {    white-space: normal; word-break: break-word; text-align: left; }
         #rankingTable thead tr:first-child th:nth-child(2), #rankingTable thead tr:first-child th:nth-child(3) { text-align: center; }
-        #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 150px !important; min-width: 150px !important; max-width: 150px !important; }
-        #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) { width: 66px !important; min-width: 66px !important; max-width: 66px !important; }
-        #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 132px !important; min-width: 132px !important; max-width: 132px !important; white-space: normal; word-break: break-word; }
+        #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {    }
+        #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) {    }
+        #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) {    white-space: normal; word-break: break-word; }
         #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
         #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
-        #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) { width: 78px !important; min-width: 78px !important; max-width: 78px !important; }
+        #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) {    }
         #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
-        #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 104px !important; min-width: 104px !important; max-width: 104px !important; overflow: hidden; text-overflow: ellipsis; }
+        #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) {    overflow: hidden; text-overflow: ellipsis; }
         #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
         #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
-        #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 92px !important; min-width: 92px !important; max-width: 92px !important; overflow: hidden; text-overflow: ellipsis; }
+        #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) {    overflow: hidden; text-overflow: ellipsis; }
         #rankingTable th:nth-child(15), #rankingTable td:nth-child(15),
-        #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) { width: 118px !important; min-width: 118px !important; max-width: 118px !important; overflow: hidden; text-overflow: ellipsis; }
-        #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 88px !important; min-width: 88px !important; max-width: 88px !important; overflow: hidden; text-overflow: ellipsis; }
-        #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 64px !important; min-width: 64px !important; max-width: 64px !important; }
+        #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) {    overflow: hidden; text-overflow: ellipsis; }
+        #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) {    overflow: hidden; text-overflow: ellipsis; }
+        #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) {    }
         #rankingTable #filterRow select { width: 100% !important; min-width: 0 !important; max-width: 100%; height: 30px; font-size: .78rem; padding: 0 14px 0 4px; border-radius: 6px; background-position: right 4px center; }
-        #rankingTable th.tag-filter-cell .tag-filter { width: 44px !important; min-width: 44px !important; max-width: 44px !important; margin-right: 3px; font-size: .76rem; padding: 0 12px 0 2px; }
+        #rankingTable th.tag-filter-cell .tag-filter { margin-right: 3px; font-size: .76rem; padding: 0 12px 0 2px; }
         #rankingTable .tag { font-size: .72rem; padding: 1px 6px; border-radius: 999px; }
         #rankingTable .tag-list { gap: 4px; flex-wrap: wrap; }
 
@@ -598,7 +590,7 @@
             #rankingSearch { font-size: 16px; padding: 11px 12px; }
             #rankingTable { --rk-a: 42px; --rk-b: 108px; --rk-c: 108px; font-size: .8rem; }
             #rankingTable th, #rankingTable td { padding: 7px 6px; }
-            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 138px !important; min-width: 138px !important; max-width: 138px !important; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {    }
             #rankingTable #filterRow select { font-size: .76rem; height: 32px; }
             .timeline-gantt-container { padding: 12px; }
         }
@@ -628,32 +620,32 @@
             #rankingTable .col-a { left: 0; }
             #rankingTable .col-b { left: 28.4px; }
             #rankingTable .col-c { left: 145.5px; }
-            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) { width: 3.156% !important; min-width: 0 !important; max-width: none !important; padding-left: 0; padding-right: 0; overflow: hidden; }
-            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) { width: 13.011% !important; min-width: 0 !important; max-width: none !important; padding-left: 0; padding-right: 0; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { width: 12.428% !important; min-width: 0 !important; max-width: none !important; padding-left: 0; padding-right: 0; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 10.324% !important; min-width: 0 !important; max-width: none !important; padding-left: 1px; padding-right: 1px; overflow: hidden; }
+            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) {    padding-left: 0; padding-right: 0; overflow: hidden; }
+            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) {    padding-left: 0; padding-right: 0; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) {    padding-left: 0; padding-right: 0; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {    padding-left: 1px; padding-right: 1px; overflow: hidden; }
             #rankingTable th:nth-child(5), #rankingTable td:nth-child(5),
             #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
             #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
             #rankingTable th:nth-child(9), #rankingTable td:nth-child(9),
             #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
             #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
-            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 3.636% !important; min-width: 0 !important; max-width: none !important; padding-left: 0; padding-right: 0; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 6.529% !important; min-width: 0 !important; max-width: none !important; padding-left: 4px; padding-right: 4px; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) {    padding-left: 0; padding-right: 0; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) {    padding-left: 4px; padding-right: 4px; overflow: hidden; text-overflow: ellipsis; }
             #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
-            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 4.782% !important; min-width: 0 !important; max-width: none !important; padding-left: 1px; padding-right: 1px; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable thead tr:first-child th:nth-child(15), #rankingTable tbody td:nth-child(15), #rankingTable #filterRow th:nth-child(15) { width: 5.317% !important; min-width: 0 !important; max-width: none !important; padding-left: 3px; padding-right: 3px; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable thead tr:first-child th:nth-child(16), #rankingTable tbody td:nth-child(16), #rankingTable #filterRow th:nth-child(16) { width: 5.993% !important; min-width: 0 !important; max-width: none !important; padding-left: 3px; padding-right: 3px; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 4.584% !important; min-width: 0 !important; max-width: none !important; padding-left: 1px; padding-right: 1px; overflow: hidden; text-overflow: ellipsis; }
-            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 3.645% !important; min-width: 0 !important; max-width: none !important; padding-left: 1px; padding-right: 1px; overflow: hidden; }
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) {    padding-left: 1px; padding-right: 1px; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable thead tr:first-child th:nth-child(15), #rankingTable tbody td:nth-child(15), #rankingTable #filterRow th:nth-child(15) {    padding-left: 3px; padding-right: 3px; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable thead tr:first-child th:nth-child(16), #rankingTable tbody td:nth-child(16), #rankingTable #filterRow th:nth-child(16) {    padding-left: 3px; padding-right: 3px; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) {    padding-left: 1px; padding-right: 1px; overflow: hidden; text-overflow: ellipsis; }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) {    padding-left: 1px; padding-right: 1px; overflow: hidden; }
             /* 筛选下拉恢复原版小尺寸 */
             #rankingTable #filterRow select { width: auto !important; min-width: 0 !important; max-width: none; height: auto; font-size: 0.46rem; padding: 0 9px 0 1px; border-radius: 3px; background-position: right 2px center; background-size: 6px 4px; }
-            #rankingTable #filterRow th:nth-child(n+4):not(.tag-filter-cell) select { width: 100% !important; font-size: 0.42rem; padding: 0 7px 0 0; background-size: 5px 3px; background-position: right 1px center; }
+            #rankingTable #filterRow th:nth-child(n+4):not(.tag-filter-cell) select { font-size: 0.42rem; padding: 0 7px 0 0; background-size: 5px 3px; background-position: right 1px center; }
             #rankingTable #filterRow th.col-b select, #rankingTable #filterRow th.col-c select { padding-left: 0; padding-right: 0; background-position: right 0 center; text-align-last: center; }
-            #rankingTable #filterRow th:nth-child(1) select { width: 30px !important; padding: 0 6px 0 0 !important; font-size: 0.4rem; background-position: right 0 center; background-size: 4px 3px; }
+            #rankingTable #filterRow th:nth-child(1) select {  padding: 0 6px 0 0 !important; font-size: 0.4rem; background-position: right 0 center; background-size: 4px 3px; }
             #rankingTable #filterRow th:nth-child(10) select, #rankingTable #filterRow th:nth-child(11) select,
-            #rankingTable #filterRow th:nth-child(17) select, #rankingTable #filterRow th:nth-child(18) select { width: 100% !important; padding: 0 6px 0 0; font-size: 0.4rem; background-position: right 0 center; background-size: 4px 3px; }
-            #rankingTable th.tag-filter-cell .tag-filter { width: 32px !important; min-width: 32px !important; max-width: 32px !important; margin-right: 1px; font-size: 0.42rem; padding: 0 6px 0 1px; }
+            #rankingTable #filterRow th:nth-child(17) select, #rankingTable #filterRow th:nth-child(18) select {  padding: 0 6px 0 0; font-size: 0.4rem; background-position: right 0 center; background-size: 4px 3px; }
+            #rankingTable th.tag-filter-cell .tag-filter { margin-right: 1px; font-size: 0.42rem; padding: 0 6px 0 1px; }
             #rankingTable .tag { font-size: 0.36rem; padding: 0 3px; border-radius: 3px; }
             #rankingTable .tag-list { gap: 2px; flex-wrap: nowrap; }
         }
@@ -718,9 +710,9 @@
                 border-collapse: separate; border-spacing: 0;
                 table-layout: fixed; width: max-content; min-width: 100%;
             }
-            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) { width: var(--rk-a) !important; min-width: var(--rk-a) !important; max-width: var(--rk-a) !important; }
-            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) { width: var(--rk-b) !important; min-width: var(--rk-b) !important; max-width: var(--rk-b) !important; }
-            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { width: var(--rk-c) !important; min-width: var(--rk-c) !important; max-width: var(--rk-c) !important; }
+            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) {    }
+            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) {    }
+            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) {    }
             #rankingTable th.sticky-col, #rankingTable td.sticky-col { position: sticky; background: #fff; }
             #rankingTable td.col-a { left: 0; z-index: 3; }
             #rankingTable td.col-b { left: var(--rk-a); z-index: 3; }
@@ -837,23 +829,23 @@
             #rankingTable thead tr:first-child th { height: 34px; font-size: .72rem; }
             #rankingTable #filterRow th { top: 34px; padding: 4px 3px; }
             #rankingTable #filterRow select { height: 28px; font-size: .68rem; }
-            #rankingTable th.tag-filter-cell .tag-filter { width: 38px !important; min-width: 38px !important; max-width: 38px !important; font-size: .68rem; }
+            #rankingTable th.tag-filter-cell .tag-filter { font-size: .68rem; }
             #rankingTable .tag { font-size: .64rem; padding: 1px 5px; }
-            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 116px !important; min-width: 116px !important; max-width: 116px !important; }
-            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) { width: 54px !important; min-width: 54px !important; max-width: 54px !important; }
-            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 104px !important; min-width: 104px !important; max-width: 104px !important; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {    }
+            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) {    }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) {    }
             #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
             #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
-            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) { width: 62px !important; min-width: 62px !important; max-width: 62px !important; }
+            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) {    }
             #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
-            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 84px !important; min-width: 84px !important; max-width: 84px !important; }
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) {    }
             #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
             #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
-            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 74px !important; min-width: 74px !important; max-width: 74px !important; }
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) {    }
             #rankingTable th:nth-child(15), #rankingTable td:nth-child(15),
-            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) { width: 92px !important; min-width: 92px !important; max-width: 92px !important; }
-            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 70px !important; min-width: 70px !important; max-width: 70px !important; }
-            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 52px !important; min-width: 52px !important; max-width: 52px !important; }
+            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) {    }
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) {    }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) {    }
             /* 书/分册的 sticky 位置随 --rk-shift 左移；序号列不动 */
             #rankingTable td.col-b,
             #rankingTable thead tr:first-child th.col-b,
@@ -891,27 +883,24 @@
             }
             #rankingTable thead tr:first-child th.col-a { font-size: .58rem; padding: 2px 0; }
             #rankingTable #filterRow th.col-a select { font-size: .54rem; padding: 0 7px 0 0; }
-            #rankingTable th.tag-filter-cell .tag-filter {
-                width: 29px !important; min-width: 29px !important; max-width: 29px !important;
-                margin-right: 2px; font-size: .56rem; padding: 0 8px 0 1px;
-            }
+            #rankingTable th.tag-filter-cell .tag-filter { margin-right: 2px; font-size: .56rem; padding: 0 8px 0 1px; }
             #rankingTable .tag { font-size: .58rem; padding: 0 4px; }
             #rankingTable .tag-list { gap: 2px; }
-            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 96px !important; min-width: 96px !important; max-width: 96px !important; }
-            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) { width: 46px !important; min-width: 46px !important; max-width: 46px !important; }
-            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 88px !important; min-width: 88px !important; max-width: 88px !important; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {    }
+            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) {    }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) {    }
             #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
             #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
-            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) { width: 52px !important; min-width: 52px !important; max-width: 52px !important; }
+            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) {    }
             #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
-            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 70px !important; min-width: 70px !important; max-width: 70px !important; }
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) {    }
             #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
             #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
-            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 62px !important; min-width: 62px !important; max-width: 62px !important; }
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) {    }
             #rankingTable th:nth-child(15), #rankingTable td:nth-child(15),
-            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) { width: 78px !important; min-width: 78px !important; max-width: 78px !important; }
-            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 60px !important; min-width: 60px !important; max-width: 60px !important; }
-            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 44px !important; min-width: 44px !important; max-width: 44px !important; }
+            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) {    }
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) {    }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) {    }
         }
 
         /* ===== 2026-12-21 移动端追加 5 项（仅 ≤768px，桌面端不动） ===== */
@@ -975,27 +964,27 @@
             #rankingTable thead tr:first-child th { font-size: 0.42rem; }
             #rankingTable .col-b { left: 28.9px; }
             #rankingTable .col-c { left: 132.9px; }
-            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) { width: 3.206% !important; }
-            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) { width: 11.561% !important; }
-            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) { width: 11.178% !important; }
-            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 10.124% !important; }
+            #rankingTable th:nth-child(1), #rankingTable td:nth-child(1) {  }
+            #rankingTable th:nth-child(2), #rankingTable td:nth-child(2) {  }
+            #rankingTable th:nth-child(3), #rankingTable td:nth-child(3) {  }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {  }
             #rankingTable th:nth-child(5), #rankingTable td:nth-child(5),
             #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
             #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
             #rankingTable th:nth-child(9), #rankingTable td:nth-child(9),
             #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
             #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
-            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 3.836% !important; }
-            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 6.129% !important; }
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) {  }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) {  }
             #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
-            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 5.032% !important; }
-            #rankingTable thead tr:first-child th:nth-child(15), #rankingTable tbody td:nth-child(15), #rankingTable #filterRow th:nth-child(15) { width: 5.567% !important; }
-            #rankingTable thead tr:first-child th:nth-child(16), #rankingTable tbody td:nth-child(16), #rankingTable #filterRow th:nth-child(16) { width: 6.243% !important; }
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) {  }
+            #rankingTable thead tr:first-child th:nth-child(15), #rankingTable tbody td:nth-child(15), #rankingTable #filterRow th:nth-child(15) {  }
+            #rankingTable thead tr:first-child th:nth-child(16), #rankingTable tbody td:nth-child(16), #rankingTable #filterRow th:nth-child(16) {  }
             #rankingTable thead tr:first-child th:nth-child(15),
             #rankingTable thead tr:first-child th:nth-child(16) { padding-left: 1px !important; padding-right: 1px !important; }
             /* 总比例：列加宽、左右内边距与其他列一致留空，数字不再挨两边 */
-            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 5.534% !important; padding-left: 3px !important; padding-right: 3px !important; }
-            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 3.695% !important; }
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) {  padding-left: 3px !important; padding-right: 3px !important; }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) {  }
         }
 
         /* ===== 2026-12-21 移动端排行榜再紧凑2：书/分册字号与其他列一致、序号完整、列宽贴合（仅 ≤768px） ===== */
@@ -1010,27 +999,24 @@
             #rankingTable #filterRow th { top: 22px; padding: 1px 1px; }
             #rankingTable #filterRow select { height: 20px; font-size: .52rem; padding: 0 8px 0 1px; }
             #rankingTable #filterRow th.col-a select { font-size: .5rem; padding: 0 6px 0 0; }
-            #rankingTable th.tag-filter-cell .tag-filter {
-                width: 26px !important; min-width: 26px !important; max-width: 26px !important;
-                margin-right: 1px; font-size: .5rem; padding: 0 7px 0 1px;
-            }
+            #rankingTable th.tag-filter-cell .tag-filter { margin-right: 1px; font-size: .5rem; padding: 0 7px 0 1px; }
             #rankingTable .tag { font-size: .5rem; padding: 0 3px; }
             /* 列宽贴合内容、两边尽量不留空白 */
-            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) { width: 84px !important; min-width: 84px !important; max-width: 84px !important; }
-            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) { width: 34px !important; min-width: 34px !important; max-width: 34px !important; }
-            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) { width: 68px !important; min-width: 68px !important; max-width: 68px !important; padding-left: 1px; padding-right: 1px; }
+            #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {    }
+            #rankingTable th:nth-child(5), #rankingTable td:nth-child(5) {    }
+            #rankingTable th:nth-child(6), #rankingTable td:nth-child(6) {    padding-left: 1px; padding-right: 1px; }
             #rankingTable th:nth-child(7), #rankingTable td:nth-child(7),
             #rankingTable th:nth-child(8), #rankingTable td:nth-child(8),
-            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) { width: 38px !important; min-width: 38px !important; max-width: 38px !important; }
+            #rankingTable th:nth-child(9), #rankingTable td:nth-child(9) {    }
             #rankingTable th:nth-child(10), #rankingTable td:nth-child(10),
-            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) { width: 58px !important; min-width: 58px !important; max-width: 58px !important; }
+            #rankingTable th:nth-child(11), #rankingTable td:nth-child(11) {    }
             #rankingTable th:nth-child(12), #rankingTable td:nth-child(12),
             #rankingTable th:nth-child(13), #rankingTable td:nth-child(13),
-            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) { width: 48px !important; min-width: 48px !important; max-width: 48px !important; }
-            #rankingTable th:nth-child(15), #rankingTable td:nth-child(15) { width: 62px !important; min-width: 62px !important; max-width: 62px !important; }
-            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) { width: 68px !important; min-width: 68px !important; max-width: 68px !important; }
-            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) { width: 54px !important; min-width: 54px !important; max-width: 54px !important; }
-            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) { width: 34px !important; min-width: 34px !important; max-width: 34px !important; }
+            #rankingTable th:nth-child(14), #rankingTable td:nth-child(14) {    }
+            #rankingTable th:nth-child(15), #rankingTable td:nth-child(15) {    }
+            #rankingTable th:nth-child(16), #rankingTable td:nth-child(16) {    }
+            #rankingTable th:nth-child(17), #rankingTable td:nth-child(17) {    }
+            #rankingTable th:nth-child(18), #rankingTable td:nth-child(18) {    }
         }
 
 
@@ -1165,7 +1151,7 @@
             #rankingTable #filterRow th { padding-top: 0; padding-bottom: 0; }
             #rankingTable #filterRow select { height: 18px; }
             #rankingTable th:nth-child(4), #rankingTable td:nth-child(4) {
-                width: 92px !important; min-width: 92px !important; max-width: 92px !important;
+                  
             }
             #rankingTable th.tag-filter-cell { font-size: 0; }
         }
@@ -3121,8 +3107,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 });
                 t.appendChild(cg);
                 t.style.width = w + 'px'; t.style.minWidth = '0'; t.style.tableLayout = 'fixed';
-                t.setAttribute('data-rk-fill-last', table.getAttribute('data-rk-fill-last') || '');
-                t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px */
+t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px */
                 return t;
             }
             function makeLayer(cols, srcSelects) {
@@ -3940,8 +3925,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
      text-align:center 即在空白区（不含箭头）正中 */
   #rankingTable #filterRow select{padding-left:0!important}
   #rankingTable th.tag-filter-cell{font-size:0}
-  #rankingTable th.tag-filter-cell .tag-filter{width:calc((100% - 6px)/3)!important;min-width:0!important;
-    max-width:none!important;margin-right:3px;padding:0 8px 0 0!important;background-position:right 1px center}
+  #rankingTable th.tag-filter-cell .tag-filter{ margin-right:3px;padding:0 8px 0 0!important;background-position:right 1px center}
   #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0}
 }
 html[data-theme="dark"] .rk-headbar,html[data-theme="dark"] .rk-head-a{background:#201913}
@@ -4449,9 +4433,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){
     width:104px!important;min-width:104px!important;max-width:104px!important;
   }
-  #rankingTable th.tag-filter-cell .tag-filter{
-    width:32px!important;min-width:32px!important;max-width:32px!important;
-  }
+  #rankingTable th.tag-filter-cell .tag-filter{ }
   #rankingTable td:nth-child(4) .tag-list{
     flex-wrap:nowrap!important;gap:2px;justify-content:center;
   }
@@ -5922,10 +5904,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable #filterRow th.col-c select{
     width:100%!important;max-width:100%!important;
   }
-  #rankingTable #filterRow th.tag-filter-cell .tag-filter{
-    width:calc((100% - 6px)/3)!important;min-width:0!important;
-    max-width:none!important;margin-right:3px;
-  }
+  #rankingTable #filterRow th.tag-filter-cell .tag-filter{ margin-right:3px; }
   #rankingTable #filterRow th.tag-filter-cell .tag-filter:last-child{margin-right:0}
 }
 </style>
@@ -5974,42 +5953,6 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 </style>
 <style id="ranking-column-hide-cells">
 /* 固定表格布局以colgroup宽度为唯一列宽源；可见末列解除原有max-width，才能真正承接剩余宽。 */
-#rankingTable[data-rk-fill-last="1"] thead th:nth-child(1),
-#rankingTable[data-rk-fill-last="1"] tbody td:nth-child(1){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="2"] thead th:nth-child(2),
-#rankingTable[data-rk-fill-last="2"] tbody td:nth-child(2){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="3"] thead th:nth-child(3),
-#rankingTable[data-rk-fill-last="3"] tbody td:nth-child(3){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="4"] thead th:nth-child(4),
-#rankingTable[data-rk-fill-last="4"] tbody td:nth-child(4){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="5"] thead th:nth-child(5),
-#rankingTable[data-rk-fill-last="5"] tbody td:nth-child(5){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="6"] thead th:nth-child(6),
-#rankingTable[data-rk-fill-last="6"] tbody td:nth-child(6){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="7"] thead th:nth-child(7),
-#rankingTable[data-rk-fill-last="7"] tbody td:nth-child(7){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="8"] thead th:nth-child(8),
-#rankingTable[data-rk-fill-last="8"] tbody td:nth-child(8){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="9"] thead th:nth-child(9),
-#rankingTable[data-rk-fill-last="9"] tbody td:nth-child(9){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="10"] thead th:nth-child(10),
-#rankingTable[data-rk-fill-last="10"] tbody td:nth-child(10){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="11"] thead th:nth-child(11),
-#rankingTable[data-rk-fill-last="11"] tbody td:nth-child(11){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="12"] thead th:nth-child(12),
-#rankingTable[data-rk-fill-last="12"] tbody td:nth-child(12){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="13"] thead th:nth-child(13),
-#rankingTable[data-rk-fill-last="13"] tbody td:nth-child(13){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="14"] thead th:nth-child(14),
-#rankingTable[data-rk-fill-last="14"] tbody td:nth-child(14){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="15"] thead th:nth-child(15),
-#rankingTable[data-rk-fill-last="15"] tbody td:nth-child(15){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="16"] thead th:nth-child(16),
-#rankingTable[data-rk-fill-last="16"] tbody td:nth-child(16){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="17"] thead th:nth-child(17),
-#rankingTable[data-rk-fill-last="17"] tbody td:nth-child(17){width:auto!important;min-width:0!important;max-width:none!important}
-#rankingTable[data-rk-fill-last="18"] thead th:nth-child(18),
-#rankingTable[data-rk-fill-last="18"] tbody td:nth-child(18){width:auto!important;min-width:0!important;max-width:none!important}
 /* Safari 不会把 col{display:none} 当成整列隐藏：直接由表级状态选择器隐藏真实单元格。
    一个 table class 切换驱动 CSS，不在 JS 中逐行逐格写样式；切片模式仍沿用0宽占位规则。 */
 @media (orientation:landscape), (min-width:769px){
@@ -6198,8 +6141,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    var hiddenClasses=[];
    if(needAll)for(var n=2;n<=heads.length;n++){var cls='rk-hide-'+n;if(table.classList.contains(cls)){hiddenClasses.push(cls);table.classList.remove(cls);}}
    table.style.tableLayout='auto';table.style.width='max-content';table.style.minWidth='0';
-   table.removeAttribute('data-rk-fill-last');
-   for(var ci=0;ci<colgroup.children.length;ci++)colgroup.children[ci].style.width='';
+for(var ci=0;ci<colgroup.children.length;ci++)colgroup.children[ci].style.width='';
    for(var ci=0;ci<heads.length;ci++){
     var w=heads[ci].getBoundingClientRect().width;
     if(w>0.5)baseWidths[ci]=w;
@@ -6224,8 +6166,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    table.style.tableLayout='fixed';
    table.style.minWidth='0';
    table.style.width=(tableBase+extra+fillCorrection)+'px';
-   table.setAttribute('data-rk-fill-last',String(last+1));
-   window.__rkFillBaseWidth=tableBase;
+window.__rkFillBaseWidth=tableBase;
    window.__rkFillColIndex=last;
    window.__rkFillColWidth=(baseWidths[last]||0)+fill;
    window.__rkFillCorrection=fillCorrection;
@@ -7104,21 +7045,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     border-top-width:0!important;border-bottom-width:0!important;background:#f3ead9!important;
   }
   html[data-theme="dark"] #rankingTable #filterRow th{background:#2e241a!important}
-  #rankingTable #filterRow select:not(.tag-filter){
-    display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;
-    margin:0!important;font-size:calc(.52rem*var(--rk-s))!important;padding:0 8px 0 1px!important;
-    line-height:16px!important;box-sizing:border-box!important;vertical-align:top!important;text-align:center;text-align-last:center;
-    -webkit-appearance:none!important;appearance:none!important;
-  }
+  #rankingTable #filterRow select:not(.tag-filter){ display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important; margin:0!important;font-size:calc(.52rem*var(--rk-s))!important;padding:0 8px 0 1px!important; line-height:16px!important;box-sizing:border-box!important;vertical-align:top!important;text-align:center;text-align-last:center; -webkit-appearance:none!important;appearance:none!important; }
   /* 标签三筛选完整显示:各占列宽1/3,不再固定32px被列宽截断 */
   #rankingTable th.tag-filter-cell{font-size:0!important;white-space:nowrap!important}
-  #rankingTable th.tag-filter-cell .tag-filter{
-    display:inline-block!important;width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:none!important;
-    height:18px!important;min-height:18px!important;max-height:18px!important;margin:0 1px 0 0!important;
-    font-size:calc(.5rem*var(--rk-s))!important;padding:0 6px 0 1px!important;line-height:16px!important;
-    box-sizing:border-box!important;vertical-align:top!important;text-align:center;text-align-last:center;
-    -webkit-appearance:none!important;appearance:none!important;
-  }
+  #rankingTable th.tag-filter-cell .tag-filter{ display:inline-block!important; height:18px!important;min-height:18px!important;max-height:18px!important;margin:0 1px 0 0!important; font-size:calc(.5rem*var(--rk-s))!important;padding:0 6px 0 1px!important;line-height:16px!important; box-sizing:border-box!important;vertical-align:top!important;text-align:center;text-align-last:center; -webkit-appearance:none!important;appearance:none!important; }
   #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0!important}
   #rankingTable .tag{font-size:calc(.5rem*var(--rk-s))!important;padding:0 3px!important}
   /* 前三列原生sticky,层级逐项同竖版:表头23/22 筛选22/21 表体15/14 */
@@ -7297,8 +7227,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     while(actualColgroup.children.length<18)actualColgroup.appendChild(document.createElement('col'));
     while(actualColgroup.children.length>18)actualColgroup.removeChild(actualColgroup.lastElementChild);
     table.style.tableLayout='fixed';
-    table.removeAttribute('data-rk-fill-last');
-    for(var j=0;j<18;j++){
+for(var j=0;j<18;j++){
       table.style.setProperty('--w'+(j+1),w[j]+'px');
       if(actualColgroup&&actualColgroup.children[j]){
         actualColgroup.children[j].style.width=w[j]>0?w[j]+'px':'0px';
@@ -8254,31 +8183,14 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 <style id="ranking-filter-compact-20270101">
 /* 排行榜第二行筛选：文字字号与本断点第一行表头一致；仅改控件内部排版，不改筛选行/单元格高度。 */
 @media (min-width:769px) {
-  #rankingTable #filterRow select.col-filter,
-  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
-    font-size:.42rem!important; font-weight:inherit!important; line-height:.644rem!important;
-    padding:0 5px 0 1px!important;
-    background-size:4px 3px!important; background-position:right 1px center!important;
-  }
+  #rankingTable #filterRow select.col-filter, #rankingTable #filterRow th.tag-filter-cell select.tag-filter { font-size:.42rem!important; font-weight:inherit!important; line-height:.644rem!important; padding:0 5px 0 1px!important; background-size:4px 3px!important; background-position:right 1px center!important; }
 }
 @media (max-width:768px) {
-  #rankingTable #filterRow select.col-filter,
-  .rk-ov #rankingTable #filterRow select,
-  .rk-ov select,
-  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
-    font-size:.52rem!important; font-weight:inherit!important;
-    padding:0 5px 0 1px!important;
-    background-size:4px 3px!important; background-position:right 1px center!important;
-  }
+  #rankingTable #filterRow select.col-filter, .rk-ov #rankingTable #filterRow select, .rk-ov select, #rankingTable #filterRow th.tag-filter-cell select.tag-filter { font-size:.52rem!important; font-weight:inherit!important; padding:0 5px 0 1px!important; background-size:4px 3px!important; background-position:right 1px center!important; }
   #rankingTable #filterRow th.col-a select {font-size:.52rem!important}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
-  #rankingTable #filterRow select.col-filter,
-  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
-    font-size:9px!important; font-weight:inherit!important;
-    padding:0 5px 0 1px!important;
-    background-size:4px 3px!important; background-position:right 1px center!important;
-  }
+  #rankingTable #filterRow select.col-filter, #rankingTable #filterRow th.tag-filter-cell select.tag-filter { font-size:9px!important; font-weight:inherit!important; padding:0 5px 0 1px!important; background-size:4px 3px!important; background-position:right 1px center!important; }
 }
 </style>
 
