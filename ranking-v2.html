@@ -296,6 +296,7 @@ a{color:#d8bd8a}
    <thead id="rankingHead"></thead>
    <tbody id="rankingBody"><tr><td class="empty" colspan="18">数据加载中…</td></tr></tbody>
   </table>
+  <div class="restore-grip" id="rankingRestoreGrip" role="button" tabindex="0" aria-label="向右拖动恢复书和分册" title="向右拖动恢复书/分册" hidden><span></span><span></span><span></span></div>
  </div>
  <div class="footer-note">绿色底色为原始数据中的绿色标记行。点击表头切换升序 / 降序；再次点击取消排序。三个标签筛选维度可独立组合。横向滚动区域由浏览器原生处理，书 / 分册拖动仅更新共享几何变量，不重建表格。</div>
 </main>
@@ -311,7 +312,7 @@ const MOBILE=[34,52,58,104,36,132,36,36,36,46,46,36,36,36,90,108,44,34];
 const LAND=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,90,108,70,40];
 const TAGS=[{key:'edgeType',label:'刷边',id:'edge'},{key:'leatherType',label:'真皮',id:'leather'},{key:'readStatus',label:'阅读',id:'read'}];
 const $=id=>document.getElementById(id);
-const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell');
+const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell'),restoreGrip=$('rankingRestoreGrip');
 const DEFAULT_VISIBLE=LABELS.map((_,i)=>!(i>=11&&i<=15));
 let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=DEFAULT_VISIBLE.slice(),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,inertiaRaf=0,suppressClickUntil=0;
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
@@ -324,12 +325,16 @@ function labelForTag(sel){const v=sel.value;if(v==='__has__')return (sel.options
 function makeSelect(col,tag){const s=document.createElement('select');s.className='filter-select';s.dataset.col=String(col);if(tag)s.dataset.tag=tag;return s}
 function buildHead(){
  const labels=LABELS.map((label,i)=>'<th scope="col" data-col="'+i+'" tabindex="0">'+label+'<span class="sort-mark">↕</span></th>').join('');
- head.innerHTML='<tr class="labels">'+labels+'</tr><tr class="filters">'+LABELS.map((_,i)=>'<th data-col="'+i+'"></th>').join('')+'</tr>';
- const filterCells=head.querySelectorAll('.filters th');
- filterCells.forEach((cell,i)=>{
-  if(i===3){const wrap=document.createElement('div');wrap.className='tag-filters';TAGS.forEach(t=>wrap.appendChild(makeSelect(i,t.id)));cell.appendChild(wrap)}
-  else cell.appendChild(makeSelect(i,null));
- });
+ head.innerHTML='<tr class="labels">'+labels+'</tr><tr class="filters"></tr>';
+ const filterRow=head.querySelector('.filters');
+ for(let i=0;i<LABELS.length;){
+  const cell=document.createElement('th');cell.dataset.col=String(i);
+  if(i===3){
+   cell.colSpan=3;const wrap=document.createElement('div');wrap.className='tag-filters';
+   TAGS.forEach(t=>wrap.appendChild(makeSelect(i,t.id)));cell.appendChild(wrap);i=6;
+  }else{cell.appendChild(makeSelect(i,null));i++}
+  filterRow.appendChild(cell);
+ }
  head.querySelectorAll('.filters select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.dataset.tag){filters.forEach(f=>{if(f.tag===sel.dataset.tag)f.value=sel.value})}else filters[Number(sel.dataset.col)].value=sel.value;applyFilters()}));
  head.querySelectorAll('.labels th').forEach(th=>{const sort=()=>{if(Date.now()<suppressClickUntil)return;sortBy(Number(th.dataset.col))};th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sort()}})});
 }
@@ -397,16 +402,18 @@ function activeWidths(){
  const mode=isLand()?'land':isPhone()?'mobile':'desktop';const base=mode==='land'?LAND:mode==='mobile'?MOBILE:DESKTOP;
  return base.slice();
 }
-let lastAppliedWidths=[];
+let lastAppliedWidths=[],lastAppliedVisibility=[];
 function setGeometry(){
  const next=activeWidths(),containerWidth=shell?Math.max(0,shell.clientWidth):0,last=visible.lastIndexOf(true);let sum=0;
  for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
  const fillExtra=Math.max(0,containerWidth-sum);if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
- for(let i=0;i<18;i++){const w=widths[i];if(lastAppliedWidths[i]!==w){cols.children[i].style.width=w+'px';lastAppliedWidths[i]=w}}
+ for(let i=0;i<18;i++){const w=widths[i],isVisible=visible[i];const col=cols.children[i];if(lastAppliedWidths[i]!==w){col.style.width=w+'px';lastAppliedWidths[i]=w}if(lastAppliedVisibility[i]!==isVisible){col.style.display=isVisible?'':'none';lastAppliedVisibility[i]=isVisible}}
  const hiddenCols=[];for(let i=1;i<18;i++)if(!visible[i])hiddenCols.push(String(i));
  const hiddenValue=hiddenCols.join(' ');if(table.dataset.hiddenCols!==hiddenValue)table.dataset.hiddenCols=hiddenValue;
  if(table.dataset.lastVisible!==String(last)){table.dataset.lastVisible=String(last)}
+ restoreGrip.hidden=visible[1]&&visible[2];
+ shell.style.setProperty('--restore-x',Math.max(16,widths[0]-9)+'px');
  const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;
  const vars=[['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px']];for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
 }
@@ -428,11 +435,15 @@ function startInertia(velocity){
 }
 function syncQuickButtons(){[['rkLandBook',1,'书'],['rkLandVol',2,'分册']].forEach(([id,index,label])=>{const q=$(id);if(q){q.textContent=(visible[index]?'隐藏':'显示')+label;q.hidden=!isPhone()}})}
 function onPointerDown(e){
- if(e.target.closest('select,button,input,a'))return;
- const cell=e.target.closest('td[data-col],th[data-col]');if(!cell)return;const col=Number(cell.dataset.col);if(col>2||col<0||(col!==0&&!visible[col]))return;
+ const grip=e.target.closest('.restore-grip');
+ if(!grip&&e.target.closest('select,button,input,a'))return;
+ const cell=grip?null:e.target.closest('td[data-col],th[data-col]');
+ const col=grip?0:(cell?Number(cell.dataset.col):-1);
+ if(col<0||col>2||(!grip&&col!==0&&!visible[col]))return;
  if(e.pointerType==='mouse'&&e.button!==0)return;cancelInertia();
- const mode=col===0&&(!visible[1]||!visible[2])?'restore':(col===1||col===2?'hide':'slide'),baseWidths=activeWidths();
- drag={id:e.pointerId,col,mode,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastT:performance.now(),vx:0,base:shift,dx:0,locked:false,threshold:Math.max(24,Math.min(48,(widths[col]||baseWidths[col])*.55))};
+ const restoring=!!grip||(col===0&&(!visible[1]||!visible[2]));
+ const mode=restoring?'restore':(col===1||col===2?'hide':'slide'),baseWidths=activeWidths();
+ drag={id:e.pointerId,col,mode,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastT:performance.now(),vx:0,base:shift,dx:0,locked:false,threshold:restoring?14:Math.max(24,Math.min(48,(widths[col]||baseWidths[col])*.55))};
  try{shell.setPointerCapture(e.pointerId)}catch(_){}
 }
 function onPointerMove(e){
@@ -446,7 +457,7 @@ function onPointerUp(e){
  if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0;setShift(pendingShift)}
  if(e.type==='pointerup'&&d.locked){let changed=-1;
   if(d.mode==='hide'&&d.dx<=-d.threshold&&visible[d.col]){visible[d.col]=false;changed=d.col}
-  else if(d.mode==='restore'&&d.dx>=24){changed=!visible[1]?1:(!visible[2]?2:-1);if(changed>=0)visible[changed]=true}
+  else if(d.mode==='restore'&&d.dx>=14){changed=!visible[1]?1:(!visible[2]?2:-1);if(changed>=0)visible[changed]=true}
   if(changed>=0){shift=0;cancelInertia();buildColumnChoices();syncQuickButtons();scheduleGeometry([changed],true);return}
  }
  startInertia(v);
@@ -488,44 +499,9 @@ init();
 </script>
 
 <style id="ranking-safari-round4">
-/* Safari-safe column hiding: keep table tracks fixed-width, never use col visibility:collapse. */
+/* Safari-safe: hide whole table columns at the colgroup; no per-cell visibility selector fan-out. */
 #rankingTable{border:0!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed!important}
 #rankingTable [data-col]{box-sizing:border-box}
-#rankingTable[data-hidden-cols~="1"] th[data-col="1"],#rankingTable[data-hidden-cols~="1"] td[data-col="1"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="2"] th[data-col="2"],#rankingTable[data-hidden-cols~="2"] td[data-col="2"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="3"] th[data-col="3"],#rankingTable[data-hidden-cols~="3"] td[data-col="3"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="4"] th[data-col="4"],#rankingTable[data-hidden-cols~="4"] td[data-col="4"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="5"] th[data-col="5"],#rankingTable[data-hidden-cols~="5"] td[data-col="5"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="6"] th[data-col="6"],#rankingTable[data-hidden-cols~="6"] td[data-col="6"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="7"] th[data-col="7"],#rankingTable[data-hidden-cols~="7"] td[data-col="7"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="8"] th[data-col="8"],#rankingTable[data-hidden-cols~="8"] td[data-col="8"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="9"] th[data-col="9"],#rankingTable[data-hidden-cols~="9"] td[data-col="9"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="10"] th[data-col="10"],#rankingTable[data-hidden-cols~="10"] td[data-col="10"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="11"] th[data-col="11"],#rankingTable[data-hidden-cols~="11"] td[data-col="11"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="12"] th[data-col="12"],#rankingTable[data-hidden-cols~="12"] td[data-col="12"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="13"] th[data-col="13"],#rankingTable[data-hidden-cols~="13"] td[data-col="13"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="14"] th[data-col="14"],#rankingTable[data-hidden-cols~="14"] td[data-col="14"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="15"] th[data-col="15"],#rankingTable[data-hidden-cols~="15"] td[data-col="15"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="16"] th[data-col="16"],#rankingTable[data-hidden-cols~="16"] td[data-col="16"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-hidden-cols~="17"] th[data-col="17"],#rankingTable[data-hidden-cols~="17"] td[data-col="17"]{visibility:hidden!important;width:0!important;min-width:0!important;max-width:0!important;padding-left:0!important;padding-right:0!important;border-left:0!important;border-right:0!important;overflow:hidden!important}
-#rankingTable[data-last-visible="0"] th[data-col="0"],#rankingTable[data-last-visible="0"] td[data-col="0"]{border-right:0!important}
-#rankingTable[data-last-visible="1"] th[data-col="1"],#rankingTable[data-last-visible="1"] td[data-col="1"]{border-right:0!important}
-#rankingTable[data-last-visible="2"] th[data-col="2"],#rankingTable[data-last-visible="2"] td[data-col="2"]{border-right:0!important}
-#rankingTable[data-last-visible="3"] th[data-col="3"],#rankingTable[data-last-visible="3"] td[data-col="3"]{border-right:0!important}
-#rankingTable[data-last-visible="4"] th[data-col="4"],#rankingTable[data-last-visible="4"] td[data-col="4"]{border-right:0!important}
-#rankingTable[data-last-visible="5"] th[data-col="5"],#rankingTable[data-last-visible="5"] td[data-col="5"]{border-right:0!important}
-#rankingTable[data-last-visible="6"] th[data-col="6"],#rankingTable[data-last-visible="6"] td[data-col="6"]{border-right:0!important}
-#rankingTable[data-last-visible="7"] th[data-col="7"],#rankingTable[data-last-visible="7"] td[data-col="7"]{border-right:0!important}
-#rankingTable[data-last-visible="8"] th[data-col="8"],#rankingTable[data-last-visible="8"] td[data-col="8"]{border-right:0!important}
-#rankingTable[data-last-visible="9"] th[data-col="9"],#rankingTable[data-last-visible="9"] td[data-col="9"]{border-right:0!important}
-#rankingTable[data-last-visible="10"] th[data-col="10"],#rankingTable[data-last-visible="10"] td[data-col="10"]{border-right:0!important}
-#rankingTable[data-last-visible="11"] th[data-col="11"],#rankingTable[data-last-visible="11"] td[data-col="11"]{border-right:0!important}
-#rankingTable[data-last-visible="12"] th[data-col="12"],#rankingTable[data-last-visible="12"] td[data-col="12"]{border-right:0!important}
-#rankingTable[data-last-visible="13"] th[data-col="13"],#rankingTable[data-last-visible="13"] td[data-col="13"]{border-right:0!important}
-#rankingTable[data-last-visible="14"] th[data-col="14"],#rankingTable[data-last-visible="14"] td[data-col="14"]{border-right:0!important}
-#rankingTable[data-last-visible="15"] th[data-col="15"],#rankingTable[data-last-visible="15"] td[data-col="15"]{border-right:0!important}
-#rankingTable[data-last-visible="16"] th[data-col="16"],#rankingTable[data-last-visible="16"] td[data-col="16"]{border-right:0!important}
-#rankingTable[data-last-visible="17"] th[data-col="17"],#rankingTable[data-last-visible="17"] td[data-col="17"]{border-right:0!important}
 #rankingTable tbody tr:last-child td{border-bottom:0!important}
 #rankingTable thead tr.labels th{height:30px!important;min-height:30px!important;padding:3px 13px 3px 4px!important;line-height:1!important;overflow:visible!important;position:sticky!important}
 #rankingTable thead tr.labels th .sort-mark{position:absolute!important;right:2px!important;top:50%!important;transform:translateY(-50%)!important;display:block!important;width:9px!important;height:12px!important;line-height:12px!important;margin:0!important;padding:0!important;font-size:9px!important;text-align:center!important;white-space:nowrap!important;overflow:visible!important;pointer-events:none!important}
@@ -545,24 +521,32 @@ init();
  #rankingTable thead tr.labels th{height:22px!important;min-height:22px!important}
  .tag-filters,.tag-filters>.filter-select{height:18px!important;min-height:18px!important;max-height:18px!important}
 }
-#rankingTable#rankingTable[data-last-visible="0"] thead tr.labels th[data-col="0"],#rankingTable#rankingTable[data-last-visible="0"] thead tr.filters th[data-col="0"],#rankingTable#rankingTable[data-last-visible="0"] tbody td[data-col="0"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="1"] thead tr.labels th[data-col="1"],#rankingTable#rankingTable[data-last-visible="1"] thead tr.filters th[data-col="1"],#rankingTable#rankingTable[data-last-visible="1"] tbody td[data-col="1"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="2"] thead tr.labels th[data-col="2"],#rankingTable#rankingTable[data-last-visible="2"] thead tr.filters th[data-col="2"],#rankingTable#rankingTable[data-last-visible="2"] tbody td[data-col="2"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="3"] thead tr.labels th[data-col="3"],#rankingTable#rankingTable[data-last-visible="3"] thead tr.filters th[data-col="3"],#rankingTable#rankingTable[data-last-visible="3"] tbody td[data-col="3"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="4"] thead tr.labels th[data-col="4"],#rankingTable#rankingTable[data-last-visible="4"] thead tr.filters th[data-col="4"],#rankingTable#rankingTable[data-last-visible="4"] tbody td[data-col="4"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="5"] thead tr.labels th[data-col="5"],#rankingTable#rankingTable[data-last-visible="5"] thead tr.filters th[data-col="5"],#rankingTable#rankingTable[data-last-visible="5"] tbody td[data-col="5"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="6"] thead tr.labels th[data-col="6"],#rankingTable#rankingTable[data-last-visible="6"] thead tr.filters th[data-col="6"],#rankingTable#rankingTable[data-last-visible="6"] tbody td[data-col="6"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="7"] thead tr.labels th[data-col="7"],#rankingTable#rankingTable[data-last-visible="7"] thead tr.filters th[data-col="7"],#rankingTable#rankingTable[data-last-visible="7"] tbody td[data-col="7"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="8"] thead tr.labels th[data-col="8"],#rankingTable#rankingTable[data-last-visible="8"] thead tr.filters th[data-col="8"],#rankingTable#rankingTable[data-last-visible="8"] tbody td[data-col="8"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="9"] thead tr.labels th[data-col="9"],#rankingTable#rankingTable[data-last-visible="9"] thead tr.filters th[data-col="9"],#rankingTable#rankingTable[data-last-visible="9"] tbody td[data-col="9"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="10"] thead tr.labels th[data-col="10"],#rankingTable#rankingTable[data-last-visible="10"] thead tr.filters th[data-col="10"],#rankingTable#rankingTable[data-last-visible="10"] tbody td[data-col="10"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="11"] thead tr.labels th[data-col="11"],#rankingTable#rankingTable[data-last-visible="11"] thead tr.filters th[data-col="11"],#rankingTable#rankingTable[data-last-visible="11"] tbody td[data-col="11"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="12"] thead tr.labels th[data-col="12"],#rankingTable#rankingTable[data-last-visible="12"] thead tr.filters th[data-col="12"],#rankingTable#rankingTable[data-last-visible="12"] tbody td[data-col="12"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="13"] thead tr.labels th[data-col="13"],#rankingTable#rankingTable[data-last-visible="13"] thead tr.filters th[data-col="13"],#rankingTable#rankingTable[data-last-visible="13"] tbody td[data-col="13"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="14"] thead tr.labels th[data-col="14"],#rankingTable#rankingTable[data-last-visible="14"] thead tr.filters th[data-col="14"],#rankingTable#rankingTable[data-last-visible="14"] tbody td[data-col="14"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="15"] thead tr.labels th[data-col="15"],#rankingTable#rankingTable[data-last-visible="15"] thead tr.filters th[data-col="15"],#rankingTable#rankingTable[data-last-visible="15"] tbody td[data-col="15"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="16"] thead tr.labels th[data-col="16"],#rankingTable#rankingTable[data-last-visible="16"] thead tr.filters th[data-col="16"],#rankingTable#rankingTable[data-last-visible="16"] tbody td[data-col="16"]{border-right:0!important}
-#rankingTable#rankingTable[data-last-visible="17"] thead tr.labels th[data-col="17"],#rankingTable#rankingTable[data-last-visible="17"] thead tr.filters th[data-col="17"],#rankingTable#rankingTable[data-last-visible="17"] tbody td[data-col="17"]{border-right:0!important}
+
+/* Whole-column display:none removes hidden cell boxes, text and borders from layout/paint. */
+#rankingTable col[style*="display: none"]{display:none!important}
+#rankingTable th,#rankingTable td{padding:2px 1px!important;border-top:0!important;border-left:0!important;box-shadow:none!important;outline:0!important}
+#rankingTable thead tr.labels th{padding:2px 12px 2px 1px!important;border-bottom:1px solid #d8a94e!important}
+#rankingTable thead tr.filters th{height:18px!important;min-height:18px!important;padding:0 1px!important;border-bottom:1px solid #4a3a2a!important}
+#rankingTable thead tr.filters th[data-col="3"]{padding:0 1px!important}
+#rankingTable tbody td[data-col="3"]{padding:2px 1px!important}
+#rankingTable tbody tr:last-child td{border-bottom:0!important}
+#rankingTable th[data-col="0"],#rankingTable td[data-col="0"],#rankingTable th[data-col="1"],#rankingTable td[data-col="1"],#rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{padding:2px 1px!important}
+#rankingTable{border:0!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed!important;box-shadow:none!important}
+.scroll-shell{border:1px solid #4a3a2a!important;border-radius:8px!important;box-shadow:none!important;outline:0!important}
+.tag-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:16px!important;min-height:16px!important;max-height:16px!important;overflow:visible!important;box-sizing:border-box!important;margin:0!important;padding:0!important}
+.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:16px!important;min-height:16px!important;max-height:16px!important;margin:0!important;padding:0 8px 0 1px!important;box-sizing:border-box!important;font:500 8px/14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:0!important;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 4px) 6px,calc(100% - 2px) 6px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
+.restore-grip{position:absolute;z-index:80;left:var(--restore-x,25px);top:0;bottom:0;width:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(216,169,78,.22);border-left:1px solid #d8a94e;border-right:1px solid #80602f;border-radius:3px;touch-action:pan-y!important;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.restore-grip[hidden]{display:none!important}
+.restore-grip span{display:block;width:3px;height:3px;border-radius:50%;background:#e8d5a8;pointer-events:none}
+@media(max-width:768px){
+ #rankingTable thead tr.labels th{height:22px!important;min-height:22px!important;padding-top:2px!important;padding-bottom:2px!important;padding-right:12px!important}
+ #rankingTable thead tr.labels th .sort-mark{right:1px!important;font-size:8px!important;width:8px!important}
+ #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rankingTable thead tr.labels th{height:22px!important;min-height:22px!important}
+ #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important}
+}
 </style>
 </body>
 </html>
