@@ -397,18 +397,18 @@ function activeWidths(){
  const mode=isLand()?'land':isPhone()?'mobile':'desktop';const base=mode==='land'?LAND:mode==='mobile'?MOBILE:DESKTOP;
  return base.slice();
 }
-let lastAppliedWidths=[],lastAppliedVisibility=[];
+let lastAppliedWidths=[];
 function setGeometry(){
  const next=activeWidths(),containerWidth=shell?Math.max(0,shell.clientWidth):0,last=visible.lastIndexOf(true);let sum=0;
  for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
  const fillExtra=Math.max(0,containerWidth-sum);if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
- for(let i=0;i<18;i++){const w=widths[i];if(lastAppliedWidths[i]!==w){cols.children[i].style.width=w+'px';lastAppliedWidths[i]=w}if(lastAppliedVisibility[i]!==visible[i])lastAppliedVisibility[i]=visible[i]}
+ for(let i=0;i<18;i++){const w=widths[i];if(lastAppliedWidths[i]!==w){cols.children[i].style.width=w+'px';lastAppliedWidths[i]=w}}
  const hiddenCols=[];for(let i=1;i<18;i++)if(!visible[i])hiddenCols.push(String(i));
  const hiddenValue=hiddenCols.join(' ');if(table.dataset.hiddenCols!==hiddenValue)table.dataset.hiddenCols=hiddenValue;
  if(table.dataset.lastVisible!==String(last)){table.dataset.lastVisible=String(last)}
- const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;if(table.style.minWidth!==tableWidth)table.style.minWidth=tableWidth;if(table.style.maxWidth!=='none')table.style.maxWidth='none';
- const vars=[['--visible-track-total',tableWidth],['--last-fill',fillExtra+'px'],['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px'],['--vol-w',(visible[2]?widths[2]:0)+'px']];for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
+ const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;
+ const vars=[['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px']];for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
 }
 let geometryPending=false,resetShiftPending=false;
 function scheduleGeometry(_indices,resetShift=false){
