@@ -6258,7 +6258,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     // 使用缓存宽度计算滚动边界，避免读 scrollWidth 强制布局。
     var max=Math.max(0,(window.__rkFillBaseWidth||0)+Math.max(0,-(Number(window.__rkShift)||0))-containerWidth);
     if(c&&c.scrollLeft>max)c.scrollLeft=max;
-    if(typeof window.__rkHeadSync==='function')window.__rkHeadSync();
+    // 竖屏仍同步原生吸顶栏；横屏列显隐不改变纵向吸顶位置，避免在
+    // 写列宽后额外读取 wrap/container/bar 的多个 boundingClientRect。
+    if(!phoneLandscape&&typeof window.__rkHeadSync==='function')window.__rkHeadSync();
     // 横屏列宽/冻结几何由此控制器单独提交；app.js 观察器不再重复调用。
     if(phoneLandscape&&typeof window.__rkLandApply==='function')window.__rkLandApply();
    };
@@ -7279,9 +7281,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     table.style.removeProperty('--rk-land-fill-base');
     table.style.removeProperty('--rk-land-fill-extra');
     table.style.setProperty('width',baseTableWidth+'px','important');
+    // resetShift 已重读真实 colgroup/CSS 宽度并归零拖动量；
+    // 不再紧接着第二次 readBases/applyShift，避免同一显隐事务重复提交。
     if(window.__rkResetShift)window.__rkResetShift();
     table.style.removeProperty('--rk-ml');
-    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged();
   }
 
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
@@ -7425,20 +7428,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),keepIntent));
     setPhysicalScroll(scrollIntent);
   }
-  window.__rkLandGeometryChanged=function(){
-    if(!mq.matches)return;
-    bases=null;readBases();
-    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
-    applyShift(shift);
-  };
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
-  var lastHideSig=window.__rkCurHideSig();
   if(window.MutationObserver)new MutationObserver(function(){
-    var nextHide=window.__rkCurHideSig();
-    if(nextHide!==lastHideSig){
-      lastHideSig=nextHide;bases=null;readBases();applyShift(shift);return;
-    }
+    // rk-hide-N 的唯一提交者是上面的双 rAF 主控制器；这里仅处理结构类。
+    // 不在显隐微任务里用旧 --w 值先 readBases/applyShift 一遍。
     var next=structuralClass(table.className);
     if(next===lastStructuralClass)return;
     lastStructuralClass=next;reset(true);
