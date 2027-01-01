@@ -307,9 +307,9 @@ a{color:#d8bd8a}
 const LABELS=['序号','书','分册','标签','国籍','作者','字数-w','页数','价格','每页字数','每个字价格','字数占比','页数占比','价格占比','每页字数占比','每个字价格占比','总比例','排名'];
 const CATS={all:null,fantasy:[[1,47]],poetry:[[57,57],[64,64],[66,106],[110,126],[135,137],[146,147]],literature:[[48,56],[58,63],[65,65],[107,109],[127,134],[138,145],[148,274]],scifi:[[275,334]]};
 const NUMERIC=new Set([0,6,7,8,9,10,11,12,13,14,15,16,17]);
-const DESKTOP=[50,156,156,150,66,132,78,78,78,104,104,92,92,92,118,118,88,64];
-const MOBILE=[34,52,58,104,36,132,36,36,36,46,46,36,36,36,90,108,44,34];
-const LAND=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,90,108,70,40];
+const DESKTOP=[50,156,156,180,66,132,78,78,78,104,104,92,92,92,118,118,88,64];
+const MOBILE=[34,52,58,150,36,132,36,36,36,46,46,36,36,36,90,108,44,34];
+const LAND=[40,60,66,150,40,76,50,44,44,64,64,54,54,54,90,108,70,40];
 const TAGS=[{key:'edgeType',label:'刷边',id:'edge'},{key:'leatherType',label:'真皮',id:'leather'},{key:'readStatus',label:'阅读',id:'read'}];
 const $=id=>document.getElementById(id);
 const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell'),restoreGrip=$('rankingRestoreGrip');
@@ -325,16 +325,12 @@ function labelForTag(sel){const v=sel.value;if(v==='__has__')return (sel.options
 function makeSelect(col,tag){const s=document.createElement('select');s.className='filter-select';s.dataset.col=String(col);if(tag)s.dataset.tag=tag;return s}
 function buildHead(){
  const labels=LABELS.map((label,i)=>'<th scope="col" data-col="'+i+'" tabindex="0">'+label+'<span class="sort-mark">↕</span></th>').join('');
- head.innerHTML='<tr class="labels">'+labels+'</tr><tr class="filters"></tr>';
- const filterRow=head.querySelector('.filters');
- for(let i=0;i<LABELS.length;){
-  const cell=document.createElement('th');cell.dataset.col=String(i);
-  if(i===3){
-   cell.colSpan=3;const wrap=document.createElement('div');wrap.className='tag-filters';
-   TAGS.forEach(t=>wrap.appendChild(makeSelect(i,t.id)));cell.appendChild(wrap);i=6;
-  }else{cell.appendChild(makeSelect(i,null));i++}
-  filterRow.appendChild(cell);
- }
+ head.innerHTML='<tr class="labels">'+labels+'</tr><tr class="filters">'+LABELS.map((_,i)=>'<th data-col="'+i+'"></th>').join('')+'</tr>';
+ const filterCells=head.querySelectorAll('.filters th');
+ filterCells.forEach((cell,i)=>{
+  if(i===3){const wrap=document.createElement('div');wrap.className='tag-filters';TAGS.forEach(t=>wrap.appendChild(makeSelect(i,t.id)));cell.appendChild(wrap)}
+  else cell.appendChild(makeSelect(i,null));
+ });
  head.querySelectorAll('.filters select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.dataset.tag){filters.forEach(f=>{if(f.tag===sel.dataset.tag)f.value=sel.value})}else filters[Number(sel.dataset.col)].value=sel.value;applyFilters()}));
  head.querySelectorAll('.labels th').forEach(th=>{const sort=()=>{if(Date.now()<suppressClickUntil)return;sortBy(Number(th.dataset.col))};th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sort()}})});
 }
@@ -547,6 +543,26 @@ init();
  #rankingTable thead tr.labels th{height:22px!important;min-height:22px!important}
  #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important}
 }
+
+/* Final visible edge: leave exactly the shell's 1px perimeter. */
+#rankingTable#rankingTable[data-last-visible="0"] thead tr.labels th[data-col="0"],#rankingTable#rankingTable[data-last-visible="0"] thead tr.filters th[data-col="0"],#rankingTable#rankingTable[data-last-visible="0"] tbody td[data-col="0"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="1"] thead tr.labels th[data-col="1"],#rankingTable#rankingTable[data-last-visible="1"] thead tr.filters th[data-col="1"],#rankingTable#rankingTable[data-last-visible="1"] tbody td[data-col="1"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="2"] thead tr.labels th[data-col="2"],#rankingTable#rankingTable[data-last-visible="2"] thead tr.filters th[data-col="2"],#rankingTable#rankingTable[data-last-visible="2"] tbody td[data-col="2"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="3"] thead tr.labels th[data-col="3"],#rankingTable#rankingTable[data-last-visible="3"] thead tr.filters th[data-col="3"],#rankingTable#rankingTable[data-last-visible="3"] tbody td[data-col="3"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="4"] thead tr.labels th[data-col="4"],#rankingTable#rankingTable[data-last-visible="4"] thead tr.filters th[data-col="4"],#rankingTable#rankingTable[data-last-visible="4"] tbody td[data-col="4"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="5"] thead tr.labels th[data-col="5"],#rankingTable#rankingTable[data-last-visible="5"] thead tr.filters th[data-col="5"],#rankingTable#rankingTable[data-last-visible="5"] tbody td[data-col="5"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="6"] thead tr.labels th[data-col="6"],#rankingTable#rankingTable[data-last-visible="6"] thead tr.filters th[data-col="6"],#rankingTable#rankingTable[data-last-visible="6"] tbody td[data-col="6"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="7"] thead tr.labels th[data-col="7"],#rankingTable#rankingTable[data-last-visible="7"] thead tr.filters th[data-col="7"],#rankingTable#rankingTable[data-last-visible="7"] tbody td[data-col="7"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="8"] thead tr.labels th[data-col="8"],#rankingTable#rankingTable[data-last-visible="8"] thead tr.filters th[data-col="8"],#rankingTable#rankingTable[data-last-visible="8"] tbody td[data-col="8"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="9"] thead tr.labels th[data-col="9"],#rankingTable#rankingTable[data-last-visible="9"] thead tr.filters th[data-col="9"],#rankingTable#rankingTable[data-last-visible="9"] tbody td[data-col="9"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="10"] thead tr.labels th[data-col="10"],#rankingTable#rankingTable[data-last-visible="10"] thead tr.filters th[data-col="10"],#rankingTable#rankingTable[data-last-visible="10"] tbody td[data-col="10"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="11"] thead tr.labels th[data-col="11"],#rankingTable#rankingTable[data-last-visible="11"] thead tr.filters th[data-col="11"],#rankingTable#rankingTable[data-last-visible="11"] tbody td[data-col="11"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="12"] thead tr.labels th[data-col="12"],#rankingTable#rankingTable[data-last-visible="12"] thead tr.filters th[data-col="12"],#rankingTable#rankingTable[data-last-visible="12"] tbody td[data-col="12"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="13"] thead tr.labels th[data-col="13"],#rankingTable#rankingTable[data-last-visible="13"] thead tr.filters th[data-col="13"],#rankingTable#rankingTable[data-last-visible="13"] tbody td[data-col="13"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="14"] thead tr.labels th[data-col="14"],#rankingTable#rankingTable[data-last-visible="14"] thead tr.filters th[data-col="14"],#rankingTable#rankingTable[data-last-visible="14"] tbody td[data-col="14"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="15"] thead tr.labels th[data-col="15"],#rankingTable#rankingTable[data-last-visible="15"] thead tr.filters th[data-col="15"],#rankingTable#rankingTable[data-last-visible="15"] tbody td[data-col="15"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="16"] thead tr.labels th[data-col="16"],#rankingTable#rankingTable[data-last-visible="16"] thead tr.filters th[data-col="16"],#rankingTable#rankingTable[data-last-visible="16"] tbody td[data-col="16"]{border-right:0!important}
+#rankingTable#rankingTable[data-last-visible="17"] thead tr.labels th[data-col="17"],#rankingTable#rankingTable[data-last-visible="17"] thead tr.filters th[data-col="17"],#rankingTable#rankingTable[data-last-visible="17"] tbody td[data-col="17"]{border-right:0!important}
 </style>
 </body>
 </html>
