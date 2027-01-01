@@ -1623,14 +1623,7 @@ html[data-theme="dark"] #reading .reading-year-nav-item{background:var(--card-bg
 html[data-theme="dark"] #reading .reading-year-nav-item.is-active{background:var(--accent-color);border-color:var(--accent-color);color:#fff;}
 html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a292d;border-color:#69454c;color:#e5b9c0;}
 </style>
-<style id="ranking-filter-geometry-final">
-/* Single owner: 20px filter row = 18px control + 1px inset.
-   Zero the parent line box and vertical cell borders to avoid table baseline expansion. */
-html body #rankingContainer #rankingTable thead tr#filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:0!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;line-height:0!important;vertical-align:middle!important;box-sizing:border-box!important;border-top-width:0!important;border-bottom-width:0!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th select.col-filter:not(.tag-filter){display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
-html body #rankingContainer #rankingTable thead tr#filterRow>th.tag-filter-cell select.tag-filter{display:inline-block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
-</style>
+
 </head>
 <body>
 
@@ -8301,6 +8294,18 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 .rk-clone.rk-hide-18 .rk-col-18{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
 }
 
+</style>
+<style id="ranking-filter-geometry-final">
+/* Final single-owner geometry for the live table and any ranking clone.
+   20px cell = 18px control + 1px inset; no inherited baseline or vertical border adds height. */
+html body #rankingTable.ranking-table thead tr#filterRow,
+html body .rk-clone tr#filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:0!important}
+html body #rankingTable.ranking-table thead tr#filterRow>th,
+html body .rk-clone tr#filterRow>th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;line-height:0!important;vertical-align:middle!important;box-sizing:border-box!important;border-top-width:0!important;border-bottom-width:0!important}
+html body #rankingTable.ranking-table thead tr#filterRow>th>select.col-filter:not(.tag-filter),
+html body .rk-clone tr#filterRow>th>select.col-filter:not(.tag-filter){display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
+html body #rankingTable.ranking-table thead tr#filterRow>th.tag-filter-cell>select.tag-filter,
+html body .rk-clone tr#filterRow>th.tag-filter-cell>select.tag-filter{display:inline-block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
 </style>
 </body>
 
