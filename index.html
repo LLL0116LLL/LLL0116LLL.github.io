@@ -6057,7 +6057,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   hidden=hidden.filter(function(n){return n>=2&&n<=heads.length});
   var c=document.getElementById('rankingContainer');
   // 基准列宽只在初始化/窗口尺寸或筛选宽度变化时测量；列显隐点击路径不读布局。
-  var baseWidths=[],containerWidth=0;
+  var baseWidths=[],containerWidth=0,tableBorderWidth=2;
   function measureBaseWidths(){
    if(!c)return;
    // 测量前撤销末列补宽，避免把上次填充量累加进基准；保留隐藏列最后一次可见宽度。
@@ -6068,7 +6068,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     var w=heads[ci].getBoundingClientRect().width;
     if(w>0.5)baseWidths[ci]=w;
    }
-   containerWidth=c.clientWidth||containerWidth;
+   var tableCs=window.getComputedStyle(table);
+   tableBorderWidth=(parseFloat(tableCs.borderLeftWidth)||0)+(parseFloat(tableCs.borderRightWidth)||0);
+   containerWidth=Math.max(0,(c.clientWidth||0)-tableBorderWidth)||containerWidth;
   }
   function applyCachedWidths(){
    if(!c||!baseWidths.length)return;
