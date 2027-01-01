@@ -7050,6 +7050,14 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     }
     scrollIntent=container.scrollLeft;
   },{passive:true});
+  if(table.tBodies[0])new MutationObserver(function(){
+    if(!mq.matches)return;
+    requestAnimationFrame(function(){
+      readBases();
+      scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-container.clientWidth),scrollIntent));
+      setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
+    });
+  }).observe(table.tBodies[0],{childList:true});
   container.addEventListener('touchstart',function(e){
     lastTouchAt=Date.now();
     if(!mq.matches||e.touches.length!==1)return;
