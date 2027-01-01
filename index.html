@@ -7058,6 +7058,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
        右列每列微微变宽就是补宽摊出来的)。整表负边距左移,右缘
        留白=-shift,或全部显示时原生横滚;列宽/表宽一字不改。 */
     table.style.setProperty('width',bases.tableW+'px','important');
+    // 负左边距缩短右侧可滚动边界；横移过程中同步钳制，避免旧 scrollLeft 越过新边界。
+    var maxScroll=Math.max(0,bases.tableW+shift-container.clientWidth);
+    if(container.scrollLeft>maxScroll)container.scrollLeft=maxScroll;
   }
   function reset(reapply){
     if(shift!==0||bases){shift=0;window.__rkLandShift=0;
