@@ -598,7 +598,9 @@ function cancelDragState(e){
  if(!drag||e.pointerId!==drag.id)return;
  const d=drag;drag=null;
  if(dragRaf){cancelAnimationFrame(dragRaf);dragRaf=0}
- shell.classList.remove('dragging');releaseDragCapture(d.id);
+ shell.classList.remove('dragging');
+ if(d.mode!=='restore')setShift(d.base);
+ releaseDragCapture(d.id);
 }
 function onPointerDown(e){
  if(drag)return;
@@ -626,7 +628,7 @@ function onPointerMove(e){
  }
  if(d.axis!=='x')return;
  d.dx=dx;d.vx=(e.clientX-d.lastX)/dt;d.lastX=e.clientX;d.lastT=now;
- if(d.mode==='slide'){pendingShift=clampShift(d.base+dx);if(!dragRaf)dragRaf=requestAnimationFrame(()=>{dragRaf=0;if(drag&&drag.id===e.pointerId&&drag.axis==='x')setShift(pendingShift)})}
+ if(d.mode!=='restore'){pendingShift=clampShift(d.base+dx);if(!dragRaf)dragRaf=requestAnimationFrame(()=>{dragRaf=0;if(drag&&drag.id===e.pointerId&&drag.axis==='x')setShift(pendingShift)})}
  e.preventDefault();
 }
 function onPointerUp(e){
@@ -645,7 +647,7 @@ function onPointerUp(e){
    shift=0;cancelInertia();buildColumnChoices();syncQuickButtons();scheduleGeometry([changed],true);return;
   }
  }
- if(isUp&&d.mode==='slide'&&d.axis==='x')startInertia(d.vx);
+ if(isUp&&d.mode!=='restore'&&d.axis==='x')startInertia(d.vx);
 }
 function initEvents(){
  document.documentElement.setAttribute('data-theme','dark');
