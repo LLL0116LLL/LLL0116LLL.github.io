@@ -617,6 +617,11 @@
             fitAllRankingSelects();
             const filters = {};
             const tagFilters = {};
+            // 兼容旧 sessionStorage 快照：若恢复出旧版允许的多维 AND 状态，整组清空，
+            // 避免旧 __has__ 或旧标签值在新互斥规则下继续残留。
+            const activeTagSelects = Array.from(document.querySelectorAll('#rankingTable select[data-tag]'))
+                .filter(sel => sel.value !== '');
+            if (activeTagSelects.length > 1) activeTagSelects.forEach(sel => { sel.value = ''; });
 
             document.querySelectorAll('#rankingTable .col-filter').forEach(sel => {
                 const colIdx = parseInt(sel.dataset.col, 10);
