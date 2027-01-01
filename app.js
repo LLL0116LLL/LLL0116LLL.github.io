@@ -551,8 +551,8 @@
             if (!table.__rankingClassObserver && window.MutationObserver) {
                 // 列显隐只改变 rk-hide-N：不重新扫描334行筛选宽度/冻结列。
                 // 旧观察器对每次列切换都调用本函数，逐行读写动态宽度，是首帧0.7–1.2s长任务来源。
-                const structuralClass = value => String(value||'').split(/\\s+/)
-                    .filter(name => name && !/^rk-hide-\\d+$/.test(name)).sort().join(' ');
+                const structuralClass = value => String(value||'').split(/\s+/)
+                    .filter(name => name && !/^rk-hide-\d+$/.test(name)).sort().join(' ');
                 let lastStructuralClass = structuralClass(table.className);
                 table.__rankingClassObserver = new MutationObserver(() => {
                     const nextStructuralClass = structuralClass(table.className);
