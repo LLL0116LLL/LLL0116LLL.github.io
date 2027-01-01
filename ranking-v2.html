@@ -149,7 +149,7 @@ html,body{background:#171310!important;color:#ece2d0!important}body{padding:clam
 #helpButton,.action,#rkColBtn,.rk-land-btn{border:1px solid #806543;border-radius:8px;background:#241c16;color:#d8bd8a;font-weight:650}.action.primary{background:linear-gradient(135deg,#594331,#33241b);border-color:#d8a94e;color:#f4e6c8}.search{background:#211811;color:#ece2d0;border:1px solid #4a3a2a}
 .col-panel{background:#241c16;border:1px solid #4a3a2a;border-radius:10px}.col-choice{color:#ece2d0}.table-meta,.footer-note{color:#b3a189}.scroll-shell,#rankingTable{background:#241c16}
 #rankingTable th,#rankingTable td{background:#241c16;color:#ece2d0;border-color:#4a3a2a}#rankingTable thead tr.labels th{background:linear-gradient(180deg,#594331,#33241b);color:#f4e6c8;border-right-color:#5a4430;border-bottom-color:#d8a94e}#rankingTable thead tr.filters th{background:#33271d;color:#eadfc9}
-#rankingTable tbody tr:nth-child(even) td{background:#2a211a}#rankingTable tbody tr.green-row td{background:#293b2c;color:#c8e1c9}#rankingTable tbody tr:hover td{background:#3a2b1d}
+#rankingTable tbody tr.virtual-even td{background:#2a211a}#rankingTable tbody tr.green-row td{background:#293b2c;color:#c8e1c9}#rankingTable tbody tr:hover td{background:#3a2b1d}
 #rankingTable th[data-col="0"],#rankingTable td[data-col="0"],#rankingTable th[data-col="1"],#rankingTable td[data-col="1"],#rankingTable th[data-col="2"],#rankingTable td[data-col="2"]{background:#33271d}
 #rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{background:#33271d}
 .filter-select{height:18px;min-height:18px;max-height:18px;padding:0 1px!important;border:1px solid #806543;border-radius:3px;background-color:#211811;color:#eadfc9;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
@@ -251,7 +251,7 @@ a{color:#d8bd8a}
 #rankingTable th,#rankingTable td{box-sizing:border-box;transition:none!important;animation:none!important}
 #rankingTable tbody td{z-index:0}
 #rankingTable tbody td[data-col="0"],#rankingTable tbody td[data-col="1"],#rankingTable tbody td[data-col="2"]{position:sticky!important;z-index:2!important;background:#33271d!important;border-right:1px solid #5a4430!important;border-bottom:1px solid #4a3a2a!important}
-#rankingTable tbody tr:nth-child(even) td[data-col="0"],#rankingTable tbody tr:nth-child(even) td[data-col="1"],#rankingTable tbody tr:nth-child(even) td[data-col="2"]{background:#2a211a!important}
+#rankingTable tbody tr.virtual-even td[data-col="0"],#rankingTable tbody tr.virtual-even td[data-col="1"],#rankingTable tbody tr.virtual-even td[data-col="2"]{background:#2a211a!important}
 #rankingTable tbody tr.green-row td[data-col="0"],#rankingTable tbody tr.green-row td[data-col="1"],#rankingTable tbody tr.green-row td[data-col="2"]{background:#293b2c!important;color:#c8e1c9!important}
 #rankingTable tbody tr:hover td[data-col="0"],#rankingTable tbody tr:hover td[data-col="1"],#rankingTable tbody tr:hover td[data-col="2"]{background:#3a2b1d!important}
 #rankingTable tbody td[data-col="0"]{left:0!important}#rankingTable tbody td[data-col="1"]{left:calc(var(--serial-w,42px) + var(--shift,0px))!important}#rankingTable tbody td[data-col="2"]{left:calc(var(--serial-w,42px) + var(--book-w,0px) + var(--shift,0px))!important}
@@ -453,7 +453,7 @@ function scheduleGeometry(_indices,resetShift=false){
 }
 function clampShift(v){const max=-((visible[1]?widths[1]||MOBILE[1]:0)+(visible[2]?widths[2]||MOBILE[2]:0));return Math.max(max,Math.min(0,v))}
 
-function resizeGeometry(){scheduleGeometry(null,false)}
+function resizeGeometry(){scheduleGeometry(null,false);queueVirtualRender()}
 function setShift(v){shift=clampShift(v);table.style.setProperty('--shift',shift+'px')}
 function cancelInertia(){if(inertiaRaf){cancelAnimationFrame(inertiaRaf);inertiaRaf=0}}
 function startInertia(velocity){
@@ -507,7 +507,7 @@ function initEvents(){
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
  shell.addEventListener('scroll',queueVirtualRender,{passive:true});
  window.addEventListener('resize',resizeGeometry,{passive:true});
- window.addEventListener('orientationchange',()=>scheduleGeometry(null,true),{passive:true});
+ window.addEventListener('orientationchange',()=>{scheduleGeometry(null,true);queueVirtualRender()},{passive:true});
  if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGeometry,{passive:true});
  if(window.ResizeObserver){const geometryObserver=new ResizeObserver(resizeGeometry);geometryObserver.observe(shell);}
 }
