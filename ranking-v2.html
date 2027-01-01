@@ -488,7 +488,10 @@ function renderVirtualWindow(force=false,metrics=null){
 }
 function queueVirtualRender(){scheduleFrame(false,true,false)}
 function render(list){
- displayRows=list;renderedStart=-1;renderedEnd=-1;if(usesInternalVerticalScroll())shell.scrollTop=0;renderVirtualWindow(true,measureViewport());
+ displayRows=list;renderedStart=-1;renderedEnd=-1;
+ const metrics=measureViewport();
+ if(metrics.internalScroll){shell.scrollTop=0;metrics.shellScrollTop=0}
+ renderVirtualWindow(true,metrics);
  $('resultCount').textContent=list.length+' / '+rows.length;
 }
 function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
