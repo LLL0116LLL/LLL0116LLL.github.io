@@ -281,7 +281,7 @@ a{color:#d8bd8a}
    <button class="tab" data-cat="literature" aria-pressed="false">🏛️ 文学</button>
    <button class="tab" data-cat="scifi" aria-pressed="false">🚀 科幻</button>
   </nav>
-  <div class="legacy-hint"><button type="button" id="helpButton" aria-expanded="false">💡 提示 ▾</button><div id="helpPanel" hidden>左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；绿色底色为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏、向右拖恢复，也可在「列显示」里勾选隐藏书/分册及其余列。共334行。</div></div>
+  <div class="legacy-hint"><button type="button" id="helpButton" aria-expanded="false">💡 提示 ▾</button><div id="helpPanel" hidden>左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；绿色底色为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏；隐藏后从序号列向右拖恢复，也可在「列显示」里勾选。共334行。</div></div>
   <div class="legacy-controls">
    <input class="search" id="search" type="search" placeholder="🔍 搜索书名 / 作者" aria-label="按书名或作者搜索">
    <div id="rkColBar"><button type="button" id="rkColBtn">列显示 <span id="rkColCount"></span> ▾</button><span id="rkColHint">勾选显示的列（序号常显）</span><span class="legacy-spacer"></span><button type="button" id="rkLandBook" class="rk-land-btn" hidden>隐藏书</button><button type="button" id="rkLandVol" class="rk-land-btn" hidden>隐藏分册</button><button type="button" id="rkColAll" hidden>全部显示</button><button type="button" id="rkColDone" hidden>完成</button></div>
@@ -407,11 +407,10 @@ function setGeometry(){
  const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;if(table.style.minWidth!==tableWidth)table.style.minWidth=tableWidth;if(table.style.maxWidth!=='none')table.style.maxWidth='none';
  const vars=[['--visible-track-total',tableWidth],['--last-fill',fillExtra+'px'],['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px'],['--vol-w',(visible[2]?widths[2]:0)+'px']];for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
 }
-let geometryPending=false,changedColumns=new Set(),resetShiftPending=false;
-function scheduleGeometry(indices,resetShift=false){
- if(indices&&indices.length)indices.forEach(i=>changedColumns.add(i));else for(let i=0;i<18;i++)changedColumns.add(i);
+let geometryPending=false,resetShiftPending=false;
+function scheduleGeometry(_indices,resetShift=false){
  if(resetShift)resetShiftPending=true;if(geometryPending)return;geometryPending=true;
- requestAnimationFrame(()=>{geometryPending=false;if(resetShiftPending){shift=0;resetShiftPending=false}setGeometry();updateColumnCount();changedColumns.clear()});
+ requestAnimationFrame(()=>{geometryPending=false;if(resetShiftPending){shift=0;resetShiftPending=false}setGeometry();updateColumnCount()});
 }
 function clampShift(v){const max=-((visible[1]?widths[1]||MOBILE[1]:0)+(visible[2]?widths[2]||MOBILE[2]:0));return Math.max(max,Math.min(0,v))}
 
@@ -426,6 +425,7 @@ function startInertia(velocity){
 }
 function syncQuickButtons(){[['rkLandBook',1,'书'],['rkLandVol',2,'分册']].forEach(([id,index,label])=>{const q=$(id);if(q){q.textContent=(visible[index]?'隐藏':'显示')+label;q.hidden=!isPhone()}})}
 function onPointerDown(e){
+ if(e.target.closest('select,button,input,a'))return;
  const cell=e.target.closest('td[data-col],th[data-col]');if(!cell)return;const col=Number(cell.dataset.col);if(col>2||col<0||(col!==0&&!visible[col]))return;
  if(e.pointerType==='mouse'&&e.button!==0)return;cancelInertia();
  const mode=col===0&&(!visible[1]||!visible[2])?'restore':(col===1||col===2?'hide':'slide'),baseWidths=activeWidths();
@@ -454,7 +454,7 @@ function initEvents(){
  $('search').addEventListener('input',e=>{search=e.target.value;applyFilters()});
  const panel=$('rkColPanel'),btn=$('rkColBtn'),all=$('rkColAll'),done=$('rkColDone'),defaults=$('rkColDefault');
  const quick=(id,index)=>{const q=$(id);q.addEventListener('click',()=>{visible[index]=!visible[index];shift=0;cancelInertia();buildColumnChoices();scheduleGeometry([index],true);syncQuickButtons()})};
-  quick('rkLandBook',1);quick('rkLandVol',2);syncQuickButtons();
+  quick('rkLandBook',1);quick('rkLandVol',2);syncQuickButtons();window.addEventListener('resize',syncQuickButtons,{passive:true});window.addEventListener('orientationchange',syncQuickButtons,{passive:true});
   const setPanel=open=>{panel.hidden=!open;all.hidden=!open;done.hidden=!open;btn.setAttribute('aria-expanded',String(open))};
  btn.addEventListener('click',()=>setPanel(panel.hidden));
  done.addEventListener('click',()=>setPanel(false));
