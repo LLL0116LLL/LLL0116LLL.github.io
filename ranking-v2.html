@@ -324,18 +324,24 @@ function inCategory(r){const ranges=CATS[category];if(!ranges)return true;const 
 function labelForTag(sel){const v=sel.value;if(v==='__has__')return (sel.options[sel.selectedIndex]?.textContent||'').replace(/\s*\(\d+\)$/,'');if(v==='__green__')return '绿色行';if(v==='__white__')return '白色行';return v||'全部'}
 function makeSelect(col,tag){const s=document.createElement('select');s.className='filter-select';s.dataset.col=String(col);if(tag)s.dataset.tag=tag;return s}
 function buildHead(){
- const labels=LABELS.map((label,i)=>'<th scope="col" data-col="'+i+'" tabindex="0">'+label+'<span class="sort-mark">↕</span></th>').join('');
- head.innerHTML='<tr class="labels">'+labels+'</tr><tr class="filters">'+LABELS.map((_,i)=>'<th data-col="'+i+'"></th>').join('')+'</tr>';
+ const visibleCols=LABELS.map((label,i)=>({label,i})).filter(x=>visible[x.i]);
+ const labels=visibleCols.map(({label,i})=>'<th scope="col" data-col="'+i+'" tabindex="0">'+label+'<span class="sort-mark">↕</span></th>').join('');
+ head.innerHTML='<tr class="labels">'+labels+'</tr><tr class="filters">'+visibleCols.map(({i})=>'<th data-col="'+i+'"></th>').join('')+'</tr>';
  const filterCells=head.querySelectorAll('.filters th');
- filterCells.forEach((cell,i)=>{
-  if(i===3){const wrap=document.createElement('div');wrap.className='tag-filters';TAGS.forEach(t=>wrap.appendChild(makeSelect(i,t.id)));cell.appendChild(wrap)}
-  else cell.appendChild(makeSelect(i,null));
+ filterCells.forEach(cell=>{
+  const col=Number(cell.dataset.col);
+  if(col===3){const wrap=document.createElement('div');wrap.className='tag-filters';TAGS.forEach(t=>wrap.appendChild(makeSelect(col,t.id)));cell.appendChild(wrap)}
+  else cell.appendChild(makeSelect(col,null));
  });
  head.querySelectorAll('.filters select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.dataset.tag){filters.forEach(f=>{if(f.tag===sel.dataset.tag)f.value=sel.value})}else filters[Number(sel.dataset.col)].value=sel.value;applyFilters()}));
  head.querySelectorAll('.labels th').forEach(th=>{const sort=()=>{if(Date.now()<suppressClickUntil)return;sortBy(Number(th.dataset.col))};th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sort()}})});
 }
+let lastColSignature='';
 function buildColumns(){
- cols.innerHTML='';for(let i=0;i<18;i++){const c=document.createElement('col');c.dataset.col=String(i);cols.appendChild(c)}
+ const visibleCols=LABELS.map((_,i)=>i).filter(i=>visible[i]);
+ cols.replaceChildren();
+ visibleCols.forEach(i=>{const c=document.createElement('col');c.dataset.col=String(i);cols.appendChild(c)});
+ lastColSignature=visibleCols.join(',');
 }
 function buildColumnChoices(){
  const box=$('rkColList');box.innerHTML='';
@@ -353,14 +359,14 @@ let displayRows=[],renderedStart=-1,renderedEnd=-1,virtualRaf=0;
 const VIRTUAL_ROW_HEIGHT=22,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
 function appendVirtualSpacer(fragment,height){
  if(height<=0)return;const tr=document.createElement('tr'),td=document.createElement('td');
- tr.className='virtual-spacer';td.colSpan=18;td.style.setProperty('--virtual-space',height+'px');tr.appendChild(td);fragment.appendChild(tr);
+ tr.className='virtual-spacer';td.colSpan=visible.filter(Boolean).length;td.style.setProperty('--virtual-space',height+'px');tr.appendChild(td);fragment.appendChild(tr);
 }
 function usesInternalVerticalScroll(){return matchMedia('(max-width:768px)').matches}
 function renderVirtualWindow(force=false){
  const count=displayRows.length,fragment=document.createDocumentFragment();
  if(!count){
   if(!force&&renderedStart===0&&renderedEnd===0)return;
-  const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=18;td.className='empty';td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';tr.appendChild(td);fragment.appendChild(tr);
+  const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=visible.filter(Boolean).length;td.className='empty';td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';tr.appendChild(td);fragment.appendChild(tr);
   body.replaceChildren(fragment);renderedStart=0;renderedEnd=0;return;
  }
  const internalScroll=usesInternalVerticalScroll(),headerHeight=(isPhone()?22:30)+18;
@@ -377,6 +383,7 @@ function renderVirtualWindow(force=false){
   const r=displayRows[index],tr=document.createElement('tr');
   tr.className=(index%2?'virtual-even':'virtual-odd')+(r.green===true?' green-row':'')+(index===count-1?' virtual-final':'');
   for(let i=0;i<18;i++){
+   if(!visible[i])continue;
    const td=document.createElement('td');td.dataset.col=String(i);
    if(i===1)td.classList.add('book-cell','drag-zone');if(i===2||i===0)td.classList.add('drag-zone');
    if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.appendChild(span)}else td.innerHTML=rowCell(r,i)
@@ -435,18 +442,32 @@ function activeWidths(){
  const mode=isLand()?'land':isPhone()?'mobile':'desktop';const base=mode==='land'?LAND:mode==='mobile'?MOBILE:DESKTOP;
  return base.slice();
 }
-let lastAppliedWidths=[],lastAppliedVisibility=[];
+let lastAppliedWidths=[];
 function setGeometry(){
- const next=activeWidths(),containerWidth=shell?Math.max(0,shell.clientWidth):0,last=visible.lastIndexOf(true);let sum=0;
- for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
- const fillExtra=Math.max(0,containerWidth-sum);if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
+ const next=activeWidths(),containerWidth=shell?Math.max(0,shell.clientWidth):0,last=visible.lastIndexOf(true),visibleCols=[];
+ let sum=0;
+ for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;if(visible[i]){visibleCols.push(i);sum+=widths[i]}}
+ const fillExtra=Math.max(0,containerWidth-sum);
+ if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
- for(let i=0;i<18;i++){const w=widths[i],isVisible=visible[i];const col=cols.children[i];if(lastAppliedWidths[i]!==w){col.style.width=w+'px';lastAppliedWidths[i]=w}if(lastAppliedVisibility[i]!==isVisible){table.classList.toggle('col-hidden-'+i,!isVisible);lastAppliedVisibility[i]=isVisible}}
- if(table.dataset.lastVisible!==String(last)){table.dataset.lastVisible=String(last)}
+ const signature=visibleCols.join(',');
+ if(signature!==lastColSignature){
+  buildColumns();buildHead();rebuildFilterOptions();syncSortMarks();
+  renderedStart=-1;renderedEnd=-1;
+  if(displayRows)renderVirtualWindow(true);
+ }
+ visibleCols.forEach((sourceIndex,visibleIndex)=>{
+  const col=cols.children[visibleIndex],w=widths[sourceIndex];
+  col.dataset.col=String(sourceIndex);
+  if(lastAppliedWidths[sourceIndex]!==w){col.style.width=w+'px';col.setAttribute('width',w+'px');lastAppliedWidths[sourceIndex]=w}
+ });
+ if(table.dataset.lastVisible!==String(last))table.dataset.lastVisible=String(last);
+ table.dataset.visibleColumns=signature;table.dataset.fillExtra=String(fillExtra);table.dataset.containerWidth=String(containerWidth);
  restoreGrip.hidden=visible[1]&&visible[2];
  shell.style.setProperty('--restore-x',Math.max(16,widths[0]-9)+'px');
  const tableWidth=sum+'px';if(table.style.width!==tableWidth)table.style.width=tableWidth;
- const vars=[['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px']];for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
+ const vars=[['--shift',shift+'px'],['--serial-w',widths[0]+'px'],['--book-w',(visible[1]?widths[1]:0)+'px']];
+ for(const [name,value] of vars)if(table.style.getPropertyValue(name)!==value)table.style.setProperty(name,value);
 }
 let geometryPending=false,resetShiftPending=false;
 function scheduleGeometry(_indices,resetShift=false){
@@ -555,8 +576,7 @@ init();
  .tag-filters,.tag-filters>.filter-select{height:18px!important;min-height:18px!important;max-height:18px!important}
 }
 
-/* Per-cell display:none is scoped to virtualized TH/TD boxes; COL elements only carry widths. */
-#rankingTable.col-hidden-1 th[data-col="1"],#rankingTable.col-hidden-1 td[data-col="1"],#rankingTable.col-hidden-2 th[data-col="2"],#rankingTable.col-hidden-2 td[data-col="2"],#rankingTable.col-hidden-3 th[data-col="3"],#rankingTable.col-hidden-3 td[data-col="3"],#rankingTable.col-hidden-4 th[data-col="4"],#rankingTable.col-hidden-4 td[data-col="4"],#rankingTable.col-hidden-5 th[data-col="5"],#rankingTable.col-hidden-5 td[data-col="5"],#rankingTable.col-hidden-6 th[data-col="6"],#rankingTable.col-hidden-6 td[data-col="6"],#rankingTable.col-hidden-7 th[data-col="7"],#rankingTable.col-hidden-7 td[data-col="7"],#rankingTable.col-hidden-8 th[data-col="8"],#rankingTable.col-hidden-8 td[data-col="8"],#rankingTable.col-hidden-9 th[data-col="9"],#rankingTable.col-hidden-9 td[data-col="9"],#rankingTable.col-hidden-10 th[data-col="10"],#rankingTable.col-hidden-10 td[data-col="10"],#rankingTable.col-hidden-11 th[data-col="11"],#rankingTable.col-hidden-11 td[data-col="11"],#rankingTable.col-hidden-12 th[data-col="12"],#rankingTable.col-hidden-12 td[data-col="12"],#rankingTable.col-hidden-13 th[data-col="13"],#rankingTable.col-hidden-13 td[data-col="13"],#rankingTable.col-hidden-14 th[data-col="14"],#rankingTable.col-hidden-14 td[data-col="14"],#rankingTable.col-hidden-15 th[data-col="15"],#rankingTable.col-hidden-15 td[data-col="15"],#rankingTable.col-hidden-16 th[data-col="16"],#rankingTable.col-hidden-16 td[data-col="16"],#rankingTable.col-hidden-17 th[data-col="17"],#rankingTable.col-hidden-17 td[data-col="17"]{display:none!important}
+/* Visible columns are emitted directly into colgroup, thead and each virtual row. */
 #rankingTable th,#rankingTable td{padding:2px 1px!important;border-top:0!important;border-left:0!important;box-shadow:none!important;outline:0!important}
 #rankingTable thead tr.labels th{padding:2px 12px 2px 1px!important;border-bottom:1px solid #d8a94e!important}
 #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important;padding:0 1px!important;border-bottom:1px solid #4a3a2a!important}
