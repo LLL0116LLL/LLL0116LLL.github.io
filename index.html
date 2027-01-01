@@ -3008,7 +3008,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var tableW = 0, containerW = 0, dragRule = null;
         var leftBRule = null, leftCRule = null;
         var shiftedOn = false, rkMargin = 0;
-        var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
+        var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null, lastTouchAt = 0; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
         /* 书/分册拖动状态只保存 baseShift/minShift/dx；
            可见切片的书/分册层与右区层使用同一 clamp 结果预览，
@@ -3624,6 +3624,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             })();
         }
         wrap.addEventListener('touchstart', function (e) {
+            lastTouchAt = Date.now();
             if (!isMobile() || e.touches.length !== 1 || window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) { drag = null; return; } /* headfix10:横屏取消拖动克隆,原生滚动 */
             /* mobilefix34：手指落下先把上一段 transform 惯性在当前位置
                一次结算（按住即停），再按结算后状态起新拖动。 */
@@ -3695,6 +3696,39 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
         wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); flushDragFrame(); drag = null; pendingSlice = null; if (transformState) commitTransform(); else settleSpacer(); }, { passive: true });
+        function portraitMouseMove(e) {
+            if (!drag) return;
+            onDragMove({
+                touches: [{ clientX: e.clientX, clientY: e.clientY }],
+                preventDefault: function () { e.preventDefault(); }
+            });
+        }
+        function portraitMouseUp() {
+            window.removeEventListener('mousemove', portraitMouseMove, true);
+            window.removeEventListener('mouseup', portraitMouseUp, true);
+            window.removeEventListener('blur', portraitMouseUp, true);
+            if (drag) endDrag();
+        }
+        container.addEventListener('mousedown', function (e) {
+            if (!isMobilePortrait() || e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+            if (e.target.closest('select,input,button')) return;
+            var cell = e.target.closest('th,td');
+            var col = cell ? (cell.dataset.col !== undefined ? +cell.dataset.col : cell.cellIndex) : -1;
+            if (col !== 0 && col !== 1 && col !== 2) return;
+            if (table.classList.contains('rk-hide-2') && table.classList.contains('rk-hide-3')) return;
+            e.stopImmediatePropagation(); // 不让 app.js 的整表拖滚接管冻结列手势
+            if (jsInertiaRaf) { cancelJsInertia(); commitTransform(); }
+            pendingSlice = null;
+            tableW = table.offsetWidth; containerW = container.clientWidth;
+            if (expectedPortraitScroll === null) portraitScrollIntent = container.scrollLeft;
+            var now = performance.now();
+            drag = { x:e.clientX,y:e.clientY,startShift:shift,lastX:e.clientX,lastT:now,
+                     vx:0,locked:null,moved:0,anchorDx:0 };
+            try { pendingSlice = buildSlice(); } catch (err) { pendingSlice = null; }
+            window.addEventListener('mousemove', portraitMouseMove, true);
+            window.addEventListener('mouseup', portraitMouseUp, true);
+            window.addEventListener('blur', portraitMouseUp, true);
+        }, true);
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
