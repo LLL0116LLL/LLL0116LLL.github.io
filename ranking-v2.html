@@ -264,7 +264,7 @@ a{color:#d8bd8a}
 #rankingTable thead tr.labels th[data-col="2"],#rankingTable thead tr.filters th[data-col="2"]{left:calc(var(--serial-w,42px) + var(--book-w,0px) + var(--shift,0px))!important}
 #rankingTable thead tr.filters select{position:relative;z-index:1;box-sizing:border-box}
 .tag-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:22px!important;min-height:22px!important;max-height:22px!important;box-sizing:border-box!important;margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important}
-.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:22px!important;min-height:22px!important;max-height:22px!important;box-sizing:border-box!important;margin:0!important;padding:0 1px!important;font:500 8px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:-.35px;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 3px) 9px,calc(100% - 1px) 9px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
+.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;height:22px!important;min-height:22px!important;max-height:22px!important;box-sizing:border-box!important;margin:0!important;padding:0 1px!important;font:500 8px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:-.35px;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 3px) 9px,calc(100% - 1px) 9px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
 @media(max-width:768px){:root{--ranking-label-height:22px}.scroll-shell{border-radius:8px!important}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:1024px){:root{--ranking-label-height:22px}.tag-filters,.tag-filters>.filter-select{height:22px!important;min-height:22px!important;max-height:22px!important}.tag-filters>.filter-select{font-size:8px!important;line-height:20px!important;padding-top:0!important;padding-bottom:0!important}}
 </style>
@@ -318,7 +318,8 @@ let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=DEF
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
 function isLand(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches}
 function isPhone(){return matchMedia('(max-width:768px)').matches||isLand()}
-function getVals(r){return [r.no,r.name,r.vol,(r.edgeType||'')+(r.leatherType||'')+(r.readStatus||''),r.nat,r.author,r.words,r.pages,r.price,r.wpp,r.ppw,r.wRatio,r.pRatio,r.prRatio,r.wppRatio,r.ppwRatio,r.total,r.rank].map(v=>v==null?'':String(v))}
+const rowValueCache=new WeakMap();
+function getVals(r){let v=rowValueCache.get(r);if(!v){v=[r.no,r.name,r.vol,(r.edgeType||'')+(r.leatherType||'')+(r.readStatus||''),r.nat,r.author,r.words,r.pages,r.price,r.wpp,r.ppw,r.wRatio,r.pRatio,r.prRatio,r.wppRatio,r.ppwRatio,r.total,r.rank].map(x=>x==null?'':String(x));rowValueCache.set(r,v)}return v}
 function tagValues(r){return {edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||''}}
 function inCategory(r){const ranges=CATS[category];if(!ranges)return true;const n=parseInt(r.no,10);return Number.isFinite(n)&&ranges.some(x=>n>=x[0]&&n<=x[1])}
 function labelForTag(sel){const v=sel.value;if(v==='__has__')return (sel.options[sel.selectedIndex]?.textContent||'').replace(/\s*\(\d+\)$/,'');if(v==='__green__')return '绿色行';if(v==='__white__')return '白色行';return v||'全部'}
@@ -397,6 +398,7 @@ function buildColumnChoices(){
  updateColumnCount();
 }
 function updateColumnCount(){$('rkColCount').textContent=visible.filter(Boolean).length+'/18'}
+function rowText(r,i){if(i>=11&&i<=15){const n=Number(r[['wRatio','pRatio','prRatio','wppRatio','ppwRatio'][i-11]]);return Number.isFinite(n)?(n*100).toFixed(4)+'%':(getVals(r)[i]||'—')}return getVals(r)[i]||'—'}
 function rowCell(r,i){
  if(i>=11&&i<=15){const n=Number(r[['wRatio','pRatio','prRatio','wppRatio','ppwRatio'][i-11]]);return Number.isFinite(n)?(n*100).toFixed(4)+'%':escapeHTML(getVals(r)[i]||'—')}
  if(i===3){const items=[];if(r.edgeType)items.push('<span class="tag-chip tag-edge">'+escapeHTML(r.edgeType)+'</span>');if(r.leatherType)items.push('<span class="tag-chip tag-leather">'+escapeHTML(r.leatherType)+'</span>');if(r.readStatus)items.push('<span class="tag-chip '+(r.readStatus==='已读'?'tag-read':'tag-unread')+'">'+escapeHTML(r.readStatus)+'</span>');return items.length?'<span class="tag-list">'+items.join('')+'</span>':'—'}
@@ -425,17 +427,17 @@ function patchVirtualRow(tr,r,index,count){
  const cells=tr._cells;let cursor=tr.firstElementChild;
  for(let i=0;i<18;i++){
   if(!visible[i])continue;
-  let td=cells.get(i);
+  let td=cells.get(i),created=false;
   if(!td){
-   td=document.createElement('td');td.dataset.col=String(i);
+   td=document.createElement('td');created=true;td.dataset.col=String(i);
    if(i===1)td.classList.add('book-cell','drag-zone');if(i===2||i===0)td.classList.add('drag-zone');
    cells.set(i,td);
   }
   if(td!==cursor)tr.insertBefore(td,cursor);
   cursor=td.nextElementSibling;
-  if(tr._rowData!==r){
+  if(created||tr._rowData!==r){
    if(i===1){let span=td.firstElementChild;if(!span){span=document.createElement('span');span.className='book-title';td.appendChild(span)}span.textContent=r.name||''}
-   else td.innerHTML=rowCell(r,i);
+   else if(i===3)td.innerHTML=rowCell(r,i);else td.textContent=rowText(r,i);
   }
  }
  cells.forEach((td,i)=>{if(!visible[i]){td.remove();cells.delete(i)}});
@@ -681,7 +683,7 @@ init();
 #rankingTable thead tr.filters th{height:20px!important;min-height:20px!important;padding:0!important;line-height:1!important}
 #rankingTable thead tr.filters th[data-col="3"]{padding:0!important}
 .tag-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;overflow:visible!important;box-sizing:border-box!important;margin:0!important;padding:0!important}
-.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding:0 10px 0 1px!important;box-sizing:border-box!important;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:0!important;background-position:calc(100% - 5px) 7px,calc(100% - 2px) 7px!important;background-size:3px 3px,3px 3px!important;transform:none!important}
+.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding:0 10px 0 1px!important;box-sizing:border-box!important;font:500 9px/16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:0!important;background-position:calc(100% - 5px) 7px,calc(100% - 2px) 7px!important;background-size:3px 3px,3px 3px!important;transform:none!important}
 #rankingTable .drag-zone,#rankingTable th[data-col="0"],#rankingTable th[data-col="1"],#rankingTable th[data-col="2"]{touch-action:pan-y!important;user-select:none!important;-webkit-user-select:none!important}
 #rankingTable tbody td[data-col="0"]{cursor:ew-resize!important}
 @media(max-width:768px){
@@ -706,7 +708,7 @@ init();
 #rankingTable{border:0!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed!important;box-shadow:none!important}
 .scroll-shell{border:1px solid #4a3a2a!important;border-radius:8px!important;box-shadow:none!important;outline:0!important}
 .tag-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:16px!important;min-height:16px!important;max-height:16px!important;overflow:visible!important;box-sizing:border-box!important;margin:0!important;padding:0!important}
-.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:16px!important;min-height:16px!important;max-height:16px!important;margin:0!important;padding:0 8px 0 1px!important;box-sizing:border-box!important;font:500 8px/14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:0!important;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 4px) 6px,calc(100% - 2px) 6px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
+.tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;height:16px!important;min-height:16px!important;max-height:16px!important;margin:0!important;padding:0 8px 0 1px!important;box-sizing:border-box!important;font:500 8px/14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:0!important;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 4px) 6px,calc(100% - 2px) 6px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
  .restore-grip{position:absolute;z-index:80;left:0;top:0;bottom:auto;width:34px;height:22px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;background:rgba(216,169,78,.22);border-left:1px solid #d8a94e;border-right:1px solid #80602f;border-radius:3px;touch-action:pan-y!important;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .restore-grip[hidden]{display:none!important}
  .restore-grip span{display:block;width:3px;height:3px;border-radius:50%;background:#e8d5a8;pointer-events:none}
