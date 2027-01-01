@@ -6058,12 +6058,14 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   var c=document.getElementById('rankingContainer');
   // 基准列宽只在初始化/窗口尺寸或筛选宽度变化时测量；列显隐点击路径不读布局。
   var baseWidths=[],containerWidth=0,tableBorderWidth=2;
-  function measureBaseWidths(){
+  function measureBaseWidths(forceAll){
    if(!c)return;
    // 尺寸/筛选变更时短暂解除列隐藏类，在同一JS任务内测齐所有18列；
    // 不触碰行节点，恢复类后再一次性提交colgroup宽度，不会闪现。
+   var needAll=!!forceAll;
+   for(var i=0;i<heads.length;i++)if(!(baseWidths[i]>0)){needAll=true;break;}
    var hiddenClasses=[];
-   for(var n=2;n<=heads.length;n++){var cls='rk-hide-'+n;if(table.classList.contains(cls)){hiddenClasses.push(cls);table.classList.remove(cls);}}
+   if(needAll)for(var n=2;n<=heads.length;n++){var cls='rk-hide-'+n;if(table.classList.contains(cls)){hiddenClasses.push(cls);table.classList.remove(cls);}}
    table.style.tableLayout='auto';table.style.width='max-content';table.style.minWidth='0';
    table.removeAttribute('data-rk-fill-last');
    for(var ci=0;ci<colgroup.children.length;ci++)colgroup.children[ci].style.width='';
@@ -6096,9 +6098,9 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    window.__rkFillColIndex=last;
    window.__rkFillColWidth=(baseWidths[last]||0)+fill;
   }
-  function fitWidth(){measureBaseWidths();applyCachedWidths();}
+  function fitWidth(){measureBaseWidths(true);applyCachedWidths();}
   // 允许 app.js 在筛选器动态宽度完成后刷新可见列基准；隐藏列沿用最后一次可见宽度。
-  window.__rkRefreshColMetrics=function(){measureBaseWidths();applyCachedWidths();};
+  window.__rkRefreshColMetrics=function(){measureBaseWidths(false);applyCachedWidths();};
   var applySeq=0;
   function apply(){
    // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
