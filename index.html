@@ -7064,10 +7064,16 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     container.scrollLeft=Math.max(0,Math.min(maxScroll,nextScroll));
   }
   function reset(reapply){
+    var previous=shift;
     if(shift!==0||bases){shift=0;window.__rkLandShift=0;
       table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');}
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
+    // 反向撤销旧 shift 对 scrollLeft 的补偿；用新布局的实际边界钳制。
+    if(previous!==0){
+      var max=Math.max(0,container.scrollWidth-container.clientWidth);
+      container.scrollLeft=Math.max(0,Math.min(max,container.scrollLeft-previous));
+    }
   }
   // 动态列宽/筛选文字变化后刷新冻结列基准；保留当前隐藏量并按新宽度钳制。
   window.__rkLandGeometryChanged=function(){
