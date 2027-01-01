@@ -450,13 +450,30 @@
             const table = document.getElementById('rankingTable');
             const filterRow = document.getElementById('filterRow');
             if (!table || !filterRow) return;
+
+            // 先撤销上一次动态扩宽，再从当前断点下的真实 CSS 几何重新测基准。
+            // 不再把首次加载时的 data-filter-base-width 永久当成桌面/手机共用基准。
+            const previous = Array.isArray(table.__rankingDynamicWidthCols)
+                ? table.__rankingDynamicWidthCols : [];
+            previous.forEach(index => Array.from(table.rows).forEach(row => {
+                const cell = row.cells[index];
+                if (!cell) return;
+                cell.style.removeProperty('width');
+                cell.style.removeProperty('min-width');
+                cell.style.removeProperty('max-width');
+            }));
             const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
-            if (!selects.length) return;
+            selects.forEach(sel => {
+                sel.style.removeProperty('width');
+                sel.style.removeProperty('min-width');
+                sel.style.removeProperty('max-width');
+            });
+
             const measure = sel => {
                 const option = sel.options[sel.selectedIndex];
                 if (!option) return 0;
                 const full = option.dataset.fullLabel || option.textContent;
-                const label = sel.value === '__has__' ? full.replace(/\s+\(\d+\)$/, '')
+                const label = sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
                     : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
                 sel.style.fontSize = '';
                 const style = window.getComputedStyle(sel);
@@ -468,14 +485,10 @@
                 else width = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
                 return width + 20;
             };
-            // 只从未被动态扩宽的首行表头读取一次基准列宽；不能从新建的 tbody 行
-            // 逐行缓存，否则表头已扩宽后新行会把扩宽值误当基准，之后“全部”无法收回。
+
             const headerCells = table.tHead && table.tHead.rows[0]
                 ? Array.from(table.tHead.rows[0].cells) : [];
-            const baseWidths = headerCells.map(cell => {
-                if (!cell.dataset.filterBaseWidth) cell.dataset.filterBaseWidth = String(cell.getBoundingClientRect().width);
-                return parseFloat(cell.dataset.filterBaseWidth) || 0;
-            });
+            const baseWidths = headerCells.map(cell => cell.getBoundingClientRect().width);
             const widths = new Map();
             selects.forEach(sel => {
                 const cell = sel.closest('th');
@@ -488,27 +501,49 @@
                 widths.set(index, Math.max(widths.get(index) || 0, need));
             });
             const tagCell = filterRow.querySelector('th.tag-filter-cell');
-            if (tagCell) widths.set(tagCell.cellIndex, selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 8);
+            if (tagCell) widths.set(tagCell.cellIndex,
+                selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 8);
+
+            // 供横屏整数列宽控制器读取；先清全量旧值，避免筛选文字变短后残留扩宽。
+            for (let i = 0; i < 18; i++) table.style.removeProperty('--rk-filter-w' + (i + 1));
             widths.forEach((need, index) => {
-                Array.from(table.rows).forEach(row => {
-                    const cell = row.cells[index];
-                    if (!cell) return;
-                    const width = Math.max(baseWidths[index] || 0, need);
-                    cell.style.setProperty('width', width.toFixed(1) + 'px', 'important');
-                    cell.style.setProperty('min-width', width.toFixed(1) + 'px', 'important');
-                    cell.style.setProperty('max-width', 'none', 'important');
-                });
+                table.style.setProperty('--rk-filter-w' + (index + 1), need.toFixed(1) + 'px');
             });
+            table.__rankingDynamicWidthCols = Array.from(widths.keys());
+
+            const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+            if (landscape && typeof window.__rkLandApply === 'function') {
+                // 横屏以 --w1..--w18 作为唯一列宽源；控制器会把动态筛选宽度纳入整数几何。
+                window.__rkLandApply();
+            } else {
+                widths.forEach((need, index) => {
+                    const width = Math.max(baseWidths[index] || 0, need);
+                    Array.from(table.rows).forEach(row => {
+                        const cell = row.cells[index];
+                        if (!cell) return;
+                        cell.style.setProperty('width', width.toFixed(1) + 'px', 'important');
+                        cell.style.setProperty('min-width', width.toFixed(1) + 'px', 'important');
+                        cell.style.setProperty('max-width', 'none', 'important');
+                    });
+                });
+            }
+
+            // 冻结列 left 与拖动量使用同一表达式；表头、筛选行、334 行表体不再
+            // 各自持有静态 left。竖屏 --rk-shift、横屏 --rk-lshift 均可直接参与。
             const head = table.tHead && table.tHead.rows[0];
             if (head) {
                 const a = head.querySelector('th.col-a');
                 const b = head.querySelector('th.col-b');
                 const c = head.querySelector('th.col-c');
                 if (a && b && c) {
-                    const leftB = a.getBoundingClientRect().width + 'px';
-                    const leftC = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) + 'px';
-                    table.querySelectorAll('.col-b').forEach(cell => cell.style.setProperty('left', leftB, 'important'));
-                    table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', leftC, 'important'));
+                    const aWidth = a.getBoundingClientRect().width;
+                    const bWidth = table.classList.contains('rk-hide-2') ? 0 : b.getBoundingClientRect().width;
+                    if (aWidth > 0) {
+                        const leftB = 'calc(' + aWidth.toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+                        const leftC = 'calc(' + (aWidth + bWidth).toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+                        table.querySelectorAll('.col-b').forEach(cell => cell.style.setProperty('left', leftB, 'important'));
+                        table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', leftC, 'important'));
+                    }
                 }
             }
         }
