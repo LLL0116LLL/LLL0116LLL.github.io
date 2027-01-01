@@ -115,7 +115,12 @@ function apply(instance) {
   var e = getEls(instance);
   var trSlide = 'translate3d(' + (-shift * rpx) + 'px,0,0)';
   var trRest = 'translate3d(' + (-restX) + 'px,0,0)';
-  // 宽度只由 page-root CSS 变量控制；WXS 只写 transform，避免旧 inline width 覆盖动态列宽。
+  // 关键几何：书/分册内容左移多少，表头与表体的裁切框就同步缩窄多少；
+  // 右侧区域因此等量扩宽。clip 与 hclip 必须同帧、同宽，不能只移动内容。
+  var clipW = Math.max(0, slideMax - shift) * rpx;
+  if (e.clip) e.clip.setStyle({ width: clipW + 'px' });
+  if (e.hclip) e.hclip.setStyle({ width: clipW + 'px' });
+  // 内容位移与裁切宽度使用同一绝对 shift；不累加旧 transform/旧宽度。
   if (e.tbl) e.tbl.setStyle({ transform: trSlide });
   if (e.htbl) e.htbl.setStyle({ transform: trSlide });
   if (e.restHead) e.restHead.setStyle({ transform: trRest });
@@ -298,7 +303,7 @@ function toggle(e, instance) {
 }
 
 // 列显示面板关闭/面板内点击时同步几何：按最新 dataset 重钳 shift/restX
-// 并重写六个节点的 transform；列宽始终由 CSS 变量统一控制。
+// 并重写表头/表体裁切宽度与内容 transform；所有几何使用同一绝对基准。
 function refresh(e, instance) {
   if (multiLock) return;
   readConstants(e);
