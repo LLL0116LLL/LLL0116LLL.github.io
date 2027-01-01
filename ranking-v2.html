@@ -355,6 +355,7 @@ function appendVirtualSpacer(fragment,height){
  if(height<=0)return;const tr=document.createElement('tr'),td=document.createElement('td');
  tr.className='virtual-spacer';td.colSpan=18;td.style.setProperty('--virtual-space',height+'px');tr.appendChild(td);fragment.appendChild(tr);
 }
+function usesInternalVerticalScroll(){return matchMedia('(max-width:768px)').matches}
 function renderVirtualWindow(force=false){
  const count=displayRows.length,fragment=document.createDocumentFragment();
  if(!count){
@@ -362,11 +363,14 @@ function renderVirtualWindow(force=false){
   const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=18;td.className='empty';td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';tr.appendChild(td);fragment.appendChild(tr);
   body.replaceChildren(fragment);renderedStart=0;renderedEnd=0;return;
  }
- const headerHeight=(isPhone()?22:30)+18;
- const viewportRows=Math.ceil(Math.max(shell.clientHeight,240)/VIRTUAL_ROW_HEIGHT);
- const rawStart=Math.max(0,Math.floor(Math.max(0,shell.scrollTop-headerHeight)/VIRTUAL_ROW_HEIGHT));
- const start=Math.max(0,Math.floor(Math.max(0,rawStart-VIRTUAL_OVERSCAN)/VIRTUAL_STEP)*VIRTUAL_STEP);
- const end=Math.min(count,start+viewportRows+VIRTUAL_OVERSCAN*2+VIRTUAL_STEP);
+ const internalScroll=usesInternalVerticalScroll(),headerHeight=(isPhone()?22:30)+18;
+ const viewportHeight=internalScroll?Math.max(shell.clientHeight,240):Math.max(window.innerHeight,240);
+ const viewportRows=Math.ceil(viewportHeight/VIRTUAL_ROW_HEIGHT),windowSize=viewportRows+VIRTUAL_OVERSCAN*2+VIRTUAL_STEP;
+ const rowOffset=internalScroll?shell.scrollTop-headerHeight:-shell.getBoundingClientRect().top-1-headerHeight;
+ const rawStart=Math.max(0,Math.floor(Math.max(0,rowOffset)/VIRTUAL_ROW_HEIGHT));
+ const proposedStart=Math.floor(Math.max(0,rawStart-VIRTUAL_OVERSCAN)/VIRTUAL_STEP)*VIRTUAL_STEP;
+ const start=Math.min(Math.max(0,count-windowSize),proposedStart);
+ const end=Math.min(count,start+windowSize);
  if(!force&&start===renderedStart&&end===renderedEnd)return;
  appendVirtualSpacer(fragment,start*VIRTUAL_ROW_HEIGHT);
  for(let index=start;index<end;index++){
@@ -385,7 +389,7 @@ function renderVirtualWindow(force=false){
 }
 function queueVirtualRender(){if(virtualRaf)return;virtualRaf=requestAnimationFrame(()=>{virtualRaf=0;renderVirtualWindow(false)})}
 function render(list){
- displayRows=list;renderedStart=-1;renderedEnd=-1;shell.scrollTop=0;renderVirtualWindow(true);
+ displayRows=list;renderedStart=-1;renderedEnd=-1;if(usesInternalVerticalScroll())shell.scrollTop=0;renderVirtualWindow(true);
  $('resultCount').textContent=list.length+' / '+rows.length;
 }
 function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
@@ -504,6 +508,7 @@ function initEvents(){
  $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden));$('helpButton').textContent=p.hidden?'💡 提示 ▾':'💡 提示 ▴'});
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
  shell.addEventListener('scroll',queueVirtualRender,{passive:true});
+ window.addEventListener('scroll',queueVirtualRender,{passive:true});
  window.addEventListener('resize',resizeGeometry,{passive:true});
  window.addEventListener('orientationchange',()=>{scheduleGeometry(null,true);queueVirtualRender()},{passive:true});
  if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGeometry,{passive:true});
