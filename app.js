@@ -473,6 +473,12 @@
                 sel.style.removeProperty('max-width');
             });
 
+            if (landscape) {
+                // The landscape controller is the sole live column-width owner (colgroup).
+                for (let i = 1; i <= 18; i++) table.style.removeProperty('--rk-filter-w' + i);
+                table.__rankingDynamicWidthCols = [];
+                if (typeof window.__rkLandApply === 'function') window.__rkLandApply();
+            } else {
             const measure = sel => {
                 const option = sel.options[sel.selectedIndex];
                 if (!option) return 0;
@@ -586,8 +592,21 @@
                 table.__rankingClassObserver.observe(table, { attributes: true, attributeFilter: ['class'] });
             }
             // 筛选项宽度可能刚更新；让列显隐宽度缓存下一帧采样，不阻塞当前交互帧。
-            if (!landscape && typeof window.__rkRefreshColMetrics === 'function') {
+            if (typeof window.__rkRefreshColMetrics === 'function') {
                 requestAnimationFrame(() => window.__rkRefreshColMetrics());
+            }
+            }
+            if (!table.__rankingClassObserver && window.MutationObserver) {
+                const structuralClass = value => String(value||'').split(/\s+/)
+                    .filter(name => name && !/^rk-hide-\d+$/.test(name)).sort().join(' ');
+                let lastStructuralClass = structuralClass(table.className);
+                table.__rankingClassObserver = new MutationObserver(() => {
+                    const nextStructuralClass = structuralClass(table.className);
+                    if (nextStructuralClass === lastStructuralClass) return;
+                    lastStructuralClass = nextStructuralClass;
+                    updateRankingFilterColumnWidths();
+                });
+                table.__rankingClassObserver.observe(table, { attributes: true, attributeFilter: ['class'] });
             }
         }
 

@@ -3077,6 +3077,11 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             for (var j = 0; j < sels.length; j++) {
                 sels[j].classList.remove('col-filter');
                 sels[j].tabIndex = -1;
+                if (window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) {
+                    sels[j].style.removeProperty('width');
+                    sels[j].style.removeProperty('min-width');
+                    sels[j].style.removeProperty('max-width');
+                }
                 if (srcSelects && srcSelects[j]) sels[j].value = srcSelects[j].value;
             }
         }
@@ -3486,11 +3491,13 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             container.scrollLeft = n;
         }
         function resetFillWidth() {
+            if(window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches)return;
             var cols=table.querySelectorAll('colgroup col'),fi=window.__rkFillColIndex;
             if(fi>=0&&fi<cols.length)cols[fi].style.width=((window.__rkFillColWidth||0)+(window.__rkFillCorrection||0))+'px';
             if(window.__rkFillBaseWidth)table.style.width=(window.__rkFillBaseWidth+(window.__rkFillCorrection||0))+'px';
         }
         function applyShift(v) {
+            if(window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches)return;
             shift = Math.max(minShift(), Math.min(0, Number(v) || 0));
             // 书/分册左移后可视区等量变宽；把这段宽度交给最右可见列，
             // 不能只平移整表，否则排名列右缘会留下与shift等宽的空档。
@@ -3802,7 +3809,11 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         }
         window.__rkResetShift = function () {
             if (isMobilePortrait()) resetPortraitShift();
-            else {
+            else if(window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) {
+                shift = 0; rkMargin = 0;
+                table.style.removeProperty('--rk-ml');
+                syncShiftVar(); window.__rkShift = 0;
+            } else {
                 shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
                 resetFillWidth();
@@ -6179,7 +6190,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     return window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
   }
   function measureBaseWidths(forceAll){
-   if(!c)return;
+   if(!c||isPhoneLandscape())return;
    // 尺寸/筛选变更时短暂解除列隐藏类，在同一JS任务内测齐所有18列；
    // 不触碰行节点，恢复类后再一次性提交colgroup宽度，不会闪现。
    var needAll=!!forceAll;
@@ -6199,7 +6210,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    containerWidth=Math.max(0,(c.clientWidth||0)-tableBorderWidth)||containerWidth;
   }
   function applyCachedWidths(){
-   if(!c||!baseWidths.length)return;
+   if(isPhoneLandscape()||!c||!baseWidths.length)return;
    var sum=0,last=-1;
    for(var i=0;i<heads.length;i++){
     var visible=(i===0||hidden.indexOf(i+1)<0);
@@ -6437,21 +6448,21 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable #filterRow th{position:sticky!important;top:22px!important;z-index:19;padding:1px 1px!important;background:#f3ead9!important}
   html[data-theme="dark"] #rankingTable #filterRow th{background:#2e241a!important}
   #rankingTable #filterRow select{width:100%!important;min-width:0!important;font-size:.52rem!important;padding-left:1px!important;padding-right:8px!important}
-  #rankingTable th.tag-filter-cell .tag-filter{width:26px!important;min-width:26px!important;max-width:26px!important;margin-right:1px!important;font-size:.5rem!important;padding:0 7px 0 1px!important}
+  #rankingTable th.tag-filter-cell .tag-filter{margin-right:1px!important;font-size:.5rem!important;padding:0 7px 0 1px!important}
   #rankingTable .tag{font-size:.5rem!important;padding:0 3px!important}
-  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){width:34px!important;min-width:34px!important;max-width:34px!important}
-  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){width:52px!important;min-width:52px!important;max-width:52px!important;white-space:normal!important;word-break:break-word}
-  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){width:58px!important;min-width:58px!important;max-width:58px!important;white-space:normal!important;word-break:break-word}
-  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){width:84px!important;min-width:84px!important;max-width:84px!important}
-  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){width:34px!important;min-width:34px!important;max-width:34px!important}
-  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:68px!important;min-width:68px!important;max-width:68px!important;white-space:normal!important;word-break:break-word}
-  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7),#rankingTable th:nth-child(8),#rankingTable td:nth-child(8),#rankingTable th:nth-child(9),#rankingTable td:nth-child(9){width:38px!important;min-width:38px!important;max-width:38px!important}
-  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10),#rankingTable th:nth-child(11),#rankingTable td:nth-child(11){width:58px!important;min-width:58px!important;max-width:58px!important;overflow:hidden;text-overflow:ellipsis}
-  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12),#rankingTable th:nth-child(13),#rankingTable td:nth-child(13),#rankingTable th:nth-child(14),#rankingTable td:nth-child(14){width:48px!important;min-width:48px!important;max-width:48px!important;overflow:hidden;text-overflow:ellipsis}
-  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){width:62px!important;min-width:62px!important;max-width:62px!important;overflow:hidden;text-overflow:ellipsis}
-  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){width:68px!important;min-width:68px!important;max-width:68px!important;overflow:hidden;text-overflow:ellipsis}
-  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){width:54px!important;min-width:54px!important;max-width:54px!important;overflow:hidden;text-overflow:ellipsis}
-  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){width:34px!important;min-width:34px!important;max-width:34px!important}
+  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){}
+  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){white-space:normal!important;word-break:break-word}
+  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){white-space:normal!important;word-break:break-word}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){}
+  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){}
+  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){white-space:normal!important;word-break:break-word}
+  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7),#rankingTable th:nth-child(8),#rankingTable td:nth-child(8),#rankingTable th:nth-child(9),#rankingTable td:nth-child(9){}
+  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10),#rankingTable th:nth-child(11),#rankingTable td:nth-child(11){overflow:hidden;text-overflow:ellipsis}
+  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12),#rankingTable th:nth-child(13),#rankingTable td:nth-child(13),#rankingTable th:nth-child(14),#rankingTable td:nth-child(14){overflow:hidden;text-overflow:ellipsis}
+  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){overflow:hidden;text-overflow:ellipsis}
+  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){overflow:hidden;text-overflow:ellipsis}
+  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){overflow:hidden;text-overflow:ellipsis}
+  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){}
   #rankingTable th.col-a,#rankingTable td.col-a{position:sticky!important;left:0!important;z-index:23}
   #rankingTable th.col-b,#rankingTable td.col-b{position:sticky!important;left:34px!important;z-index:22;visibility:visible!important}
   #rankingTable th.col-c,#rankingTable td.col-c{position:sticky!important;left:86px!important;z-index:22;visibility:visible!important}
@@ -6505,9 +6516,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable thead tr:first-child th{height:22px!important;min-height:22px!important;max-height:22px!important;font-size:.45rem!important;line-height:1.2!important;letter-spacing:-.03em;padding:1px 0!important;box-sizing:border-box!important;vertical-align:middle!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
   #rankingTable #filterRow th{top:22px!important}
   #rankingTable #filterRow select{font-size:.52rem!important;padding-left:1px!important;padding-right:8px!important}
-  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){width:104px!important;min-width:104px!important;max-width:104px!important}
-  #rankingTable th.tag-filter-cell .tag-filter{width:32px!important;min-width:32px!important;max-width:32px!important;margin-right:1px!important}
-  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){width:44px!important;min-width:44px!important;max-width:44px!important}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){}
+  #rankingTable th.tag-filter-cell .tag-filter{margin-right:1px!important}
+  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){}
 }
 </style>
 <style id="landscape-headfix4-20261224">
@@ -7057,24 +7068,24 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   html[data-theme="dark"] #rankingTable tbody td{background-color:#201913}
   html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td{background-color:#261d16}
   #rankingTable td:nth-child(2),#rankingTable td:nth-child(3),#rankingTable td:nth-child(6){white-space:normal!important;word-break:break-word}
-  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){width:calc(34px*var(--rk-s))!important;min-width:calc(34px*var(--rk-s))!important;max-width:calc(34px*var(--rk-s))!important}
-  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){width:calc(52px*var(--rk-s))!important;min-width:calc(52px*var(--rk-s))!important;max-width:calc(52px*var(--rk-s))!important}
-  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){width:calc(58px*var(--rk-s))!important;min-width:calc(58px*var(--rk-s))!important;max-width:calc(58px*var(--rk-s))!important}
-  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){width:calc(104px*var(--rk-rscale))!important;min-width:calc(104px*var(--rk-rscale))!important;max-width:calc(104px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){width:calc(34px*var(--rk-rscale))!important;min-width:calc(34px*var(--rk-rscale))!important;max-width:calc(34px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:calc(68px*var(--rk-rscale))!important;min-width:calc(68px*var(--rk-rscale))!important;max-width:calc(68px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){width:calc(44px*var(--rk-rscale))!important;min-width:calc(44px*var(--rk-rscale))!important;max-width:calc(44px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(8),#rankingTable td:nth-child(8){width:calc(38px*var(--rk-rscale))!important;min-width:calc(38px*var(--rk-rscale))!important;max-width:calc(38px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(9),#rankingTable td:nth-child(9){width:calc(38px*var(--rk-rscale))!important;min-width:calc(38px*var(--rk-rscale))!important;max-width:calc(38px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10){width:calc(58px*var(--rk-rscale))!important;min-width:calc(58px*var(--rk-rscale))!important;max-width:calc(58px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(11),#rankingTable td:nth-child(11){width:calc(58px*var(--rk-rscale))!important;min-width:calc(58px*var(--rk-rscale))!important;max-width:calc(58px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12){width:calc(48px*var(--rk-rscale))!important;min-width:calc(48px*var(--rk-rscale))!important;max-width:calc(48px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(13),#rankingTable td:nth-child(13){width:calc(48px*var(--rk-rscale))!important;min-width:calc(48px*var(--rk-rscale))!important;max-width:calc(48px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(14),#rankingTable td:nth-child(14){width:calc(48px*var(--rk-rscale))!important;min-width:calc(48px*var(--rk-rscale))!important;max-width:calc(48px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){width:calc(62px*var(--rk-rscale))!important;min-width:calc(62px*var(--rk-rscale))!important;max-width:calc(62px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){width:calc(68px*var(--rk-rscale))!important;min-width:calc(68px*var(--rk-rscale))!important;max-width:calc(68px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){width:calc(54px*var(--rk-rscale))!important;min-width:calc(54px*var(--rk-rscale))!important;max-width:calc(54px*var(--rk-rscale))!important}
-  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){width:calc(34px*var(--rk-rscale))!important;min-width:calc(34px*var(--rk-rscale))!important;max-width:calc(34px*var(--rk-rscale))!important}
+  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){}
+  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){}
+  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){}
+  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){}
+  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){}
+  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){}
+  #rankingTable th:nth-child(8),#rankingTable td:nth-child(8){}
+  #rankingTable th:nth-child(9),#rankingTable td:nth-child(9){}
+  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10){}
+  #rankingTable th:nth-child(11),#rankingTable td:nth-child(11){}
+  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12){}
+  #rankingTable th:nth-child(13),#rankingTable td:nth-child(13){}
+  #rankingTable th:nth-child(14),#rankingTable td:nth-child(14){}
+  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){}
+  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){}
+  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){}
+  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){}
   #rankingTable thead{display:table-header-group!important;visibility:visible!important}
   #rankingTable thead tr:first-child{height:calc(22px*var(--rk-s))!important}
   #rankingTable thead tr:first-child th{
@@ -7085,24 +7096,28 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
     background:#463325!important;color:#f0dfba!important;
   }
+  #rankingTable #filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:0!important}
   #rankingTable #filterRow th{
     position:sticky!important;top:calc(22px*var(--rk-s))!important;z-index:19;
-    height:auto!important;min-height:0!important;max-height:none!important;
-    padding:0 1px!important;box-sizing:border-box!important;vertical-align:middle!important;
-    background:#f3ead9!important;
+    height:20px!important;min-height:20px!important;max-height:20px!important;
+    padding:1px!important;line-height:0!important;box-sizing:border-box!important;vertical-align:top!important;
+    border-top-width:0!important;border-bottom-width:0!important;background:#f3ead9!important;
   }
   html[data-theme="dark"] #rankingTable #filterRow th{background:#2e241a!important}
-  #rankingTable #filterRow select{
-    width:100%!important;min-width:0!important;height:calc(18px*var(--rk-s))!important;
-    font-size:calc(.52rem*var(--rk-s))!important;padding:0 calc(8px*var(--rk-s)) 0 1px!important;
-    box-sizing:border-box!important;text-align:center;text-align-last:center;
+  #rankingTable #filterRow select:not(.tag-filter){
+    display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;
+    margin:0!important;font-size:calc(.52rem*var(--rk-s))!important;padding:0 8px 0 1px!important;
+    line-height:16px!important;box-sizing:border-box!important;vertical-align:top!important;text-align:center;text-align-last:center;
+    -webkit-appearance:none!important;appearance:none!important;
   }
   /* 标签三筛选完整显示:各占列宽1/3,不再固定32px被列宽截断 */
   #rankingTable th.tag-filter-cell{font-size:0!important;white-space:nowrap!important}
   #rankingTable th.tag-filter-cell .tag-filter{
-    width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:none!important;
-    margin-right:1px!important;font-size:calc(.5rem*var(--rk-s))!important;
-    padding:0 calc(6px*var(--rk-s)) 0 0!important;text-align:center;text-align-last:center;
+    display:inline-block!important;width:calc((100% - 2px)/3)!important;min-width:0!important;max-width:none!important;
+    height:18px!important;min-height:18px!important;max-height:18px!important;margin:0 1px 0 0!important;
+    font-size:calc(.5rem*var(--rk-s))!important;padding:0 6px 0 1px!important;line-height:16px!important;
+    box-sizing:border-box!important;vertical-align:top!important;text-align:center;text-align-last:center;
+    -webkit-appearance:none!important;appearance:none!important;
   }
   #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0!important}
   #rankingTable .tag{font-size:calc(.5rem*var(--rk-s))!important;padding:0 3px!important}
@@ -7226,27 +7241,27 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable thead tr:first-child th{height:26px!important;min-height:26px!important;max-height:26px!important;font-size:9px!important;top:0!important;padding:2px 0!important}
   #rankingTable #filterRow th{top:26px!important}
   #rankingTable #filterRow select{font-size:10px!important;padding-left:1px!important;padding-right:10px!important}
-  #rankingTable th.tag-filter-cell{padding:1px 0!important;font-size:0!important}
-  #rankingTable th.tag-filter-cell .tag-filter{width:42px!important;min-width:42px!important;max-width:42px!important;height:20px!important;margin-right:1px!important;font-size:10px!important;padding:0 11px 0 1px!important}
+  #rankingTable th.tag-filter-cell{padding:1px!important;font-size:0!important;line-height:0!important;box-sizing:border-box!important}
+  #rankingTable th.tag-filter-cell .tag-filter{height:20px!important;margin-right:1px!important;font-size:10px!important;padding:0 11px 0 1px!important}
   #rankingTable th.tag-filter-cell .tag-filter:last-child{margin-right:0!important}
-  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){width:var(--w1,40px)!important;min-width:var(--w1,40px)!important;max-width:var(--w1,40px)!important}
-  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){width:var(--w2,60px)!important;min-width:var(--w2,60px)!important;max-width:var(--w2,60px)!important}
-  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){width:var(--w3,66px)!important;min-width:var(--w3,66px)!important;max-width:var(--w3,66px)!important}
-  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){width:var(--w4,132px)!important;min-width:var(--w4,132px)!important;max-width:var(--w4,132px)!important}
-  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){width:var(--w5,40px)!important;min-width:var(--w5,40px)!important;max-width:var(--w5,40px)!important}
-  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:var(--w6,76px)!important;min-width:var(--w6,76px)!important;max-width:var(--w6,76px)!important}
-  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){width:var(--w7,50px)!important;min-width:var(--w7,50px)!important;max-width:var(--w7,50px)!important}
-  #rankingTable th:nth-child(8),#rankingTable td:nth-child(8){width:var(--w8,44px)!important;min-width:var(--w8,44px)!important;max-width:var(--w8,44px)!important}
-  #rankingTable th:nth-child(9),#rankingTable td:nth-child(9){width:var(--w9,44px)!important;min-width:var(--w9,44px)!important;max-width:var(--w9,44px)!important}
-  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10){width:var(--w10,64px)!important;min-width:var(--w10,64px)!important;max-width:var(--w10,64px)!important}
-  #rankingTable th:nth-child(11),#rankingTable td:nth-child(11){width:var(--w11,64px)!important;min-width:var(--w11,64px)!important;max-width:var(--w11,64px)!important}
-  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12){width:var(--w12,54px)!important;min-width:var(--w12,54px)!important;max-width:var(--w12,54px)!important}
-  #rankingTable th:nth-child(13),#rankingTable td:nth-child(13){width:var(--w13,54px)!important;min-width:var(--w13,54px)!important;max-width:var(--w13,54px)!important}
-  #rankingTable th:nth-child(14),#rankingTable td:nth-child(14){width:var(--w14,54px)!important;min-width:var(--w14,54px)!important;max-width:var(--w14,54px)!important}
-  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){width:var(--w15,68px)!important;min-width:var(--w15,68px)!important;max-width:var(--w15,68px)!important}
-  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){width:var(--w16,74px)!important;min-width:var(--w16,74px)!important;max-width:var(--w16,74px)!important}
-  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){width:var(--w17,70px)!important;min-width:var(--w17,70px)!important;max-width:var(--w17,70px)!important}
-  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){width:var(--w18,40px)!important;min-width:var(--w18,40px)!important;max-width:var(--w18,40px)!important}
+  #rankingTable th:nth-child(1),#rankingTable td:nth-child(1){}
+  #rankingTable th:nth-child(2),#rankingTable td:nth-child(2){}
+  #rankingTable th:nth-child(3),#rankingTable td:nth-child(3){}
+  #rankingTable th:nth-child(4),#rankingTable td:nth-child(4){}
+  #rankingTable th:nth-child(5),#rankingTable td:nth-child(5){}
+  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){}
+  #rankingTable th:nth-child(7),#rankingTable td:nth-child(7){}
+  #rankingTable th:nth-child(8),#rankingTable td:nth-child(8){}
+  #rankingTable th:nth-child(9),#rankingTable td:nth-child(9){}
+  #rankingTable th:nth-child(10),#rankingTable td:nth-child(10){}
+  #rankingTable th:nth-child(11),#rankingTable td:nth-child(11){}
+  #rankingTable th:nth-child(12),#rankingTable td:nth-child(12){}
+  #rankingTable th:nth-child(13),#rankingTable td:nth-child(13){}
+  #rankingTable th:nth-child(14),#rankingTable td:nth-child(14){}
+  #rankingTable th:nth-child(15),#rankingTable td:nth-child(15){}
+  #rankingTable th:nth-child(16),#rankingTable td:nth-child(16){}
+  #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){}
+  #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){}
   #rankingTable th.col-a,#rankingTable td.col-a{left:0!important}
   #rankingTable th.col-b,#rankingTable td.col-b{left:var(--w1,40px)!important}
   #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--w1,40px) + var(--w2,60px))!important}
@@ -7266,8 +7281,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     // 与 app.js 的动态筛选宽度共用一份数据；长筛选值不会被横屏整数宽重置。
     for(var i=0;i<18;i++){
       var hidden=table.classList.contains('rk-hide-'+(i+1));
-      var filterW=parseFloat(table.style.getPropertyValue('--rk-filter-w'+(i+1)))||0;
-      w[i]=hidden?0:Math.max(BASE[i],filterW);
+      w[i]=hidden?0:BASE[i];
       if(!hidden){vis.push(i);sum+=w[i];}
     }
     if(sum<cw&&vis.length){
@@ -7279,6 +7293,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     // 旧方向/旧筛选测量写入的 col 宽度，造成变量正确但实际列仍是 126/44/0。
     // 同一提交同步18个真实列轨道，不再让 CSS 变量与 colgroup 各管一套几何。
     var actualColgroup=table.querySelector('colgroup');
+    if(!actualColgroup){actualColgroup=document.createElement('colgroup');table.insertBefore(actualColgroup,table.firstChild);}
+    while(actualColgroup.children.length<18)actualColgroup.appendChild(document.createElement('col'));
+    while(actualColgroup.children.length>18)actualColgroup.removeChild(actualColgroup.lastElementChild);
+    table.style.tableLayout='fixed';
+    table.removeAttribute('data-rk-fill-last');
     for(var j=0;j<18;j++){
       table.style.setProperty('--w'+(j+1),w[j]+'px');
       if(actualColgroup&&actualColgroup.children[j]){
@@ -7317,9 +7336,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     } /* headfix11:列宽只走--w变量,表头/筛选/表体同源,拖动改变量三行同步 */
     var baseTableWidth=(sum<cw?cw:sum);
     table.style.setProperty('--rk-land-base-table-width',baseTableWidth+'px');
-    table.removeAttribute('data-rk-land-fill-last');
-    table.style.removeProperty('--rk-land-fill-base');
-    table.style.removeProperty('--rk-land-fill-extra');
+
+
     table.style.setProperty('width',baseTableWidth+'px','important');
     // 归零旧拖动量并废弃拖动缓存；不在显隐帧内再 readBases/applyShift。
     if(window.__rkResetShift)window.__rkResetShift();
@@ -7384,30 +7402,30 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable th.col-b,#rankingTable td.col-b{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important}
   #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--w1,40px) + var(--w2,60px) + var(--rk-lshift,0px))!important}
   #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important}
-  #rankingTable th.tag-filter-cell .tag-filter{width:42px!important;min-width:42px!important;max-width:42px!important}
+  #rankingTable th.tag-filter-cell .tag-filter{}
   #rankingTable tbody tr td:nth-child(2),#rankingTable tbody tr td:nth-child(3){text-overflow:clip!important}
 }
 
 /* During book/subvolume slide, grow only the rightmost visible column by -shift. */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
-#rankingTable[data-rk-land-fill-last="1"] th:nth-child(1),#rankingTable[data-rk-land-fill-last="1"] td:nth-child(1){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="2"] th:nth-child(2),#rankingTable[data-rk-land-fill-last="2"] td:nth-child(2){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="3"] th:nth-child(3),#rankingTable[data-rk-land-fill-last="3"] td:nth-child(3){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="4"] th:nth-child(4),#rankingTable[data-rk-land-fill-last="4"] td:nth-child(4){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="5"] th:nth-child(5),#rankingTable[data-rk-land-fill-last="5"] td:nth-child(5){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="6"] th:nth-child(6),#rankingTable[data-rk-land-fill-last="6"] td:nth-child(6){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="7"] th:nth-child(7),#rankingTable[data-rk-land-fill-last="7"] td:nth-child(7){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="8"] th:nth-child(8),#rankingTable[data-rk-land-fill-last="8"] td:nth-child(8){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="9"] th:nth-child(9),#rankingTable[data-rk-land-fill-last="9"] td:nth-child(9){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="10"] th:nth-child(10),#rankingTable[data-rk-land-fill-last="10"] td:nth-child(10){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="11"] th:nth-child(11),#rankingTable[data-rk-land-fill-last="11"] td:nth-child(11){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="12"] th:nth-child(12),#rankingTable[data-rk-land-fill-last="12"] td:nth-child(12){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="13"] th:nth-child(13),#rankingTable[data-rk-land-fill-last="13"] td:nth-child(13){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="14"] th:nth-child(14),#rankingTable[data-rk-land-fill-last="14"] td:nth-child(14){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="15"] th:nth-child(15),#rankingTable[data-rk-land-fill-last="15"] td:nth-child(15){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="16"] th:nth-child(16),#rankingTable[data-rk-land-fill-last="16"] td:nth-child(16){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="17"] th:nth-child(17),#rankingTable[data-rk-land-fill-last="17"] td:nth-child(17){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
-#rankingTable[data-rk-land-fill-last="18"] th:nth-child(18),#rankingTable[data-rk-land-fill-last="18"] td:nth-child(18){width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;min-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important;max-width:calc(var(--rk-land-fill-base) + var(--rk-land-fill-extra,0px))!important}
+#rankingTable[="1"] th:nth-child(1),#rankingTable[="1"] td:nth-child(1){}
+#rankingTable[="2"] th:nth-child(2),#rankingTable[="2"] td:nth-child(2){}
+#rankingTable[="3"] th:nth-child(3),#rankingTable[="3"] td:nth-child(3){}
+#rankingTable[="4"] th:nth-child(4),#rankingTable[="4"] td:nth-child(4){}
+#rankingTable[="5"] th:nth-child(5),#rankingTable[="5"] td:nth-child(5){}
+#rankingTable[="6"] th:nth-child(6),#rankingTable[="6"] td:nth-child(6){}
+#rankingTable[="7"] th:nth-child(7),#rankingTable[="7"] td:nth-child(7){}
+#rankingTable[="8"] th:nth-child(8),#rankingTable[="8"] td:nth-child(8){}
+#rankingTable[="9"] th:nth-child(9),#rankingTable[="9"] td:nth-child(9){}
+#rankingTable[="10"] th:nth-child(10),#rankingTable[="10"] td:nth-child(10){}
+#rankingTable[="11"] th:nth-child(11),#rankingTable[="11"] td:nth-child(11){}
+#rankingTable[="12"] th:nth-child(12),#rankingTable[="12"] td:nth-child(12){}
+#rankingTable[="13"] th:nth-child(13),#rankingTable[="13"] td:nth-child(13){}
+#rankingTable[="14"] th:nth-child(14),#rankingTable[="14"] td:nth-child(14){}
+#rankingTable[="15"] th:nth-child(15),#rankingTable[="15"] td:nth-child(15){}
+#rankingTable[="16"] th:nth-child(16),#rankingTable[="16"] td:nth-child(16){}
+#rankingTable[="17"] th:nth-child(17),#rankingTable[="17"] td:nth-child(17){}
+#rankingTable[="18"] th:nth-child(18),#rankingTable[="18"] td:nth-child(18){}
 }
 </style>
 <script>
@@ -7437,8 +7455,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     if(!mq.matches)return;
     bases=null;
     readBases(containerWidth);
+    shift=0;window.__rkLandShift=0;
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
-    applyShift(shift);
+    setPhysicalScroll(scrollIntent);
   };
   function setPhysicalScroll(v){
     var n=Math.max(0,v);
@@ -7457,11 +7476,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     /* 横版联动：右区随书/分册的真实偏移同量移动；scrollLeft 不重复补偿。
        右区自身滚动只保存在 scrollIntent，边界收缩时临时钳制，恢复后还原。 */
     var fillExtra=Math.max(0,-shift);
-    if(bases.lastVisible){
-      table.setAttribute('data-rk-land-fill-last',String(bases.lastVisible));
-      table.style.setProperty('--rk-land-fill-base',bases.w[bases.lastVisible]+'px');
-      table.style.setProperty('--rk-land-fill-extra',fillExtra+'px');
-    }
+    var cols=table.querySelector('colgroup');
+    var lastCol=cols&&bases.lastVisible>0?cols.children[bases.lastVisible-1]:null;
+    if(lastCol)lastCol.style.width=(bases.w[bases.lastVisible]+fillExtra)+'px';
     table.style.setProperty('width',(bases.tableW+fillExtra)+'px','important');
     var baseMax=Math.max(0,bases.tableW-bases.containerW);
     scrollIntent=Math.max(0,Math.min(baseMax,scrollIntent));
@@ -7471,8 +7488,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var keepIntent=scrollIntent;
     shift=0;window.__rkLandShift=0;
     table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');
-    table.removeAttribute('data-rk-land-fill-last');
-    table.style.setProperty('--rk-land-fill-extra','0px');
+
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
     readBases();
@@ -7626,15 +7642,15 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable thead tr:first-child th:nth-child(15),
   #rankingTable #filterRow th:nth-child(15),
   #rankingTable tbody td:nth-child(15){
-    width:var(--w15,68px)!important;min-width:var(--w15,68px)!important;
-    max-width:var(--w15,68px)!important;overflow:hidden!important;
+    
+    overflow:hidden!important;
     text-overflow:ellipsis!important;white-space:nowrap!important;
     padding-left:1px!important;padding-right:1px!important}
   #rankingTable thead tr:first-child th:nth-child(16),
   #rankingTable #filterRow th:nth-child(16),
   #rankingTable tbody td:nth-child(16){
-    width:var(--w16,74px)!important;min-width:var(--w16,74px)!important;
-    max-width:var(--w16,74px)!important;overflow:hidden!important;
+    
+    overflow:hidden!important;
     text-overflow:ellipsis!important;white-space:nowrap!important;
     padding-left:1px!important;padding-right:1px!important}
   #categories .cat-panel>.card{padding:14px 12px!important}
@@ -8299,26 +8315,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 </style>
 
 <style id="ranking-rotation-filter-and-clone-final">
-/* Hidden columns stay zero-width even if a stale fill-last marker survives a rotation. */
-@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
-#rankingTable.rk-hide-2[data-rk-land-fill-last="2"] th:nth-child(2),#rankingTable.rk-hide-2[data-rk-land-fill-last="2"] td:nth-child(2){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-3[data-rk-land-fill-last="3"] th:nth-child(3),#rankingTable.rk-hide-3[data-rk-land-fill-last="3"] td:nth-child(3){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-4[data-rk-land-fill-last="4"] th:nth-child(4),#rankingTable.rk-hide-4[data-rk-land-fill-last="4"] td:nth-child(4){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-5[data-rk-land-fill-last="5"] th:nth-child(5),#rankingTable.rk-hide-5[data-rk-land-fill-last="5"] td:nth-child(5){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-6[data-rk-land-fill-last="6"] th:nth-child(6),#rankingTable.rk-hide-6[data-rk-land-fill-last="6"] td:nth-child(6){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-7[data-rk-land-fill-last="7"] th:nth-child(7),#rankingTable.rk-hide-7[data-rk-land-fill-last="7"] td:nth-child(7){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-8[data-rk-land-fill-last="8"] th:nth-child(8),#rankingTable.rk-hide-8[data-rk-land-fill-last="8"] td:nth-child(8){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-9[data-rk-land-fill-last="9"] th:nth-child(9),#rankingTable.rk-hide-9[data-rk-land-fill-last="9"] td:nth-child(9){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-10[data-rk-land-fill-last="10"] th:nth-child(10),#rankingTable.rk-hide-10[data-rk-land-fill-last="10"] td:nth-child(10){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-11[data-rk-land-fill-last="11"] th:nth-child(11),#rankingTable.rk-hide-11[data-rk-land-fill-last="11"] td:nth-child(11){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-12[data-rk-land-fill-last="12"] th:nth-child(12),#rankingTable.rk-hide-12[data-rk-land-fill-last="12"] td:nth-child(12){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-13[data-rk-land-fill-last="13"] th:nth-child(13),#rankingTable.rk-hide-13[data-rk-land-fill-last="13"] td:nth-child(13){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-14[data-rk-land-fill-last="14"] th:nth-child(14),#rankingTable.rk-hide-14[data-rk-land-fill-last="14"] td:nth-child(14){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-15[data-rk-land-fill-last="15"] th:nth-child(15),#rankingTable.rk-hide-15[data-rk-land-fill-last="15"] td:nth-child(15){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-16[data-rk-land-fill-last="16"] th:nth-child(16),#rankingTable.rk-hide-16[data-rk-land-fill-last="16"] td:nth-child(16){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-17[data-rk-land-fill-last="17"] th:nth-child(17),#rankingTable.rk-hide-17[data-rk-land-fill-last="17"] td:nth-child(17){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-#rankingTable.rk-hide-18[data-rk-land-fill-last="18"] th:nth-child(18),#rankingTable.rk-hide-18[data-rk-land-fill-last="18"] td:nth-child(18){width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important}
-}
 @media (min-width:769px){
 .rk-clone.rk-hide-2 .rk-col-2{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
 .rk-clone.rk-hide-3 .rk-col-3{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
@@ -8339,26 +8335,6 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 .rk-clone.rk-hide-18 .rk-col-18{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
 }
 
-</style>
-<style id="ranking-filter-geometry-final">
-/* Final single-owner geometry for the live table and any ranking clone.
-   20px cell = 18px control + 1px inset; no inherited baseline or vertical border adds height. */
-html body #rankingTable.ranking-table thead tr#filterRow,
-html body .rk-clone tr#filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:0!important}
-html body #rankingTable.ranking-table thead tr#filterRow>th,
-html body .rk-clone tr#filterRow>th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;line-height:0!important;vertical-align:middle!important;box-sizing:border-box!important;border-top-width:0!important;border-bottom-width:0!important}
-html body #rankingTable.ranking-table thead tr#filterRow>th>select.col-filter:not(.tag-filter),
-html body .rk-clone tr#filterRow>th>select.col-filter:not(.tag-filter){display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
-html body #rankingTable.ranking-table thead tr#filterRow>th.tag-filter-cell>select.tag-filter,
-html body .rk-clone tr#filterRow>th.tag-filter-cell>select.tag-filter{display:inline-block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
-</style>
-
-<style id="ranking-filter-controls-final-20270102">
-@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
-#rankingTable #filterRow th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;box-sizing:border-box!important;vertical-align:top!important}
-#rankingTable #filterRow th select.col-filter:not(.tag-filter){display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding:0 9px 0 1px!important;box-sizing:border-box!important;line-height:16px!important;vertical-align:top!important}
-#rankingTable #filterRow th:nth-child(1) select.col-filter:not(.tag-filter){width:100%!important;min-width:0!important}
-}
 </style>
 </body>
 
