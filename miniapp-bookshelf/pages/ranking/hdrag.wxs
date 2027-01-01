@@ -30,9 +30,8 @@
 //      容器兜底 resetAll 汇入同一 endGesture 幂等结算。
 //    - 状态/坐标/速度全程有限值守卫：异常坐标帧直接忽略，shift/restX
 //      一旦非有限立即复位，绝不让 NaN 把状态永久毒死、画面冻结。
-//    - 每手势及结算时刷新节点缓存防写到已回收节点；WXML 不再给这六个
-//      节点绑 inline style 宽度（改 WXSS 静态宽），setData 回写覆盖
-//      不了 WXS 的 transform/width，表头表体同帧写入不错位。
+//    - 每手势及结算时刷新节点缓存防写到已回收节点；列宽统一由 page-root
+//      CSS 变量控制，WXS 只写 transform，动态扩宽时不会残留旧 inline width。
 //    - 惯性只给右列、封顶 140px，且只改 restX 不碰 shift；距边缘
 //      28px 松手/松手前停顿 70ms/cancel 一律不惯性（滑出屏幕防甩飞，
 //      保留历轮真机结论）；新 touchstart 立即打断惯性。
@@ -299,8 +298,7 @@ function toggle(e, instance) {
 }
 
 // 列显示面板关闭/面板内点击时同步几何：按最新 dataset 重钳 shift/restX
-// 并重写六个节点的 inline 宽/transform（勾选后 CSS 变量已即时改列宽，
-// 这里补齐 WXS 独占部分）；syncShift 回报钳制后的 shift 供 JS 重算列宽
+// 并重写六个节点的 transform；列宽始终由 CSS 变量统一控制。
 function refresh(e, instance) {
   if (multiLock) return;
   readConstants(e);
