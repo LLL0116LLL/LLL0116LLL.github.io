@@ -379,13 +379,18 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
    if(last>=0)colW[last]=Math.round((colW[last]+restW-acc)*100)/100;}
   this._hiddenCols=hidden.slice();this._restScaled=scaled;this._colW=colW;
   const geometryVersion=resetGeometry?((this.data.geometryVersion||0)+1):(this.data.geometryVersion||0);
+  const keepTop=resetGeometry&&this._headTop!=null&&this._scrollTop>this._headTop+200
+   ?this._headTop:(this._scrollTop||0);
   const payload={colVis,hiddenCount:hidden.length,slideW,shift,restW,
    geoStyle:geoStyle(slideW,restW,colW,d),restContentPx:0};
   if(resetGeometry){payload.geoShow=false;payload.geometryVersion=geometryVersion;payload.restView0Px=0;}
   const afterRender=()=>{
    const finish=()=>{
     if(this._allRows&&this._allRows.length){this.computeHeights();this.refreshSlots();}
-    this.measureTable();
+    if(resetGeometry&&keepTop>0){
+     this._scrollTop=keepTop;wx.pageScrollTo({scrollTop:keepTop,duration:0});
+     setTimeout(()=>{wx.pageScrollTo({scrollTop:keepTop,duration:0});this.onPageScroll({scrollTop:keepTop});this.measureTable();},80);
+    }else this.measureTable();
    };
    if(resetGeometry)this.setData({geoShow:true},finish);else finish();
   };
