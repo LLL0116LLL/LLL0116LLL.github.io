@@ -318,6 +318,8 @@ let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=DEF
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
 function isLand(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches}
 function isPhone(){return matchMedia('(max-width:768px)').matches||isLand()}
+// Only portrait phones scroll vertically inside the table shell; landscape and desktop use page scrolling.
+function usesInternalVerticalScroll(){return matchMedia('(max-width:768px)').matches}
 const rowValueCache=new WeakMap();
 function getVals(r){let v=rowValueCache.get(r);if(!v){v=[r.no,r.name,r.vol,(r.edgeType||'')+(r.leatherType||'')+(r.readStatus||''),r.nat,r.author,r.words,r.pages,r.price,r.wpp,r.ppw,r.wRatio,r.pRatio,r.prRatio,r.wppRatio,r.ppwRatio,r.total,r.rank].map(x=>x==null?'':String(x));rowValueCache.set(r,v)}return v}
 function tagValues(r){return {edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||''}}
