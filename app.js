@@ -546,6 +546,11 @@
                     }
                 }
             }
+            // 列显示切换会改变序号/书/分册的真实宽度；同步重算 left 与横屏 slide 基准。
+            if (!table.__rankingClassObserver && window.MutationObserver) {
+                table.__rankingClassObserver = new MutationObserver(() => updateRankingFilterColumnWidths());
+                table.__rankingClassObserver.observe(table, { attributes: true, attributeFilter: ['class'] });
+            }
         }
 
         function fitAllRankingSelects() {
