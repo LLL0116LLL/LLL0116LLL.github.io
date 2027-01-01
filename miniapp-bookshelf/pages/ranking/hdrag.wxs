@@ -127,6 +127,19 @@ function apply(instance) {
   if (e.restBody) e.restBody.setStyle({ transform: trRest });
 }
 
+// JS 在松手后会按新 shift 重算 restW；等两帧让 setData/测量完成，再读最新 dataset
+// 重新钳制 restX 并同帧刷新两侧 clip，避免松手后仍沿用旧视窗上限。
+function refreshAfterSync(e, owner) {
+  var target = e && e.instance;
+  if (!target || !owner || !owner.requestAnimationFrame) return;
+  owner.requestAnimationFrame(function () {
+    owner.requestAnimationFrame(function () {
+      readConstants({ instance: target });
+      apply(owner);
+    });
+  });
+}
+
 function readConstants(e) {
   if (!e.instance || !e.instance.getDataset) return;
   var ds = e.instance.getDataset();
@@ -280,7 +293,8 @@ function endGesture(e, instance, allowInertia) {
   apply(instance);
   if (!g.captured || g.dead) return;
   instance.callMethod('dragEnded', {}); // 抑制紧随的 tap 误触排序/筛选
-  instance.callMethod('syncShift', { shift: Math.round(shift) }); // 仅切换按钮文案
+  instance.callMethod('syncShift', { shift: Math.round(shift) }); // 同步按钮文案并重算右侧几何
+  refreshAfterSync(e, instance);
   if (!allowInertia || g.zone !== 'rest') return;
   var t = changedTouch(e);
   var nearEdge = !touchXY(t) || t.clientX < 28 || t.clientX > 750 * rpx - 28 || t.clientY < 0;
@@ -300,6 +314,7 @@ function toggle(e, instance) {
   shift = shift > 0 ? 0 : slideMax;
   apply(instance);
   instance.callMethod('syncShift', { shift: Math.round(shift) });
+  refreshAfterSync(e, instance);
 }
 
 // 列显示面板关闭/面板内点击时同步几何：按最新 dataset 重钳 shift/restX
@@ -312,6 +327,7 @@ function refresh(e, instance) {
   G = null;
   apply(instance);
   instance.callMethod('syncShift', { shift: Math.round(shift) });
+  refreshAfterSync(e, instance);
 }
 
 
