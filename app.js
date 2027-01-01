@@ -454,8 +454,6 @@
 
             // 先撤销上一次动态扩宽，再从当前断点下的真实 CSS 几何重新测基准。
             // 不再把首次加载时的 data-filter-base-width 永久当成桌面/手机共用基准。
-            const previous = Array.isArray(table.__rankingDynamicWidthCols)
-                ? table.__rankingDynamicWidthCols : [];
             // One colgroup controls header, filter row and every body row.
             let widthGroup = table.querySelector('colgroup[data-rk-widths]');
             if (!widthGroup) {
