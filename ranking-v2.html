@@ -59,11 +59,11 @@ h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(22px,2
 #rankingTable thead tr.filters th{position:sticky;top:30px;z-index:21;height:24px;padding:1px;background:#f3ead9;cursor:default;line-height:1}
 html[data-theme="dark"] #rankingTable thead tr.filters th{background:#33271d}
 #rankingTable tbody td{height:31px}
-#rankingTable tbody tr:nth-child(even) td{background:#faf5e9}
+#rankingTable tbody tr.virtual-even td{background:#faf5e9}
 #rankingTable tbody tr.green-row td{background:#e3eee1;color:#31583c}
 #rankingTable tbody tr:hover td{background:#f2e7d2}
 html[data-theme="dark"] #rankingTable tbody td{background:#241c16}
-html[data-theme="dark"] #rankingTable tbody tr:nth-child(even) td{background:#2a211a}
+html[data-theme="dark"] #rankingTable tbody tr.virtual-even td{background:#2a211a}
 html[data-theme="dark"] #rankingTable tbody tr.green-row td{background:#293b2c;color:#c8e1c9}
 html[data-theme="dark"] #rankingTable tbody tr:hover td{background:#3a2b1d}
 #rankingTable th[data-col="0"],#rankingTable td[data-col="0"]{position:sticky;left:0;z-index:14;background:#f0e5d1;font-weight:750}
@@ -349,11 +349,44 @@ function rowCell(r,i){
  const v=getVals(r)[i];return escapeHTML(v||'—')
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let displayRows=[],renderedStart=-1,renderedEnd=-1,virtualRaf=0;
+const VIRTUAL_ROW_HEIGHT=31,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
+function appendVirtualSpacer(fragment,height){
+ if(height<=0)return;const tr=document.createElement('tr'),td=document.createElement('td');
+ tr.className='virtual-spacer';td.colSpan=18;td.style.setProperty('--virtual-space',height+'px');tr.appendChild(td);fragment.appendChild(tr);
+}
+function renderVirtualWindow(force=false){
+ const count=displayRows.length,fragment=document.createDocumentFragment();
+ if(!count){
+  const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=18;td.className='empty';td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';tr.appendChild(td);fragment.appendChild(tr);
+  body.replaceChildren(fragment);renderedStart=0;renderedEnd=0;return;
+ }
+ const headerHeight=(isPhone()?22:30)+18;
+ const viewportRows=Math.ceil(Math.max(shell.clientHeight,240)/VIRTUAL_ROW_HEIGHT);
+ const rawStart=Math.max(0,Math.floor(Math.max(0,shell.scrollTop-headerHeight)/VIRTUAL_ROW_HEIGHT));
+ const start=Math.max(0,Math.floor(Math.max(0,rawStart-VIRTUAL_OVERSCAN)/VIRTUAL_STEP)*VIRTUAL_STEP);
+ const end=Math.min(count,start+viewportRows+VIRTUAL_OVERSCAN*2+VIRTUAL_STEP);
+ if(!force&&start===renderedStart&&end===renderedEnd)return;
+ appendVirtualSpacer(fragment,start*VIRTUAL_ROW_HEIGHT);
+ for(let index=start;index<end;index++){
+  const r=displayRows[index],tr=document.createElement('tr');
+  tr.className=(index%2?'virtual-even':'virtual-odd')+(r.green===true?' green-row':'')+(index===count-1?' virtual-final':'');
+  for(let i=0;i<18;i++){
+   const td=document.createElement('td');td.dataset.col=String(i);
+   if(i===1)td.classList.add('book-cell','drag-zone');if(i===2||i===0)td.classList.add('drag-zone');
+   td.innerHTML=rowCell(r,i);
+   if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.replaceChildren(span)}
+   tr.appendChild(td);
+  }
+  fragment.appendChild(tr);
+ }
+ appendVirtualSpacer(fragment,(count-end)*VIRTUAL_ROW_HEIGHT);
+ body.replaceChildren(fragment);renderedStart=start;renderedEnd=end;
+}
+function queueVirtualRender(){if(virtualRaf)return;virtualRaf=requestAnimationFrame(()=>{virtualRaf=0;renderVirtualWindow(false)})}
 function render(list){
- const frag=document.createDocumentFragment();
- if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=18;td.className='empty';td.textContent='当前筛选条件下没有符合条件的书籍（0 本）';tr.appendChild(td);frag.appendChild(tr)}
- else list.forEach(r=>{const tr=document.createElement('tr');if(r.green===true)tr.className='green-row';for(let i=0;i<18;i++){const td=document.createElement('td');td.dataset.col=String(i);if(i===1)td.classList.add('book-cell','drag-zone');if(i===2)td.classList.add('drag-zone');if(i===0)td.classList.add('drag-zone');td.innerHTML=rowCell(r,i);if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.replaceChildren(span)}tr.appendChild(td)}frag.appendChild(tr)});
- body.replaceChildren(frag);$('resultCount').textContent=list.length+' / '+rows.length;
+ displayRows=list;renderedStart=-1;renderedEnd=-1;shell.scrollTop=0;renderVirtualWindow(true);
+ $('resultCount').textContent=list.length+' / '+rows.length;
 }
 function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
 function restoreDefaultColumns(){visible=DEFAULT_VISIBLE.slice();shift=0;cancelInertia();buildColumnChoices();syncQuickButtons();scheduleGeometry(null,true)}
@@ -472,6 +505,7 @@ function initEvents(){
  defaults.addEventListener('click',restoreDefaultColumns);
  $('helpButton').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=!p.hidden;$('helpButton').setAttribute('aria-expanded',String(!p.hidden));$('helpButton').textContent=p.hidden?'💡 提示 ▾':'💡 提示 ▴'});
  shell.addEventListener('pointerdown',onPointerDown,{passive:true});shell.addEventListener('pointermove',onPointerMove,{passive:false});shell.addEventListener('pointerup',onPointerUp);shell.addEventListener('pointercancel',onPointerUp);shell.addEventListener('lostpointercapture',onPointerUp);
+ shell.addEventListener('scroll',queueVirtualRender,{passive:true});
  window.addEventListener('resize',resizeGeometry,{passive:true});
  window.addEventListener('orientationchange',()=>scheduleGeometry(null,true),{passive:true});
  if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGeometry,{passive:true});
@@ -498,7 +532,7 @@ init();
 /* Safari-safe: hide whole table columns at the colgroup; no per-cell visibility selector fan-out. */
 #rankingTable{border:0!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed!important}
 #rankingTable [data-col]{box-sizing:border-box}
-#rankingTable tbody tr:last-child td{border-bottom:0!important}
+#rankingTable tbody tr.virtual-final td{border-bottom:0!important}
 #rankingTable thead tr.labels th{height:30px!important;min-height:30px!important;padding:3px 13px 3px 4px!important;line-height:1!important;overflow:visible!important;position:sticky!important}
 #rankingTable thead tr.labels th .sort-mark{position:absolute!important;right:2px!important;top:50%!important;transform:translateY(-50%)!important;display:block!important;width:9px!important;height:12px!important;line-height:12px!important;margin:0!important;padding:0!important;font-size:9px!important;text-align:center!important;white-space:nowrap!important;overflow:visible!important;pointer-events:none!important}
 #rankingTable thead tr.filters th{height:20px!important;min-height:20px!important;padding:0!important;line-height:1!important}
@@ -544,6 +578,10 @@ init();
  #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important}
 }
 
+
+/* Fixed-height row window: all 334 records remain in data/filter/sort; only viewport rows enter DOM. */
+#rankingTable tbody tr.virtual-spacer td{height:var(--virtual-space)!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;line-height:0!important;font-size:0!important;background:transparent!important}
+#rankingTable tbody tr.virtual-spacer{height:var(--virtual-space)!important}
 /* Final visible edge: leave exactly the shell's 1px perimeter. */
 #rankingTable#rankingTable[data-last-visible="0"] thead tr.labels th[data-col="0"],#rankingTable#rankingTable[data-last-visible="0"] thead tr.filters th[data-col="0"],#rankingTable#rankingTable[data-last-visible="0"] tbody td[data-col="0"]{border-right:0!important}
 #rankingTable#rankingTable[data-last-visible="1"] thead tr.labels th[data-col="1"],#rankingTable#rankingTable[data-last-visible="1"] thead tr.filters th[data-col="1"],#rankingTable#rankingTable[data-last-visible="1"] tbody td[data-col="1"]{border-right:0!important}
