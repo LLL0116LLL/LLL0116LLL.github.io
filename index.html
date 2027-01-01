@@ -5946,6 +5946,61 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   #rankingTable.rk-hide-2 td.col-c{left:calc(34px + var(--rk-shift,0px))!important}
 }
 </style>
+<style id="ranking-column-hide-cells">
+/* Safari 不会把 col{display:none} 当成整列隐藏：直接由表级状态选择器隐藏真实单元格。
+   一个 table class 切换驱动 CSS，不在 JS 中逐行逐格写样式；切片模式仍沿用0宽占位规则。 */
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-2 thead tr>th:nth-child(2),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-2 tbody tr:not(.rank-empty-row)>td:nth-child(2){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-2 colgroup>col:nth-child(2){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-3 thead tr>th:nth-child(3),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-3 tbody tr:not(.rank-empty-row)>td:nth-child(3){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-3 colgroup>col:nth-child(3){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-4 thead tr>th:nth-child(4),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-4 tbody tr:not(.rank-empty-row)>td:nth-child(4){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-4 colgroup>col:nth-child(4){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-5 thead tr>th:nth-child(5),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-5 tbody tr:not(.rank-empty-row)>td:nth-child(5){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-5 colgroup>col:nth-child(5){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 thead tr>th:nth-child(6),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 tbody tr:not(.rank-empty-row)>td:nth-child(6){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 colgroup>col:nth-child(6){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-7 thead tr>th:nth-child(7),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-7 tbody tr:not(.rank-empty-row)>td:nth-child(7){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-7 colgroup>col:nth-child(7){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-8 thead tr>th:nth-child(8),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-8 tbody tr:not(.rank-empty-row)>td:nth-child(8){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-8 colgroup>col:nth-child(8){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-9 thead tr>th:nth-child(9),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-9 tbody tr:not(.rank-empty-row)>td:nth-child(9){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-9 colgroup>col:nth-child(9){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-10 thead tr>th:nth-child(10),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-10 tbody tr:not(.rank-empty-row)>td:nth-child(10){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-10 colgroup>col:nth-child(10){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-11 thead tr>th:nth-child(11),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-11 tbody tr:not(.rank-empty-row)>td:nth-child(11){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-11 colgroup>col:nth-child(11){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-12 thead tr>th:nth-child(12),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-12 tbody tr:not(.rank-empty-row)>td:nth-child(12){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-12 colgroup>col:nth-child(12){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-13 thead tr>th:nth-child(13),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-13 tbody tr:not(.rank-empty-row)>td:nth-child(13){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-13 colgroup>col:nth-child(13){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-14 thead tr>th:nth-child(14),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-14 tbody tr:not(.rank-empty-row)>td:nth-child(14){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-14 colgroup>col:nth-child(14){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-15 thead tr>th:nth-child(15),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-15 tbody tr:not(.rank-empty-row)>td:nth-child(15){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-15 colgroup>col:nth-child(15){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-16 thead tr>th:nth-child(16),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-16 tbody tr:not(.rank-empty-row)>td:nth-child(16){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-16 colgroup>col:nth-child(16){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-17 thead tr>th:nth-child(17),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-17 tbody tr:not(.rank-empty-row)>td:nth-child(17){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-17 colgroup>col:nth-child(17){width:0!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-18 thead tr>th:nth-child(18),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-18 tbody tr:not(.rank-empty-row)>td:nth-child(18){display:none!important}
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-18 colgroup>col:nth-child(18){width:0!important}
+</style>
 <script>
 (function(){
  /* 每次进入默认隐藏五占比列(12-16)，不记上次选择 */
@@ -5963,41 +6018,58 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   if(!Array.isArray(hidden))hidden=[];
   hidden=hidden.filter(function(n){return n>=2&&n<=heads.length});
   var c=document.getElementById('rankingContainer');
-  function fitWidth(){
+  // 基准列宽只在初始化/窗口尺寸或筛选宽度变化时测量；列显隐点击路径不读布局。
+  var baseWidths=[],containerWidth=0;
+  function measureBaseWidths(){
    if(!c)return;
-   // 清除上一次补宽，按当前可见列重新取得自然宽；仅给最右可见列设置补宽基准。
-   table.style.width='';
+   // 测量前撤销末列补宽，避免把上次填充量累加进基准；保留隐藏列最后一次可见宽度。
+   table.style.width='max-content';table.style.minWidth='0';
    for(var ci=0;ci<colgroup.children.length;ci++)colgroup.children[ci].style.width='';
-   var natural=table.offsetWidth,base=Math.max(natural,c.clientWidth),last=-1;
-   for(var n=heads.length;n>=2;n--)if(hidden.indexOf(n)<0){last=n-1;break;}
-   if(last<0)last=0;
-   window.__rkFillBaseWidth=base;
-   window.__rkFillColIndex=last;
-   if(base>0)table.style.width=base+'px';
-   // 在基础铺宽后记录末列基准宽；若当前已有隐藏偏移，保留其补宽而不把它写进基准。
-   window.__rkFillColWidth=heads[last]?heads[last].getBoundingClientRect().width:0;
-   var extra=Math.max(0,-(Number(window.__rkShift)||0));
-   if(extra>0&&colgroup.children[last])colgroup.children[last].style.width=(window.__rkFillColWidth+extra)+'px';
-   if(base>0)table.style.width=(base+extra)+'px';
+   for(var ci=0;ci<heads.length;ci++){
+    var w=heads[ci].getBoundingClientRect().width;
+    if(w>0.5)baseWidths[ci]=w;
+   }
+   containerWidth=c.clientWidth||containerWidth;
   }
+  function applyCachedWidths(){
+   if(!c||!baseWidths.length)return;
+   var sum=0,last=-1;
+   for(var i=0;i<heads.length;i++){
+    var visible=(i===0||hidden.indexOf(i+1)<0);
+    if(colgroup.children[i])colgroup.children[i].style.width=visible?(baseWidths[i]||0)+'px':'0px';
+    if(i>0&&visible){sum+=baseWidths[i]||0;last=i;}
+   }
+   if(last<0)last=0;
+   var tableBase=Math.max(sum,containerWidth),fill=Math.max(0,tableBase-sum);
+   var extra=Math.max(0,-(Number(window.__rkShift)||0));
+   if(colgroup.children[last])colgroup.children[last].style.width=((baseWidths[last]||0)+fill+extra)+'px';
+   table.style.minWidth='0';
+   table.style.width=(tableBase+extra)+'px';
+   window.__rkFillBaseWidth=tableBase;
+   window.__rkFillColIndex=last;
+   window.__rkFillColWidth=(baseWidths[last]||0)+fill;
+  }
+  function fitWidth(){measureBaseWidths();applyCachedWidths();}
+  // 允许 app.js 在筛选器动态宽度完成后刷新可见列基准；隐藏列沿用最后一次可见宽度。
+  window.__rkRefreshColMetrics=function(){measureBaseWidths();applyCachedWidths();};
   var applySeq=0;
   function apply(){
-   // 先只同步可见状态：checkbox/隐藏 class/计数在当前点击任务内立即更新。
-   // 334行表格的宽度测量、scrollWidth读取和全局布局监听延后，避免同步强制重排卡住点击。
+   // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
    for(var n=2;n<=heads.length;n++)table.classList.toggle('rk-hide-'+n,hidden.indexOf(n)>=0);
+   applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
    var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
    var finish=function(){
     if(seq!==applySeq)return;
-    // 隐藏书/分册：重置移动端横滑隐藏偏移，防旧负边距/shift残留。
     if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
-    fitWidth();
-    // 隐藏后横滑范围自适应：若已滑过新右界，钳回不留空白。
-    if(c){var max=Math.max(0,c.scrollWidth-c.clientWidth);if(c.scrollLeft>max)c.scrollLeft=max;}
-    window.dispatchEvent(new Event('resize'));
+    // 使用缓存宽度计算滚动边界，避免读 scrollWidth 强制布局。
+    var max=Math.max(0,(window.__rkFillBaseWidth||0)+Math.max(0,-(Number(window.__rkShift)||0))-containerWidth);
+    if(c&&c.scrollLeft>max)c.scrollLeft=max;
+    if(typeof window.__rkHeadSync==='function')window.__rkHeadSync();
+    if(typeof window.__rkLandApply==='function')window.__rkLandApply();
    };
-   // 双 RAF 保证先让勾选/隐藏状态完成一帧绘制，再做表格几何重算。
+   // 先让浏览器绘制列显隐首帧，再做非首帧的拖动状态/同步收尾。
    if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.requestAnimationFrame(finish);});
    else setTimeout(finish,0);
   }
