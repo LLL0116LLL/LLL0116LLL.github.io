@@ -448,7 +448,8 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   if(this._selKind==='tag'){
    // 三个标签维度互斥；任一维度选“全部”即清空整组标签筛选。
    const TF=v?{[this._selDim]:v}:{};
-   this.setData({tagFilters:TF},()=>this.apply());
+   const F=Object.assign({},this.data.filters);delete F[3];
+   this.setData({tagFilters:TF,filters:F,selValue:v||''},()=>this.apply());
   }
   else{const F=Object.assign({},this.data.filters);
    if(!v)delete F[this._selCol];else F[this._selCol]=v;
