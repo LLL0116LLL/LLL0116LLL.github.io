@@ -3827,7 +3827,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             }
         }, true);
         window.addEventListener('resize', function () {
-            if (!isMobilePortrait() && (shift !== 0 || rkPad || rkMargin)) resetPortraitShift();
+            if (!isMobilePortrait() && (shift !== 0 || rkMargin)) resetPortraitShift();
             if (!isMobile()) settleSpacer();
         });
         /* 列显示隐藏书/分册时由列显示脚本调用：把横滑隐藏偏移等价重置为 0
