@@ -7289,6 +7289,9 @@ for(var j=0;j<18;j++){
     if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(cw);
   }
 
+  // Expose the single landscape width owner so app.js visibility updates can invoke it synchronously.
+  window.__rkLandApply=apply;
+
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
   var bar=document.getElementById('rkColBar');
   if(bar&&!document.getElementById('rkLandBook')){
