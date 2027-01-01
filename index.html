@@ -6060,7 +6060,10 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
   var baseWidths=[],containerWidth=0,tableBorderWidth=2;
   function measureBaseWidths(){
    if(!c)return;
-   // 测量前撤销末列补宽，避免把上次填充量累加进基准；保留隐藏列最后一次可见宽度。
+   // 尺寸/筛选变更时短暂解除列隐藏类，在同一JS任务内测齐所有18列；
+   // 不触碰行节点，恢复类后再一次性提交colgroup宽度，不会闪现。
+   var hiddenClasses=[];
+   for(var n=2;n<=heads.length;n++){var cls='rk-hide-'+n;if(table.classList.contains(cls)){hiddenClasses.push(cls);table.classList.remove(cls);}}
    table.style.tableLayout='auto';table.style.width='max-content';table.style.minWidth='0';
    table.removeAttribute('data-rk-fill-last');
    for(var ci=0;ci<colgroup.children.length;ci++)colgroup.children[ci].style.width='';
@@ -6068,6 +6071,7 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
     var w=heads[ci].getBoundingClientRect().width;
     if(w>0.5)baseWidths[ci]=w;
    }
+   hiddenClasses.forEach(function(cls){table.classList.add(cls);});
    var tableCs=window.getComputedStyle(table);
    tableBorderWidth=(parseFloat(tableCs.borderLeftWidth)||0)+(parseFloat(tableCs.borderRightWidth)||0);
    containerWidth=Math.max(0,(c.clientWidth||0)-tableBorderWidth)||containerWidth;
