@@ -8308,17 +8308,14 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 .rk-clone.rk-hide-17 .rk-col-17{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
 .rk-clone.rk-hide-18 .rk-col-18{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
 }
-/* Match the existing 1px horizontal inset: the 5px desktop vertical cell padding was the 6.5px top/bottom gap. */
-#rankingTable #filterRow th{height:20px!important;padding:1px!important;box-sizing:border-box!important;vertical-align:middle!important}
-#rankingTable #filterRow th select{height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;box-sizing:border-box!important;vertical-align:middle!important}
-#rankingTable #filterRow th.tag-filter-cell .tag-filter{height:18px!important;min-height:18px!important;max-height:18px!important;box-sizing:border-box!important}
+/* Final filter geometry: 20px row, 18px controls, exactly 1px above/below. */
+#rankingTable thead tr#filterRow{height:20px!important;min-height:20px!important;max-height:20px!important;line-height:18px!important}
+#rankingTable thead tr#filterRow>th{height:20px!important;min-height:20px!important;max-height:20px!important;padding:1px!important;line-height:18px!important;vertical-align:middle!important;box-sizing:border-box!important}
+#rankingTable thead tr#filterRow>th select.col-filter{display:block!important;height:18px!important;min-height:18px!important;max-height:18px!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;line-height:16px!important;vertical-align:middle!important;box-sizing:border-box!important}
+#rankingTable thead tr#filterRow>th.tag-filter-cell{padding:1px!important}
+#rankingTable thead tr#filterRow>th.tag-filter-cell select.col-filter{height:18px!important;min-height:18px!important;max-height:18px!important}
 </style>
 </body>
 
 </html>
 
-<style id="ranking-filter-inset-final-20270101">
-/* Final cascade: 1px inset on every side; retain the existing select font/arrow sizing. */
-#rankingTable #filterRow th{padding:1px!important;box-sizing:border-box!important;}
-#rankingTable #filterRow th select.col-filter{height:18px!important;min-height:0!important;max-height:20px!important;margin:0!important;box-sizing:border-box!important;}
-</style>

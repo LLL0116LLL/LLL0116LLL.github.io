@@ -456,13 +456,16 @@
             // 不再把首次加载时的 data-filter-base-width 永久当成桌面/手机共用基准。
             const previous = Array.isArray(table.__rankingDynamicWidthCols)
                 ? table.__rankingDynamicWidthCols : [];
-            previous.forEach(index => Array.from(table.rows).forEach(row => {
-                const cell = row.cells[index];
-                if (!cell) return;
-                cell.style.removeProperty('width');
-                cell.style.removeProperty('min-width');
-                cell.style.removeProperty('max-width');
-            }));
+            // One colgroup controls header, filter row and every body row.
+            let widthGroup = table.querySelector('colgroup[data-rk-widths]');
+            if (!widthGroup) {
+                widthGroup = document.createElement('colgroup');
+                widthGroup.setAttribute('data-rk-widths', '1');
+                table.insertBefore(widthGroup, table.tHead);
+            }
+            while (widthGroup.children.length < 18) widthGroup.appendChild(document.createElement('col'));
+            while (widthGroup.children.length > 18) widthGroup.removeChild(widthGroup.lastElementChild);
+            Array.from(widthGroup.children).forEach(col => col.style.removeProperty('width'));
             const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
             selects.forEach(sel => {
                 sel.style.removeProperty('width');
@@ -517,19 +520,16 @@
                 // 横屏以 --w1..--w18 作为唯一列宽源；控制器会把动态筛选宽度纳入整数几何。
                 window.__rkLandApply();
             } else {
-                widths.forEach((need, index) => {
-                    // 隐藏列不再写入单元格 inline !important 宽度；否则旋转到横屏时
-                    // 样式表的 width:0 无法覆盖旧 inline 宽度，分册/作者之间会留下占位。
-                    if (table.classList.contains('rk-hide-' + (index + 1))) return;
-                    const width = Math.max(baseWidths[index] || 0, need);
-                    Array.from(table.rows).forEach(row => {
-                        const cell = row.cells[index];
-                        if (!cell) return;
-                        cell.style.setProperty('width', width.toFixed(1) + 'px', 'important');
-                        cell.style.setProperty('min-width', width.toFixed(1) + 'px', 'important');
-                        cell.style.setProperty('max-width', 'none', 'important');
-                    });
-                });
+                // Explicit zero for hidden columns; visible widths live on col elements, not 334 rows.
+                for (let index = 0; index < 18; index++) {
+                    const col = widthGroup.children[index];
+                    if (table.classList.contains('rk-hide-' + (index + 1))) {
+                        col.style.width = '0px';
+                        continue;
+                    }
+                    const width = Math.max(baseWidths[index] || 0, widths.get(index) || 0);
+                    col.style.width = width > 0 ? width.toFixed(1) + 'px' : '';
+                }
             }
 
             // 冻结列 left 与拖动量使用同一表达式；表头、筛选行、334 行表体不再
@@ -552,29 +552,24 @@
             }
             // 列显示切换会改变序号/书/分册的真实宽度；同步重算 left 与横屏 slide 基准。
             if (!table.__rankingClassObserver && window.MutationObserver) {
-                // 列显隐只改变 rk-hide-N：不重新扫描334行筛选宽度/冻结列。
-                // 旧观察器对每次列切换都调用本函数，逐行读写动态宽度，是首帧0.7–1.2s长任务来源。
                 const structuralClass = value => String(value||'').split(/\s+/)
                     .filter(name => name && !/^rk-hide-\d+$/.test(name)).sort().join(' ');
                 let lastStructuralClass = structuralClass(table.className);
                 let lastHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
-                
+                let hideApplyFrame = 0;
                 table.__rankingClassObserver = new MutationObserver(() => {
                     const nextHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
                     if (nextHideSignature !== lastHideSignature) {
-                        const previous = lastHideSignature;
                         lastHideSignature = nextHideSignature;
-                        /* Drop stale per-cell inline widths only for columns whose visibility changed.
-                           This is a write-only pass: no row-height scan and no forced layout reads. */
-                        for (let i=0;i<18;i++) if (previous[i] !== nextHideSignature[i]) {
-                            table.querySelectorAll('tr > :nth-child('+(i+1)+')').forEach(cell => {
-                                cell.style.removeProperty('width');
-                                cell.style.removeProperty('min-width');
-                                cell.style.removeProperty('max-width');
+                        const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+                        if (landscape && typeof window.__rkLandApply === 'function') {
+                            // Rapid checkbox changes collapse to one latest-state frame.
+                            if (hideApplyFrame) cancelAnimationFrame(hideApplyFrame);
+                            hideApplyFrame = requestAnimationFrame(() => {
+                                hideApplyFrame = 0;
+                                window.__rkLandApply();
                             });
                         }
-                        const landscape = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
-                        if (landscape && typeof window.__rkLandApply === 'function') window.__rkLandApply();
                     }
                     const nextStructuralClass = structuralClass(table.className);
                     if (nextStructuralClass === lastStructuralClass) return;
