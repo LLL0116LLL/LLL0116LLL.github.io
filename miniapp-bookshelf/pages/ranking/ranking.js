@@ -357,6 +357,14 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   hidden=Array.from(new Set((hidden||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<COLS.length)));
   if(!keepFill){this._fillExtraRpx=0;this._fillTries=0;this._fillPendingSig=null;}
   const d=this._d||1,r2=v=>Math.round(v*100)/100;
+  // 密度/横竖屏变化时也按当前筛选文案重算宽度，避免沿用旧方向的rpx宽度。
+  const fd=this.data.filterDisplay,td=this.data.tagFilterDisplay;
+  if(fd&&td){
+   const fs=d<1?8.8:17*d;
+   this._filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,textW((fd[i]||'全部')+'▼',fs)+12*d));
+   this._filterColWidths[3]=Math.max(this._filterColWidths[3],
+    ['edge','leather','read'].reduce((sum,dim)=>sum+textW((td[dim]||'全部')+'▼',fs),0)+28*d);
+  }
   const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
   const slideW=r2(((colVis[1]?COLS[1].w:0)+(colVis[2]?COLS[2].w:0))*d);
   const shift=Math.max(0,Math.min(slideW,this.data.shift||0));
