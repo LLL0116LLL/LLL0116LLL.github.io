@@ -791,32 +791,47 @@ init();
 </style>
 
 <style id="ranking-freeze-recovery-20270102">
-/* Portrait Safari: keep the three sticky columns on the exact same row grid as the table. */
+/* Portrait-only: lock the three frozen header cells to the two actual header tracks. */
 @media(max-width:768px) and (orientation:portrait){
+ #rankingTable thead tr.labels{height:22px!important}
+ #rankingTable thead tr.filters{height:18px!important}
  #rankingTable thead tr.labels th[data-col="0"],
  #rankingTable thead tr.labels th[data-col="1"],
  #rankingTable thead tr.labels th[data-col="2"]{
+  position:sticky!important;top:0!important;
+  box-sizing:border-box!important;
   height:22px!important;min-height:22px!important;max-height:22px!important;
-  padding:0 12px 0 1px!important;line-height:16px!important;
-  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+  padding:0 12px 0 1px!important;
+  border-top:0!important;border-bottom:1px solid #d8a94e!important;
+  line-height:16px!important;vertical-align:middle!important;
+  white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;
  }
  #rankingTable thead tr.filters th[data-col="0"],
  #rankingTable thead tr.filters th[data-col="1"],
  #rankingTable thead tr.filters th[data-col="2"]{
+  position:sticky!important;top:22px!important;
+  box-sizing:border-box!important;
   height:18px!important;min-height:18px!important;max-height:18px!important;
-  padding:0 1px!important;line-height:16px!important;
-  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+  padding:0 1px!important;
+  border-top:0!important;border-bottom:1px solid #4a3a2a!important;
+  line-height:16px!important;vertical-align:middle!important;
+  white-space:nowrap!important;overflow:hidden!important;
  }
- #rankingTable tbody td[data-col="0"],
- #rankingTable tbody td[data-col="1"],
- #rankingTable tbody td[data-col="2"]{
-  height:22px!important;min-height:22px!important;max-height:22px!important;
-  padding:0 3px!important;line-height:16px!important;
-  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+ #rankingTable thead tr.filters th[data-col="0"] select,
+ #rankingTable thead tr.filters th[data-col="1"] select,
+ #rankingTable thead tr.filters th[data-col="2"] select{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:16px!important;min-height:16px!important;max-height:16px!important;
+  margin:0!important;padding:0 1px!important;line-height:14px!important;
+  overflow:hidden!important;
  }
- #rankingTable thead tr.filters th[data-col="0"],
- #rankingTable thead tr.filters th[data-col="1"],
- #rankingTable thead tr.filters th[data-col="2"]{top:22px!important}
+ #rankingTable thead tr.labels th[data-col="0"]{left:0!important}
+ #rankingTable thead tr.labels th[data-col="1"]{left:calc(var(--serial-w,34px) + var(--shift,0px))!important}
+ #rankingTable thead tr.labels th[data-col="2"]{left:calc(var(--serial-w,34px) + var(--book-w,0px) + var(--shift,0px))!important}
+ #rankingTable thead tr.filters th[data-col="0"]{left:0!important}
+ #rankingTable thead tr.filters th[data-col="1"]{left:calc(var(--serial-w,34px) + var(--shift,0px))!important}
+ #rankingTable thead tr.filters th[data-col="2"]{left:calc(var(--serial-w,34px) + var(--book-w,0px) + var(--shift,0px))!important}
 }
 </style>
 
