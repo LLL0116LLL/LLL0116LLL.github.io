@@ -41,7 +41,8 @@
 var slideMax = 303, restW = 1568, rpx = 0.52; // 常量，dataset 覆盖
 var view0Px = 0, restPx = 0; // JS实测：shift=0时右列视窗宽px/排名格右缘px，0=未测走公式
 var shift = 0;  // 书/分册隐藏量 rpx，[0, slideMax]，只由书/分册区拖动/toggle 改
-var restX = 0;  // 右列横滑 px，[0, restMaxPx()]，只由右列拖动/惯性改（+几何钳制）
+var restX = 0;  // 当前显示位移，始终是 restTarget 在当前视窗下的硬钳制值
+var restTarget = 0; // 右列逻辑位置；书/分册改变视窗时保留，恢复时回到原位
 var G = null;   // 当前手势 {zone,id,startX,startY,lastX,lastT,vel,captured,dead}
 var els = null;
 var inertiaId = 0;
@@ -50,14 +51,18 @@ var multiLock = false; // 双指触摸期间锁横滑，全部手指抬起才解
 
 function fin(v) { return typeof v === 'number' && v === v && v !== Infinity && v !== -Infinity; }
 function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function restBaseMaxPx() {
+  // shift=0 时的逻辑最大横滑量；书/分册改变视窗时保留该目标位置。
+  if (fin(view0Px) && view0Px > 0 && fin(restPx) && restPx > 0)
+    return Math.max(0, restPx - view0Px);
+  var baseView = (density < 1 ? 704.4 : 687.4) - safeRpx - noW - slideMax;
+  return Math.max(0, (restW - baseView) * rpx);
+}
 function restMaxPx() {
-  // 优先JS实测锚定：上限=排名格实际右缘-(shift=0视窗+shift*rpx)，
-  // 隐藏/不隐藏都拉到排名贴右边停住。公式版真机两种状态都多滑出
-  // 约20rpx空白（实际渲染几何与750-30-76-(303-shift)/1568有差），
-  // 实测未到（首帧）才走公式兜底
+  // 当前视窗下的硬上限；restPx 由未受 transform 影响的内容 width 测量。
   if (fin(view0Px) && view0Px > 0 && fin(restPx) && restPx > 0)
     return Math.max(0, restPx - (view0Px + shift * rpx));
-  var viewRpx = (density < 1 ? 704.4 : 687.4) - safeRpx - noW - (slideMax - shift); // 内宽竖687.4/横704.4-安全区-序号-书/分册可见宽
+  var viewRpx = (density < 1 ? 704.4 : 687.4) - safeRpx - noW - (slideMax - shift);
   return Math.max(0, (restW - viewRpx) * rpx);
 }
 function clampState() {
@@ -68,11 +73,13 @@ function clampState() {
   if (!fin(restPx) || restPx < 0) restPx = 0;
   if (!fin(shift)) shift = 0;
   if (!fin(restX)) restX = 0;
+  if (!fin(restTarget)) restTarget = 0;
   if (!fin(density) || density <= 0 || density > 1) density = 1;
   if (!fin(noW) || noW <= 0) noW = 76;
   if (!fin(safeRpx) || safeRpx < 0 || safeRpx > 300) safeRpx = 0;
   shift = clamp(shift, 0, slideMax);
-  restX = clamp(restX, 0, restMaxPx());
+  restTarget = clamp(restTarget, 0, restBaseMaxPx());
+  restX = clamp(restTarget, 0, restMaxPx());
 }
 
 function changedTouch(e) {
@@ -129,27 +136,28 @@ function apply(instance) {
 
 // JS 在松手后会按新 shift 重算 restW；等两帧让 setData/测量完成，再读最新 dataset
 // 重新钳制 restX 并同帧刷新两侧 clip，避免松手后仍沿用旧视窗上限。
-function refreshAfterSync(e, owner) {
-  var target = e && e.instance;
-  if (!target || !owner || !owner.requestAnimationFrame) return;
+function refreshAfterSync(owner) {
+  if (!owner || !owner.requestAnimationFrame) return;
   owner.requestAnimationFrame(function () {
     owner.requestAnimationFrame(function () {
-      readConstants({ instance: target });
+      // WXS 回调的 ownerInstance 是第二参数；事件对象本身没有 instance 字段。
+      readConstants(null, owner);
       apply(owner);
     });
   });
 }
 
-function readConstants(e) {
-  if (!e.instance || !e.instance.getDataset) return;
-  var ds = e.instance.getDataset();
+function readConstants(e, owner) {
+  // touch 事件的 dataset 在 currentTarget；异步重测时从 ownerInstance 取最新 dataset。
+  var ds = e && e.currentTarget && e.currentTarget.dataset;
+  if ((!ds || typeof ds.slidemax === 'undefined') && owner && owner.getDataset) ds = owner.getDataset();
   if (!ds) return;
   var a = parseFloat(ds.slidemax), b = parseFloat(ds.restw), c = parseFloat(ds.rpx);
   var v0 = parseFloat(ds.view0px), rp = parseFloat(ds.restpx);
   var dn = parseFloat(ds.density), nw = parseFloat(ds.now), sf = parseFloat(ds.safe);
   var gv = parseFloat(ds.geometry);
   if (fin(gv) && gv >= 0 && gv !== geometryVersion) {
-    shift = 0; restX = 0; view0Px = 0; restPx = 0;
+    shift = 0; restX = 0; restTarget = 0; view0Px = 0; restPx = 0;
     geometryVersion = gv;
   }
   if (fin(a) && a >= 0 && a < 2000) slideMax = a;
@@ -175,7 +183,8 @@ function applyDelta(zone, d) {
   if (zone === 'book') {
     shift = clamp(shift + d / rpx, 0, slideMax);
   } else {
-    restX = clamp(restX + d, 0, restMaxPx());
+    restTarget = clamp(restX + d, 0, restMaxPx());
+    restX = restTarget;
   }
 }
 
@@ -189,7 +198,8 @@ function begin(zone, e, instance) {
   inertiaId++; // 打断惯性，抓住当前实际位置
   els = null;  // 每手势刷新节点缓存，防写到已回收节点
   if (!touchXY(t)) { G = null; apply(instance); return; } // 无有效触点：清残留手势，不留锁
-  readConstants(e);
+  readConstants(e, instance);
+  if (zone === 'rest') restTarget = restX;
   G = {
     zone: zone, id: t.identifier,
     startX: t.clientX, startY: t.clientY,
@@ -268,7 +278,8 @@ function startInertia(instance, vel) {
     if (!fin(step)) return;
     if (travelled + Math.abs(step) > 140) step = (step > 0 ? 1 : -1) * (140 - travelled);
     travelled += Math.abs(step);
-    restX += step; // 只改右列，apply 内钳制；到边即停，绝不拉出/隐藏书/分册
+    restTarget = clamp(restTarget + step, 0, restMaxPx());
+    restX = restTarget; // 只改右列；书/分册改变视窗时不丢失原逻辑位置
     apply(instance);
     vel *= Math.pow(0.93, dt / 16.7);
     if (fin(vel) && Math.abs(vel) > 0.02 && restX > 0 && restX < restMaxPx() &&
@@ -294,7 +305,7 @@ function endGesture(e, instance, allowInertia) {
   if (!g.captured || g.dead) return;
   instance.callMethod('dragEnded', {}); // 抑制紧随的 tap 误触排序/筛选
   instance.callMethod('syncShift', { shift: Math.round(shift) }); // 同步按钮文案并重算右侧几何
-  refreshAfterSync(e, instance);
+  refreshAfterSync(instance)
   if (!allowInertia || g.zone !== 'rest') return;
   var t = changedTouch(e);
   var nearEdge = !touchXY(t) || t.clientX < 28 || t.clientX > 750 * rpx - 28 || t.clientY < 0;
@@ -306,7 +317,7 @@ function endGesture(e, instance, allowInertia) {
 
 function toggle(e, instance) {
   if (multiLock) return;
-  readConstants(e);
+  readConstants(e, instance);
   inertiaId++;
   els = null;
   G = null;
@@ -314,20 +325,20 @@ function toggle(e, instance) {
   shift = shift > 0 ? 0 : slideMax;
   apply(instance);
   instance.callMethod('syncShift', { shift: Math.round(shift) });
-  refreshAfterSync(e, instance);
+  refreshAfterSync(instance)
 }
 
 // 列显示面板关闭/面板内点击时同步几何：按最新 dataset 重钳 shift/restX
 // 并重写表头/表体裁切宽度与内容 transform；所有几何使用同一绝对基准。
 function refresh(e, instance) {
   if (multiLock) return;
-  readConstants(e);
+  readConstants(e, instance);
   inertiaId++;
   els = null;
   G = null;
   apply(instance);
   instance.callMethod('syncShift', { shift: Math.round(shift) });
-  refreshAfterSync(e, instance);
+  refreshAfterSync(instance)
 }
 
 
@@ -340,6 +351,7 @@ function resetShift(e, instance) {
   G = null;
   shift = 0;
   restX = 0;
+  restTarget = 0;
 }
 
 module.exports = {
