@@ -438,8 +438,6 @@ function setGeometry(){
  const fillExtra=Math.max(0,containerWidth-sum);if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
  for(let i=0;i<18;i++){const w=widths[i],isVisible=visible[i];const col=cols.children[i];if(lastAppliedWidths[i]!==w){col.style.width=w+'px';lastAppliedWidths[i]=w}if(lastAppliedVisibility[i]!==isVisible){col.style.display=isVisible?'':'none';lastAppliedVisibility[i]=isVisible}}
- const hiddenCols=[];for(let i=1;i<18;i++)if(!visible[i])hiddenCols.push(String(i));
- const hiddenValue=hiddenCols.join(' ');if(table.dataset.hiddenCols!==hiddenValue)table.dataset.hiddenCols=hiddenValue;
  if(table.dataset.lastVisible!==String(last)){table.dataset.lastVisible=String(last)}
  restoreGrip.hidden=visible[1]&&visible[2];
  shell.style.setProperty('--restore-x',Math.max(16,widths[0]-9)+'px');
@@ -553,7 +551,6 @@ init();
 }
 
 /* Whole-column display:none removes hidden cell boxes, text and borders from layout/paint. */
-#rankingTable col[style*="display: none"]{display:none!important}
 #rankingTable th,#rankingTable td{padding:2px 1px!important;border-top:0!important;border-left:0!important;box-shadow:none!important;outline:0!important}
 #rankingTable thead tr.labels th{padding:2px 12px 2px 1px!important;border-bottom:1px solid #d8a94e!important}
 #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important;padding:0 1px!important;border-bottom:1px solid #4a3a2a!important}
