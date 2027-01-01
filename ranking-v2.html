@@ -165,7 +165,7 @@ const LAND=[34,90,42,132,40,76,34,32,32,40,40,40,40,40,40,34,32,34];
 const TAGS=[{key:'edgeType',label:'刷边',id:'edge'},{key:'leatherType',label:'真皮',id:'leather'},{key:'readStatus',label:'阅读',id:'read'}];
 const $=id=>document.getElementById(id);
 const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell');
-let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=LABELS.map(()=>true),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,resizeRaf=0,inertiaRaf=0;
+let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=LABELS.map(()=>true),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,resizeRaf=0,inertiaRaf=0,suppressClickUntil=0;
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
 function isLand(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches}
 function isPhone(){return matchMedia('(max-width:768px)').matches||isLand()}
@@ -183,7 +183,7 @@ function buildHead(){
   else cell.appendChild(makeSelect(i,null));
  });
  head.querySelectorAll('.filters select').forEach(sel=>sel.addEventListener('change',()=>{if(sel.dataset.tag){filters.forEach(f=>{if(f.tag===sel.dataset.tag)f.value=sel.value})}else filters[Number(sel.dataset.col)].value=sel.value;applyFilters()}));
- head.querySelectorAll('.labels th').forEach(th=>{const sort=()=>sortBy(Number(th.dataset.col));th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sort()}})});
+ head.querySelectorAll('.labels th').forEach(th=>{const sort=()=>{if(Date.now()<suppressClickUntil)return;sortBy(Number(th.dataset.col))};th.addEventListener('click',sort);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sort()}})});
 }
 function buildColumns(){
  cols.innerHTML='';for(let i=0;i<18;i++){const c=document.createElement('col');c.dataset.col=String(i);cols.appendChild(c)}
@@ -253,7 +253,7 @@ function setGeometry(){
  let sum=0;for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;sum+=widths[i]}
  const last=visible.lastIndexOf(true)<0?0:visible.lastIndexOf(true);
  if(sum<vw)widths[last]+=vw-sum;
- const extra=Math.max(0,-shift);
+ shift=clampShift(shift);const extra=Math.max(0,-shift);
  // One authoritative width vector feeds the colgroup; only changed tracks are written.
  for(let i=0;i<18;i++){
   const col=cols.children[i],effective=widths[i]+(i===last?extra:0);
@@ -269,11 +269,10 @@ function setGeometry(){
  table.style.setProperty('--vol-w',widths[2]+'px');
  table.style.setProperty('--book-left',(widths[0]+shift)+'px');
  table.style.setProperty('--volume-left',(widths[0]+widths[1]+shift)+'px');
- if(previousLast>=0&&previousLast!==last&&previousLast<18)cols.children[previousLast].style.setProperty('--cw',widths[previousLast]+'px');
  fitTagControls();
 }
 let geometryPending=false,changedColumns=new Set();
-function scheduleGeometry(indices){indices.forEach(i=>changedColumns.add(i));if(geometryPending)return;geometryPending=true;requestAnimationFrame(()=>{geometryPending=false;setGeometry();shift=clampShift(shift);setShift(shift);updateColumnCount();changedColumns.clear()})}
+function scheduleGeometry(indices){indices.forEach(i=>changedColumns.add(i));if(geometryPending)return;geometryPending=true;requestAnimationFrame(()=>{geometryPending=false;setGeometry();updateColumnCount();changedColumns.clear()})}
 function clampShift(v){const max=-( (visible[1]?widths[1]||MOBILE[1]:0)+(visible[2]?widths[2]||MOBILE[2]:0));return Math.max(max,Math.min(0,v))}
 function fitTagControls(){
  const wrap=head.querySelector('.tag-filters');if(!wrap)return;
@@ -281,7 +280,7 @@ function fitTagControls(){
  const needs=sels.map(s=>{const text=labelForTag(s);if(ctx){ctx.font='500 10px -apple-system,BlinkMacSystemFont,sans-serif';return Math.max(1,ctx.measureText(text).width+10)}return Math.max(1,Array.from(text).length*10)});
  const total=needs.reduce((a,b)=>a+b,0)||3;sels.forEach((s,i)=>{s.style.setProperty('--weight',String(needs[i]/total*100));const avail=wrap.clientWidth*needs[i]/total;s.style.fontSize=Math.max(5,Math.min(10,10*avail/Math.max(1,needs[i]-8)))+'px'});
 }
-function resizeGeometry(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;setGeometry();shift=clampShift(shift);setShift(shift)})}
+function resizeGeometry(){if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;setGeometry()})}
 function setShift(v){shift=clampShift(v);table.style.setProperty('--shift',shift+'px');table.style.marginLeft=shift+'px';table.style.width=(widths.reduce((a,b)=>a+b,0)-shift)+'px';const last=visible.lastIndexOf(true)<0?0:visible.lastIndexOf(true);cols.children[last].style.setProperty('--cw',(widths[last]-shift)+'px')}
 function cancelInertia(){if(inertiaRaf){cancelAnimationFrame(inertiaRaf);inertiaRaf=0}}
 function startInertia(velocity){
@@ -298,7 +297,7 @@ function onPointerDown(e){
 }
 function onPointerMove(e){
  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY,now=performance.now(),dt=Math.max(1,now-drag.lastT);
- if(!drag.locked){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}drag.locked=true;shell.classList.add('dragging');}
+ if(!drag.locked){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;if(Math.abs(dy)>Math.abs(dx)){drag=null;return}drag.locked=true;suppressClickUntil=Date.now()+350;shell.classList.add('dragging');}
  drag.vx=(e.clientX-drag.lastX)/dt;drag.lastX=e.clientX;drag.lastT=now;
  e.preventDefault();pendingShift=clampShift(drag.base+dx);if(!dragRaf)dragRaf=requestAnimationFrame(()=>{dragRaf=0;setShift(pendingShift)});
 }
