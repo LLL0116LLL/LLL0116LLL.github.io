@@ -350,7 +350,7 @@ function rowCell(r,i){
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let displayRows=[],renderedStart=-1,renderedEnd=-1,virtualRaf=0;
-const VIRTUAL_ROW_HEIGHT=23,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
+const VIRTUAL_ROW_HEIGHT=22,VIRTUAL_OVERSCAN=16,VIRTUAL_STEP=8;
 function appendVirtualSpacer(fragment,height){
  if(height<=0)return;const tr=document.createElement('tr'),td=document.createElement('td');
  tr.className='virtual-spacer';td.colSpan=18;td.style.setProperty('--virtual-space',height+'px');tr.appendChild(td);fragment.appendChild(tr);
@@ -582,11 +582,9 @@ init();
 
 
 
-/* A 23px data row with a 13px line box leaves 4.5px vertical breathing room after its 1px bottom rule. */
-#rankingTable tbody td{height:23px!important;min-height:23px!important;padding:0 1px!important;line-height:13px!important;vertical-align:middle!important}
+/* Body typography geometry: 22px row / 17px line box / 3px horizontal inset. */
+#rankingTable tbody td{height:22px!important;min-height:22px!important;padding:0 3px!important;line-height:17px!important;vertical-align:middle!important;box-sizing:border-box!important}
 #rankingTable tbody td.empty{height:auto!important;min-height:0!important;padding:26px!important;line-height:1.5!important}#rankingTable tbody td.empty{border-bottom:0!important}
-
-#rankingTable tbody td[data-col="0"],#rankingTable tbody td[data-col="1"],#rankingTable tbody td[data-col="2"],#rankingTable tbody td[data-col="3"]{padding:0 1px!important}
 /* Fixed-height row window: all 334 records remain in data/filter/sort; only viewport rows enter DOM. */
 #rankingTable tbody tr.virtual-spacer td{height:var(--virtual-space)!important;min-height:0!important;max-height:none!important;padding:0!important;border:0!important;line-height:0!important;font-size:0!important;background:transparent!important}
 #rankingTable tbody tr.virtual-spacer{height:var(--virtual-space)!important}
@@ -609,6 +607,19 @@ init();
 #rankingTable#rankingTable[data-last-visible="15"] thead tr.labels th[data-col="15"],#rankingTable#rankingTable[data-last-visible="15"] thead tr.filters th[data-col="15"],#rankingTable#rankingTable[data-last-visible="15"] tbody td[data-col="15"]{border-right:0!important}
 #rankingTable#rankingTable[data-last-visible="16"] thead tr.labels th[data-col="16"],#rankingTable#rankingTable[data-last-visible="16"] thead tr.filters th[data-col="16"],#rankingTable#rankingTable[data-last-visible="16"] tbody td[data-col="16"]{border-right:0!important}
 #rankingTable#rankingTable[data-last-visible="17"] thead tr.labels th[data-col="17"],#rankingTable#rankingTable[data-last-visible="17"] thead tr.filters th[data-col="17"],#rankingTable#rankingTable[data-last-visible="17"] tbody td[data-col="17"]{border-right:0!important}
+</style>
+
+<style id="ranking-text-geometry-20270102">
+/* Match old compact type scale while eliminating the previous 4.5px / 1px body inset. */
+#rankingTable tbody td[data-col]{height:22px!important;min-height:22px!important;padding:0 3px!important;line-height:17px!important;vertical-align:middle!important;box-sizing:border-box!important}
+/* Labels: symmetric 2.5px line-box inset on desktop (30/24) and phones (22/16). */
+#rankingTable thead tr.labels th{padding:0 12px 0 3px!important;line-height:24px!important;vertical-align:middle!important}
+@media(max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rankingTable thead tr.labels th{line-height:16px!important}
+}
+/* Filter row: 18px cell, 16px select; text line box sits 2.5px from row edge. */
+#rankingTable thead tr.filters th{height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 1px!important;line-height:16px!important;vertical-align:middle!important}
+#rankingTable thead tr.filters select.filter-select{height:16px!important;min-height:16px!important;max-height:16px!important;padding:0 8px 0 2px!important;font:500 8px/12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;box-sizing:border-box!important}
 </style>
 </body>
 </html>
