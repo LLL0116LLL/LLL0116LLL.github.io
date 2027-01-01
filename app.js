@@ -505,8 +505,10 @@
                 const b = head.querySelector('th.col-b');
                 const c = head.querySelector('th.col-c');
                 if (a && b && c) {
-                    const left = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) + 'px';
-                    table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', left, 'important'));
+                    const leftB = a.getBoundingClientRect().width + 'px';
+                    const leftC = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) + 'px';
+                    table.querySelectorAll('.col-b').forEach(cell => cell.style.setProperty('left', leftB, 'important'));
+                    table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', leftC, 'important'));
                 }
             }
         }
