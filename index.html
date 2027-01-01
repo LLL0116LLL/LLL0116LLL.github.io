@@ -7264,9 +7264,15 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       // 最右边框与容器右缘贴合，其他列保持原宽，避免隐藏列后列间比例漂移。
       w[vis[vis.length-1]]+=cw-sum;
     }
+    // table-layout:fixed 优先采用真实 colgroup 轨道；只写 --w 变量会留下
+    // 旧方向/旧筛选测量写入的 col 宽度，造成变量正确但实际列仍是 126/44/0。
+    // 同一提交同步18个真实列轨道，不再让 CSS 变量与 colgroup 各管一套几何。
+    var actualColgroup=table.querySelector('colgroup');
     for(var j=0;j<18;j++){
       table.style.setProperty('--w'+(j+1),w[j]+'px');
-      /* 只更新18个列宽变量，不遍历334行单元格。 */
+      if(actualColgroup&&actualColgroup.children[j]){
+        actualColgroup.children[j].style.width=w[j]>0?w[j]+'px':'0px';
+      }
     }
     var head=table.tHead&&table.tHead.rows[0];
     if(head)for(var c=0;c<head.cells.length&&c<18;c++){
