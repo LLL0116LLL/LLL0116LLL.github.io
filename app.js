@@ -802,7 +802,7 @@
                 if (!isDown) return;
                 e.preventDefault();
                 const x = e.pageX - slider.offsetLeft;
-                slider.scrollLeft = scrollLeft - (x - startX) * 1.5;
+                slider.scrollLeft = scrollLeft - (x - startX);
             });
         }
     
