@@ -3809,7 +3809,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         function resetPortraitShift() {
             cancelJsInertia();
             if (transformState) { clearTransformDx(); transformState = null; }
-            shift = 0; rkMargin = 0;
+            shift = 0; rkMargin = 0; expectedPortraitScroll = null;
             table.style.removeProperty('--rk-ml');
             tableW = table.offsetWidth; containerW = container.clientWidth;
             portraitScrollIntent = Math.max(0, Math.min(Math.max(0, tableW - containerW), portraitScrollIntent));
