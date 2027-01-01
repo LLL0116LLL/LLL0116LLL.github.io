@@ -3005,8 +3005,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var tbody = document.getElementById('rankingBody');
         if (!container || !table || !tbody) return;
         var shift = 0, drag = null, suppressClickUntil = 0;
-        var rafId = 0, pendingDx = 0, inertiaV = 0, dragBase = null;
-        var tableW = 0, containerW = 0, dragRule = null, applyingShift = false;
+        var dragBase = null;
+        var tableW = 0, containerW = 0, dragRule = null;
         var leftBRule = null, leftCRule = null, nativeState = null, settleTimer = 0;
         var shiftedOn = false, rkMargin = 0;
         var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
@@ -3710,7 +3710,6 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             })();
         }
         wrap.addEventListener('touchstart', function (e) {
-            inertiaV = 0;
             if (!isMobile() || e.touches.length !== 1 || window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) { drag = null; return; } /* headfix10:横屏取消拖动克隆,原生滚动 */
             /* mobilefix34：手指落下先把上一段 transform 惯性在当前位置
                一次结算（按住即停），再按结算后状态起新拖动。 */
@@ -3793,7 +3792,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             });
         }).observe(table.tBodies[0], { childList: true });
         wrap.addEventListener('touchend', endDrag, { passive: true });
-        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); flushDragFrame(); drag = null; pendingSlice = null; inertiaV = 0; if (transformState) commitTransform(); else if (nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
+        wrap.addEventListener('touchcancel', function () { wrap.removeEventListener('touchmove', onDragMove); flushDragFrame(); drag = null; pendingSlice = null; if (transformState) commitTransform(); else if (nativeState) scheduleSettle(); else settleSpacer(); }, { passive: true });
         wrap.addEventListener('click', function (e) {
             if (Date.now() < suppressClickUntil && !ov.contains(e.target)) {
                 e.stopPropagation(); e.preventDefault();
