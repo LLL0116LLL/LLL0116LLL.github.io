@@ -546,7 +546,7 @@ async function init(){
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===category)));
  $('search').value=search;
  buildColumns();buildHead();rebuildFilterOptions();buildColumnChoices();initEvents();applyFilters();setGeometry();$('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
- }catch(err){$('dataStatus').textContent='加载失败';body.innerHTML='<tr><td class="empty" colspan="18">'+escapeHTML(err.message)+'</td></tr>'}
+ }catch(err){$('dataStatus').textContent='加载失败';body.innerHTML='<tr><td class="empty" colspan="'+visible.filter(Boolean).length+'">'+escapeHTML(err.message)+'</td></tr>'}
 }
 init();
 })();
