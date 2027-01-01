@@ -582,8 +582,8 @@ function scheduleFrame(geometry,render,resetShift){
   framePending=false;
   const doGeometry=geometryRequested,doRender=renderRequested;geometryRequested=false;renderRequested=false;
   const reset=resetShiftPending;resetShiftPending=false;
+  if(reset){shift=0;shell.scrollLeft=0;}
   const metrics=measureViewport();
-  if(reset)shift=0;
   const changed=doGeometry?setGeometry(metrics):false;
   if(doRender||changed)renderVirtualWindow(changed,metrics);
   if(doGeometry)updateColumnCount();
@@ -789,5 +789,36 @@ init();
 #rankingTable thead tr.filters th{height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 1px!important;line-height:16px!important;vertical-align:middle!important}
 #rankingTable thead tr.filters select.filter-select{height:16px!important;min-height:16px!important;max-height:16px!important;padding:0 8px 0 2px!important;font:500 8px/10px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;box-sizing:border-box!important}
 </style>
+
+<style id="ranking-freeze-recovery-20270102">
+/* Portrait Safari: keep the three sticky columns on the exact same row grid as the table. */
+@media(max-width:768px) and (orientation:portrait){
+ #rankingTable thead tr.labels th[data-col="0"],
+ #rankingTable thead tr.labels th[data-col="1"],
+ #rankingTable thead tr.labels th[data-col="2"]{
+  height:22px!important;min-height:22px!important;max-height:22px!important;
+  padding:0 12px 0 1px!important;line-height:16px!important;
+  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+ }
+ #rankingTable thead tr.filters th[data-col="0"],
+ #rankingTable thead tr.filters th[data-col="1"],
+ #rankingTable thead tr.filters th[data-col="2"]{
+  height:18px!important;min-height:18px!important;max-height:18px!important;
+  padding:0 1px!important;line-height:16px!important;
+  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+ }
+ #rankingTable tbody td[data-col="0"],
+ #rankingTable tbody td[data-col="1"],
+ #rankingTable tbody td[data-col="2"]{
+  height:22px!important;min-height:22px!important;max-height:22px!important;
+  padding:0 3px!important;line-height:16px!important;
+  vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+ }
+ #rankingTable thead tr.filters th[data-col="0"],
+ #rankingTable thead tr.filters th[data-col="1"],
+ #rankingTable thead tr.filters th[data-col="2"]{top:22px!important}
+}
+</style>
+
 </body>
 </html>
