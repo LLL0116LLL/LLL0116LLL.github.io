@@ -557,7 +557,6 @@
                     .filter(name => name && !/^rk-hide-\d+$/.test(name)).sort().join(' ');
                 let lastStructuralClass = structuralClass(table.className);
                 let lastHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
-                let hideApplyFrame = 0;
                 table.__rankingClassObserver = new MutationObserver(() => {
                     const nextHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
                     if (nextHideSignature !== lastHideSignature) lastHideSignature = nextHideSignature;
