@@ -426,7 +426,8 @@
             if (!option) return;
             if (!option.dataset.fullLabel) option.dataset.fullLabel = option.textContent;
             const value = sel.value;
-            const label = value === '__has__' ? '有值' : value === '__green__' ? '绿色行' : value === '__white__' ? '白色行' : (value || '全部');
+            const fullLabel = option.dataset.fullLabel || option.textContent;
+            const label = value === '__has__' ? fullLabel.replace(/\\s+\\(\\d+\\)$/, '') : value === '__green__' ? '绿色行' : value === '__white__' ? '白色行' : (value || '全部');
             option.textContent = label;
             sel.style.fontSize = '';
             const style = window.getComputedStyle(sel);
@@ -445,13 +446,65 @@
                 if (option.dataset.fullLabel) option.textContent = option.dataset.fullLabel;
             });
         }
+        function updateRankingFilterColumnWidths() {
+            const table = document.getElementById('rankingTable');
+            const filterRow = document.getElementById('filterRow');
+            if (!table || !filterRow) return;
+            const selects = Array.from(filterRow.querySelectorAll('select.col-filter'));
+            if (!selects.length) return;
+            const measure = sel => {
+                const option = sel.options[sel.selectedIndex];
+                if (!option) return 0;
+                const full = option.dataset.fullLabel || option.textContent;
+                const label = sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
+                    : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
+                sel.style.fontSize = '';
+                const style = window.getComputedStyle(sel);
+                const base = parseFloat(style.fontSize) || 10;
+                const canvas = updateRankingFilterColumnWidths.canvas || (updateRankingFilterColumnWidths.canvas = document.createElement('canvas'));
+                const ctx = canvas.getContext && canvas.getContext('2d');
+                let width = 0;
+                if (ctx) { ctx.font = (style.fontWeight || '400') + ' ' + base + 'px ' + (style.fontFamily || 'sans-serif'); width = ctx.measureText(label).width; }
+                else width = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+                return width + 20;
+            };
+            const widths = new Map();
+            selects.forEach(sel => {
+                const cell = sel.closest('th');
+                if (!cell) return;
+                const index = cell.cellIndex;
+                const need = measure(sel);
+                widths.set(index, Math.max(widths.get(index) || 0, need));
+            });
+            const tagCell = filterRow.querySelector('th.tag-filter-cell');
+            if (tagCell) widths.set(tagCell.cellIndex, selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 8);
+            widths.forEach((need, index) => {
+                Array.from(table.rows).forEach(row => {
+                    const cell = row.cells[index];
+                    if (!cell) return;
+                    if (!cell.dataset.filterBaseWidth) cell.dataset.filterBaseWidth = String(cell.getBoundingClientRect().width);
+                    const width = Math.max(parseFloat(cell.dataset.filterBaseWidth) || 0, need);
+                    cell.style.width = width.toFixed(1) + 'px';
+                    cell.style.minWidth = width.toFixed(1) + 'px';
+                    cell.style.maxWidth = 'none';
+                });
+            });
+            const head = table.tHead && table.tHead.rows[0];
+            if (head) {
+                const a = head.querySelector('th.col-a');
+                const b = head.querySelector('th.col-b');
+                const c = head.querySelector('th.col-c');
+                if (a && b && c) c.style.left = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) + 'px';
+            }
+        }
+
         function fitAllRankingSelects() {
             document.querySelectorAll('#rankingTable .col-filter').forEach(fitRankingSelectText);
         }
 
         // ===== 初始化下拉：每个 select 只初始化一次，change 用 onclick 防重复绑定 =====
         let filtersInitialized = false;
-        window.addEventListener('resize', fitAllRankingSelects, { passive: true });
+        window.addEventListener('resize', () => { updateRankingFilterColumnWidths(); fitAllRankingSelects(); }, { passive: true });
         function initColumnFilters(data) {
             const selects = document.querySelectorAll('#rankingTable .col-filter');
 
@@ -525,11 +578,14 @@
                     sel.addEventListener('mousedown', () => restoreRankingSelectOptions(sel));
                     sel.addEventListener('blur', () => fitRankingSelectText(sel));
                     sel.addEventListener('change', () => {
-                        fitRankingSelectText(sel);
+                        updateRankingFilterColumnWidths();
+                        fitAllRankingSelects();
                         applyAllColumnFilters();
                     });
                 }
             });
+            updateRankingFilterColumnWidths();
+            fitAllRankingSelects();
             filtersInitialized = true;
         }
 
