@@ -3011,11 +3011,10 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         var shiftedOn = false, rkMargin = 0;
         var portraitScrollIntent = container.scrollLeft, expectedPortraitScroll = null; /* mobilefix30：隐藏状态的表格负左边距（=shift） */
         var jsInertiaRaf = 0; /* mobilefix32：书/分册 JS 横拖的松手惯性 rAF */
-        /* mobilefix34：书/分册横拖改 transform 架构（见 onDragMove 注释）。
-           transformState={base,dx,anchorScroll,maxScroll}，拖动/惯性期间
-           只写整表+序号列两条 CSS 规则的 transform，不写 scrollLeft、
-           不触发 scroll 事件、不解除 668 格 sticky；松手/惯性结束时
-           commitTransform 一次性换算回 scrollLeft+负边距结算。 */
+        /* 书/分册拖动状态只保存 baseShift/minShift/dx；
+           可见切片的书/分册层与右区层使用同一 clamp 结果预览，
+           松手直接提交 shift。整表横向滚动另由 portraitScrollIntent
+           保存，绝不把整表 overflow 当成书/分册拖动余量。 */
         var transformState = null, tdragTableRule = null, tdragARule = null;
         /* mobilefix35 可见切片克隆（v0017）：v0016 真机仍卡的根源——
            整表 transform 的合成层约 942×7000px、内含约 1000 个 sticky
