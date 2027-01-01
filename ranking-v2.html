@@ -330,7 +330,7 @@ function render(list){
  else list.forEach(r=>{const tr=document.createElement('tr');if(r.green===true)tr.className='green-row';for(let i=0;i<18;i++){const td=document.createElement('td');td.dataset.col=String(i);if(i===1)td.classList.add('book-cell','drag-zone');if(i===2)td.classList.add('drag-zone');if(i===0)td.classList.add('drag-zone');td.innerHTML=rowCell(r,i);if(i===1){const span=document.createElement('span');span.className='book-title';span.textContent=r.name||'';td.replaceChildren(span)}tr.appendChild(td)}frag.appendChild(tr)});
  body.replaceChildren(frag);$('resultCount').textContent=list.length+' / '+rows.length;
 }
-function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({visibilityVersion:2,category,search,sortCol,sortDir,visible,filters:filters.map(f=>f.value)}))}catch(_){}}
+function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
 function restoreDefaultColumns(){visible=DEFAULT_VISIBLE.slice();buildColumnChoices();scheduleGeometry(LABELS.map((_,i)=>i));}
 function applyFilters(){
  const active=filters.filter(f=>f.value!=='');
@@ -454,8 +454,9 @@ async function init(){
  filters=Array.from({length:18},(_,i)=>({col:i,value:''}));TAGS.forEach(t=>filters.push({tag:t.id,value:''}));
  let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ranking-v2-state')||'null')}catch(_){}
  if(saved){if(CATS[saved.category]!==undefined)category=saved.category;search=String(saved.search||'');sortCol=Number.isInteger(saved.sortCol)?saved.sortCol:-1;sortDir=saved.sortDir===1||saved.sortDir===-1?saved.sortDir:0;if(Array.isArray(saved.filters))filters.forEach((f,i)=>{f.value=String(saved.filters[i]||'')})}
+ // Column visibility always starts from the agreed 13/18 default after refresh.
+ // Ignore legacy session snapshots that stored all 18 columns as visible.
  visible=DEFAULT_VISIBLE.slice();
- if(saved&&saved.visibilityVersion===2&&Array.isArray(saved.visible)&&saved.visible.length===18&&saved.visible.every(v=>typeof v==='boolean'))visible=saved.visible.slice();
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===category)));
  $('search').value=search;
  buildColumns();buildHead();rebuildFilterOptions();buildColumnChoices();initEvents();applyFilters();setGeometry();$('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
