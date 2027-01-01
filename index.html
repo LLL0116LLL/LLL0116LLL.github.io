@@ -6695,6 +6695,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var lt,ht,rht,stH,stB;
   window.__rkLandscapeShift=function(){return -h;};
   function curHideSig(){return (table.className.match(/rk-hide-\d+/g)||[]).join(' ');}
+  /* Explicit cross-script API: later geometry IIFE has a separate lexical scope. */
+  window.__rkCurHideSig=curHideSig;
   function visible(i){return !table.classList.contains('rk-hide-'+(i+1));}
   function leftCols(){return [0,1,2];}
   function rightCols(){var c=[];for(var i=3;i<18;i++)if(visible(i))c.push(i);return c;}
@@ -7425,9 +7427,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   };
   function structuralClass(value){return String(value||'').split(/\s+/).filter(function(n){return n&&!/^rk-hide-\d+$/.test(n);}).sort().join(' ');}
   var lastStructuralClass=structuralClass(table.className);
-  var lastHideSig=curHideSig();
+  var lastHideSig=window.__rkCurHideSig();
   if(window.MutationObserver)new MutationObserver(function(){
-    var nextHide=curHideSig();
+    var nextHide=window.__rkCurHideSig();
     if(nextHide!==lastHideSig){
       lastHideSig=nextHide;bases=null;readBases();applyShift(shift);return;
     }
