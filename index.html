@@ -3220,11 +3220,11 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 // 防止整表横向溢出被误算成书/分册拖动距离。
                 var nextShift = Math.max(transformState.minShift,
                     Math.min(0, transformState.baseShift + dx));
-                var maxScroll = Math.max(0, tableW + nextShift - containerW);
+                var maxScroll = Math.max(0, tableW - containerW);
                 var nextScroll = Math.max(0, Math.min(maxScroll, portraitScrollIntent));
                 // 裁切区随shift同步扩宽，故切片右侧也必须把同一增量交给末列；
                 // 否则拖动过程中末列右缘先退缩，松手后才补宽。
-                var fillExtra=Math.max(0,-nextShift);
+                var fillExtra=transformState.baseShift-nextShift;
                 slice.rest.style.width=(slice.restBaseWidth+fillExtra)+'px';
                 slice.restTables.forEach(function(t){t.style.width=(slice.restBaseWidth+fillExtra)+'px';});
                 if(slice.restLast>=0)slice.restColGroups.forEach(function(g){
@@ -3359,7 +3359,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
         function rebuild() {
             if (isMobile()) { /* mobilefix9 原生吸顶：不建覆盖层克隆 */
                 if (table.offsetWidth > 0) { /* 列显隐后表宽变，缓存须刷新防横滑范围按旧宽 */
-                    tableW = table.offsetWidth; containerW = container.clientWidth;
+                    tableW = window.__rkFillBaseWidth || table.offsetWidth; containerW = container.clientWidth;
                 }
                 return;
             }
@@ -3476,10 +3476,11 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             // 书/分册左移后可视区等量变宽；把这段宽度交给最右可见列，
             // 不能只平移整表，否则排名列右缘会留下与shift等宽的空档。
             var fillCols=table.querySelectorAll('colgroup col'),fi=window.__rkFillColIndex;
-            if(fillCols.length&&fi>=0&&fi<fillCols.length&&window.__rkFillBaseWidth){
+            var fillBase=window.__rkFillBaseWidth||tableW;
+            if(fillCols.length&&fi>=0&&fi<fillCols.length&&fillBase){
                 var extra=Math.max(0,-shift),baseCol=window.__rkFillColWidth||0;
                 fillCols[fi].style.width=extra>0?(baseCol+extra)+'px':'';
-                table.style.width=(window.__rkFillBaseWidth+extra)+'px';
+                table.style.width=(fillBase+extra)+'px';
             }
             syncShiftVar();
             if (isMobilePortrait()) {
@@ -3494,7 +3495,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
                 else table.style.removeProperty('--rk-ml');
                 table.style.marginRight = '';
                 var baseMax = Math.max(0, tableW - containerW);
-                var maxScroll = Math.max(0, tableW + shift - containerW);
+                var maxScroll = Math.max(0, tableW - containerW);
                 portraitScrollIntent = Math.max(0, Math.min(baseMax, portraitScrollIntent));
                 setPortraitScroll(Math.max(0, Math.min(maxScroll, portraitScrollIntent)));
                 rkMargin = nextMargin;
@@ -3659,7 +3660,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             if (table.classList.contains('rk-hide-2') && table.classList.contains('rk-hide-3')) { drag = null; return; } /* 只隐藏其一时另一列仍可拖动隐藏/恢复，与原来一样 */
             if (col !== 0 && col !== 1 && col !== 2) { drag = null; return; } /* 其他列原生滚动；序号列也参与拖动，滑到最右后能从左侧拖回 */
             var t = e.touches[0];
-            tableW = table.offsetWidth;
+            tableW = window.__rkFillBaseWidth || table.offsetWidth;
             containerW = container.clientWidth;
             if (isMobilePortrait() && expectedPortraitScroll === null)
                 portraitScrollIntent = container.scrollLeft;
@@ -3710,9 +3711,9 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             if (!isMobilePortrait()) return;
             bodyMutationPending = true;
             requestAnimationFrame(function () {
-                tableW = table.offsetWidth; containerW = container.clientWidth;
+                tableW = window.__rkFillBaseWidth || table.offsetWidth; containerW = container.clientWidth;
                 var baseMax = Math.max(0, tableW - containerW);
-                var maxScroll = Math.max(0, tableW + shift - containerW);
+                var maxScroll = baseMax;
                 portraitScrollIntent = Math.max(0, Math.min(baseMax, portraitScrollIntent));
                 setPortraitScroll(Math.max(0, Math.min(maxScroll, portraitScrollIntent)));
                 bodyMutationPending = false;
@@ -3743,8 +3744,8 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             e.stopImmediatePropagation(); // 不让 app.js 的整表拖滚接管冻结列手势
             if (jsInertiaRaf) { cancelJsInertia(); commitTransform(); }
             pendingSlice = null;
-            tableW = table.offsetWidth; containerW = container.clientWidth;
-            if (expectedPortraitScroll === null) portraitScrollIntent = container.scrollLeft;
+            tableW = window.__rkFillBaseWidth || table.offsetWidth; containerW = container.clientWidth;
+            if (expectedPortraitScroll === null portraitScrollIntent = container.scrollLeft;
             var now = performance.now();
             drag = { x:e.clientX,y:e.clientY,startShift:shift,lastX:e.clientX,lastT:now,
                      vx:0,locked:null,moved:0,anchorDx:0 };
@@ -3769,7 +3770,7 @@ html[data-theme="dark"] #reading .gantt-book-col .reading-status{background:#3a2
             if (transformState) { clearTransformDx(); transformState = null; }
             shift = 0; rkMargin = 0; expectedPortraitScroll = null;
             table.style.removeProperty('--rk-ml');
-            tableW = table.offsetWidth; containerW = container.clientWidth;
+            tableW = window.__rkFillBaseWidth || table.offsetWidth; containerW = container.clientWidth;
             portraitScrollIntent = Math.max(0, Math.min(Math.max(0, tableW - containerW), portraitScrollIntent));
             setPortraitScroll(portraitScrollIntent);
             syncShiftVar(); window.__rkShift = 0;
@@ -5965,8 +5966,11 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
    window.__rkFillBaseWidth=base;
    window.__rkFillColIndex=last;
    if(base>0)table.style.width=base+'px';
-   // 在表格完成基础铺宽后取末列真实基准宽，后续只让该列吸收shift增量。
+   // 在基础铺宽后记录末列基准宽；若当前已有隐藏偏移，保留其补宽而不把它写进基准。
    window.__rkFillColWidth=heads[last]?heads[last].getBoundingClientRect().width:0;
+   var extra=Math.max(0,-(Number(window.__rkShift)||0));
+   if(extra>0&&colgroup.children[last])colgroup.children[last].style.width=(window.__rkFillColWidth+extra)+'px';
+   if(base>0)table.style.width=(base+extra)+'px';
   }
   var applySeq=0;
   function apply(){
