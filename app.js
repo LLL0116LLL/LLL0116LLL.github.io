@@ -434,11 +434,13 @@
             const base = parseFloat(style.fontSize) || 12;
             const canvas = fitRankingSelectText.canvas || (fitRankingSelectText.canvas = document.createElement('canvas'));
             const ctx = canvas.getContext && canvas.getContext('2d');
-            const available = Math.max(8, sel.clientWidth - 14);
+            const available = Math.max(8, sel.clientWidth - 8);
             let measured;
             if (ctx) { ctx.font = (style.fontWeight || '400') + ' ' + base + 'px ' + (style.fontFamily || 'sans-serif'); measured = ctx.measureText(label).width; }
             else measured = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
-            sel.style.fontSize = Math.max(5, Math.min(base, base * available / Math.max(1, measured))).toFixed(2) + 'px';
+            const fitted = Math.max(5, Math.min(base, base * available / Math.max(1, measured)));
+            sel.style.setProperty('font-size', fitted.toFixed(2) + 'px', 'important');
+            sel.style.setProperty('background-position', 'calc(50% + ' + (measured * fitted / base / 2 + 0.75).toFixed(2) + 'px) center', 'important');
         }
         function restoreRankingSelectOptions(sel) {
             if (!sel) return;
@@ -483,7 +485,7 @@
                 let width = 0;
                 if (ctx) { ctx.font = (style.fontWeight || '400') + ' ' + base + 'px ' + (style.fontFamily || 'sans-serif'); width = ctx.measureText(label).width; }
                 else width = Array.from(label).reduce((sum, ch) => sum + base * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
-                return width + 20;
+                return width + 10;
             };
 
             const headerCells = table.tHead && table.tHead.rows[0]
@@ -502,7 +504,7 @@
             });
             const tagCell = filterRow.querySelector('th.tag-filter-cell');
             if (tagCell) widths.set(tagCell.cellIndex,
-                selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 8);
+                selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 6);
 
             // 供横屏整数列宽控制器读取；先清全量旧值，避免筛选文字变短后残留扩宽。
             for (let i = 0; i < 18; i++) table.style.removeProperty('--rk-filter-w' + (i + 1));
