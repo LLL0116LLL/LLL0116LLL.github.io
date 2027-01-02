@@ -7807,7 +7807,7 @@ for(var j=0;j<18;j++){
   window.addEventListener('pointerup',function(e){if(e.pointerType==='touch'&&drag)endDrag(e);},true);
   window.addEventListener('pointercancel',function(e){
     if(!drag)return;
-    if(e.pointerType==='mouse')mouseUp();else endDrag(e);
+    if(e.pointerType==='mouse')mouseUp(e);else endDrag(e);
   },true);
   window.addEventListener('blur',function(){if(drag)endDrag({type:'blur'});},true);
   function mouseMove(e){
@@ -7827,11 +7827,11 @@ for(var j=0;j<18;j++){
     pending=drag.startShift+(dx-drag.anchorDx);
     if(!raf)raf=requestAnimationFrame(function(){raf=0;if(pending!==null){applyShift(pending);pending=null;}});
   }
-  function mouseUp(){
+  function mouseUp(event){
     window.removeEventListener('mousemove',mouseMove,true);
     window.removeEventListener('mouseup',mouseUp,true);
     window.removeEventListener('blur',mouseUp,true);
-    if(drag)endDrag({type:'mouseup'});
+    if(drag)endDrag(event||{type:'mouseup'});
   }
   container.addEventListener('mousedown',function(e){
     if(!mq.matches||e.button!==0||Date.now()-lastTouchAt<800)return;
