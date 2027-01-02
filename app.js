@@ -570,7 +570,7 @@
                     const option = sel.options[sel.selectedIndex];
                     if (!option) return '';
                     const full = option.dataset.fullLabel || option.textContent;
-                    return sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
+                    return sel.value === '__has__' ? full.replace(/\s+\(\d+\)$/, '')
                         : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
                 };
                 const measure10 = sel => {
