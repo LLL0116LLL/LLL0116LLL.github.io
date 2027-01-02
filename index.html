@@ -8105,6 +8105,8 @@ for(var j=0;j<18;j++){
   #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::before{
     left:0;
     transform:translateX(calc(100% - var(--rk-fill-extra,0px))) scaleX(var(--rk-fill-before-scale,0));
+    border-left:1px solid var(--border-color);
+    box-sizing:border-box;
   }
   #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::after,
   #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::after,
