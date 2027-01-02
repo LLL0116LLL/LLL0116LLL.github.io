@@ -72,7 +72,7 @@
                 window.scrollTo({ top: Math.min(y, maxY), behavior: opts.behavior || 'instant' });
                 window.setTimeout(() => {
                     if (restoreToken !== scrollRestoreToken) return;
-                    tabScrollPos[target] = window.scrollY;
+                    tabScrollPos[target] = returningFromV2 ? y : window.scrollY;
                     restoringScroll = false;
                 }, 100);
             }));
@@ -879,6 +879,12 @@
                     renderRanking(base);
                 }
                 showDataStatus('', false);
+                if (returningFromV2) {
+                    const returnY = tabScrollPos[initialTab] || 0;
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        window.scrollTo({ top: returnY, behavior: 'instant' });
+                    }));
+                }
             })
             .catch(err => {
                 console.error('数据加载失败:', err);
