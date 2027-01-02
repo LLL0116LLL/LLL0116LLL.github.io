@@ -7288,9 +7288,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rankingTable th:nth-child(17),#rankingTable td:nth-child(17){}
   #rankingTable th:nth-child(18),#rankingTable td:nth-child(18){}
   #rankingTable th.col-a,#rankingTable td.col-a{left:0!important}
-  #rankingTable th.col-b,#rankingTable td.col-b{left:var(--w1,40px)!important}
-  #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--w1,40px) + var(--w2,60px))!important}
-  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:var(--w1,40px)!important}
+  #rankingTable th.col-b,#rankingTable td.col-b{left:var(--rk-freeze-left-b,var(--w1,40px))!important}
+  #rankingTable th.col-c,#rankingTable td.col-c{left:var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px)))!important}
+  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:var(--rk-freeze-left-c,var(--w1,40px))!important}
 }
 </style>
 <script>
@@ -7365,6 +7365,19 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
             table.style.setProperty('--rk-land-base-table-width',filledTableWidth+'px');
             table.style.setProperty('width',filledTableWidth+'px','important');
           }
+        }
+      }
+      // Use rendered border-box tracks for sticky insets. Table layout may
+      // resolve nominal integer col widths to fractional CSS pixels; WebKit
+      // rounds sticky insets during scroll, producing a visible 1px wobble.
+      var bodyRow=table.tBodies[0]&&table.tBodies[0].rows[0];
+      if(bodyRow&&bodyRow.cells.length>=3){
+        var firstWidth=bodyRow.cells[0].getBoundingClientRect().width;
+        var secondWidth=bodyRow.cells[1].getBoundingClientRect().width;
+        if(Number.isFinite(firstWidth)&&Number.isFinite(secondWidth)){
+          table.style.setProperty('--rk-freeze-left-b',firstWidth+'px');
+          table.style.setProperty('--rk-freeze-left-c',(firstWidth+secondWidth)+'px');
+          window.__rkFreezeTrackWidths=[firstWidth,secondWidth];
         }
       }
       if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(containerWidth);
