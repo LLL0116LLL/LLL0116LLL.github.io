@@ -6288,7 +6288,7 @@ window.__rkFillBaseWidth=tableBase;
    measureBaseWidths(false);applyCachedWidths();
   };
   var applySeq=0;
-  function apply(){
+  function apply(changedColumn){
    // 显隐只使用已测量的容器/列宽缓存；交互路径不重置校准量或强制同步布局。
    // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
    var nextClasses=String(table.className||'').split(/\s+/)
@@ -6302,7 +6302,7 @@ window.__rkFillBaseWidth=tableBase;
    var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
    var phoneLandscape=isPhoneLandscape();
    if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function'){
-    window.__rkLandVisibilityApply(resetSlide);
+    window.__rkLandVisibilityApply(resetSlide,changedColumn);
    }else if(!phoneLandscape)applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
@@ -6339,7 +6339,7 @@ window.__rkFillBaseWidth=tableBase;
    cb.addEventListener('change',function(){
     if(cb.checked)hidden=hidden.filter(function(x){return x!==n});
     else if(hidden.indexOf(n)<0)hidden.push(n);
-    apply();
+    apply(n);
    });
    lab.appendChild(cb);lab.appendChild(document.createTextNode(name));
    list.appendChild(lab);
@@ -6349,7 +6349,7 @@ window.__rkFillBaseWidth=tableBase;
   btn.addEventListener('click',function(){setPanel(panel.hidden)});
   doneBtn.addEventListener('click',function(){setPanel(false)});
   allBtn.addEventListener('click',function(){
-   hidden=[];list.querySelectorAll('input').forEach(function(cb){cb.checked=true});apply();
+   hidden=[];list.querySelectorAll('input').forEach(function(cb){cb.checked=true});apply(null);
   });
   if(!isPhoneLandscape())measureBaseWidths();
   apply();
@@ -7358,6 +7358,7 @@ for(var j=0;j<18;j++){
     }
     // The 18 colgroup tracks plus rk-hide-N classes own landscape geometry.
     // Avoid walking/writing all 6,000+ table cells on a visibility toggle.
+    window.__rkLandLastVisibleIndex=vis.length?vis[vis.length-1]:-1;
     var baseTableWidth=Math.max(cw,sum);
     table.style.setProperty('--rk-land-base-table-width',baseTableWidth+'px');
 
@@ -7373,7 +7374,7 @@ for(var j=0;j<18;j++){
 
   // Incremental visibility path: preserve the existing 18 cell positions and
   // update only table classes (caller) and the 18 colgroup tracks, never tbody.
-  window.__rkLandVisibilityApply=function(resetSlide){
+  window.__rkLandVisibilityApply=function(resetSlide,changedColumn){
     if(!mq.matches)return;
     var cw=container.clientWidth;if(cw<50)return;
     var cols=table.querySelector('colgroup');if(!cols)return;
@@ -7391,10 +7392,22 @@ for(var j=0;j<18;j++){
     }else if(sum<cw&&last>=0){
       widths[last]+=cw-sum;sum=cw;target=cw;
     }
-    for(var j=0;j<18;j++){
-      table.style.setProperty('--w'+(j+1),widths[j]+'px');
-      if(cols.children[j])cols.children[j].style.width=widths[j]+'px';
+    var oldLast=Number(window.__rkLandLastVisibleIndex);
+    function writeTrack(index){
+      if(index<0||index>=18)return;
+      table.style.setProperty('--w'+(index+1),widths[index]+'px');
+      if(cols.children[index])cols.children[index].style.width=widths[index]+'px';
     }
+    // One checkbox changes one track; only the changed track and old/new
+    // rightmost fill tracks are touched. "Show all" intentionally writes all.
+    if(Number.isInteger(changedColumn)&&changedColumn>=1&&changedColumn<=18){
+      writeTrack(changedColumn-1);
+      if(Number.isInteger(oldLast))writeTrack(oldLast);
+      writeTrack(last);
+    }else{
+      for(var j=0;j<18;j++)writeTrack(j);
+    }
+    window.__rkLandLastVisibleIndex=last;
     table.style.setProperty('--rk-land-base-table-width',target+'px');
     table.style.setProperty('width',target+'px','important');
     if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
