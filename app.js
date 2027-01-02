@@ -585,7 +585,7 @@
                 selects.forEach(sel => {
                     const index = Number(sel.dataset.col);
                     if (!Number.isInteger(index) || index < 0 || index >= 18 || index === 3) return;
-                    minWidths[index] = Math.max(minWidths[index], Math.ceil(measure10(sel) + 12));
+                    minWidths[index] = Math.max(minWidths[index], Math.ceil(measure10(sel) + 14));
                 });
                 const tagCell = filterRow.querySelector('th.tag-filter-cell');
                 if (tagCell && !table.classList.contains('rk-hide-' + (tagCell.cellIndex + 1))) {
