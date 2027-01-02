@@ -510,7 +510,7 @@
                 const option = sel.options[sel.selectedIndex];
                 if (!option) return 1;
                 const full = option.dataset.fullLabel || option.textContent;
-                const label = sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
+                const label = sel.value === '__has__' ? full.replace(/\s+\(\d+\)$/, '')
                     : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
                 const style = window.getComputedStyle(sel);
                 let width = 0;
