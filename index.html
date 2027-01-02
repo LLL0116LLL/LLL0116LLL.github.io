@@ -7636,7 +7636,8 @@ for(var j=0;j<18;j++){
     table.style.removeProperty('--rk-lsettled');
     table.style.removeProperty('--rk-lml');
     table.style.removeProperty('--rk-fill-extra');
-    table.style.removeProperty('--rk-fill-scale');
+    table.style.removeProperty('--rk-fill-before-scale');
+    table.style.removeProperty('--rk-fill-after-scale');
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
     if(geometryScrollRaf)cancelAnimationFrame(geometryScrollRaf);
     geometryScrollRaf=requestAnimationFrame(function(){
@@ -7661,8 +7662,10 @@ for(var j=0;j<18;j++){
     var transientExtra=Math.abs(transient);
     var committedLastWidth=bases.w[bases.lastVisible]+Math.max(0,-committedShift);
     table.style.setProperty('--rk-lshift',transient+'px');
+    var fillScale=committedLastWidth>0?(transientExtra/committedLastWidth):0;
     table.style.setProperty('--rk-fill-extra',transientExtra+'px');
-    table.style.setProperty('--rk-fill-scale',committedLastWidth>0?(transientExtra/committedLastWidth):0);
+    table.style.setProperty('--rk-fill-before-scale',transient>0?fillScale:0);
+    table.style.setProperty('--rk-fill-after-scale',transient<0?fillScale:0);
     if(activeGestureMetrics)activeGestureMetrics.transformFrames++;
   }
   function settleShift(reason){
@@ -7675,7 +7678,8 @@ for(var j=0;j<18;j++){
     if(Math.abs(delta)<0.25){
       table.style.setProperty('--rk-lshift','0px');
       table.style.setProperty('--rk-fill-extra','0px');
-      table.style.setProperty('--rk-fill-scale','0');
+      table.style.setProperty('--rk-fill-before-scale','0');
+      table.style.setProperty('--rk-fill-after-scale','0');
       committedShift=target;
       return false;
     }
@@ -7689,7 +7693,8 @@ for(var j=0;j<18;j++){
     table.style.setProperty('--rk-lsettled',target+'px');
     table.style.setProperty('--rk-lshift','0px');
     table.style.setProperty('--rk-fill-extra','0px');
-    table.style.setProperty('--rk-fill-scale','0');
+    table.style.setProperty('--rk-fill-before-scale','0');
+    table.style.setProperty('--rk-fill-after-scale','0');
     committedShift=target;
     if(activeGestureMetrics){
       activeGestureMetrics.geometryCommitCount++;
@@ -7718,7 +7723,7 @@ for(var j=0;j<18;j++){
     var keepIntent=scrollIntent;
     shift=0;committedShift=0;window.__rkLandShift=0;
     table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');table.style.removeProperty('--rk-lsettled');
-    table.style.removeProperty('--rk-fill-extra');table.style.removeProperty('--rk-fill-scale');
+    table.style.removeProperty('--rk-fill-extra');table.style.removeProperty('--rk-fill-before-scale');table.style.removeProperty('--rk-fill-after-scale');
 
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
@@ -8099,7 +8104,7 @@ for(var j=0;j<18;j++){
   #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::before,
   #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::before{
     left:0;
-    transform:translateX(calc(100% - var(--rk-fill-extra,0px))) scaleX(var(--rk-fill-scale,0));
+    transform:translateX(calc(100% - var(--rk-fill-extra,0px))) scaleX(var(--rk-fill-before-scale,0));
   }
   #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::after,
   #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::after,
@@ -8120,7 +8125,7 @@ for(var j=0;j<18;j++){
   #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::after,
   #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::after{
     left:100%;
-    transform:scaleX(var(--rk-fill-scale,0));
+    transform:scaleX(var(--rk-fill-after-scale,0));
     border-right:1px solid var(--border-color);
     box-sizing:border-box;
   }
