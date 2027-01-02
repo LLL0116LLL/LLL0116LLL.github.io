@@ -7679,7 +7679,10 @@ for(var j=0;j<18;j++){
     table.style.setProperty('--rk-fill-extra',transientExtra+'px');
     table.style.setProperty('--rk-fill-before-scale',transient>0?fillScale:0);
     table.style.setProperty('--rk-fill-after-scale',transient<0?fillScale:0);
-    if(activeGestureMetrics)activeGestureMetrics.transformFrames++;
+    if(activeGestureMetrics){
+      activeGestureMetrics.transformFrames++;
+      activeGestureMetrics.transformVariableWrites+=4;
+    }
   }
   function settleShift(reason){
     if(!bases)return false;
@@ -7792,7 +7795,7 @@ for(var j=0;j<18;j++){
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
     if(!bases||bases.maxHide<=0)return;
-    activeGestureMetrics={transformFrames:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
+    activeGestureMetrics={transformFrames:0,transformVariableWrites:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
       tableWidthWritesDuringDrag:0,lastTrackWidthWritesDuringDrag:0,marginWritesDuringDrag:0,
       tableWidthWritesAtSettle:0,lastTrackWidthWritesAtSettle:0,marginWritesAtSettle:0,
       scrollLeftWritesAtSettle:0,geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
