@@ -9519,6 +9519,232 @@ for(var j=0;j<18;j++){
 }
 </style>
 
-</body>
 
+<style id="ranking-final-overflow-and-nav-20270102">
+/* Landscape overflow root cause: the legacy author-cell rule explicitly
+   restores nowrap + overflow:visible and 4px side padding. It wins over the
+   earlier generic wrapping rule. The ratio headings also opted out of wrap.
+   Re-establish a strict border-box content boundary on every visible track. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
+  #rankingTable thead tr:first-child > th:not(.sticky-col),
+  #rankingTable #filterRow > th:not(.sticky-col),
+  #rankingTable tbody tr:not(.rank-empty-row) > td:not(.sticky-col) {
+    box-sizing:border-box!important;
+    min-width:0!important;
+    padding-left:1px!important;
+    padding-right:1px!important;
+    overflow:hidden!important;
+    text-overflow:clip!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    word-break:break-word!important;
+  }
+  /* Explicitly neutralize the stronger legacy author-column nowrap rule. */
+  #rankingTable thead tr:first-child > th:nth-child(6),
+  #rankingTable #filterRow > th:nth-child(6),
+  #rankingTable tbody tr:not(.rank-empty-row) > td:nth-child(6) {
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:100%!important;
+    padding-left:1px!important;
+    padding-right:1px!important;
+    white-space:normal!important;
+    overflow:hidden!important;
+    overflow-wrap:anywhere!important;
+    word-break:break-word!important;
+    text-overflow:clip!important;
+  }
+  /* Long ratio headers/data (15–16) now wrap inside their own fixed BASE
+     tracks instead of painting into the adjacent column. */
+  #rankingTable thead tr:first-child > th:nth-child(15),
+  #rankingTable thead tr:first-child > th:nth-child(16),
+  #rankingTable tbody tr:not(.rank-empty-row) > td:nth-child(15),
+  #rankingTable tbody tr:not(.rank-empty-row) > td:nth-child(16) {
+    white-space:normal!important;
+    overflow:hidden!important;
+    overflow-wrap:anywhere!important;
+    word-break:break-word!important;
+    padding-left:1px!important;
+    padding-right:1px!important;
+    box-sizing:border-box!important;
+  }
+  #rankingTable #filterRow > th > select {
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  #rankingTable thead tr:first-child > th:not(.sticky-col) *,
+  #rankingTable tbody tr:not(.rank-empty-row) > td:not(.sticky-col) * {
+    max-width:100%;
+    box-sizing:border-box;
+    white-space:inherit;
+    overflow-wrap:anywhere;
+  }
+}
+
+/* Three tag controls: the label width, not the count of controls, determines
+   each share. Flex gaps are explicit; each select width includes its padding,
+   border and the custom arrow's reserved slot (border-box sizing). */
+#rankingTable #filterRow th.tag-filter-cell,
+.rk-clone thead th.tag-filter-cell,
+.rk-headbar th.tag-filter-cell {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:2px!important;
+  padding:1px!important;
+  box-sizing:border-box!important;
+  min-width:0!important;
+}
+#rankingTable #filterRow th.tag-filter-cell select.tag-filter,
+.rk-clone thead th.tag-filter-cell select.tag-filter,
+.rk-headbar th.tag-filter-cell select.tag-filter {
+  display:block!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 9px 0 1px!important;
+  border:1px solid var(--border-color)!important;
+  box-sizing:border-box!important;
+  height:18px!important;
+  min-height:18px!important;
+  max-height:18px!important;
+  line-height:16px!important;
+  font-size:10px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  background-size:5px 4px!important;
+  background-position:right 2px center!important;
+}
+
+/* Four navigation buttons form one continuous dark hero band with the title
+   and tagline. No pale sticky strip or pale spacer above/below the row. */
+header {
+  background:#344657!important;
+  border-bottom:0!important;
+  padding-bottom:8px!important;
+}
+header h1 { color:#fff!important; }
+header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
+.nav-container {
+  position:relative!important;
+  top:auto!important;
+  z-index:2!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:8px 20px 16px!important;
+  background:#344657!important;
+  border:0!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.nav-btn {
+  color:rgba(255,255,255,.92)!important;
+  background:rgba(255,255,255,.08)!important;
+  border-color:rgba(255,255,255,.28)!important;
+}
+.nav-btn:hover { background:rgba(255,255,255,.16)!important; }
+.nav-btn.active {
+  color:#344657!important;
+  background:#fff!important;
+  border-color:#fff!important;
+  box-shadow:none!important;
+}
+@media (max-width:768px) {
+  header { padding-bottom:6px!important; }
+  .nav-container {
+    padding:6px 12px 14px!important;
+    gap:5px!important;
+  }
+}
+</style>
+
+<script id="ranking-runtime-proportional-tag-widths-20270102">
+(function(){
+  'use strict';
+  var table=document.getElementById('rankingTable');
+  if(!table)return;
+  var raf=0,canvas=document.createElement('canvas'),ctx=canvas.getContext&&canvas.getContext('2d');
+  function px(v){var n=parseFloat(v);return Number.isFinite(n)?n:0;}
+  function setPx(el,name,value){
+    var next=Math.max(0,value).toFixed(2)+'px';
+    if(el.style.getPropertyValue(name)!==next)el.style.setProperty(name,next,'important');
+  }
+  function fitCell(cell){
+    var selects=Array.prototype.slice.call(cell.querySelectorAll('select.tag-filter'));
+    if(!selects.length)return;
+    var cs=getComputedStyle(cell);
+    var available=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
+    available-=Math.max(0,selects.length-1)*2;
+    if(available<=0)return;
+    var metrics=selects.map(function(sel){
+      var opt=sel.options[sel.selectedIndex];
+      var label=opt?(opt.dataset.fullLabel||opt.textContent||'全部'):'全部';
+      if(sel.value==='__has__')label=label.replace(/\s+\(\d+\)$/,'');
+      else if(sel.value==='__green__')label='绿色行';
+      else if(sel.value==='__white__')label='白色行';
+      else if(sel.value==='')label=opt?(opt.dataset.fullLabel||opt.textContent||'全部'):'全部';
+      var st=getComputedStyle(sel);
+      var font=10;
+      if(ctx){
+        ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');
+      }
+      var text=ctx?ctx.measureText(label).width:Array.from(label).reduce(function(n,ch){return n+(ch.charCodeAt(0)>255?10:5.5);},0);
+      var chrome=px(st.paddingLeft)+px(st.paddingRight)+px(st.borderLeftWidth)+px(st.borderRightWidth)+7;
+      return {label:label,text:text,chrome:chrome,font:font};
+    });
+    var textTotal=metrics.reduce(function(n,m){return n+m.text;},0);
+    var chromeTotal=metrics.reduce(function(n,m){return n+m.chrome;},0);
+    var scale=textTotal>0?Math.min(1,Math.max(.55,(available-chromeTotal)/textTotal)):1;
+    metrics.forEach(function(m,i){
+      var font=Math.max(5.5,10*scale);
+      if(ctx){var st=getComputedStyle(selects[i]);ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');}
+      var measured=ctx?ctx.measureText(m.label).width*1:(m.text*font/10);
+      m.need=measured+m.chrome;
+      m.font=font;
+    });
+    var needTotal=metrics.reduce(function(n,m){return n+m.need;},0);
+    var spare=Math.max(0,available-needTotal);
+    metrics.forEach(function(m,i){
+      var width=m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);
+      selects[i].style.setProperty('font-size',m.font.toFixed(2)+'px','important');
+      setPx(selects[i],'width',width);
+      setPx(selects[i],'min-width',0);
+      setPx(selects[i],'max-width',width);
+      selects[i].style.setProperty('flex','0 0 '+width.toFixed(2)+'px','important');
+      selects[i].setAttribute('data-rk-label-width',m.text.toFixed(2));
+    });
+    cell.setAttribute('data-rk-controls-width',available.toFixed(2));
+  }
+  function run(){
+    raf=0;
+    document.querySelectorAll('#rankingTable th.tag-filter-cell,.rk-clone thead th.tag-filter-cell,.rk-headbar th.tag-filter-cell').forEach(fitCell);
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(run);}
+  window.__rkFitTagWidths=run;
+  document.addEventListener('change',function(e){if(e.target&&e.target.matches('select.tag-filter'))schedule();},true);
+  document.addEventListener('input',function(e){if(e.target&&e.target.matches('select.tag-filter'))schedule();},true);
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(records){
+      if(records.some(function(r){return r.type==='childList'||(r.type==='attributes'&&r.attributeName!=='data-rk-label-width'&&r.attributeName!=='data-rk-controls-width');}))schedule();
+    });
+    mo.observe(table,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','value']});
+    var root=document.body;
+    if(root)mo.observe(root,{subtree:true,childList:true});
+  }
+  addEventListener('resize',schedule,{passive:true});
+  addEventListener('orientationchange',function(){setTimeout(schedule,120);},{passive:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});
+  else schedule();
+  setTimeout(schedule,250);
+  setTimeout(schedule,900);
+})();
+</script>
+
+</body>
 </html>
