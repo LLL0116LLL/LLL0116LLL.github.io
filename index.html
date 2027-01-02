@@ -7602,6 +7602,18 @@ for(var j=0;j<18;j++){
   if(!container||!table)return;
   var shift=0,committedShift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
   var scrollIntent=container.scrollLeft,expectedScroll=null,lastTouchAt=0,pendingBasesRefresh=false;
+  var fillRowObserver=null;
+  function refreshFillRowObserver(){
+    if(!window.IntersectionObserver||!table.tBodies[0])return;
+    if(fillRowObserver)fillRowObserver.disconnect();
+    fillRowObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting)entry.target.setAttribute('data-rk-fill-visible','1');
+        else entry.target.removeAttribute('data-rk-fill-visible');
+      });
+    },{root:container,threshold:0});
+    Array.prototype.forEach.call(table.tBodies[0].rows,function(row){fillRowObserver.observe(row);});
+  }
   var dragMetrics=window.__rkLandDragMetrics={gestures:0,lastGesture:null,totalReleaseSettles:0,totalInertiaSettles:0};
   var activeGestureMetrics=null;
   function readBases(containerWidth){
@@ -7752,6 +7764,7 @@ for(var j=0;j<18;j++){
   },{passive:true});
   if(table.tBodies[0])new MutationObserver(function(){
     if(!mq.matches)return;
+    refreshFillRowObserver();
     if(drag||inertia){pendingBasesRefresh=true;return;}
     requestAnimationFrame(function(){
       if(drag||inertia){pendingBasesRefresh=true;return;}
@@ -7877,6 +7890,7 @@ for(var j=0;j<18;j++){
   // Warm the geometry cache before the first gesture; hidden-tab zero widths
   // are refreshed by __rkLandGeometryChanged when the ranking becomes visible.
   if(!bases)readBases();
+  refreshFillRowObserver();
 })();
 </script>
 
@@ -8000,81 +8014,135 @@ for(var j=0;j<18;j++){
   #rankingTable.rk-hide-2 tbody td.col-c{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
     transform:none!important;
-  }  /* Fill/mask the transient right-edge delta with pseudo-elements. Their fixed
-     box is scaled by transform only, so the visible edge does not jump at commit. */
-  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1),
-  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2),
-  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3),
-  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4),
-  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5),
-  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6),
-  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7),
-  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8),
-  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9),
-  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10),
-  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11),
-  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12),
-  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13),
-  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14),
-  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15),
-  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16),
-  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17),
-  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18){
+  }  /* Right-edge fill/mask is applied only to visible body rows plus the two sticky header rows.
+     Pseudo boxes are fixed-size; drag frames update only their transform scales. */
+  #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1),
+  #rankingTable[data-rk-fill-last="2"] thead tr > :nth-child(2),
+  #rankingTable[data-rk-fill-last="3"] thead tr > :nth-child(3),
+  #rankingTable[data-rk-fill-last="4"] thead tr > :nth-child(4),
+  #rankingTable[data-rk-fill-last="5"] thead tr > :nth-child(5),
+  #rankingTable[data-rk-fill-last="6"] thead tr > :nth-child(6),
+  #rankingTable[data-rk-fill-last="7"] thead tr > :nth-child(7),
+  #rankingTable[data-rk-fill-last="8"] thead tr > :nth-child(8),
+  #rankingTable[data-rk-fill-last="9"] thead tr > :nth-child(9),
+  #rankingTable[data-rk-fill-last="10"] thead tr > :nth-child(10),
+  #rankingTable[data-rk-fill-last="11"] thead tr > :nth-child(11),
+  #rankingTable[data-rk-fill-last="12"] thead tr > :nth-child(12),
+  #rankingTable[data-rk-fill-last="13"] thead tr > :nth-child(13),
+  #rankingTable[data-rk-fill-last="14"] thead tr > :nth-child(14),
+  #rankingTable[data-rk-fill-last="15"] thead tr > :nth-child(15),
+  #rankingTable[data-rk-fill-last="16"] thead tr > :nth-child(16),
+  #rankingTable[data-rk-fill-last="17"] thead tr > :nth-child(17),
+  #rankingTable[data-rk-fill-last="18"] thead tr > :nth-child(18),
+  #rankingTable[data-rk-fill-last="1"] tbody tr[data-rk-fill-visible="1"] > :nth-child(1),
+  #rankingTable[data-rk-fill-last="2"] tbody tr[data-rk-fill-visible="1"] > :nth-child(2),
+  #rankingTable[data-rk-fill-last="3"] tbody tr[data-rk-fill-visible="1"] > :nth-child(3),
+  #rankingTable[data-rk-fill-last="4"] tbody tr[data-rk-fill-visible="1"] > :nth-child(4),
+  #rankingTable[data-rk-fill-last="5"] tbody tr[data-rk-fill-visible="1"] > :nth-child(5),
+  #rankingTable[data-rk-fill-last="6"] tbody tr[data-rk-fill-visible="1"] > :nth-child(6),
+  #rankingTable[data-rk-fill-last="7"] tbody tr[data-rk-fill-visible="1"] > :nth-child(7),
+  #rankingTable[data-rk-fill-last="8"] tbody tr[data-rk-fill-visible="1"] > :nth-child(8),
+  #rankingTable[data-rk-fill-last="9"] tbody tr[data-rk-fill-visible="1"] > :nth-child(9),
+  #rankingTable[data-rk-fill-last="10"] tbody tr[data-rk-fill-visible="1"] > :nth-child(10),
+  #rankingTable[data-rk-fill-last="11"] tbody tr[data-rk-fill-visible="1"] > :nth-child(11),
+  #rankingTable[data-rk-fill-last="12"] tbody tr[data-rk-fill-visible="1"] > :nth-child(12),
+  #rankingTable[data-rk-fill-last="13"] tbody tr[data-rk-fill-visible="1"] > :nth-child(13),
+  #rankingTable[data-rk-fill-last="14"] tbody tr[data-rk-fill-visible="1"] > :nth-child(14),
+  #rankingTable[data-rk-fill-last="15"] tbody tr[data-rk-fill-visible="1"] > :nth-child(15),
+  #rankingTable[data-rk-fill-last="16"] tbody tr[data-rk-fill-visible="1"] > :nth-child(16),
+  #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17),
+  #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18){
     overflow:visible!important;
   }
-  #rankingTable[data-rk-fill-last="4"] tbody tr > :nth-child(4),
-  #rankingTable[data-rk-fill-last="5"] tbody tr > :nth-child(5),
-  #rankingTable[data-rk-fill-last="6"] tbody tr > :nth-child(6),
-  #rankingTable[data-rk-fill-last="7"] tbody tr > :nth-child(7),
-  #rankingTable[data-rk-fill-last="8"] tbody tr > :nth-child(8),
-  #rankingTable[data-rk-fill-last="9"] tbody tr > :nth-child(9),
-  #rankingTable[data-rk-fill-last="10"] tbody tr > :nth-child(10),
-  #rankingTable[data-rk-fill-last="11"] tbody tr > :nth-child(11),
-  #rankingTable[data-rk-fill-last="12"] tbody tr > :nth-child(12),
-  #rankingTable[data-rk-fill-last="13"] tbody tr > :nth-child(13),
-  #rankingTable[data-rk-fill-last="14"] tbody tr > :nth-child(14),
-  #rankingTable[data-rk-fill-last="15"] tbody tr > :nth-child(15),
-  #rankingTable[data-rk-fill-last="16"] tbody tr > :nth-child(16),
-  #rankingTable[data-rk-fill-last="17"] tbody tr > :nth-child(17),
-  #rankingTable[data-rk-fill-last="18"] tbody tr > :nth-child(18){
+  #rankingTable[data-rk-fill-last="4"] tbody tr[data-rk-fill-visible="1"] > :nth-child(4),
+  #rankingTable[data-rk-fill-last="5"] tbody tr[data-rk-fill-visible="1"] > :nth-child(5),
+  #rankingTable[data-rk-fill-last="6"] tbody tr[data-rk-fill-visible="1"] > :nth-child(6),
+  #rankingTable[data-rk-fill-last="7"] tbody tr[data-rk-fill-visible="1"] > :nth-child(7),
+  #rankingTable[data-rk-fill-last="8"] tbody tr[data-rk-fill-visible="1"] > :nth-child(8),
+  #rankingTable[data-rk-fill-last="9"] tbody tr[data-rk-fill-visible="1"] > :nth-child(9),
+  #rankingTable[data-rk-fill-last="10"] tbody tr[data-rk-fill-visible="1"] > :nth-child(10),
+  #rankingTable[data-rk-fill-last="11"] tbody tr[data-rk-fill-visible="1"] > :nth-child(11),
+  #rankingTable[data-rk-fill-last="12"] tbody tr[data-rk-fill-visible="1"] > :nth-child(12),
+  #rankingTable[data-rk-fill-last="13"] tbody tr[data-rk-fill-visible="1"] > :nth-child(13),
+  #rankingTable[data-rk-fill-last="14"] tbody tr[data-rk-fill-visible="1"] > :nth-child(14),
+  #rankingTable[data-rk-fill-last="15"] tbody tr[data-rk-fill-visible="1"] > :nth-child(15),
+  #rankingTable[data-rk-fill-last="16"] tbody tr[data-rk-fill-visible="1"] > :nth-child(16),
+  #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17),
+  #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18){
     position:relative!important;
   }
-  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::before,
-  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::before,
-  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::before,
-  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::before,
-  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::before,
-  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::before,
-  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::before,
-  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::before,
-  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::before,
-  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::before,
-  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::before,
-  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::before,
-  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::before,
-  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::before,
-  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::before,
-  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::before,
-  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::before,
-  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::before,
-  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::after,
-  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::after,
-  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::after,
-  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::after,
-  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::after,
-  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::after,
-  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::after,
-  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::after,
-  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::after,
-  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::after,
-  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::after,
-  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::after,
-  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::after,
-  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::after,
-  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::after,
-  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::after,
-  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::after,
-  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::after{
+  #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1)::before,
+  #rankingTable[data-rk-fill-last="2"] thead tr > :nth-child(2)::before,
+  #rankingTable[data-rk-fill-last="3"] thead tr > :nth-child(3)::before,
+  #rankingTable[data-rk-fill-last="4"] thead tr > :nth-child(4)::before,
+  #rankingTable[data-rk-fill-last="5"] thead tr > :nth-child(5)::before,
+  #rankingTable[data-rk-fill-last="6"] thead tr > :nth-child(6)::before,
+  #rankingTable[data-rk-fill-last="7"] thead tr > :nth-child(7)::before,
+  #rankingTable[data-rk-fill-last="8"] thead tr > :nth-child(8)::before,
+  #rankingTable[data-rk-fill-last="9"] thead tr > :nth-child(9)::before,
+  #rankingTable[data-rk-fill-last="10"] thead tr > :nth-child(10)::before,
+  #rankingTable[data-rk-fill-last="11"] thead tr > :nth-child(11)::before,
+  #rankingTable[data-rk-fill-last="12"] thead tr > :nth-child(12)::before,
+  #rankingTable[data-rk-fill-last="13"] thead tr > :nth-child(13)::before,
+  #rankingTable[data-rk-fill-last="14"] thead tr > :nth-child(14)::before,
+  #rankingTable[data-rk-fill-last="15"] thead tr > :nth-child(15)::before,
+  #rankingTable[data-rk-fill-last="16"] thead tr > :nth-child(16)::before,
+  #rankingTable[data-rk-fill-last="17"] thead tr > :nth-child(17)::before,
+  #rankingTable[data-rk-fill-last="18"] thead tr > :nth-child(18)::before,
+  #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1)::after,
+  #rankingTable[data-rk-fill-last="2"] thead tr > :nth-child(2)::after,
+  #rankingTable[data-rk-fill-last="3"] thead tr > :nth-child(3)::after,
+  #rankingTable[data-rk-fill-last="4"] thead tr > :nth-child(4)::after,
+  #rankingTable[data-rk-fill-last="5"] thead tr > :nth-child(5)::after,
+  #rankingTable[data-rk-fill-last="6"] thead tr > :nth-child(6)::after,
+  #rankingTable[data-rk-fill-last="7"] thead tr > :nth-child(7)::after,
+  #rankingTable[data-rk-fill-last="8"] thead tr > :nth-child(8)::after,
+  #rankingTable[data-rk-fill-last="9"] thead tr > :nth-child(9)::after,
+  #rankingTable[data-rk-fill-last="10"] thead tr > :nth-child(10)::after,
+  #rankingTable[data-rk-fill-last="11"] thead tr > :nth-child(11)::after,
+  #rankingTable[data-rk-fill-last="12"] thead tr > :nth-child(12)::after,
+  #rankingTable[data-rk-fill-last="13"] thead tr > :nth-child(13)::after,
+  #rankingTable[data-rk-fill-last="14"] thead tr > :nth-child(14)::after,
+  #rankingTable[data-rk-fill-last="15"] thead tr > :nth-child(15)::after,
+  #rankingTable[data-rk-fill-last="16"] thead tr > :nth-child(16)::after,
+  #rankingTable[data-rk-fill-last="17"] thead tr > :nth-child(17)::after,
+  #rankingTable[data-rk-fill-last="18"] thead tr > :nth-child(18)::after,
+  #rankingTable[data-rk-fill-last="1"] tbody tr[data-rk-fill-visible="1"] > :nth-child(1)::before,
+  #rankingTable[data-rk-fill-last="2"] tbody tr[data-rk-fill-visible="1"] > :nth-child(2)::before,
+  #rankingTable[data-rk-fill-last="3"] tbody tr[data-rk-fill-visible="1"] > :nth-child(3)::before,
+  #rankingTable[data-rk-fill-last="4"] tbody tr[data-rk-fill-visible="1"] > :nth-child(4)::before,
+  #rankingTable[data-rk-fill-last="5"] tbody tr[data-rk-fill-visible="1"] > :nth-child(5)::before,
+  #rankingTable[data-rk-fill-last="6"] tbody tr[data-rk-fill-visible="1"] > :nth-child(6)::before,
+  #rankingTable[data-rk-fill-last="7"] tbody tr[data-rk-fill-visible="1"] > :nth-child(7)::before,
+  #rankingTable[data-rk-fill-last="8"] tbody tr[data-rk-fill-visible="1"] > :nth-child(8)::before,
+  #rankingTable[data-rk-fill-last="9"] tbody tr[data-rk-fill-visible="1"] > :nth-child(9)::before,
+  #rankingTable[data-rk-fill-last="10"] tbody tr[data-rk-fill-visible="1"] > :nth-child(10)::before,
+  #rankingTable[data-rk-fill-last="11"] tbody tr[data-rk-fill-visible="1"] > :nth-child(11)::before,
+  #rankingTable[data-rk-fill-last="12"] tbody tr[data-rk-fill-visible="1"] > :nth-child(12)::before,
+  #rankingTable[data-rk-fill-last="13"] tbody tr[data-rk-fill-visible="1"] > :nth-child(13)::before,
+  #rankingTable[data-rk-fill-last="14"] tbody tr[data-rk-fill-visible="1"] > :nth-child(14)::before,
+  #rankingTable[data-rk-fill-last="15"] tbody tr[data-rk-fill-visible="1"] > :nth-child(15)::before,
+  #rankingTable[data-rk-fill-last="16"] tbody tr[data-rk-fill-visible="1"] > :nth-child(16)::before,
+  #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17)::before,
+  #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18)::before,
+  #rankingTable[data-rk-fill-last="1"] tbody tr[data-rk-fill-visible="1"] > :nth-child(1)::after,
+  #rankingTable[data-rk-fill-last="2"] tbody tr[data-rk-fill-visible="1"] > :nth-child(2)::after,
+  #rankingTable[data-rk-fill-last="3"] tbody tr[data-rk-fill-visible="1"] > :nth-child(3)::after,
+  #rankingTable[data-rk-fill-last="4"] tbody tr[data-rk-fill-visible="1"] > :nth-child(4)::after,
+  #rankingTable[data-rk-fill-last="5"] tbody tr[data-rk-fill-visible="1"] > :nth-child(5)::after,
+  #rankingTable[data-rk-fill-last="6"] tbody tr[data-rk-fill-visible="1"] > :nth-child(6)::after,
+  #rankingTable[data-rk-fill-last="7"] tbody tr[data-rk-fill-visible="1"] > :nth-child(7)::after,
+  #rankingTable[data-rk-fill-last="8"] tbody tr[data-rk-fill-visible="1"] > :nth-child(8)::after,
+  #rankingTable[data-rk-fill-last="9"] tbody tr[data-rk-fill-visible="1"] > :nth-child(9)::after,
+  #rankingTable[data-rk-fill-last="10"] tbody tr[data-rk-fill-visible="1"] > :nth-child(10)::after,
+  #rankingTable[data-rk-fill-last="11"] tbody tr[data-rk-fill-visible="1"] > :nth-child(11)::after,
+  #rankingTable[data-rk-fill-last="12"] tbody tr[data-rk-fill-visible="1"] > :nth-child(12)::after,
+  #rankingTable[data-rk-fill-last="13"] tbody tr[data-rk-fill-visible="1"] > :nth-child(13)::after,
+  #rankingTable[data-rk-fill-last="14"] tbody tr[data-rk-fill-visible="1"] > :nth-child(14)::after,
+  #rankingTable[data-rk-fill-last="15"] tbody tr[data-rk-fill-visible="1"] > :nth-child(15)::after,
+  #rankingTable[data-rk-fill-last="16"] tbody tr[data-rk-fill-visible="1"] > :nth-child(16)::after,
+  #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17)::after,
+  #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18)::after{
     content:"";
     position:absolute;
     top:0;
@@ -8085,47 +8153,83 @@ for(var j=0;j<18;j++){
     border:0;
     transform-origin:left center;
   }
-  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::before,
-  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::before,
-  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::before,
-  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::before,
-  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::before,
-  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::before,
-  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::before,
-  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::before,
-  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::before,
-  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::before,
-  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::before,
-  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::before,
-  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::before,
-  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::before,
-  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::before,
-  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::before,
-  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::before,
-  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::before{
+  #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1)::before,
+  #rankingTable[data-rk-fill-last="2"] thead tr > :nth-child(2)::before,
+  #rankingTable[data-rk-fill-last="3"] thead tr > :nth-child(3)::before,
+  #rankingTable[data-rk-fill-last="4"] thead tr > :nth-child(4)::before,
+  #rankingTable[data-rk-fill-last="5"] thead tr > :nth-child(5)::before,
+  #rankingTable[data-rk-fill-last="6"] thead tr > :nth-child(6)::before,
+  #rankingTable[data-rk-fill-last="7"] thead tr > :nth-child(7)::before,
+  #rankingTable[data-rk-fill-last="8"] thead tr > :nth-child(8)::before,
+  #rankingTable[data-rk-fill-last="9"] thead tr > :nth-child(9)::before,
+  #rankingTable[data-rk-fill-last="10"] thead tr > :nth-child(10)::before,
+  #rankingTable[data-rk-fill-last="11"] thead tr > :nth-child(11)::before,
+  #rankingTable[data-rk-fill-last="12"] thead tr > :nth-child(12)::before,
+  #rankingTable[data-rk-fill-last="13"] thead tr > :nth-child(13)::before,
+  #rankingTable[data-rk-fill-last="14"] thead tr > :nth-child(14)::before,
+  #rankingTable[data-rk-fill-last="15"] thead tr > :nth-child(15)::before,
+  #rankingTable[data-rk-fill-last="16"] thead tr > :nth-child(16)::before,
+  #rankingTable[data-rk-fill-last="17"] thead tr > :nth-child(17)::before,
+  #rankingTable[data-rk-fill-last="18"] thead tr > :nth-child(18)::before,
+  #rankingTable[data-rk-fill-last="1"] tbody tr[data-rk-fill-visible="1"] > :nth-child(1)::before,
+  #rankingTable[data-rk-fill-last="2"] tbody tr[data-rk-fill-visible="1"] > :nth-child(2)::before,
+  #rankingTable[data-rk-fill-last="3"] tbody tr[data-rk-fill-visible="1"] > :nth-child(3)::before,
+  #rankingTable[data-rk-fill-last="4"] tbody tr[data-rk-fill-visible="1"] > :nth-child(4)::before,
+  #rankingTable[data-rk-fill-last="5"] tbody tr[data-rk-fill-visible="1"] > :nth-child(5)::before,
+  #rankingTable[data-rk-fill-last="6"] tbody tr[data-rk-fill-visible="1"] > :nth-child(6)::before,
+  #rankingTable[data-rk-fill-last="7"] tbody tr[data-rk-fill-visible="1"] > :nth-child(7)::before,
+  #rankingTable[data-rk-fill-last="8"] tbody tr[data-rk-fill-visible="1"] > :nth-child(8)::before,
+  #rankingTable[data-rk-fill-last="9"] tbody tr[data-rk-fill-visible="1"] > :nth-child(9)::before,
+  #rankingTable[data-rk-fill-last="10"] tbody tr[data-rk-fill-visible="1"] > :nth-child(10)::before,
+  #rankingTable[data-rk-fill-last="11"] tbody tr[data-rk-fill-visible="1"] > :nth-child(11)::before,
+  #rankingTable[data-rk-fill-last="12"] tbody tr[data-rk-fill-visible="1"] > :nth-child(12)::before,
+  #rankingTable[data-rk-fill-last="13"] tbody tr[data-rk-fill-visible="1"] > :nth-child(13)::before,
+  #rankingTable[data-rk-fill-last="14"] tbody tr[data-rk-fill-visible="1"] > :nth-child(14)::before,
+  #rankingTable[data-rk-fill-last="15"] tbody tr[data-rk-fill-visible="1"] > :nth-child(15)::before,
+  #rankingTable[data-rk-fill-last="16"] tbody tr[data-rk-fill-visible="1"] > :nth-child(16)::before,
+  #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17)::before,
+  #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18)::before{
     left:0;
     transform:translateX(calc(100% - var(--rk-fill-extra,0px))) scaleX(var(--rk-fill-before-scale,0));
     border-left:1px solid var(--border-color);
     box-sizing:border-box;
   }
-  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::after,
-  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::after,
-  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::after,
-  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::after,
-  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::after,
-  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::after,
-  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::after,
-  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::after,
-  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::after,
-  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::after,
-  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::after,
-  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::after,
-  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::after,
-  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::after,
-  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::after,
-  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::after,
-  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::after,
-  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::after{
+  #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1)::after,
+  #rankingTable[data-rk-fill-last="2"] thead tr > :nth-child(2)::after,
+  #rankingTable[data-rk-fill-last="3"] thead tr > :nth-child(3)::after,
+  #rankingTable[data-rk-fill-last="4"] thead tr > :nth-child(4)::after,
+  #rankingTable[data-rk-fill-last="5"] thead tr > :nth-child(5)::after,
+  #rankingTable[data-rk-fill-last="6"] thead tr > :nth-child(6)::after,
+  #rankingTable[data-rk-fill-last="7"] thead tr > :nth-child(7)::after,
+  #rankingTable[data-rk-fill-last="8"] thead tr > :nth-child(8)::after,
+  #rankingTable[data-rk-fill-last="9"] thead tr > :nth-child(9)::after,
+  #rankingTable[data-rk-fill-last="10"] thead tr > :nth-child(10)::after,
+  #rankingTable[data-rk-fill-last="11"] thead tr > :nth-child(11)::after,
+  #rankingTable[data-rk-fill-last="12"] thead tr > :nth-child(12)::after,
+  #rankingTable[data-rk-fill-last="13"] thead tr > :nth-child(13)::after,
+  #rankingTable[data-rk-fill-last="14"] thead tr > :nth-child(14)::after,
+  #rankingTable[data-rk-fill-last="15"] thead tr > :nth-child(15)::after,
+  #rankingTable[data-rk-fill-last="16"] thead tr > :nth-child(16)::after,
+  #rankingTable[data-rk-fill-last="17"] thead tr > :nth-child(17)::after,
+  #rankingTable[data-rk-fill-last="18"] thead tr > :nth-child(18)::after,
+  #rankingTable[data-rk-fill-last="1"] tbody tr[data-rk-fill-visible="1"] > :nth-child(1)::after,
+  #rankingTable[data-rk-fill-last="2"] tbody tr[data-rk-fill-visible="1"] > :nth-child(2)::after,
+  #rankingTable[data-rk-fill-last="3"] tbody tr[data-rk-fill-visible="1"] > :nth-child(3)::after,
+  #rankingTable[data-rk-fill-last="4"] tbody tr[data-rk-fill-visible="1"] > :nth-child(4)::after,
+  #rankingTable[data-rk-fill-last="5"] tbody tr[data-rk-fill-visible="1"] > :nth-child(5)::after,
+  #rankingTable[data-rk-fill-last="6"] tbody tr[data-rk-fill-visible="1"] > :nth-child(6)::after,
+  #rankingTable[data-rk-fill-last="7"] tbody tr[data-rk-fill-visible="1"] > :nth-child(7)::after,
+  #rankingTable[data-rk-fill-last="8"] tbody tr[data-rk-fill-visible="1"] > :nth-child(8)::after,
+  #rankingTable[data-rk-fill-last="9"] tbody tr[data-rk-fill-visible="1"] > :nth-child(9)::after,
+  #rankingTable[data-rk-fill-last="10"] tbody tr[data-rk-fill-visible="1"] > :nth-child(10)::after,
+  #rankingTable[data-rk-fill-last="11"] tbody tr[data-rk-fill-visible="1"] > :nth-child(11)::after,
+  #rankingTable[data-rk-fill-last="12"] tbody tr[data-rk-fill-visible="1"] > :nth-child(12)::after,
+  #rankingTable[data-rk-fill-last="13"] tbody tr[data-rk-fill-visible="1"] > :nth-child(13)::after,
+  #rankingTable[data-rk-fill-last="14"] tbody tr[data-rk-fill-visible="1"] > :nth-child(14)::after,
+  #rankingTable[data-rk-fill-last="15"] tbody tr[data-rk-fill-visible="1"] > :nth-child(15)::after,
+  #rankingTable[data-rk-fill-last="16"] tbody tr[data-rk-fill-visible="1"] > :nth-child(16)::after,
+  #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17)::after,
+  #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18)::after{
     left:100%;
     transform:scaleX(var(--rk-fill-after-scale,0));
     border-right:1px solid var(--border-color);
@@ -8169,6 +8273,8 @@ for(var j=0;j<18;j++){
   #rankingTable[data-rk-fill-last="18"] thead tr > :nth-child(18)::after{background-color:#f4f2ef}
   #rankingTable td.green-cell::before,
   #rankingTable td.green-cell::after{background-color:#d4edda}
+  #rankingTable tbody tr:hover > [data-rk-fill-visible="1"]::before,
+  #rankingTable tbody tr:hover > [data-rk-fill-visible="1"]::after{background-color:#faf9f7}
 }
 </style>
 <style id="reading-center-20261225">
