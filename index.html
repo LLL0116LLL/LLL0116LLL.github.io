@@ -8287,8 +8287,8 @@ for(var j=0;j<18;j++){
 </style>
 <style id="ranking-v2-nav-link-portrait-fix">
 @media(max-width:768px){
- .nav-container{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:14px 10px;overflow:visible}
- .nav-container .ranking-v2-link{display:inline-flex!important;flex:0 0 auto!important;flex-shrink:0!important;min-width:max-content!important;max-width:100%;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;box-sizing:border-box}
+ .nav-container{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;flex-wrap:initial;justify-content:stretch;align-items:stretch;gap:5px!important;padding:14px 10px 4px;overflow:visible}
+ .nav-container .nav-btn,.nav-container .ranking-v2-link{display:flex!important;align-items:center;justify-content:center;flex:0 1 auto!important;width:100%;min-width:0!important;max-width:none;min-height:38px;padding:5px 1px!important;box-sizing:border-box;font-size:clamp(9px,2.65vw,11px)!important;line-height:1.2;letter-spacing:0;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
 }
 </style>
 </body>
