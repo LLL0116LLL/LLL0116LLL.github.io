@@ -6299,13 +6299,13 @@ window.__rkFillBaseWidth=tableBase;
    table.__rkHiddenCache=hidden.slice();
    // Phone-landscape visibility changes use the incremental track-only path.
    // Full geometry apply remains reserved for initial load/resize/orientation.
+   var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
    var phoneLandscape=isPhoneLandscape();
    if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function'){
     window.__rkLandVisibilityApply(resetSlide);
    }else if(!phoneLandscape)applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
-   var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
    var finish=function(){
     if(seq!==applySeq)return;
     var phoneLandscape=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
@@ -7332,9 +7332,15 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       if(!hidden){vis.push(i);sum+=w[i];}
     }
     if(sum<cw&&vis.length){
-      // 可见列总宽不足视口时，只把余量交给最右侧可见列；
-      // 最右边框与容器右缘贴合，其他列保持原宽，避免隐藏列后列间比例漂移。
+      // 可见列总宽不足视口时，只把余量交给最右侧可见列。
       w[vis[vis.length-1]]+=cw-sum;
+      sum=cw;
+    }else if(sum>cw&&vis.length){
+      // 恢复标签/国籍等列后若总宽超过容器，优先收窄最右侧排名列，
+      // 消除右缘溢出；保留至少24px，足够容纳“排名”标题和内容。
+      var lastVisible=vis[vis.length-1],overflow=sum-cw;
+      var shrink=Math.min(overflow,Math.max(0,w[lastVisible]-24));
+      w[lastVisible]-=shrink;sum-=shrink;
     }
     // table-layout:fixed 优先采用真实 colgroup 轨道；只写 --w 变量会留下
     // 旧方向/旧筛选测量写入的 col 宽度，造成变量正确但实际列仍是 126/44/0。
@@ -7352,7 +7358,7 @@ for(var j=0;j<18;j++){
     }
     // The 18 colgroup tracks plus rk-hide-N classes own landscape geometry.
     // Avoid walking/writing all 6,000+ table cells on a visibility toggle.
-    var baseTableWidth=(sum<cw?cw:sum);
+    var baseTableWidth=Math.max(cw,sum);
     table.style.setProperty('--rk-land-base-table-width',baseTableWidth+'px');
 
 
