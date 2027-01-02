@@ -7813,5 +7813,21 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 
+
+<style id="ranking-control-inline-space-20270102">
+/* 只收紧列显示/隐藏按钮的左右内边距；手机端释放的宽度回给搜索框。 */
+#rkColBtn,.rk-land-btn{padding-left:3.3px!important;padding-right:3.3px!important;}
+@media (max-width:768px) and (orientation:portrait){
+  #rkColBtn{padding-left:.7px!important;padding-right:.7px!important;}
+  #rkColBar{width:112px!important;}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 112px!important;}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rkColBtn,.rk-land-btn{padding-left:1px!important;padding-right:1px!important;}
+  #rkColBar{width:164px!important;}
+  #ranking .card{grid-template-columns:minmax(0,1fr) 164px!important;}
+}
+</style>
+
 </body>
 </html>
