@@ -6282,6 +6282,7 @@ window.__rkFillBaseWidth=tableBase;
    window.__rkFillColIndex=last;
    window.__rkFillColWidth=(baseWidths[last]||0)+fill;
    window.__rkFillCorrection=fillCorrection;
+   if(window.__rkScheduleRightEdgeCalibration)window.__rkScheduleRightEdgeCalibration('portrait-width-commit');
   }
   // 在列显隐/尺寸变更后的下一帧读取真实容器与表格右缘，校正CSS表格盒模型/分数像素差。
   // 校正量只在基准状态测一次；拖动帧继续用同一 correction + |shift|，不逐帧强制布局。
@@ -7358,42 +7359,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     rightEdgeFitRaf=requestAnimationFrame(function(){
       rightEdgeFitRaf=0;
       if(!mq.matches)return;
-      var cols=table.querySelector('colgroup');
-      var last=Number(window.__rkLandLastVisibleIndex);
-      if(cols&&last>=0&&last<18&&cols.children[last]){
-        var col=cols.children[last];
-        var current=parseFloat(col.style.width)||parseFloat(table.style.getPropertyValue('--w'+(last+1)))||0;
-        var trailingOverflow=Math.max(0,table.scrollWidth-table.clientWidth);
-        if(trailingOverflow>1){
-          // Wider-than-container case: preserve horizontal scrolling and absorb
-          // only the measured trailing overflow in the current last visible track.
-          var next=current+trailingOverflow;
-          col.style.width=next+'px';
-          table.style.setProperty('--w'+(last+1),next+'px');
-          var tableWidth=parseFloat(table.style.width)||table.getBoundingClientRect().width;
-          var filledWidth=tableWidth+trailingOverflow;
-          table.style.setProperty('--rk-land-base-table-width',filledWidth+'px');
-          table.style.setProperty('width',filledWidth+'px','important');
-        }else{
-          // Narrower-than-container case: fill the real scrollport content width.
-          // apply()/visibilityApply writes BASE-derived tracks before this rAF,
-          // so this delta is recomputed, never accumulated across recalculations.
-          var containerRect=container.getBoundingClientRect();
-          var containerStyle=window.getComputedStyle(container);
-          var innerRight=containerRect.right-(parseFloat(containerStyle.borderRightWidth)||0);
-          var tableRect=table.getBoundingClientRect();
-          var remaining=Math.max(0,innerRight-tableRect.right);
-          if(remaining>1){
-            var filledTrack=current+remaining;
-            col.style.width=filledTrack+'px';
-            table.style.setProperty('--w'+(last+1),filledTrack+'px');
-            var baseWidth=parseFloat(table.style.width)||tableRect.width;
-            var filledTableWidth=baseWidth+remaining;
-            table.style.setProperty('--rk-land-base-table-width',filledTableWidth+'px');
-            table.style.setProperty('width',filledTableWidth+'px','important');
-          }
-        }
-      }
+      // Removed: scrollWidth-clientWidth here measures intrinsic overflow inside
+      // the TABLE, not its alignment against the outer scrollport. The runtime
+      // edge calibrator measures the final visible cell at true max scrollLeft.
       // Use rendered border-box tracks for sticky insets. Table layout may
       // resolve nominal integer col widths to fractional CSS pixels. A
       // rounded sticky inset then differs from the natural track edge; using
@@ -7410,6 +7378,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         }
       }
       if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(containerWidth);
+      if(window.__rkScheduleRightEdgeCalibration)window.__rkScheduleRightEdgeCalibration('landscape-width-commit');
     });
   }
   function apply(){
@@ -8882,6 +8851,73 @@ for(var j=0;j<18;j++){
   }
 }
 </style>
+
+
+<script id="ranking-right-edge-runtime-calibration-20270102">
+/* Runtime alignment for the old ranking: probe the last visible real cell at
+   the scroll container's maximum scrollLeft. Only the trailing table margin
+   changes; no column widths, font sizes, sticky offsets or --rk-lshift changes. */
+(function(){
+  var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
+  if(!container||!table)return;
+  var raf=0,running=false,baseMargin=null,activeMode='';
+  var corrections={portrait:0,landscape:0},MAX_ADJUST=160,MAX_ITERATIONS=6,TOLERANCE=0.45;
+  function mode(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches?'landscape':'portrait';}
+  function lastIndex(){for(var i=17;i>=0;i--)if(!table.classList.contains('rk-hide-'+(i+1)))return i;return 0;}
+  function lastCell(){var n=lastIndex(),r=table.tBodies[0]&&table.tBodies[0].rows[0];if(!r||!r.cells||!r.cells[n])r=table.tHead&&table.tHead.rows[0];return r&&r.cells&&r.cells[n]?r.cells[n]:null;}
+  function innerRight(){var r=container.getBoundingClientRect(),s=getComputedStyle(container);return r.right-(parseFloat(s.borderRightWidth)||0);}
+  function maxScroll(){return Math.max(0,container.scrollWidth-container.clientWidth);}
+  function setCorrection(v){
+    var lim=Math.min(MAX_ADJUST,Math.max(0,container.clientWidth-1));
+    var next=Math.max(-lim,Math.min(MAX_ADJUST,v));
+    corrections[activeMode]=next;
+    table.style.setProperty('margin-right',(baseMargin+next)+'px','important');
+    return next;
+  }
+  function calibrate(reason){
+    if(running)return;
+    activeMode=mode();
+    if(baseMargin===null)baseMargin=parseFloat(getComputedStyle(table).marginRight)||0;
+    running=true;
+    var saved=container.scrollLeft,measurements=[],converged=false;
+    try{
+      setCorrection(corrections[activeMode]||0);
+      for(var i=0;i<MAX_ITERATIONS;i++){
+        var max=maxScroll();container.scrollLeft=max;
+        var cell=lastCell();if(!cell)break;
+        var edge=innerRight(),right=cell.getBoundingClientRect().right,d=right-edge;
+        measurements.push({iteration:i+1,maxScrollLeft:max,cellRight:right,innerRight:edge,difference:d});
+        if(Math.abs(d)<TOLERANCE){converged=true;break;}
+        var before=corrections[activeMode]||0,after=setCorrection(before+d);
+        if(Math.abs(after-before)<0.05)break;
+      }
+    }catch(e){window.__rkRightEdgeCalibrationError=String(e&&e.message||e);}
+    finally{var m=maxScroll();container.scrollLeft=Math.max(0,Math.min(saved,m));running=false;}
+    var last=measurements.length?measurements[measurements.length-1]:null;
+    window.__rkRightEdgeMetrics={mode:activeMode,reason:reason||'scheduled',
+      containerClientWidth:container.clientWidth,containerScrollWidth:container.scrollWidth,
+      maxScrollLeft:maxScroll(),tableScrollWidth:table.scrollWidth,tableRectWidth:table.getBoundingClientRect().width,
+      lastVisibleColumn:lastIndex()+1,difference:last?last.difference:null,converged:converged,
+      iterations:measurements,trailingMarginCorrection:corrections[activeMode]||0,tolerance:TOLERANCE};
+  }
+  window.__rkCalibrateRightEdge=calibrate;
+  window.__rkScheduleRightEdgeCalibration=function(reason){
+    if(raf)cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(function(){raf=0;requestAnimationFrame(function(){calibrate(reason);});});
+  };
+  var schedule=window.__rkScheduleRightEdgeCalibration;
+  addEventListener('resize',function(){schedule('window-resize');},{passive:true});
+  addEventListener('orientationchange',function(){setTimeout(function(){schedule('orientation-change');},160);},{passive:true});
+  var mq=matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
+  if(mq.addEventListener)mq.addEventListener('change',function(){schedule('orientation-media-change');});
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){schedule('resize-observer');});ro.observe(container);ro.observe(table);}
+  if(window.MutationObserver){var mo=new MutationObserver(function(rs){
+    if(rs.some(function(r){return r.type==='childList'||(r.type==='attributes'&&r.attributeName==='class'&&r.target===table);}))schedule('table-render-or-visibility');
+  });mo.observe(table,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){schedule('dom-ready');},{once:true});
+  else schedule('script-ready');
+})();
+</script>
 
 </body>
 
