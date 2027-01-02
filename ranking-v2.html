@@ -913,6 +913,14 @@ init();
  #rankingTable thead tr.labels th[data-col="0"],#rankingTable thead tr.labels th[data-col="1"],#rankingTable thead tr.labels th[data-col="2"]{z-index:46!important}
  #rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{z-index:45!important}
 }
+/* Shared button treatment formerly supplied by the always-dark legacy skin. */
+#helpButton,#rkColBtn,.rk-land-btn{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--walnut);font-weight:650;cursor:pointer}
+#helpButton{padding:5px 9px;font-size:11px}
+html[data-theme="dark"] .tag-chip{background:#493a2a;color:#e7d3ad}
+html[data-theme="dark"] .tag-edge{background:#4b3b2a;color:#e3cda5}
+html[data-theme="dark"] .tag-leather{background:#493a2a;color:#e7d3ad}
+html[data-theme="dark"] .tag-read{background:#29402e;color:#c8e1c9}
+html[data-theme="dark"] .tag-unread{background:#4a2e2b;color:#e8c5bd}
 /* Portrait column panel: both theme states have an opaque surface and readable labels. */
 html:not([data-theme="dark"]) .col-panel{background:#fffdf7!important;color:#33291f!important}
 html:not([data-theme="dark"]) .col-choice{color:#33291f!important}
