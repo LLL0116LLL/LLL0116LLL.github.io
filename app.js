@@ -620,10 +620,10 @@
                 }
             }
 
-            // 冻结列 left 与拖动量使用同一表达式；表头、筛选行、334 行表体不再
-            // 各自持有静态 left。竖屏 --rk-shift、横屏 --rk-lshift 均可直接参与。
-            // Phone landscape owns frozen offsets through --w1/--w2 CSS variables.
-            // Do not query and rewrite .col-b/.col-c across 334 rows in that path.
+            // 冻结列 left 始终引用表级几何变量，而不是把某次渲染的 34/86px
+            // 写进每个格子的内联 !important。旋转时横屏控制器重测并更新同一组变量，
+            // 已渲染的表头、筛选行和所有数据行无需重建即可同步换算。
+            // 竖屏拖动量与横屏拖动量仍分别由 --rk-shift / --rk-lshift 叠加。
             if (!landscape) {
                 const head = table.tHead && table.tHead.rows[0];
                 if (head) {
@@ -634,8 +634,10 @@
                         const aWidth = a.getBoundingClientRect().width;
                         const bWidth = table.classList.contains('rk-hide-2') ? 0 : b.getBoundingClientRect().width;
                         if (aWidth > 0) {
-                            const leftB = 'calc(' + aWidth.toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
-                            const leftC = 'calc(' + (aWidth + bWidth).toFixed(2) + 'px + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+                            table.style.setProperty('--rk-freeze-left-b', aWidth.toFixed(2) + 'px');
+                            table.style.setProperty('--rk-freeze-left-c', (aWidth + bWidth).toFixed(2) + 'px');
+                            const leftB = 'calc(var(--rk-freeze-left-b) + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+                            const leftC = 'calc(var(--rk-freeze-left-c) + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
                             table.querySelectorAll('.col-b').forEach(cell => cell.style.setProperty('left', leftB, 'important'));
                             table.querySelectorAll('.col-c').forEach(cell => cell.style.setProperty('left', leftC, 'important'));
                         }
