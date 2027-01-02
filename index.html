@@ -8793,6 +8793,20 @@ for(var j=0;j<18;j++){
 }
 </style>
 
+
+<style id="rk-landscape-filter-all-font-20270102">
+/* Phone landscape only: plain filter selects showing the single value "全部"
+   use the same 10px text size as the row's table cells. Keep the three
+   compound tag filters unchanged because their longer labels share one narrow
+   tag column. This is presentation-only; option values and filter handlers
+   are untouched. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable #filterRow select.col-filter:not(.tag-filter){
+    font-size:10px!important;
+  }
+}
+</style>
+
 </body>
 
 </html>
