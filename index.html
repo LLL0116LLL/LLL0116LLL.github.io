@@ -6289,40 +6289,43 @@ window.__rkFillBaseWidth=tableBase;
   };
   var applySeq=0;
   function apply(changedColumn){
-   // 显隐只使用已测量的容器/列宽缓存；交互路径不重置校准量或强制同步布局。
-   // 首帧只改一组列状态类和缓存宽度，不读取 offsetWidth/scrollWidth，不触发整表逐行 JS 更新。
-   var nextClasses=String(table.className||'').split(/\s+/)
-     .filter(function(name){return name&&!/^rk-hide-\d+$/.test(name);});
-   for(var hi=0;hi<hidden.length;hi++)nextClasses.push('rk-hide-'+hidden[hi]);
-   var nextClassName=nextClasses.join(' ');
-   if(nextClassName!==table.className)table.className=nextClassName;
-   table.__rkHiddenCache=hidden.slice();
-   // Phone-landscape visibility changes use the incremental track-only path.
-   // Full geometry apply remains reserved for initial load/resize/orientation.
+   var phoneLandscape=isPhoneLandscape();
    var resetSlide=(changedColumn===2||changedColumn===3)||
     (changedColumn==null&&Math.abs(Number(window.__rkShift)||0)>0);
-   var phoneLandscape=isPhoneLandscape();
-   if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function'){
-    window.__rkLandVisibilityApply(resetSlide,changedColumn);
-   }else if(!phoneLandscape)applyCachedWidths();
-   count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
+   count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
+   function commitClasses(){
+    var nextClasses=String(table.className||'').split(/\\s+/)
+      .filter(function(name){return name&&!/^rk-hide-\\d+$/.test(name);});
+    for(var hi=0;hi<hidden.length;hi++)nextClasses.push('rk-hide-'+hidden[hi]);
+    var nextClassName=nextClasses.join(' ');
+    if(nextClassName!==table.className)table.className=nextClassName;
+    table.__rkHiddenCache=hidden.slice();
+   }
+   if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function'){
+    // Let the native checkbox state paint first; mutate the table only on frame 2.
+    // This keeps the click stack free of clientWidth/scrollLeft layout reads.
+    var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,16);};
+    raf(function(){raf(function(){
+     if(seq!==applySeq)return;
+     commitClasses();
+     window.__rkLandVisibilityApply(resetSlide,changedColumn);
+    });});
+    return;
+   }
+   // Portrait and desktop retain their existing immediate class/width behavior.
+   commitClasses();
+   applyCachedWidths();
    var finish=function(){
     if(seq!==applySeq)return;
-    var phoneLandscape=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
-    if(resetSlide&&!phoneLandscape&&window.__rkResetShift){window.__rkResetShift();applyCachedWidths();}
-    // 使用缓存宽度计算滚动边界，避免读 scrollWidth 强制布局。
+    var landscape=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+    if(resetSlide&&!landscape&&window.__rkResetShift){window.__rkResetShift();applyCachedWidths();}
+    // Keep the legacy portrait/desktop scroll clamp deferred until after paint.
     var max=Math.max(0,(window.__rkFillBaseWidth||0)+Math.max(0,-(Number(window.__rkShift)||0))-containerWidth);
     if(c&&c.scrollLeft>max)c.scrollLeft=max;
-    // 竖屏仍同步原生吸顶栏；横屏列显隐不改变纵向吸顶位置，避免在
-    // 写列宽后额外读取 wrap/container/bar 的多个 boundingClientRect。
-    if(!phoneLandscape&&typeof window.__rkHeadSync==='function')window.__rkHeadSync();
-    // 横屏列宽/冻结几何由此控制器单独提交；app.js 观察器不再重复调用。
-    if(phoneLandscape&&typeof window.__rkLandVisibilityApply!=='function'&&typeof window.__rkLandApply==='function')window.__rkLandApply();
+    if(!landscape&&typeof window.__rkHeadSync==='function')window.__rkHeadSync();
+    if(landscape&&typeof window.__rkLandVisibilityApply!=='function'&&typeof window.__rkLandApply==='function')window.__rkLandApply();
    };
-   // Landscape fast path already committed tracks and drag geometry synchronously;
-   // do not enqueue a second, redundant pair of animation-frame callbacks.
-   if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function')return;
    if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.requestAnimationFrame(finish);});
    else setTimeout(finish,0);
   }
@@ -7293,6 +7296,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
+  // Cached on init/resize/rotation only; checkbox clicks never measure the container.
+  var cachedContainerWidth=container.clientWidth;
+  function refreshContainerWidth(){cachedContainerWidth=container.clientWidth;return cachedContainerWidth;}
   function apply(){
     if(!mq.matches){table.style.removeProperty('width');return;}
     // The visibility checkboxes are the in-page state source. Reconcile every
@@ -7301,7 +7307,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var visibilityChecks=document.querySelectorAll('#rkColList input[type="checkbox"]');
     if(visibilityChecks.length>=17)for(var vi=0;vi<17;vi++)
       table.classList.toggle('rk-hide-'+(vi+2),!visibilityChecks[vi].checked);
-    var cw=container.clientWidth; if(cw<50)return;
+    var cw=cachedContainerWidth; if(cw<50)return;
     var vis=[],sum=0,w=BASE.slice();
     // 与 app.js 的动态筛选宽度共用一份数据；长筛选值不会被横屏整数宽重置。
     for(var i=0;i<18;i++){
@@ -7354,7 +7360,7 @@ for(var j=0;j<18;j++){
   // update only table classes (caller) and the 18 colgroup tracks, never tbody.
   window.__rkLandVisibilityApply=function(resetSlide,changedColumn){
     if(!mq.matches)return;
-    var cw=container.clientWidth;if(cw<50)return;
+    var cw=cachedContainerWidth;if(cw<50)return;
     var cols=table.querySelector('colgroup');if(!cols)return;
     var widths=BASE.slice(),sum=0,last=-1;
     for(var i=0;i<18;i++){
@@ -7412,8 +7418,9 @@ for(var j=0;j<18;j++){
     });
   }
   window.__rkLandApply=apply;
-  window.addEventListener('resize',function(){apply();setTimeout(apply,80);});
-  if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(apply,80);});
+  window.addEventListener('resize',function(){refreshContainerWidth();apply();});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){refreshContainerWidth();apply();},140);});
+  if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(function(){refreshContainerWidth();apply();},80);});
   // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
   // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
   // Geometry refresh is installed by the drag-controller IIFE that owns readBases().
@@ -7499,13 +7506,21 @@ for(var j=0;j<18;j++){
     for(var j=5;j<=18;j++)if(!table.classList.contains('rk-hide-'+j)){bases.right.push(j);bases.rightSum+=bases.w[j];}
   }
   // Keep this callback in the same lexical scope as readBases/applyShift.
+  var geometryScrollRaf=0;
   window.__rkLandGeometryChanged=function(containerWidth){
     if(!mq.matches)return;
+    // Geometry is rebuilt from the resize-maintained width cache and logical
+    // scroll intent. Never inspect scrollLeft in the checkbox commit stack.
+    var width=Number(containerWidth)>0?Number(containerWidth):cachedContainerWidth;
     bases=null;
-    readBases(containerWidth);
+    readBases(width);
     shift=0;window.__rkLandShift=0;
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
-    setPhysicalScroll(scrollIntent);
+    if(geometryScrollRaf)cancelAnimationFrame(geometryScrollRaf);
+    geometryScrollRaf=requestAnimationFrame(function(){
+      geometryScrollRaf=0;
+      setPhysicalScroll(scrollIntent);
+    });
   };
   function setPhysicalScroll(v){
     var n=Math.max(0,v);
