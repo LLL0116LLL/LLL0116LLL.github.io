@@ -262,6 +262,15 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
   #scrollShell{max-height:calc(100dvh - 125px)!important;min-height:130px!important;overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 }
 </style>
+
+<style id="landscape-filter-focus-layer-20270102">
+/* Keep a focused native filter above adjacent sticky cells and the first data row. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rankingTable thead tr.filters th:focus-within{position:sticky!important;z-index:45!important;isolation:isolate!important;background:#33271d!important}
+ #rankingTable thead tr.filters th:focus-within .filter-select{position:relative!important;z-index:46!important}
+ #rankingTable thead tr.filters th{background-clip:padding-box!important}
+}
+</style>
 </head>
 <body>
 <div class="page">
@@ -584,7 +593,21 @@ function setGeometry(metrics){
  if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
  const signature=visibleCols.join(','),changed=signature!==lastColSignature;
- if(changed){buildColumns();lastAppliedWidths=[];buildHead()}
+ if(changed){
+  // Hide path: detach the disappearing cell from each rendered virtual row first.
+  // This avoids moving every following cell left before patchVirtualRow removes it.
+  const nextVisible=new Set(visibleCols);
+  if(lastColSignature){
+   lastColSignature.split(',').map(Number).forEach(index=>{
+    if(nextVisible.has(index))return;
+    activeRows.forEach(tr=>{
+     const cell=tr._cells&&tr._cells.get(index);
+     if(cell){cell.remove();tr._cells.delete(index)}
+    });
+   });
+  }
+  buildColumns();lastAppliedWidths=[];buildHead()
+ }
  visibleCols.forEach((sourceIndex,visibleIndex)=>{
   const col=cols.children[visibleIndex],w=widths[sourceIndex];
   if(lastAppliedWidths[sourceIndex]!==w){col.style.width=w+'px';col.setAttribute('width',w+'px');lastAppliedWidths[sourceIndex]=w}
