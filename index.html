@@ -1224,7 +1224,12 @@
  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:88px!important;min-width:0!important;max-width:none!important}
 }
 @media (max-width:480px) and (orientation:portrait){
- #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:132px!important;min-width:0!important;max-width:none!important}
+ /* 390px 竖屏：作者最长内容约67px，70px轨道含1px左右内边距；禁止折行/裁切。 */
+ #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){
+  width:70px!important;min-width:0!important;max-width:none!important;
+  white-space:nowrap!important;word-break:normal!important;
+  overflow:visible!important;text-overflow:clip!important;
+ }
 }
 </style>
 <style id="beauty-preview">
