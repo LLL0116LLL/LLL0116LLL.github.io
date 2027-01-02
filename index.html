@@ -7996,10 +7996,10 @@ for(var j=0;j<18;j++){
      旧规则把每帧变化的 --rk-lshift 写进 sticky left，并强制 transform:none；
      334 行时 WebKit 需反复重算全部冻结单元格的 sticky 几何，导致唯独左侧掉帧。
      transform 不改变列轨道/left 几何；序号列仍在更高层级，遮挡关系与贴边不变。 */
-  /* Drag uses one table-level transform; the serial column counter-translates,
-     while book/subvolume and every right-side column share the same compositor frame. */
-  /* Only visible table cells move. The serial column stays sticky at zero;
-     header/filter and visible body cells share the same transform per frame. */
+  /* Drag transforms only visible cells: serial stays sticky, while book/subvolume
+     and the right-side cells use the same per-frame displacement. */
+  /* Header/filter rows always move; IntersectionObserver limits body transforms
+     and right-edge fill to rows actually visible in the scrollport. */
   #rankingTable thead tr > th:not(.col-a),
   #rankingTable tbody tr[data-rk-fill-visible="1"] > td:not(.col-a){
     transform:translateX(var(--rk-lshift,0px))!important;
