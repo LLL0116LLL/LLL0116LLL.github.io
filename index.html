@@ -7303,6 +7303,35 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var cachedContainerWidth=container.clientWidth;
   window.__rkLandContainerWidth=cachedContainerWidth;
   function refreshContainerWidth(){cachedContainerWidth=container.clientWidth;window.__rkLandContainerWidth=cachedContainerWidth;return cachedContainerWidth;}
+  // After the colgroup/table widths are committed, reconcile any real trailing
+  // content overflow reported by the table itself. The last visible track absorbs
+  // that measured amount so its right edge, not just the nominal table width,
+  // reaches the scrollport edge. Run in rAF to keep layout reads out of click stacks.
+  var rightEdgeFitRaf=0;
+  function finishLandscapeWidth(containerWidth){
+    if(rightEdgeFitRaf)cancelAnimationFrame(rightEdgeFitRaf);
+    rightEdgeFitRaf=requestAnimationFrame(function(){
+      rightEdgeFitRaf=0;
+      if(!mq.matches)return;
+      var cols=table.querySelector('colgroup');
+      var last=Number(window.__rkLandLastVisibleIndex);
+      if(cols&&last>=0&&last<18&&cols.children[last]){
+        var trailingOverflow=Math.max(0,table.scrollWidth-table.clientWidth);
+        if(trailingOverflow>1){
+          var col=cols.children[last];
+          var current=parseFloat(col.style.width)||parseFloat(table.style.getPropertyValue('--w'+(last+1)))||0;
+          var next=current+trailingOverflow;
+          col.style.width=next+'px';
+          table.style.setProperty('--w'+(last+1),next+'px');
+          var tableWidth=parseFloat(table.style.width)||containerWidth;
+          var filledWidth=tableWidth+trailingOverflow;
+          table.style.setProperty('--rk-land-base-table-width',filledWidth+'px');
+          table.style.setProperty('width',filledWidth+'px','important');
+        }
+      }
+      if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(containerWidth);
+    });
+  }
   function apply(){
     if(!mq.matches){table.style.removeProperty('width');return;}
     // The visibility checkboxes are the in-page state source. Reconcile every
@@ -7357,7 +7386,7 @@ for(var j=0;j<18;j++){
     if(window.__rkResetShift)window.__rkResetShift();
     table.style.removeProperty('--rk-ml');
     // The drag cache is refreshed once here, after the new --w/colgroup values land.
-    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(cw);
+    finishLandscapeWidth(cw);
   }
 
   // Incremental visibility path: preserve the existing 18 cell positions and
@@ -7399,7 +7428,7 @@ for(var j=0;j<18;j++){
     table.style.setProperty('--rk-land-base-table-width',target+'px');
     table.style.setProperty('width',target+'px','important');
     if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
-    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(cw);
+    finishLandscapeWidth(cw);
   };
   // Full geometry apply remains for initial load, resize and orientation changes.
   window.__rkLandApply=apply;
