@@ -259,7 +259,7 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
 <body>
 <div class="page">
 <header class="ranking-heading">
- <div class="ranking-heading-main"><div class="ranking-kicker">PRIVATE LIBRARY · RANKING</div><h1>🏆 书籍排行榜</h1><div class="ranking-subtitle">藏书数据 · 排序 · 分类筛选</div></div>
+ <div class="ranking-heading-main"><div class="ranking-kicker">PRIVATE LIBRARY · RANKING</div><h1>📚 LLLLLL的书架</h1><div class="ranking-subtitle">在字里行间，丈量世界</div></div>
  <nav class="site-nav" aria-label="书架导航">
   <a href="./index.html#overview">总览</a>
   <a href="./ranking-v2.html" aria-current="page">排行榜</a>
@@ -571,6 +571,8 @@ function setGeometry(metrics){
  const containerWidth=metrics?metrics.shellWidth:Math.max(0,shell.clientWidth);
  const next=activeWidths(),last=visible.lastIndexOf(true),visibleCols=[];let sum=0;
  for(let i=0;i<18;i++){widths[i]=visible[i]?next[i]:0;if(visible[i]){visibleCols.push(i);sum+=widths[i]}}
+ // Desktop fits visible columns to the measured shell width; mobile/landscape retain native horizontal scrolling.
+ if(!isPhone()&&sum>containerWidth&&containerWidth>0){const scale=containerWidth/sum;let fitted=0;visibleCols.forEach(i=>{widths[i]=Math.floor(widths[i]*scale);fitted+=widths[i]});if(last>=0)widths[last]+=containerWidth-fitted;sum=containerWidth}
  const fillExtra=Math.max(0,containerWidth-sum);
  if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
@@ -996,5 +998,35 @@ html[data-theme="dark"] .rk-sheet-mask{background:rgba(0,0,0,.68)!important}
 })();
 </script>
 
+<style id="ranking-desktop-sticky-width-theme-final">
+@media (min-width:769px){
+ .panel{overflow:visible!important}
+ #scrollShell{position:relative!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;max-height:none!important;min-height:0!important}
+ #rankingTable{max-width:100%!important}
+}
+.ranking-heading{justify-content:center;text-align:center}
+.ranking-heading-main{flex:1 1 100%;min-width:0;text-align:center}
+.ranking-kicker{display:none!important}
+.ranking-heading h1{font-size:clamp(26px,3vw,35px);font-weight:500;letter-spacing:2px;margin:0;color:#46586a}
+.ranking-subtitle{font-size:.9rem;letter-spacing:0;color:var(--muted);margin-top:8px}
+.ranking-heading .site-nav{justify-content:center;flex:1 1 100%}
+@media(max-width:768px){
+ .ranking-heading{gap:8px;padding:12px 10px}
+ .ranking-heading h1{font-size:1.65rem;letter-spacing:1px}
+ .ranking-subtitle{font-size:.88rem;margin-top:6px}
+ .site-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;width:100%;min-width:0}
+ .site-nav a{min-width:0!important;width:100%;padding:6px 1px!important;font-size:clamp(9px,2.7vw,11px)!important;white-space:nowrap!important;letter-spacing:0}
+}
+#rankingTable tbody td[data-col="0"],#rankingTable tbody td[data-col="1"],#rankingTable tbody td[data-col="2"]{background:var(--card)!important;color:var(--ink)!important;opacity:1!important}
+#rankingTable tbody tr.virtual-even td[data-col="0"],#rankingTable tbody tr.virtual-even td[data-col="1"],#rankingTable tbody tr.virtual-even td[data-col="2"]{background:#faf5e9!important;color:#33291f!important}
+#rankingTable tbody tr.green-row td[data-col="0"],#rankingTable tbody tr.green-row td[data-col="1"],#rankingTable tbody tr.green-row td[data-col="2"]{background:#e3eee1!important;color:#31583c!important}
+#rankingTable tbody tr:hover td[data-col="0"],#rankingTable tbody tr:hover td[data-col="1"],#rankingTable tbody tr:hover td[data-col="2"]{background:#f2e7d2!important;color:#33291f!important}
+#rankingTable thead tr.filters th[data-col="0"],#rankingTable thead tr.filters th[data-col="1"],#rankingTable thead tr.filters th[data-col="2"]{background:#f3ead9!important;color:#514333!important}
+html[data-theme="dark"] #rankingTable tbody td[data-col="0"],html[data-theme="dark"] #rankingTable tbody td[data-col="1"],html[data-theme="dark"] #rankingTable tbody td[data-col="2"]{background:#241c16!important;color:#ece2d0!important}
+html[data-theme="dark"] #rankingTable tbody tr.virtual-even td[data-col="0"],html[data-theme="dark"] #rankingTable tbody tr.virtual-even td[data-col="1"],html[data-theme="dark"] #rankingTable tbody tr.virtual-even td[data-col="2"]{background:#2a211a!important;color:#ece2d0!important}
+html[data-theme="dark"] #rankingTable tbody tr.green-row td[data-col="0"],html[data-theme="dark"] #rankingTable tbody tr.green-row td[data-col="1"],html[data-theme="dark"] #rankingTable tbody tr.green-row td[data-col="2"]{background:#293b2c!important;color:#c8e1c9!important}
+html[data-theme="dark"] #rankingTable tbody tr:hover td[data-col="0"],html[data-theme="dark"] #rankingTable tbody tr:hover td[data-col="1"],html[data-theme="dark"] #rankingTable tbody tr:hover td[data-col="2"]{background:#3a2b1d!important;color:#ece2d0!important}
+html[data-theme="dark"] #rankingTable thead tr.filters th[data-col="0"],html[data-theme="dark"] #rankingTable thead tr.filters th[data-col="1"],html[data-theme="dark"] #rankingTable thead tr.filters th[data-col="2"]{background:#33271d!important;color:#eadfc9!important}
+</style>
 </body>
 </html>
