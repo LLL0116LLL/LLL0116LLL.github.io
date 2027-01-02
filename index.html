@@ -8119,5 +8119,57 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
  }
 })();
 </script>
+<style id="ranking-filter-group-v3-20270103">
+/* th 仍保持 table-cell；每个包装层占满单元格，内部 select+箭头作为居中紧凑组。 */
+#rankingTable #filterRow th.tag-filter-cell{display:table-cell!important;text-align:center!important;white-space:nowrap}
+#rankingTable #filterRow .rk-filter-control{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ height:100%;box-sizing:border-box;vertical-align:middle;white-space:nowrap;overflow:hidden;
+}
+#rankingTable #filterRow th:not(.tag-filter-cell) .rk-filter-control{display:flex!important;margin:0 auto}
+#rankingTable #filterRow th.tag-filter-cell .rk-filter-control{
+ display:inline-flex!important;width:calc((100% - 6px)/3)!important;max-width:calc((100% - 6px)/3)!important;
+ margin:0!important;vertical-align:middle;
+}
+#rankingTable #filterRow .rk-filter-control select{
+ appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;
+ display:block!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;
+ max-width:calc(100% - 9px)!important;height:100%!important;box-sizing:border-box!important;
+ padding:0!important;margin:0!important;background:none!important;
+ text-align:center!important;text-align-last:center!important;overflow:hidden;text-overflow:clip;white-space:nowrap;
+}
+#rankingTable #filterRow .rk-filter-arrow{display:block;flex:none;width:0;height:0;margin:0;padding:0;
+ border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid #666;
+ align-self:center;pointer-events:none}
+</style>
+<script id="ranking-filter-width-measure-v3-20270103">
+(function(){
+ function fit(){
+  var nodes=document.querySelectorAll('#rankingTable #filterRow .rk-filter-control, .rk-headbar #filterRow .rk-filter-control, .rk-ov-head #filterRow .rk-filter-control, .rk-clone #filterRow .rk-filter-control');
+  nodes.forEach(function(group){
+   var select=group.querySelector('select'),arrow=group.querySelector('.rk-filter-arrow');
+   if(!select||!arrow)return;
+   var option=select.selectedOptions&&select.selectedOptions[0];
+   var label=option?option.textContent:(select.value||'');
+   var cs=getComputedStyle(select),canvas=fit.canvas||(fit.canvas=document.createElement('canvas'));
+   var ctx=canvas.getContext('2d');ctx.font=cs.font;
+   var measured=Math.ceil(ctx.measureText(label).width)+2;
+   var max=Math.max(8,group.clientWidth-arrow.getBoundingClientRect().width-3);
+   select.style.width=Math.min(measured,max)+'px';
+  });
+ }
+ var queued=false;
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;fit()})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);else schedule();
+ document.addEventListener('change',function(e){if(e.target&&e.target.matches('#filterRow select'))schedule()},true);
+ window.addEventListener('resize',schedule,{passive:true});
+ if(typeof MutationObserver!=='undefined'){
+  var mo=new MutationObserver(schedule);
+  function attach(){var row=document.querySelector('#rankingTable #filterRow');if(row)mo.observe(row,{subtree:true,childList:true,characterData:true,attributes:true})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach);else attach();
+ }
+})();
+</script>
 </body>
 </html>
