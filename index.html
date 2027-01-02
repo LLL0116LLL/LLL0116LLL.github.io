@@ -7875,7 +7875,7 @@ for(var j=0;j<18;j++){
  4隐藏书拖分册前两行错位:分册/标签表头+筛选+表体三行定位
    规则逐行同源同值写死最高优先级,含rk-hide-2变体,防旧规则
    (桌面min-width:769的rk-hide-2 left:28.4px等)只压住表头两行
-   不压表体;表头两行transform清零防残留位移。仅手机横屏。 */
+   不压表体;冻结列left固定,拖动仅用transform,仅手机横屏。 */
 .rk-ver{display:none!important}
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
   .furniture-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important}
@@ -7900,7 +7900,7 @@ for(var j=0;j<18;j++){
     left:var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px)))!important;
     transform:translate3d(var(--rk-lshift,0px),0,0)!important;
     box-shadow:none!important;
-    border-right:1px solid var(--border-color)!important;
+    border-right:2px solid var(--border-color)!important;
   }
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c,
