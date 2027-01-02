@@ -3813,7 +3813,8 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
             }
         }, true);
         window.addEventListener('resize', function () {
-            if (!isMobilePortrait() && (shift !== 0 || rkMargin)) resetPortraitShift();
+            if (isPhoneLandscape()) clearPortraitOverridesForLandscape();
+            else if (!isMobilePortrait() && (shift !== 0 || rkMargin)) resetPortraitShift();
             if (!isMobile()) settleSpacer();
         });
         function isPhoneLandscape() {
