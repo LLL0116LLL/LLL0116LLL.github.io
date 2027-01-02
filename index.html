@@ -7359,8 +7359,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       w[vis[vis.length-1]]+=cw-sum;
       sum=cw;
     }else if(sum>cw&&vis.length){
-      // 恢复标签/国籍等列后若总宽超过容器，优先收窄最右侧排名列，
-      // 消除右缘溢出；保留至少24px，足够容纳“排名”标题和内容。
+      // 恢复列后若总宽超过容器，只收窄最右侧可见列，且不低于
+      // 该表头实际 min-width 与24px中的较大值，避免压坏最后一列内容。
       var lastVisible=vis[vis.length-1],overflow=sum-cw;
       var lastFloor=minimumLastTrackWidth(lastVisible);
       var shrink=Math.min(overflow,Math.max(0,w[lastVisible]-lastFloor));
