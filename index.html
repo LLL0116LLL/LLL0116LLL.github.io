@@ -3866,13 +3866,6 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
             } else {
                 shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
-                table.style.removeProperty('--rk-shift');
-                table.style.marginRight = '';
-                window.__rkShift = 0;
-                syncShiftVar();
-            } else {
-                shift = 0; rkMargin = 0;
-                table.style.removeProperty('--rk-ml');
                 resetFillWidth();
                 syncShiftVar(); window.__rkShift = 0;
             }
