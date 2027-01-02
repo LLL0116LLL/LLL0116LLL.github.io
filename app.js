@@ -469,28 +469,41 @@
                 });
             });
 
+            if (lastSortCol !== null && sortState[lastSortCol]) {
+                const dir = sortState[lastSortCol];
+                filtered.sort((a, b) => {
+                    const va = getRowValues(a)[lastSortCol];
+                    const vb = getRowValues(b)[lastSortCol];
+                    const na = parseFloat(va), nb = parseFloat(vb);
+                    const res = (!isNaN(na) && !isNaN(nb)) ? (na - nb) : String(va).localeCompare(String(vb), 'zh-Hans-CN');
+                    return dir === 'asc' ? res : -res;
+                });
+            }
             renderRanking(filtered);
+            updateSortIndicators();
         }
 
-        // ===== 排序 =====
-        function sortRanking(colIdx) {
-            lastSortCol = colIdx;
-            sortState[colIdx] = sortState[colIdx] === 'asc' ? 'desc' : 'asc';
-            const dir = sortState[colIdx];
+        // ===== 排序：正序 → 倒序 → 原始默认顺序，循环 =====
+        function updateSortIndicators() {
             document.querySelectorAll('#rankingTable thead tr:first-child th').forEach((th, i) => {
                 th.classList.remove('sort-asc', 'sort-desc');
-                if (i === colIdx) th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+                if (i === lastSortCol && sortState[i]) th.classList.add(sortState[i] === 'asc' ? 'sort-asc' : 'sort-desc');
             });
-
-            const rows = Array.from(rBody.querySelectorAll('tr'));
-            rows.sort((a, b) => {
-                const va = a.children[colIdx].dataset.v;
-                const vb = b.children[colIdx].dataset.v;
-                const na = parseFloat(va), nb = parseFloat(vb);
-                const res = (!isNaN(na) && !isNaN(nb)) ? (na - nb) : String(va).localeCompare(String(vb), 'zh-Hans-CN');
-                return dir === 'asc' ? res : -res;
-            });
-            rows.forEach(row => rBody.appendChild(row));
+        }
+        function sortRanking(colIdx) {
+            if (lastSortCol !== colIdx) {
+                lastSortCol = colIdx;
+                sortState = { [colIdx]: 'asc' };
+            } else if (sortState[colIdx] === 'asc') {
+                sortState[colIdx] = 'desc';
+            } else if (sortState[colIdx] === 'desc') {
+                sortState = {};
+                lastSortCol = null;
+            } else {
+                lastSortCol = colIdx;
+                sortState = { [colIdx]: 'asc' };
+            }
+            applyAllColumnFilters();
         }
 
         // ===== 加载 data.json（由 tools/build-data.py 从 书.xlsx / 排名.csv 预先生成） =====
@@ -538,12 +551,13 @@
                     });
                     const si = document.getElementById('rankingSearch');
                     if (si) si.value = rs.search || '';
-                    applyAllColumnFilters();
-                    if (rs.sortCol !== null && rs.sortCol !== undefined && rs.sortState && rs.sortState[rs.sortCol]) {
-                        sortState = { ...rs.sortState };
-                        sortState[rs.sortCol] = rs.sortState[rs.sortCol] === 'asc' ? 'desc' : 'asc';
-                        sortRanking(rs.sortCol);
+                    sortState = {};
+                    lastSortCol = null;
+                    if (rs.sortCol !== null && rs.sortCol !== undefined && rs.sortState && ['asc','desc'].includes(rs.sortState[rs.sortCol])) {
+                        lastSortCol = Number(rs.sortCol);
+                        sortState[lastSortCol] = rs.sortState[rs.sortCol];
                     }
+                    applyAllColumnFilters();
                 } else {
                     renderRanking(base);
                 }
