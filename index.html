@@ -7339,8 +7339,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
           // Narrower-than-container case: fill the real scrollport content width.
           // apply()/visibilityApply writes BASE-derived tracks before this rAF,
           // so this delta is recomputed, never accumulated across recalculations.
-          var actualWidth=table.getBoundingClientRect().width;
-          var remaining=Math.max(0,container.clientWidth-actualWidth);
+          var containerRect=container.getBoundingClientRect();
+          var containerStyle=window.getComputedStyle(container);
+          var innerRight=containerRect.right-(parseFloat(containerStyle.borderRightWidth)||0);
+          var remaining=Math.max(0,innerRight-table.getBoundingClientRect().right);
           if(remaining>1){
             var filledTrack=current+remaining;
             col.style.width=filledTrack+'px';
