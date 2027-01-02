@@ -6295,8 +6295,8 @@ window.__rkFillBaseWidth=tableBase;
    var seq=++applySeq;
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    function commitClasses(){
-    var nextClasses=String(table.className||'').split(/\\s+/)
-      .filter(function(name){return name&&!/^rk-hide-\\d+$/.test(name);});
+    var nextClasses=String(table.className||'').split(/\s+/)
+      .filter(function(name){return name&&!/^rk-hide-\d+$/.test(name);});
     for(var hi=0;hi<hidden.length;hi++)nextClasses.push('rk-hide-'+hidden[hi]);
     var nextClassName=nextClasses.join(' ');
     if(nextClassName!==table.className)table.className=nextClassName;
@@ -7298,7 +7298,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
   // Cached on init/resize/rotation only; checkbox clicks never measure the container.
   var cachedContainerWidth=container.clientWidth;
-  function refreshContainerWidth(){cachedContainerWidth=container.clientWidth;return cachedContainerWidth;}
+  window.__rkLandContainerWidth=cachedContainerWidth;
+  function refreshContainerWidth(){cachedContainerWidth=container.clientWidth;window.__rkLandContainerWidth=cachedContainerWidth;return cachedContainerWidth;}
   function apply(){
     if(!mq.matches){table.style.removeProperty('width');return;}
     // The visibility checkboxes are the in-page state source. Reconcile every
@@ -7511,7 +7512,7 @@ for(var j=0;j<18;j++){
     if(!mq.matches)return;
     // Geometry is rebuilt from the resize-maintained width cache and logical
     // scroll intent. Never inspect scrollLeft in the checkbox commit stack.
-    var width=Number(containerWidth)>0?Number(containerWidth):cachedContainerWidth;
+    var width=Number(containerWidth)>0?Number(containerWidth):(Number(window.__rkLandContainerWidth)||0);
     bases=null;
     readBases(width);
     shift=0;window.__rkLandShift=0;
