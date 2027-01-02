@@ -8171,5 +8171,24 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
  }
 })();
 </script>
+<style id="ranking-hide-buttons-center-v4-20270103">
+/* 桌面横向布局：两枚显隐按钮作为等宽按钮组，定位在工具栏区域的几何中心。 */
+#rkColBar{position:relative!important;min-height:32px}
+#rkLandBook,#rkLandVol{
+ position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
+ width:clamp(52px,4.2vw,84px)!important;min-width:clamp(52px,4.2vw,84px)!important;
+ max-width:clamp(52px,4.2vw,84px)!important;
+}
+#rkLandBook{left:calc(50% - clamp(52px,4.2vw,84px) - 2px)!important}
+#rkLandVol{left:calc(50% + 2px)!important}
+@media (max-width:768px){
+ #rkColBar{position:relative!important;min-height:0}
+ #rkLandBook,#rkLandVol{position:static!important;transform:none!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rkColBar{position:relative!important;min-height:0}
+ #rkLandBook,#rkLandVol{position:static!important;transform:none!important}
+}
+</style>
 </body>
 </html>
