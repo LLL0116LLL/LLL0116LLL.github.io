@@ -37,7 +37,6 @@
             // 普通刷新只保留其他页滚动；从新版返回属于页间往返，四页滚动位置均恢复。
             VALID_TABS.forEach(t => { if (returningFromV2 || t !== initialTab) tabScrollPos[t] = reloadSnapshot.scroll[t] || 0; });
         }
-        if (returningFromV2 && reloadSnapshot && reloadSnapshot.readingYear) window.__returnReadingYear = reloadSnapshot.readingYear;
         let restoringScroll = false;
         let scrollRestoreToken = 0;
         window.addEventListener('scroll', () => {
@@ -937,9 +936,7 @@
                 categories: {
                     activeCat: activeCatBtn ? activeCatBtn.getAttribute('data-cat') : 'cat-fantasy',
                     expanded
-                },
-                readingYear: (document.querySelector('#reading .reading-year-nav [data-year].is-active') || {}).getAttribute
-                    ? document.querySelector('#reading .reading-year-nav [data-year].is-active').getAttribute('data-year') : ''
+                }
             };
             try { sessionStorage.setItem(REFRESH_KEY, JSON.stringify(snap)); } catch (e) {}
         }
@@ -963,9 +960,7 @@
             buttons.forEach(function(btn){var active=btn.getAttribute('data-year')===String(year);btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',active?'true':'false');});
         }
         var currentYear=String(new Date().getFullYear());
-        var returnYear=window.__returnReadingYear;
-        activate(returnYear&&buttons.some(function(btn){return btn.getAttribute('data-year')===String(returnYear);})?returnYear:(buttons.some(function(btn){return btn.getAttribute('data-year')===currentYear;})?currentYear:'2027'));
-        window.__returnReadingYear='';
+        activate(buttons.some(function(btn){return btn.getAttribute('data-year')===currentYear;})?currentYear:'2027');
         buttons.forEach(function(btn){btn.addEventListener('click',function(){var year=btn.getAttribute('data-year');activate(year);var target=document.getElementById('read-'+year);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});});
         fetch('reading-records.json').then(function(response){if(!response.ok)throw new Error('reading records unavailable');return response.json();}).then(function(data){
             Object.keys(data.years||{}).forEach(function(year){
