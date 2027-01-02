@@ -8005,13 +8005,21 @@ for(var j=0;j<18;j++){
     transform:translateX(var(--rk-lshift,0px))!important;
   }
   #rankingTable thead tr:first-child th.col-b,
-  #rankingTable #filterRow th.col-b,
+  #rankingTable #filterRow th.col-b{
+    left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
+    transform:translateX(var(--rk-lshift,0px))!important;
+  }
   #rankingTable tbody td.col-b{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
     transform:none!important;
   }
   #rankingTable thead tr:first-child th.col-c,
-  #rankingTable #filterRow th.col-c,
+  #rankingTable #filterRow th.col-c{
+    left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lsettled,0px))!important;
+    transform:translateX(var(--rk-lshift,0px))!important;
+    box-shadow:none!important;
+    border-right:2px solid var(--border-color)!important;
+  }
   #rankingTable tbody td.col-c{
     left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lsettled,0px))!important;
     transform:none!important;
@@ -8019,10 +8027,17 @@ for(var j=0;j<18;j++){
     border-right:2px solid var(--border-color)!important;
   }
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
-  #rankingTable.rk-hide-2 #filterRow th.col-c,
+  #rankingTable.rk-hide-2 #filterRow th.col-c{
+    left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
+    transform:translateX(var(--rk-lshift,0px))!important;
+  }
   #rankingTable.rk-hide-2 tbody td.col-c{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
     transform:none!important;
+  }
+  #rankingTable tbody tr[data-rk-fill-visible="1"] td.col-b,
+  #rankingTable tbody tr[data-rk-fill-visible="1"] td.col-c{
+    transform:translateX(var(--rk-lshift,0px))!important;
   }  /* Right-edge fill/mask is applied only to visible body rows plus the two sticky header rows.
      Pseudo boxes are fixed-size; drag frames update only their transform scales. */
   #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1),
