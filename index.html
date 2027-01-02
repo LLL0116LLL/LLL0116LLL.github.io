@@ -7712,5 +7712,35 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   #rkColCount{margin-left:-2px!important}
 }
 </style>
+
+<style id="ranking-filter-box-shrink-20270102">
+/* 只缩排行榜第二行筛选控件；筛选行本身固定原高度，字号/筛选逻辑/首行与数据表不变。 */
+#rankingTable #filterRow th:not(.tag-filter-cell) select{
+  width:calc(100% - 8px)!important;max-width:calc(100% - 8px)!important;
+  margin-left:4px!important;margin-right:4px!important;box-sizing:border-box!important;
+}
+#rankingTable #filterRow th.tag-filter-cell .tag-filter{
+  width:calc((100% - 12px)/3)!important;min-width:0!important;max-width:none!important;
+  margin-left:2px!important;margin-right:2px!important;box-sizing:border-box!important;
+}
+#rankingTable #filterRow th.tag-filter-cell .tag-filter:last-child{margin-right:2px!important}
+@media (min-width:1025px){
+  #rankingTable #filterRow{height:41px!important}
+  #rankingTable #filterRow select,#rankingTable #filterRow .tag-filter{height:26px!important}
+}
+@media (min-width:769px) and (max-width:1024px){
+  #rankingTable #filterRow{height:43px!important}
+  #rankingTable #filterRow select,#rankingTable #filterRow .tag-filter{height:28px!important}
+}
+@media (max-width:768px) and (orientation:portrait){
+  #rankingTable #filterRow{height:19px!important}
+  #rankingTable #filterRow select,#rankingTable #filterRow .tag-filter{height:14px!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable #filterRow{height:24px!important}
+  #rankingTable #filterRow select,#rankingTable #filterRow .tag-filter{height:16px!important}
+}
+</style>
+
 </body>
 </html>
