@@ -503,6 +503,25 @@ function render(list,metrics=null){
  $('resultCount').textContent=list.length+' / '+rows.length;
 }
 function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
+function writeLegacyReturnState(){
+ try{
+  saveState();
+  let snap=JSON.parse(sessionStorage.getItem('llllll-refresh-state-v1')||'null');
+  if(!snap||typeof snap!=='object')snap={currentTab:'ranking',scroll:{},ranking:{},categories:{activeCat:'cat-fantasy',expanded:{}}};
+  if(window.__rankingV2ReturnTab)snap.currentTab=window.__rankingV2ReturnTab;
+  if(!snap.scroll)snap.scroll={};
+  const values=filters.map(f=>f.value||''),legacyFilters=Array(20).fill('');
+  legacyFilters[0]=values[0]||'';legacyFilters[1]=values[1]||'';legacyFilters[2]=values[2]||'';
+  legacyFilters[3]=values[18]||'';legacyFilters[4]=values[19]||'';legacyFilters[5]=values[20]||'';
+  for(let col=4;col<18;col++)legacyFilters[col+2]=values[col]||'';
+  const sortState={};if(sortCol>=0&&sortDir)sortState[sortCol]=sortDir===1?'asc':'desc';
+  snap.ranking={cat:category,search,filters:legacyFilters,sortState,sortCol:sortCol>=0?sortCol:null};
+  sessionStorage.setItem('llllll-refresh-state-v1',JSON.stringify(snap));
+  sessionStorage.setItem('llllll-returning-from-ranking-v2','1');
+ }catch(_){}
+}
+window.addEventListener('pagehide',writeLegacyReturnState);
+window.addEventListener('beforeunload',writeLegacyReturnState);
 function restoreDefaultColumns(){visible=DEFAULT_VISIBLE.slice();shift=0;cancelInertia();buildColumnChoices();syncQuickButtons();scheduleGeometry(null,true)}
 function applyFilters(metrics=null){
  const active=filters.filter(f=>f.value!=='');
@@ -656,6 +675,10 @@ function onPointerUp(e){
  }
  if(isUp&&d.mode!=='restore'&&d.axis==='x')startInertia(d.vx);
 }
+ document.querySelectorAll('.site-nav a[href*="index.html"]').forEach(a=>a.addEventListener('click',()=>{
+  const target=(a.getAttribute('href').split('#')[1]||'overview');
+  if(['overview','ranking','categories','reading'].includes(target))window.__rankingV2ReturnTab=target;
+ }));
 function initEvents(){
  document.documentElement.setAttribute('data-theme','dark');
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setCategory(b.dataset.cat)));
@@ -681,8 +704,25 @@ function initEvents(){
 async function init(){
  try{const response=await fetch('./data.json',{cache:'no-cache'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();rows=Array.isArray(data.ranking)?data.ranking:[];if(rows.length!==334)throw new Error('排行榜数据行数异常：'+rows.length);
  filters=Array.from({length:18},(_,i)=>({col:i,value:''}));TAGS.forEach(t=>filters.push({tag:t.id,value:''}));
+ const navType=((performance.getEntriesByType('navigation')[0]||{}).type)||'navigate';
+ if(navType==='reload'){try{sessionStorage.removeItem('ranking-v2-state')}catch(_){}}
+ let legacySnapshot=null,fromLegacy=false;
+ try{fromLegacy=sessionStorage.getItem('llllll-opening-ranking-v2')==='1';if(fromLegacy)sessionStorage.removeItem('llllll-opening-ranking-v2');if(fromLegacy)legacySnapshot=JSON.parse(sessionStorage.getItem('llllll-refresh-state-v1')||'null')}catch(_){}
  let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ranking-v2-state')||'null')}catch(_){}
- if(saved){if(CATS[saved.category]!==undefined)category=saved.category;search=String(saved.search||'');sortCol=Number.isInteger(saved.sortCol)?saved.sortCol:-1;sortDir=saved.sortDir===1||saved.sortDir===-1?saved.sortDir:0;if(Array.isArray(saved.filters))filters.forEach((f,i)=>{f.value=String(saved.filters[i]||'')})}
+ if(fromLegacy&&legacySnapshot&&legacySnapshot.ranking){
+  const rs=legacySnapshot.ranking,lf=Array.isArray(rs.filters)?rs.filters:[];
+  if(CATS[rs.cat]!==undefined)category=rs.cat;
+  search=String(rs.search||'');
+  sortCol=Number.isInteger(rs.sortCol)?rs.sortCol:-1;
+  sortDir=sortCol>=0&&rs.sortState&&rs.sortState[sortCol]==='asc'?1:sortCol>=0&&rs.sortState&&rs.sortState[sortCol]==='desc'?-1:0;
+  const mapped=Array(21).fill('');
+  mapped[0]=lf[0]||'';mapped[1]=lf[1]||'';mapped[2]=lf[2]||'';
+  mapped[18]=lf[3]||'';mapped[19]=lf[4]||'';mapped[20]=lf[5]||'';
+  for(let col=4;col<18;col++)mapped[col]=lf[col+2]||'';
+  filters.forEach((f,i)=>{f.value=String(mapped[i]||'')});
+ }else if(saved&&navType!=='reload'){
+  if(CATS[saved.category]!==undefined)category=saved.category;search=String(saved.search||'');sortCol=Number.isInteger(saved.sortCol)?saved.sortCol:-1;sortDir=saved.sortDir===1||saved.sortDir===-1?saved.sortDir:0;if(Array.isArray(saved.filters))filters.forEach((f,i)=>{f.value=String(saved.filters[i]||'')})
+ }
  // Column visibility always starts from the agreed 13/18 default after refresh.
  // Ignore legacy session snapshots that stored all 18 columns as visible.
  visible=DEFAULT_VISIBLE.slice();
