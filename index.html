@@ -3875,7 +3875,7 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
   try{ localStorage.removeItem('bookshelf-theme'); }catch(e){}
   var mq=window.matchMedia('(prefers-color-scheme: dark)');
   var key='bookshelf-theme-mode',mode='auto',valid=['auto','light','dark'];
-  try{var saved=localStorage.getItem(key);if(valid.indexOf(saved)>=0)mode=saved;}catch(e){}
+  try{if(((performance.getEntriesByType('navigation')[0]||{}).type)==='reload')localStorage.removeItem(key);var saved=localStorage.getItem(key);if(valid.indexOf(saved)>=0)mode=saved;}catch(e){}
   var btn=document.createElement('button'); btn.id='themeToggle'; btn.type='button';
   function apply(){
     var dark = mode==='dark' || (mode==='auto' && mq.matches);
