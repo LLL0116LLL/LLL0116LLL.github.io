@@ -9739,59 +9739,43 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
     var selects=Array.prototype.slice.call(cell.querySelectorAll('select.tag-filter'));
     if(!selects.length)return;
     var cs=getComputedStyle(cell);
-    var cellContentWidth=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
-    /* Hard physical cap: select border-boxes plus 1px gaps never exceed 104px. */
-    var available=Math.max(0,Math.min(104,cellContentWidth)-Math.max(0,selects.length-1)*1);
+    /* Use the full, measured label-column content width; do not shrink text
+       to compensate for an artificially capped 104px track. */
+    var contentWidth=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
+    var gap=1,available=Math.max(0,contentWidth-Math.max(0,selects.length-1)*gap);
     if(available<=0)return;
     var metrics=selects.map(function(sel){
       var opt=sel.options[sel.selectedIndex];
       var label=opt?(opt.dataset.fullLabel||opt.textContent||'全部'):'全部';
-      if(sel.value==='__has__')label=label.replace(/\s+\(\d+\)$/,'');
+      if(sel.value==='__has__')label=label.replace(/\\s+\\(\\d+\\)$/,'');
       else if(sel.value==='__green__')label='绿色行';
       else if(sel.value==='__white__')label='白色行';
-      else if(sel.value==='')label=opt?(opt.dataset.fullLabel||opt.textContent||'全部'):'全部';
-      var st=getComputedStyle(sel);
-      var font=10;
-      if(ctx){
-        ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');
-      }
+      var st=getComputedStyle(sel),font=10;
+      if(ctx)ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');
       var text=ctx?ctx.measureText(label).width:Array.from(label).reduce(function(n,ch){return n+(ch.charCodeAt(0)>255?10:5.5);},0);
       var chrome=px(st.paddingLeft)+px(st.paddingRight)+px(st.borderLeftWidth)+px(st.borderRightWidth);
-      return {label:label,text:text,chrome:chrome,font:font};
+      return {label:label,text:text,chrome:chrome};
     });
-    var textTotal=metrics.reduce(function(n,m){return n+m.text;},0);
-    var chromeTotal=metrics.reduce(function(n,m){return n+m.chrome;},0);
-    /* Arrow space is already included in computed padding-right; do not count
-       it twice. Fit text to the remaining width, never below 5.5px. */
-    var textBudget=Math.max(0,available-chromeTotal);
-    var scale=textTotal>0?Math.min(1,textBudget/textTotal):1;
-    var fittedFont=Math.max(5.5,10*scale);
+    /* Keep the readable 10px type size. The column, not the type, absorbs
+       the width required by three full labels and their native arrow slots. */
+    var totalNeed=metrics.reduce(function(n,m){return n+m.text+m.chrome;},0);
+    var spare=Math.max(0,available-totalNeed);
+    var totalWidth=0,widths=[];
     metrics.forEach(function(m,i){
-      var font=fittedFont;
-      if(ctx){var st=getComputedStyle(selects[i]);ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');}
-      var measured=ctx?ctx.measureText(m.label).width:(m.text*font/10);
-      m.need=measured+m.chrome;
-      m.font=font;
-    });
-    var needTotal=metrics.reduce(function(n,m){return n+m.need;},0);
-    /* Distribute only positive spare width. The sum of all border-boxes plus
-       inter-control gaps is therefore <= the cell's measured content width. */
-    var spare=Math.max(0,available-needTotal);
-    metrics.forEach(function(m,i){
-      var width=m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);
-      var fontValue=m.font.toFixed(2)+'px';
-      if(selects[i].style.getPropertyValue('font-size')!==fontValue)selects[i].style.setProperty('font-size',fontValue,'important');
-      setPx(selects[i],'width',width);
-      setPx(selects[i],'min-width',0);
-      setPx(selects[i],'max-width',width);
-      selects[i].removeAttribute('data-rk-label-width');
+      var width=m.text+m.chrome+(totalNeed>0?spare*(m.text+m.chrome)/totalNeed:spare/selects.length);
+      widths.push(width);totalWidth+=width;
+      var el=selects[i],fontValue='10px';
+      if(el.style.getPropertyValue('font-size')!==fontValue)el.style.setProperty('font-size',fontValue,'important');
+      setPx(el,'width',width);setPx(el,'min-width',0);setPx(el,'max-width',width);
+      el.style.setProperty('flex','0 0 '+width.toFixed(2)+'px','important');
     });
     cell.setAttribute('data-rk-controls-width',available.toFixed(2));
-    cell.setAttribute('data-rk-controls-used',(needTotal+spare).toFixed(2));
-    cell.setAttribute('data-rk-controls-total',(needTotal+spare+Math.max(0,selects.length-1)).toFixed(2));
-    window.__rkTagWidthMetrics={available:available,used:needTotal+spare,
-      total:needTotal+spare+Math.max(0,selects.length-1),fontSize:fittedFont,
-      labels:metrics.map(function(m){return m.label;}),widths:metrics.map(function(m){return m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);})};
+    cell.setAttribute('data-rk-controls-used',totalWidth.toFixed(2));
+    cell.setAttribute('data-rk-controls-total',(totalWidth+gap*Math.max(0,selects.length-1)).toFixed(2));
+    window.__rkTagWidthMetrics={available:available,used:totalWidth,
+      total:totalWidth+gap*Math.max(0,selects.length-1),fontSize:10,
+      labels:metrics.map(function(m){return m.label;}),widths:widths,
+      fits:totalWidth+gap*Math.max(0,selects.length-1)<=contentWidth+0.25};
   }
   function run(){
     raf=0;
@@ -9803,37 +9787,88 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
   document.addEventListener('input',function(e){if(e.target&&e.target.matches('select.tag-filter'))schedule();},true);
   if(window.MutationObserver){
     var mo=new MutationObserver(function(records){
-      if(records.some(function(r){return r.type==='childList'||(r.type==='attributes'&&r.attributeName!=='data-rk-label-width'&&r.attributeName!=='data-rk-controls-width');}))schedule();
+      if(records.some(function(r){return r.type==='childList'||(r.type==='attributes'&&r.attributeName!=='data-rk-controls-width'&&r.attributeName!=='data-rk-controls-used'&&r.attributeName!=='data-rk-controls-total');}))schedule();
     });
     mo.observe(table,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','value']});
-    var root=document.body;
-    if(root)mo.observe(root,{subtree:true,childList:true});
+    if(document.body)mo.observe(document.body,{subtree:true,childList:true});
   }
   addEventListener('resize',schedule,{passive:true});
   addEventListener('orientationchange',function(){setTimeout(schedule,120);},{passive:true});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});
   else schedule();
-  setTimeout(schedule,250);
-  setTimeout(schedule,900);
+  setTimeout(schedule,250);setTimeout(schedule,900);
 })();
 </script>
-<script id="ranking-landscape-column-label-short-20270102">
-(function(){
- function compact(){
-  var btn=document.getElementById('rkColBtn');
-  if(!btn||!matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse)').matches)return;
-  for(var i=0;i<btn.childNodes.length;i++){
-   var n=btn.childNodes[i];
-   if(n.nodeType===3&&/列显示/.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace('列显示','列');break;}
+
+<style id="ranking-readable-controls-correction-20270102">
+/* Restore the complete "列显示" label in its fixed 88px hit box. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse) {
+  #rkColBtn {
+    width:88px!important;min-width:88px!important;max-width:88px!important;
+    box-sizing:border-box!important;
+    padding:0 1px!important;
+    gap:0!important;
+    font-size:9px!important;line-height:1!important;
+    letter-spacing:0!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
   }
-  btn.setAttribute('aria-label','列显示');
-  var rect=btn.getBoundingClientRect();
-  btn.setAttribute('data-rk-content-width',String(btn.scrollWidth));
-  btn.setAttribute('data-rk-content-fits',String(btn.scrollWidth<=rect.width+0.5));
+  #rkColCount {font-size:8px!important;letter-spacing:0!important;flex:0 0 auto!important}
+}
+/* The three readable 10px selects need a real column track, not compressed
+   typography. Widen the portrait tag track and keep all controls inside it. */
+@media (max-width:768px) and (orientation:portrait) {
+  #rankingTable thead tr:first-child th:nth-child(4),
+  #rankingTable #filterRow th.tag-filter-cell,
+  #rankingTable tbody td:nth-child(4),
+  .rk-clone thead th.tag-filter-cell,
+  .rk-headbar thead th.tag-filter-cell {
+    width:192px!important;min-width:192px!important;max-width:192px!important;
+    box-sizing:border-box!important;
+    padding-left:1px!important;padding-right:1px!important;
+    overflow:hidden!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell,
+  .rk-clone thead th.tag-filter-cell,
+  .rk-headbar thead th.tag-filter-cell {
+    white-space:nowrap!important;font-size:0!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter,
+  .rk-clone thead th.tag-filter-cell select.tag-filter,
+  .rk-headbar thead th.tag-filter-cell select.tag-filter {
+    display:inline-block!important;
+    height:18px!important;min-height:18px!important;max-height:18px!important;
+    margin:0 1px 0 0!important;
+    padding:0 9px 0 1px!important;
+    box-sizing:border-box!important;
+    font-size:10px!important;line-height:16px!important;
+    white-space:nowrap!important;overflow:hidden!important;
+    text-overflow:clip!important;
+    -webkit-appearance:none!important;appearance:none!important;
+    background-size:5px 4px!important;background-position:right 2px center!important;
+    vertical-align:middle!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter:last-child,
+  .rk-clone thead th.tag-filter-cell select.tag-filter:last-child,
+  .rk-headbar thead th.tag-filter-cell select.tag-filter:last-child {margin-right:0!important}
+}
+</style>
+<script id="ranking-readable-controls-diagnostics-20270102">
+(function(){
+ function measure(){
+  var btn=document.getElementById('rkColBtn');
+  if(btn){
+   var rect=btn.getBoundingClientRect();
+   btn.setAttribute('data-rk-label-width',String(btn.scrollWidth));
+   btn.setAttribute('data-rk-label-fits',String(btn.scrollWidth<=rect.width+0.5));
+   btn.setAttribute('data-rk-label-text',btn.textContent.replace(/\\s+/g,' ').trim());
+  }
+  if(window.__rkFitTagWidths)window.__rkFitTagWidths();
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',compact,{once:true});else compact();
- addEventListener('resize',compact,{passive:true});
- addEventListener('orientationchange',function(){setTimeout(compact,100);},{passive:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',measure,{once:true});else measure();
+ addEventListener('resize',measure,{passive:true});
+ addEventListener('orientationchange',function(){setTimeout(measure,140);},{passive:true});
 })();
 </script>
 
