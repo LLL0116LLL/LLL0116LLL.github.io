@@ -7322,17 +7322,34 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       var cols=table.querySelector('colgroup');
       var last=Number(window.__rkLandLastVisibleIndex);
       if(cols&&last>=0&&last<18&&cols.children[last]){
+        var col=cols.children[last];
+        var current=parseFloat(col.style.width)||parseFloat(table.style.getPropertyValue('--w'+(last+1)))||0;
         var trailingOverflow=Math.max(0,table.scrollWidth-table.clientWidth);
         if(trailingOverflow>1){
-          var col=cols.children[last];
-          var current=parseFloat(col.style.width)||parseFloat(table.style.getPropertyValue('--w'+(last+1)))||0;
+          // Wider-than-container case: preserve horizontal scrolling and absorb
+          // only the measured trailing overflow in the current last visible track.
           var next=current+trailingOverflow;
           col.style.width=next+'px';
           table.style.setProperty('--w'+(last+1),next+'px');
-          var tableWidth=parseFloat(table.style.width)||containerWidth;
+          var tableWidth=parseFloat(table.style.width)||table.getBoundingClientRect().width;
           var filledWidth=tableWidth+trailingOverflow;
           table.style.setProperty('--rk-land-base-table-width',filledWidth+'px');
           table.style.setProperty('width',filledWidth+'px','important');
+        }else{
+          // Narrower-than-container case: fill the real scrollport content width.
+          // apply()/visibilityApply writes BASE-derived tracks before this rAF,
+          // so this delta is recomputed, never accumulated across recalculations.
+          var actualWidth=table.getBoundingClientRect().width;
+          var remaining=Math.max(0,container.clientWidth-actualWidth);
+          if(remaining>1){
+            var filledTrack=current+remaining;
+            col.style.width=filledTrack+'px';
+            table.style.setProperty('--w'+(last+1),filledTrack+'px');
+            var baseWidth=parseFloat(table.style.width)||actualWidth;
+            var filledTableWidth=baseWidth+remaining;
+            table.style.setProperty('--rk-land-base-table-width',filledTableWidth+'px');
+            table.style.setProperty('width',filledTableWidth+'px','important');
+          }
         }
       }
       if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(containerWidth);
