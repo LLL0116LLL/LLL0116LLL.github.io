@@ -7605,7 +7605,7 @@ for(var j=0;j<18;j++){
   var dragMetrics=window.__rkLandDragMetrics={gestures:0,lastGesture:null,totalReleaseSettles:0,totalInertiaSettles:0};
   var activeGestureMetrics=null;
   function readBases(containerWidth){
-    if(drag&&activeGestureMetrics)activeGestureMetrics.layoutReadsDuringDrag++;
+    if((drag||inertia)&&activeGestureMetrics)activeGestureMetrics.layoutReadsDuringDrag++;
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
     var measuredWidth=Number(containerWidth)>0?Number(containerWidth):container.clientWidth;
     bases={w:[],tableW:0,lastVisible:0,containerW:measuredWidth};
@@ -7624,6 +7624,7 @@ for(var j=0;j<18;j++){
   var geometryScrollRaf=0;
   window.__rkLandGeometryChanged=function(containerWidth){
     if(!mq.matches)return;
+    if(drag||inertia){pendingBasesRefresh=true;return;}
     // Geometry is rebuilt from the resize-maintained width cache and logical
     // scroll intent. Never inspect scrollLeft in the checkbox commit stack.
     var width=Number(containerWidth)>0?Number(containerWidth):(Number(window.__rkLandContainerWidth)||0);
@@ -7678,7 +7679,10 @@ for(var j=0;j<18;j++){
     table.style.setProperty('--rk-lsettled',target+'px');
     table.style.setProperty('--rk-lshift','0px');
     committedShift=target;
-    if(activeGestureMetrics)activeGestureMetrics.geometryCommitCount++;
+    if(activeGestureMetrics){
+      activeGestureMetrics.geometryCommitCount++;
+      if(drag)activeGestureMetrics.geometryWritesDuringDrag+=lastCol?4:3;
+    }
     if(reason==='release'||reason==='cancel')dragMetrics.totalReleaseSettles++;
     if(reason==='inertia-end'||reason==='inertia-interrupt')dragMetrics.totalInertiaSettles++;
     var baseMax=Math.max(0,bases.tableW-bases.containerW);
@@ -7734,7 +7738,7 @@ for(var j=0;j<18;j++){
   container.addEventListener('touchstart',function(e){
     lastTouchAt=Date.now();
     if(!mq.matches||e.touches.length!==1)return;
-    if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');}
+    if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');closeGestureMetrics();}
     if(e.target.closest('select,input,button'))return;
     var cell=e.target.closest('th,td');if(!cell)return;
     var col=cell.cellIndex;
@@ -7825,7 +7829,7 @@ for(var j=0;j<18;j++){
     var cell=e.target.closest('th,td');if(!cell)return;
     var col=cell.cellIndex;if(col!==0&&col!==1&&col!==2)return;
     e.stopImmediatePropagation(); // 冻结列手势不交给 app.js 整表横滚
-    if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');}
+    if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');closeGestureMetrics();}
     if(!bases)readBases();
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
