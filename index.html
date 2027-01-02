@@ -7552,9 +7552,9 @@ for(var j=0;j<18;j++){
   #rankingTable th.col-a,#rankingTable td.col-a,
   #rankingTable th.col-b,#rankingTable td.col-b,
   #rankingTable th.col-c,#rankingTable td.col-c{touch-action:pan-y!important}
-  #rankingTable th.col-b,#rankingTable td.col-b{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important}
-  #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--w1,40px) + var(--w2,60px) + var(--rk-lshift,0px))!important}
-  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important}
+  #rankingTable th.col-b,#rankingTable td.col-b{left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lshift,0px))!important}
+  #rankingTable th.col-c,#rankingTable td.col-c{left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lshift,0px))!important}
+  #rankingTable.rk-hide-2 th.col-c,#rankingTable.rk-hide-2 td.col-c{left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lshift,0px))!important}
   #rankingTable th.tag-filter-cell .tag-filter{}
   #rankingTable tbody tr td:nth-child(2),#rankingTable tbody tr td:nth-child(3){text-overflow:clip!important}
 }
@@ -7872,13 +7872,13 @@ for(var j=0;j<18;j++){
   .hardware-total-card .number-center{font-size:1.08rem}
   #rankingTable thead tr:first-child th.col-b,
   #rankingTable #filterRow th.col-b,
-  #rankingTable tbody td.col-b{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable tbody td.col-b{left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lshift,0px))!important;transform:none!important}
   #rankingTable thead tr:first-child th.col-c,
   #rankingTable #filterRow th.col-c,
-  #rankingTable tbody td.col-c{left:calc(var(--w1,40px) + var(--w2,60px) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable tbody td.col-c{left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lshift,0px))!important;transform:none!important}
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c,
-  #rankingTable.rk-hide-2 tbody td.col-c{left:calc(var(--w1,40px) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable.rk-hide-2 tbody td.col-c{left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lshift,0px))!important;transform:none!important}
 }
 </style>
 <style id="reading-center-20261225">
