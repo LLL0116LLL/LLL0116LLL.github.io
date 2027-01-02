@@ -9412,8 +9412,8 @@ for(var j=0;j<18;j++){
       for(var i=0;i<MAX_ITERATIONS;i++){
         var max=maxScroll();container.scrollLeft=max;
         var cell=lastCell();if(!cell)break;
-        var edge=innerRight(),right=cell.getBoundingClientRect().right,d=right-edge;
-        measurements.push({iteration:i+1,maxScrollLeft:max,cellRight:right,innerRight:edge,difference:d});
+        var edge=innerRight()-1,right=cell.getBoundingClientRect().right,d=right-edge;
+        measurements.push({iteration:i+1,maxScrollLeft:max,cellRight:right,innerRight:edge,targetRight:edge,insetPx:1,difference:d});
         if(Math.abs(d)<TOLERANCE){converged=true;break;}
         var before=corrections[activeMode]||0,after=setCorrection(before+d);
         if(Math.abs(after-before)<0.05)break;
@@ -9877,5 +9877,27 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
 })();
 </script>
 
+
+<style id="ranking-frame-radius-unified-20270102">
+/* One frame geometry: 12px outer frame, 11px inner clipping edge (1px border).
+   Header panes, body viewport and temporary drag slices share this exact radius. */
+:root{--rk-frame-radius:12px;--rk-frame-inner-radius:11px}
+#rankingContainer{border-radius:var(--rk-frame-radius)!important;background-clip:padding-box!important}
+.rk-headbar,.rk-headbar.rk-fixed14,.rk-headbar.rk-stuck{border-radius:var(--rk-frame-radius)!important}
+.rk-headbar .rk-head-a{border-top-left-radius:var(--rk-frame-inner-radius)!important;overflow:hidden!important}
+.rk-headbar .rk-head-stage{border-top-right-radius:var(--rk-frame-inner-radius)!important;overflow:hidden!important}
+.rk-ov-clip,.rk-ov-head-clip{
+  border-top-left-radius:var(--rk-frame-inner-radius)!important;
+  border-bottom-left-radius:var(--rk-frame-inner-radius)!important;
+  overflow:hidden!important;
+}
+.rk-slice{border-radius:var(--rk-frame-inner-radius)!important;overflow:hidden!important}
+#rankingTable thead tr:first-child th:first-child{border-top-left-radius:var(--rk-frame-inner-radius)!important}
+#rankingTable thead tr:first-child th:last-child{border-top-right-radius:var(--rk-frame-inner-radius)!important}
+#rankingTable tbody tr:last-child td:first-child{border-bottom-left-radius:var(--rk-frame-inner-radius)!important}
+#rankingTable tbody tr:last-child td:last-child{border-bottom-right-radius:var(--rk-frame-inner-radius)!important}
+.rk-ov-a tbody tr:last-child td:first-child{border-bottom-left-radius:var(--rk-frame-inner-radius)!important}
+.rk-ov-slide tbody tr:last-child td:last-child{border-bottom-right-radius:var(--rk-frame-inner-radius)!important}
+</style>
 </body>
 </html>
