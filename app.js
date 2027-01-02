@@ -95,9 +95,11 @@
         });
 
         // 分类默认展开第一个模块（电脑端/手机端同小程序）
-        function openFirstCategoryItem(panelId) {
+        function openFirstCategoryItem(panelId, itemIndex) {
             const panel = document.getElementById(panelId);
-            const item = panel && panel.querySelector('.accordion-item');
+            const items = panel ? panel.querySelectorAll('.accordion-item') : [];
+            const index = Number.isInteger(itemIndex) && itemIndex >= 0 ? itemIndex : 0;
+            const item = items[index] || items[0];
             if (item && !item.classList.contains('active')) {
                 const hdr = item.querySelector('.accordion-header');
                 if (hdr) hdr.click();
@@ -105,7 +107,7 @@
         }
 
         // 总览卡片点击跳转到分类明细
-        function jumpToCategory(panelId) {
+        function jumpToCategory(panelId, itemIndex) {
             switchTab('categories', { top: true });
 
             document.querySelectorAll('.cat-tab-btn').forEach(b => {
@@ -116,8 +118,8 @@
                 if (p.id === panelId) p.style.setProperty('display', 'grid', 'important');
                 else p.style.setProperty('display', 'none', 'important');
             });
-            // 从总览进哪个分类，就展开该分类第一个模块表格
-            openFirstCategoryItem(panelId);
+            // 从总览进入指定分类模块；未传索引时保持原先默认第一项
+            openFirstCategoryItem(panelId, itemIndex);
         }
 
 		// 跳转到书籍排行榜
