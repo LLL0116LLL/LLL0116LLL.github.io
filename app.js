@@ -625,15 +625,19 @@
 (function syncSiteHeaderStickyOffset(){
     const shell=document.querySelector('.site-header-shell');
     const title=shell&&shell.querySelector('header');
-    if(!shell||!title)return;
+    const nav=shell&&shell.querySelector('.nav-container');
+    if(!shell||!title||!nav)return;
     const measure=()=>{
-        const height=title.getBoundingClientRect().height;
-        shell.style.setProperty('--site-title-height',height+'px');
+        const titleHeight=title.getBoundingClientRect().height;
+        const navHeight=nav.getBoundingClientRect().height;
+        shell.style.setProperty('--site-title-height',titleHeight+'px');
+        document.documentElement.style.setProperty('--site-nav-height',navHeight+'px');
     };
     measure();
     window.addEventListener('resize',measure,{passive:true});
     if(typeof ResizeObserver!=='undefined'){
         const observer=new ResizeObserver(measure);
         observer.observe(title);
+        observer.observe(nav);
     }
 })();
