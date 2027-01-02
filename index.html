@@ -6957,6 +6957,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
   var bar=document.getElementById('rkColBar');
   if(bar&&!document.getElementById('rkLandBook')){
+    var group=document.createElement('div');group.className='rk-land-group';bar.appendChild(group);
     [[2,'书'],[3,'分册']].forEach(function(pair){
       var b=document.createElement('button');b.type='button';b.className='rk-land-btn';
       b.id=pair[0]===2?'rkLandBook':'rkLandVol';
@@ -6967,7 +6968,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         if(cb){cb.checked=!cb.checked;cb.dispatchEvent(new Event('change',{bubbles:true}));}
         setTimeout(function(){label();apply();},60);
       });
-      bar.appendChild(b);label();
+      group.appendChild(b);label();
       if(window.MutationObserver)new MutationObserver(label).observe(table,{attributes:true,attributeFilter:['class']});
     });
   }
@@ -8190,5 +8191,82 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
  #rkLandBook,#rkLandVol{position:static!important;transform:none!important}
 }
 </style>
+<style id="ranking-filter-and-button-group-v5-20270103">
+/* 筛选框：边框属于文字+箭头整体容器，箭头始终在同一个圆角边框内。 */
+#rankingTable #filterRow .rk-filter-control{
+ display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:max-content!important;max-width:100%!important;min-width:0!important;
+ height:30px!important;padding:0 4px!important;gap:3px!important;margin:0 auto!important;
+ border:1px solid #ddcda6!important;border-radius:6px!important;background:#fff!important;
+ vertical-align:middle!important;white-space:nowrap!important;overflow:hidden!important;
+}
+#rankingTable #filterRow th.tag-filter-cell{display:table-cell!important;text-align:center!important;white-space:nowrap!important}
+#rankingTable #filterRow th.tag-filter-cell .rk-filter-control{
+ display:inline-flex!important;width:calc((100% - 8px)/3)!important;max-width:calc((100% - 8px)/3)!important;
+ height:26px!important;padding:0 2px!important;margin:0 1px!important;gap:2px!important;
+}
+#rankingTable #filterRow .rk-filter-control select{
+ appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;
+ background:transparent!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;
+ display:block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;
+ height:100%!important;padding:0!important;margin:0!important;
+ text-align:center!important;text-align-last:center!important;white-space:nowrap!important;
+}
+#rankingTable #filterRow .rk-filter-control .rk-filter-arrow{
+ display:block!important;position:static!important;flex:none!important;width:0!important;height:0!important;
+ border-left:3px solid transparent!important;border-right:3px solid transparent!important;
+ border-top:4px solid #666!important;margin:0!important;padding:0!important;transform:none!important;
+ pointer-events:none!important;
+}
+/* 两枚按钮先组成单一 flex 组，再以组中心定位；保留既有按钮功能与等宽。 */
+#rkColBar{position:relative!important}
+#rkColBar .rk-land-group{
+ position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;width:max-content!important;height:max-content!important;margin:0!important;
+ z-index:8!important;white-space:nowrap!important;
+}
+#rkColBar .rk-land-group .rk-land-btn{
+ position:static!important;left:auto!important;top:auto!important;transform:none!important;
+ display:inline-flex!important;flex:0 0 84px!important;width:84px!important;min-width:84px!important;max-width:84px!important;
+ box-sizing:border-box!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;white-space:nowrap!important;padding:4px 2px!important;
+}
+@media (max-width:768px){
+ #rkColBar .rk-land-group{position:static!important;transform:none!important;margin:0 auto!important}
+ #rkColBar .rk-land-group .rk-land-btn{flex:1 1 0!important;width:clamp(52px,18vw,84px)!important;min-width:0!important;max-width:none!important}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rkColBar .rk-land-group{position:static!important;transform:none!important;margin:0 auto!important}
+}
+</style>
+<script id="ranking-filter-group-measure-v5-20270103">
+(function(){
+ function fit(){
+  document.querySelectorAll('#rankingTable #filterRow .rk-filter-control').forEach(function(group){
+   var select=group.querySelector('select'),arrow=group.querySelector('.rk-filter-arrow');
+   if(!select||!arrow)return;
+   var option=select.selectedOptions&&select.selectedOptions[0],label=option?option.textContent:(select.value||'');
+   var cs=getComputedStyle(select),canvas=fit.canvas||(fit.canvas=document.createElement('canvas'));
+   var ctx=canvas.getContext('2d');ctx.font=cs.font;
+   var measured=Math.ceil(ctx.measureText(label).width)+2;
+   var cell=group.parentElement,tagCell=cell&&cell.classList.contains('tag-filter-cell');
+   var available=(tagCell?group.clientWidth:cell.clientWidth)- (tagCell?4:8)-arrow.getBoundingClientRect().width-3;
+   select.style.width=Math.max(1,Math.min(measured,available))+'px';
+  });
+ }
+ var queued=false;
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;fit()})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);else schedule();
+ document.addEventListener('change',function(e){if(e.target&&e.target.matches('#filterRow select'))schedule()},true);
+ window.addEventListener('resize',schedule,{passive:true});
+ if(typeof MutationObserver!=='undefined'){
+  var mo=new MutationObserver(schedule);
+  function attach(){var row=document.querySelector('#rankingTable #filterRow');if(row)mo.observe(row,{subtree:true,childList:true,characterData:true,attributes:true})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach);else attach();
+ }
+})();
+</script>
 </body>
 </html>
