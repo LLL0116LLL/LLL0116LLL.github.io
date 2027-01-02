@@ -7884,15 +7884,30 @@ for(var j=0;j<18;j++){
   .furniture-card h3{font-size:.85rem;white-space:nowrap}
   .furniture-card .number-center{font-size:1.08rem;white-space:nowrap}
   .hardware-total-card .number-center{font-size:1.08rem}
+  /* 书/分册冻结列：left 保持静态，只用合成 transform 跟随拖动。
+     旧规则把每帧变化的 --rk-lshift 写进 sticky left，并强制 transform:none；
+     334 行时 WebKit 需反复重算全部冻结单元格的 sticky 几何，导致唯独左侧掉帧。
+     transform 不改变列轨道/left 几何；序号列仍在更高层级，遮挡关系与贴边不变。 */
   #rankingTable thead tr:first-child th.col-b,
   #rankingTable #filterRow th.col-b,
-  #rankingTable tbody td.col-b{left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable tbody td.col-b{
+    left:var(--rk-freeze-left-b,var(--w1,40px))!important;
+    transform:translate3d(var(--rk-lshift,0px),0,0)!important;
+  }
   #rankingTable thead tr:first-child th.col-c,
   #rankingTable #filterRow th.col-c,
-  #rankingTable tbody td.col-c{left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable tbody td.col-c{
+    left:var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px)))!important;
+    transform:translate3d(var(--rk-lshift,0px),0,0)!important;
+    box-shadow:none!important;
+    border-right:1px solid var(--border-color)!important;
+  }
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c,
-  #rankingTable.rk-hide-2 tbody td.col-c{left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lshift,0px))!important;transform:none!important}
+  #rankingTable.rk-hide-2 tbody td.col-c{
+    left:var(--rk-freeze-left-b,var(--w1,40px))!important;
+    transform:translate3d(var(--rk-lshift,0px),0,0)!important;
+  }
 }
 </style>
 <style id="reading-center-20261225">
