@@ -271,6 +271,15 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
  #rankingTable thead tr.filters th{background-clip:padding-box!important}
 }
 </style>
+<style id="landscape-header-row-geometry-20270102">
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ :root{--ranking-label-height:30px}
+ #rankingTable thead tr.labels th{height:30px!important;min-height:30px!important;max-height:30px!important;box-sizing:border-box!important}
+ #rankingTable thead tr.filters th{top:30px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:0!important;box-sizing:border-box!important;vertical-align:middle!important}
+ #rankingTable thead tr.filters .filter-select{height:22px!important;min-height:22px!important;max-height:22px!important;margin:0!important;box-sizing:border-box!important;line-height:20px!important}
+ #rankingTable thead tr.filters .tag-filters{height:22px!important;min-height:22px!important;max-height:22px!important;align-items:center!important}
+}
+</style>
 </head>
 <body>
 <div class="page">
@@ -458,6 +467,24 @@ function patchVirtualRow(tr,r,index,count){
  tr._rowData=r;tr._rowIndex=index;
  return tr;
 }
+function patchVisibleColumnCell(tr,r,i){
+ if(!tr||!r||!tr._cells)return;
+ let td=tr._cells.get(i);
+ if(!td){
+  td=document.createElement('td');td.dataset.col=String(i);
+  if(i===1)td.classList.add('book-cell','drag-zone');
+  if(i===2||i===0)td.classList.add('drag-zone');
+  const next=LABELS.map((_,index)=>index).find(index=>index>i&&visible[index]&&tr._cells.has(index));
+  if(next!==undefined)tr.insertBefore(td,tr._cells.get(next));else tr.appendChild(td);
+  tr._cells.set(i,td);
+ }
+ if(i===1){
+  let span=td.firstElementChild;
+  if(!span){span=document.createElement('span');span.className='book-title';td.appendChild(span)}
+  span.textContent=r.name||'';span.title=r.name||'';span.setAttribute('aria-label',r.name||'');
+ }else if(i===3)td.innerHTML=rowCell(r,i);
+ else td.textContent=rowText(r,i);
+}
 function syncBodyChildren(nodes){
  const keep=new Set(nodes);
  let child=body.firstElementChild;
@@ -592,25 +619,26 @@ function setGeometry(metrics){
  const fillExtra=Math.max(0,containerWidth-sum);
  if(last>=0&&fillExtra>0){widths[last]+=fillExtra;sum+=fillExtra}
  shift=clampShift(shift);
- const signature=visibleCols.join(','),changed=signature!==lastColSignature;
+ const signature=visibleCols.join(','),previousCols=lastColSignature?lastColSignature.split(',').map(Number):[],changed=signature!==lastColSignature;
  if(changed){
-  // Hide path: detach the disappearing cell from each rendered virtual row first.
-  // This avoids moving every following cell left before patchVirtualRow removes it.
   const nextVisible=new Set(visibleCols);
-  if(lastColSignature){
-   lastColSignature.split(',').map(Number).forEach(index=>{
-    if(nextVisible.has(index))return;
-    activeRows.forEach(tr=>{
-     const cell=tr._cells&&tr._cells.get(index);
-     if(cell){cell.remove();tr._cells.delete(index)}
-    });
+  previousCols.forEach(index=>{
+   if(nextVisible.has(index))return;
+   activeRows.forEach(tr=>{
+    const cell=tr._cells&&tr._cells.get(index);
+    if(cell){cell.remove();tr._cells.delete(index)}
    });
-  }
-  buildColumns();lastAppliedWidths=[];buildHead()
+  });
+  buildColumns();buildHead();
+  // Add only newly visible cells to the existing virtual window.
+  visibleCols.forEach(index=>{
+   if(previousCols.includes(index))return;
+   activeRows.forEach(tr=>patchVisibleColumnCell(tr,tr._rowData,index));
+  });
  }
  visibleCols.forEach((sourceIndex,visibleIndex)=>{
-  const col=cols.children[visibleIndex],w=widths[sourceIndex];
-  if(lastAppliedWidths[sourceIndex]!==w){col.style.width=w+'px';col.setAttribute('width',w+'px');lastAppliedWidths[sourceIndex]=w}
+  const col=cols.children[visibleIndex],w=widths[sourceIndex],cssWidth=w+'px';
+  if(col.style.width!==cssWidth){col.style.width=cssWidth;col.setAttribute('width',cssWidth)}
  });
  if(table.dataset.lastVisible!==String(last))table.dataset.lastVisible=String(last);
  table.dataset.visibleColumns=signature;table.dataset.fillExtra=String(fillExtra);table.dataset.containerWidth=String(containerWidth);
@@ -633,7 +661,7 @@ function scheduleFrame(geometry,render,resetShift){
   if(reset){shift=0;shell.scrollLeft=0;}
   const metrics=measureViewport();
   const changed=doGeometry?setGeometry(metrics):false;
-  if(doRender||changed)renderVirtualWindow(changed,metrics);
+  if(doRender||changed)renderVirtualWindow(false,metrics);
   if(doGeometry)updateColumnCount();
  });
 }
