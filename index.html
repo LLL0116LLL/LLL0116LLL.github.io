@@ -5973,6 +5973,47 @@ setTimeout(function(){rebuild();checkStuck();},60);setTimeout(checkStuck,200);se
 #rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-16 col:nth-child(16),
 #rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-17 col:nth-child(17),
 #rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-18 col:nth-child(18){display:none!important}
+/* Hidden col elements must remain table-column tracks outside portrait:
+   display:none removes the track while the 18 matching cells remain in rows,
+   shifting later cells into the wrong tracks. Keep the zero-width slots. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-2 col:nth-child(2),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-3 col:nth-child(3),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-4 col:nth-child(4),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-5 col:nth-child(5),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 col:nth-child(6),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-7 col:nth-child(7),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-8 col:nth-child(8),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-9 col:nth-child(9),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-10 col:nth-child(10),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-11 col:nth-child(11),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-12 col:nth-child(12),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-13 col:nth-child(13),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-14 col:nth-child(14),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-15 col:nth-child(15),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-16 col:nth-child(16),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-17 col:nth-child(17),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-18 col:nth-child(18){display:table-column!important}
+}
+@media (min-width:769px){
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-2 col:nth-child(2),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-3 col:nth-child(3),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-4 col:nth-child(4),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-5 col:nth-child(5),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-6 col:nth-child(6),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-7 col:nth-child(7),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-8 col:nth-child(8),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-9 col:nth-child(9),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-10 col:nth-child(10),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-11 col:nth-child(11),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-12 col:nth-child(12),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-13 col:nth-child(13),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-14 col:nth-child(14),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-15 col:nth-child(15),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-16 col:nth-child(16),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-17 col:nth-child(17),
+#rankingContainer:not(.rk-slice-on) #rankingTable.rk-hide-18 col:nth-child(18){display:table-column!important}
+}
 #rkColList label{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;line-height:1.5;color:var(--text-main);cursor:pointer;padding:1px 0;white-space:nowrap}
 #rkColList input{width:13px;height:13px;margin:0;accent-color:#8a5a1e;flex:none}
 @media (min-width:769px){
