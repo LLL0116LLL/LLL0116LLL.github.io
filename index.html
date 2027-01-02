@@ -3816,9 +3816,35 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
             if (!isMobilePortrait() && (shift !== 0 || rkMargin)) resetPortraitShift();
             if (!isMobile()) settleSpacer();
         });
-        /* 列显示隐藏书/分册时由列显示脚本调用：把横滑隐藏偏移等价重置为 0
-           （负边距清零、scrollLeft 等量补偿，各列视觉位置不跳） */
+        function isPhoneLandscape() {
+            return window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+        }
+        /* 横版恢复与 resize 的共用清理：只撤销竖版状态，不写入竖版 left。
+           横版冻结偏移随后唯一由 finishLandscapeWidth() 按实际列轨道重算。 */
+        function clearPortraitOverridesForLandscape() {
+            cancelJsInertia();
+            if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+            if (transformState) { clearTransformDx(); transformState = null; }
+            drag = null; pendingSlice = null; pendingDxTotal = null;
+            if (slice && slice.parentNode) slice.parentNode.removeChild(slice);
+            slice = null;
+            wrap.classList.remove('rk-tdragging', 'rk-dragging');
+            findDragRules();
+            if (leftBRule) leftBRule.style.removeProperty('left');
+            if (leftCRule) leftCRule.style.removeProperty('left');
+            if (dragRule) dragRule.style.removeProperty('transform');
+            shift = 0; rkMargin = 0; expectedPortraitScroll = null;
+            table.style.removeProperty('--rk-ml');
+            table.style.removeProperty('--rk-shift');
+            table.style.marginRight = '';
+            window.__rkShift = 0;
+        }
+        /* 列显隐及 resize 共用入口。横版必须先清竖版覆盖，绝不写回 leftBaseB/C。 */
         function resetPortraitShift() {
+            if (isPhoneLandscape()) {
+                clearPortraitOverridesForLandscape();
+                return;
+            }
             cancelJsInertia();
             if (transformState) { clearTransformDx(); transformState = null; }
             shift = 0; rkMargin = 0; expectedPortraitScroll = null;
@@ -3835,14 +3861,9 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
         window.__rkResetShift = function () {
             if (isMobilePortrait()) {
                 resetPortraitShift();
-            } else if(window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches) {
-                /* 离开竖版时，必须撤销 mobilefix25 在 CSSOM 中写入的冻结列 left。
-                   竖版测得的 34/86px 不是横版几何；仅把 shift 归零不会清掉它们，
-                   会覆盖横版 finishLandscapeWidth() 按真实轨道测得的偏移。 */
-                findDragRules();
-                if (leftBRule) leftBRule.style.removeProperty('left');
-                if (leftCRule) leftCRule.style.removeProperty('left');
-                if (dragRule) dragRule.style.removeProperty('transform');
+            } else if(isPhoneLandscape()) {
+                clearPortraitOverridesForLandscape();
+            } else {
                 shift = 0; rkMargin = 0;
                 table.style.removeProperty('--rk-ml');
                 table.style.removeProperty('--rk-shift');
