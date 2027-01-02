@@ -7847,5 +7847,55 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 
+
+<style id="ranking-narrow-filter-boxes-20270102">
+/* 仅加宽原本因单元格内4px+4px留白而显示不全的筛选框；不改变th/td列宽、行高或表格布局。
+   data-col映射：0序号、4国籍、5作者、6字数、7页数、8价格、9每页字数、
+   10每个字价格、11-15各比例、16总比例、17排名。书/分册和标签三筛选保持原宽。 */
+#rankingTable #filterRow select[data-col="0"],
+#rankingTable #filterRow select[data-col="4"],
+#rankingTable #filterRow select[data-col="5"],
+#rankingTable #filterRow select[data-col="6"],
+#rankingTable #filterRow select[data-col="7"],
+#rankingTable #filterRow select[data-col="8"],
+#rankingTable #filterRow select[data-col="9"],
+#rankingTable #filterRow select[data-col="10"],
+#rankingTable #filterRow select[data-col="11"],
+#rankingTable #filterRow select[data-col="12"],
+#rankingTable #filterRow select[data-col="13"],
+#rankingTable #filterRow select[data-col="14"],
+#rankingTable #filterRow select[data-col="15"],
+#rankingTable #filterRow select[data-col="16"],
+#rankingTable #filterRow select[data-col="17"],
+.rk-headbar select[data-col="0"],.rk-headbar select[data-col="4"],
+.rk-headbar select[data-col="5"],.rk-headbar select[data-col="6"],
+.rk-headbar select[data-col="7"],.rk-headbar select[data-col="8"],
+.rk-headbar select[data-col="9"],.rk-headbar select[data-col="10"],
+.rk-headbar select[data-col="11"],.rk-headbar select[data-col="12"],
+.rk-headbar select[data-col="13"],.rk-headbar select[data-col="14"],
+.rk-headbar select[data-col="15"],.rk-headbar select[data-col="16"],
+.rk-headbar select[data-col="17"],
+.rk-ov-head select[data-col="0"],.rk-ov-head select[data-col="4"],
+.rk-ov-head select[data-col="5"],.rk-ov-head select[data-col="6"],
+.rk-ov-head select[data-col="7"],.rk-ov-head select[data-col="8"],
+.rk-ov-head select[data-col="9"],.rk-ov-head select[data-col="10"],
+.rk-ov-head select[data-col="11"],.rk-ov-head select[data-col="12"],
+.rk-ov-head select[data-col="13"],.rk-ov-head select[data-col="14"],
+.rk-ov-head select[data-col="15"],.rk-ov-head select[data-col="16"],
+.rk-ov-head select[data-col="17"],
+.rk-clone select[data-col="0"],.rk-clone select[data-col="4"],
+.rk-clone select[data-col="5"],.rk-clone select[data-col="6"],
+.rk-clone select[data-col="7"],.rk-clone select[data-col="8"],
+.rk-clone select[data-col="9"],.rk-clone select[data-col="10"],
+.rk-clone select[data-col="11"],.rk-clone select[data-col="12"],
+.rk-clone select[data-col="13"],.rk-clone select[data-col="14"],
+.rk-clone select[data-col="15"],.rk-clone select[data-col="16"],
+.rk-clone select[data-col="17"]{
+  width:100%!important;max-width:100%!important;
+  margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;
+}
+</style>
+
 </body>
 </html>
