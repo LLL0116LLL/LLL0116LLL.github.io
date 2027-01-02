@@ -9581,9 +9581,9 @@ for(var j=0;j<18;j++){
   }
 }
 
-/* Three tag controls: the label width, not the count of controls, determines
-   each share. Flex gaps are explicit; each select width includes its padding,
-   border and the custom arrow's reserved slot (border-box sizing). */
+/* Three tag controls: the measured selected-label width determines each
+   share. The final control has no trailing margin; every select width includes
+   padding, border and the custom arrow's reserved slot (border-box sizing). */
 #rankingTable #filterRow th.tag-filter-cell,
 .rk-clone thead th.tag-filter-cell,
 .rk-headbar th.tag-filter-cell {
@@ -9613,6 +9613,11 @@ for(var j=0;j<18;j++){
   appearance:none!important;
   background-size:5px 4px!important;
   background-position:right 2px center!important;
+}
+#rankingTable #filterRow th.tag-filter-cell select.tag-filter:last-child,
+.rk-clone thead th.tag-filter-cell select.tag-filter:last-child,
+.rk-headbar th.tag-filter-cell select.tag-filter:last-child {
+  margin-right:0!important;
 }
 
 /* Four navigation buttons form one continuous dark hero band with the title
