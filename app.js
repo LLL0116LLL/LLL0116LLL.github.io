@@ -364,6 +364,8 @@
 						const v = getTagValues(row)[tagDim];
 						if (v) counts[v] = (counts[v] || 0) + 1;
 					});
+					// 阅读筛选固定保留「在读」选项，即使当前分类计数为 0。
+					if (tagDim === 'read' && !Object.prototype.hasOwnProperty.call(counts, '在读')) counts['在读'] = 0;
 					// 该维度「有值」的总数
 					counts['__has__'] = data.filter(row => (getTagValues(row)[tagDim] || '') !== '').length;   // 👈 加这行
 				} else {
