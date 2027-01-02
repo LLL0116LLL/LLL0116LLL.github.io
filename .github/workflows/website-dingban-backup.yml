@@ -1,0 +1,76 @@
+name: Website Dingban Backup ZIP
+
+on:
+  workflow_dispatch:
+  # Bootstrap the isolated pack branch without changing the protected main branch.
+  push:
+    branches:
+      - backup/website-dingban-32469f5-pack
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the exact dingban commit
+        uses: actions/checkout@v4
+        with:
+          ref: 32469f5e6124c7765f027ea82607cb9ecbf33a03
+          fetch-depth: 0
+
+      - name: Build and verify complete source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET_SHA="32469f5e6124c7765f027ea82607cb9ecbf33a03"
+          ZIP_NAME="website-dingban-32469f5-backup.zip"
+
+          git cat-file -e "${TARGET_SHA}^{commit}"
+          git archive --format=zip --output="$ZIP_NAME" "$TARGET_SHA"
+
+          python3 - <<'PY'
+          import os, sys, zipfile
+          path = "website-dingban-32469f5-backup.zip"
+          expected_count = 39
+          expected_total = 1648490
+          required = [
+              "index.html",
+              "app.js",
+              "README.md",
+              "data.json",
+              "miniapp-bookshelf/data.js",
+              "reading-records.json",
+              "排名.csv",
+          ]
+          with zipfile.ZipFile(path) as z:
+              entries = [i for i in z.infolist() if not i.is_dir()]
+              names = {i.filename for i in entries}
+              count = len(entries)
+              total = sum(i.file_size for i in entries)
+              print(f"ARCHIVE_FILE_COUNT={count}")
+              print(f"ARCHIVE_UNCOMPRESSED_BYTES={total}")
+              for name in required:
+                  ok = name in names
+                  print(f"REQUIRED_FILE {name}: {'PASS' if ok else 'FAIL'}")
+                  if not ok:
+                      raise SystemExit(f"Missing required file: {name}")
+              if count != expected_count:
+                  raise SystemExit(f"Expected {expected_count} files, got {count}")
+              if total != expected_total:
+                  raise SystemExit(f"Expected {expected_total} bytes, got {total}")
+          PY
+
+          unzip -t "$ZIP_NAME"
+          echo "ZIP_BYTES=$(stat -c '%s' "$ZIP_NAME")"
+          echo "ZIP_SHA256=$(sha256sum "$ZIP_NAME" | awk '{print $1}')"
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-dingban-32469f5-backup
+          path: website-dingban-32469f5-backup.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 90
