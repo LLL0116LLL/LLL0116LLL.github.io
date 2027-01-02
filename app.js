@@ -40,12 +40,12 @@
         let restoringScroll = false;
         let scrollRestoreToken = 0;
         window.addEventListener('scroll', () => {
-            if (currentTab && !restoringScroll) tabScrollPos[currentTab] = window.scrollY;
+            if (currentTab && !restoringScroll) tabScrollPos[currentTab] = Math.max(tabScrollPos[currentTab] || 0, window.scrollY);
         }, { passive: true });
 
         function switchTab(target, opts) {
             opts = opts || {};
-            if (currentTab && currentTab !== target) tabScrollPos[currentTab] = window.scrollY;
+            if (currentTab && currentTab !== target) tabScrollPos[currentTab] = Math.max(tabScrollPos[currentTab] || 0, window.scrollY);
             navBtns.forEach(b => b.classList.remove('active'));
             tabContents.forEach(c => c.classList.remove('active'));
 
