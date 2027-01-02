@@ -7977,5 +7977,62 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 
+<style id="ranking-control-centering-20270103">
+/* 筛选文字与箭头收紧成视觉组；列显示文字、计数括号与箭头紧凑。 */
+#rankingTable #filterRow select,#rankingTable #filterRow .tag-filter,
+.rk-headbar select,.rk-headbar .tag-filter,.rk-ov-head select,.rk-ov-head .tag-filter,
+.rk-clone thead select,.rk-clone thead .tag-filter{
+ box-sizing:border-box!important;text-align:center!important;text-align-last:center!important;
+ padding-left:0!important;padding-right:8px!important;background-position:right 2px center!important;
+ background-repeat:no-repeat!important;background-size:5px 4px!important;
+}
+#rkColBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+#rkColCount{margin-left:0!important}
+.rk-land-btn{display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;box-sizing:border-box!important;white-space:nowrap!important}
+#rkLandBook,#rkLandVol{min-width:0!important;box-sizing:border-box!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important}
+#rkColBar{align-items:center!important;justify-content:center!important}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #rkColBar{justify-items:center!important;align-items:center!important}
+ #rkLandBook,#rkLandVol{width:100%!important;min-width:0!important}
+}
+/* 四个站点导航按钮：桌面相邻文字净距 58px -> 29px；移动端 6px -> 3px。 */
+.site-header-shell>.nav-container{gap:5px!important}
+.site-header-shell>.nav-container>.nav-btn{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;padding-left:12px!important;padding-right:12px!important;
+}
+@media (max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ .site-header-shell>.nav-container{column-gap:3px!important}
+ .site-header-shell>.nav-container>.nav-btn{padding-left:0!important;padding-right:0!important}
+}
+/* 表头行置于吸顶导航下；第二行紧接第一行，避免两行争用同一 sticky top。 */
+#rankingTable thead tr:first-child th,.rk-headbar thead tr:first-child th,
+.rk-ov-head thead tr:first-child th,.rk-clone thead tr:first-child th{
+ top:var(--site-nav-height,0px)!important;
+}
+#rankingTable thead tr#filterRow th,.rk-headbar thead tr#filterRow th,
+.rk-ov-head thead tr#filterRow th,.rk-clone thead tr#filterRow th{
+ position:sticky!important;top:calc(var(--site-nav-height,0px) + var(--rk-head-row-height,24px))!important;
+ z-index:6!important;
+}
+</style>
+<script id="ranking-sticky-row-measure-20270103">
+(function(){
+ function sync(){
+  var t=document.getElementById('rankingTable'),r=t&&t.tHead&&t.tHead.rows&&t.tHead.rows[0];
+  if(!r)return;
+  var h=r.getBoundingClientRect().height;
+  if(h>0)document.documentElement.style.setProperty('--rk-head-row-height',h+'px');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+ window.addEventListener('resize',sync,{passive:true});
+ if(typeof ResizeObserver!=='undefined'){
+  var t=document.getElementById('rankingTable'),r=t&&t.tHead&&t.tHead.rows&&t.tHead.rows[0];
+  if(r)new ResizeObserver(sync).observe(r);
+ }
+})();
+</script>
 </body>
 </html>
