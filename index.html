@@ -7754,6 +7754,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     box-shadow:0 6px 24px rgba(51,36,27,.25);
 }
 .site-header-shell>header{
+    background:transparent!important;
     border-bottom:0!important;
     box-shadow:none!important;
 }
@@ -7761,7 +7762,11 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     position:relative;
     top:auto;
     z-index:auto;
-    background:transparent;
+    padding-top:8px!important;
+    background:transparent!important;
+}
+@media (max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+    .site-header-shell>.nav-container{padding-top:6px!important;}
 }
 
 /* 表格列显示底部面板是明确的模态层，必须高于吸顶标题壳；表格本体仍在导航下方滑过。 */
