@@ -7324,7 +7324,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
-  var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,62,68,70,40];
+  var BASE=[40,60,66,160,40,76,50,44,44,64,64,54,54,54,62,68,70,40];
   // Cache only a measurable, visible scrollport width. A zero-width initial
   // hidden tab is pending, not a valid geometry result.
   var cachedContainerWidth=container.clientWidth||0,containerWidthPending=cachedContainerWidth<50;
@@ -8803,6 +8803,11 @@ for(var j=0;j<18;j++){
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
   #rankingTable #filterRow select.col-filter:not(.tag-filter){
     font-size:10px!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter{
+    font-size:10px!important;
+    padding:0 4px 0 0!important;
+    background-position:right 1px center!important;
   }
 }
 </style>
