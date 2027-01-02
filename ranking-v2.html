@@ -279,7 +279,7 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
   </nav>
   <div class="legacy-hint"><button type="button" id="helpButton" aria-expanded="false">💡 提示 ▾</button><div id="helpPanel" hidden>左右滑动查看完整数据；点击表头文字可进行从大到小 / 从小到大排序；绿色底色为原表绿色标记行。标签列三个下拉可分别筛选「刷边/真皮/阅读」，可任意组合。序号列固定不动，按住书/分册向左拖可隐藏；隐藏后从序号列向右拖恢复，也可在「列显示」里勾选。共334行。</div></div>
   <div class="legacy-controls">
-   <input class="search" id="search" type="search" placeholder="🔍 搜索书名 / 作者" aria-label="按书名或作者搜索">
+   <input class="search" id="search" type="search" placeholder="🔍 搜索书名、分册或作者…" aria-label="按书名、分册或作者搜索">
    <div id="rkColBar"><button type="button" id="rkColBtn">列显示 <span id="rkColCount"></span> ▾</button><span id="rkColHint">勾选显示的列（序号常显）</span><span class="legacy-spacer"></span><button type="button" id="rkLandBook" class="rk-land-btn" hidden>隐藏书</button><button type="button" id="rkLandVol" class="rk-land-btn" hidden>隐藏分册</button><button type="button" id="rkColAll" hidden>全部显示</button><button type="button" id="rkColDone" hidden>完成</button></div>
   </div>
  </section>
@@ -530,7 +530,7 @@ function applyFilters(metrics=null){
  const keyword=search.trim().toLocaleLowerCase();
  let out=rows.filter(r=>{
   if(!inCategory(r))return false;
-  if(keyword&&!String(r.name||'').toLocaleLowerCase().includes(keyword)&&!String(r.author||'').toLocaleLowerCase().includes(keyword))return false;
+  if(keyword&&!String(r.name||'').toLocaleLowerCase().includes(keyword)&&!String(r.vol||'').toLocaleLowerCase().includes(keyword)&&!String(r.author||'').toLocaleLowerCase().includes(keyword))return false;
   const vals=needsValues?getVals(r):null;
   for(const f of active){
    if(f.tag){const v=f.tag==='edge'?r.edgeType||'':f.tag==='leather'?r.leatherType||'':r.readStatus||'';if(f.value==='__has__'){if(!v)return false}else if(v!==f.value)return false}
