@@ -8935,7 +8935,29 @@ for(var j=0;j<18;j++){
 })();
 </script>
 
+
+
+<style id="landscape-ranking-content-height-20270102">
+/* 横屏排行榜高度按实际表格内容收缩；视口高度只作为上限。
+   少行时不再被早期 100dvh-3px 固定高度规则撑满；
+   多行时达到上限后仍由 rankingContainer 自身纵向滚动。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) {
+  .rk-wrap { min-height:0 !important; }
+  #rankingContainer {
+    height:auto !important;
+    min-height:0 !important;
+    max-height:calc(100dvh - 3px) !important;
+    overflow-x:auto !important;
+    overflow-y:auto !important;
+  }
+  #rankingContainer.rk-lpane-mode {
+    height:auto !important;
+    min-height:0 !important;
+    max-height:calc(100dvh - 3px) !important;
+  }
+}
+</style>
+
 </body>
 
 </html>
-
