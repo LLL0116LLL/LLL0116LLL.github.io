@@ -454,6 +454,24 @@
             const fullLabel = option.dataset.fullLabel || option.textContent;
             const label = value === '__has__' ? fullLabel.replace(/\s+\(\d+\)$/, '') : value === '__green__' ? '绿色行' : value === '__white__' ? '白色行' : (value || '全部');
             option.textContent = label;
+            const landscapePhone = window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches;
+            if (landscapePhone) {
+                // Phone landscape is a fixed 10px typography contract. Never run
+                // the legacy min-5px shrink-to-fit path for any filter, including tags.
+                const style = window.getComputedStyle(sel);
+                const canvas = fitRankingSelectText.canvas || (fitRankingSelectText.canvas = document.createElement('canvas'));
+                const ctx = canvas.getContext && canvas.getContext('2d');
+                let measured = 0;
+                if (ctx) {
+                    ctx.font = (style.fontWeight || '400') + ' 10px ' + (style.fontFamily || 'sans-serif');
+                    measured = ctx.measureText(label).width;
+                } else {
+                    measured = Array.from(label).reduce((sum, ch) => sum + 10 * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+                }
+                sel.style.setProperty('font-size', '10px', 'important');
+                sel.style.setProperty('background-position', 'calc(50% + ' + (measured / 2 + 0.75).toFixed(2) + 'px) center', 'important');
+                return;
+            }
             sel.style.fontSize = '';
             const style = window.getComputedStyle(sel);
             const base = parseFloat(style.fontSize) || 12;
@@ -541,11 +559,45 @@
             });
 
             if (landscape) {
-                // The landscape controller is the sole live column-width owner (colgroup).
+                // The landscape controller remains the sole colgroup owner, but
+                // receives 10px measured minimums for the currently selected labels.
+                // This prevents the old font shrinker from hiding long values in narrow tracks.
+                const canvas = updateRankingFilterColumnWidths.canvas ||
+                    (updateRankingFilterColumnWidths.canvas = document.createElement('canvas'));
+                const ctx = canvas.getContext && canvas.getContext('2d');
+                const minWidths = Array(18).fill(0);
+                const labelFor = sel => {
+                    const option = sel.options[sel.selectedIndex];
+                    if (!option) return '';
+                    const full = option.dataset.fullLabel || option.textContent;
+                    return sel.value === '__has__' ? full.replace(/\\s+\\(\\d+\\)$/, '')
+                        : (sel.value === '__green__' ? '绿色行' : sel.value === '__white__' ? '白色行' : (sel.value || '全部'));
+                };
+                const measure10 = sel => {
+                    const label = labelFor(sel);
+                    const style = window.getComputedStyle(sel);
+                    if (ctx) {
+                        ctx.font = (style.fontWeight || '400') + ' 10px ' + (style.fontFamily || 'sans-serif');
+                        return ctx.measureText(label).width;
+                    }
+                    return Array.from(label).reduce((sum, ch) => sum + 10 * (ch.charCodeAt(0) > 255 ? 1 : 0.55), 0);
+                };
+                selects.forEach(sel => {
+                    const index = Number(sel.dataset.col);
+                    if (!Number.isInteger(index) || index < 0 || index >= 18 || index === 3) return;
+                    minWidths[index] = Math.max(minWidths[index], Math.ceil(measure10(sel) + 12));
+                });
+                const tagCell = filterRow.querySelector('th.tag-filter-cell');
+                if (tagCell && !table.classList.contains('rk-hide-' + (tagCell.cellIndex + 1))) {
+                    const tagNeeds = Array.from(tagCell.querySelectorAll('select.tag-filter')).map(sel => measure10(sel) + 10);
+                    minWidths[tagCell.cellIndex] = Math.max(minWidths[tagCell.cellIndex], Math.ceil(tagNeeds.reduce((sum, width) => sum + width, 0) + 4));
+                }
+                window.__rkLandFilterMinWidths = minWidths;
                 for (let i = 1; i <= 18; i++) table.style.removeProperty('--rk-filter-w' + i);
                 table.__rankingDynamicWidthCols = [];
                 if (typeof window.__rkLandApply === 'function') window.__rkLandApply();
             } else {
+                window.__rkLandFilterMinWidths = null;
             const measure = sel => {
                 const option = sel.options[sel.selectedIndex];
                 if (!option) return 0;
