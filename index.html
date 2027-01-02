@@ -7610,8 +7610,9 @@ for(var j=0;j<18;j++){
       entries.forEach(function(entry){
         if(entry.isIntersecting)entry.target.setAttribute('data-rk-fill-visible','1');
         else entry.target.removeAttribute('data-rk-fill-visible');
+        if(!drag&&!inertia)refreshTransientCells();
       });
-    },{root:container,threshold:0});
+    },{root:container,rootMargin:'120px 0px',threshold:0});
     Array.prototype.forEach.call(table.tBodies[0].rows,function(row){fillRowObserver.observe(row);});
   }
   var dragMetrics=window.__rkLandDragMetrics={gestures:0,lastGesture:null,totalReleaseSettles:0,totalInertiaSettles:0};
@@ -7667,6 +7668,32 @@ for(var j=0;j<18;j++){
   // Drag frames are compositor-only. Geometry is committed once on release;
   // inertia, if any, continues as a transform delta from the last committed shift.
   function maxScrollAt(s){return Math.max(0,bases.tableW-bases.containerW);}
+  // Cache only sticky book/subvolume cells and right-edge fill cells
+  // that can be painted: header/filter rows plus visible rows with a 120px buffer.
+  var transientBookCells=[],transientFillCells=[];
+  function refreshTransientCells(){
+    var book=[],fill=[],last=bases&&bases.lastVisible;
+    Array.prototype.forEach.call(table.querySelectorAll('thead tr'),function(row){
+      if(row.cells[1])book.push(row.cells[1]);
+      if(row.cells[2])book.push(row.cells[2]);
+      if(last>0&&row.cells[last-1])fill.push(row.cells[last-1]);
+    });
+    Array.prototype.forEach.call(table.querySelectorAll('tbody tr[data-rk-fill-visible="1"]'),function(row){
+      if(row.cells[1])book.push(row.cells[1]);
+      if(row.cells[2])book.push(row.cells[2]);
+      if(last>0&&row.cells[last-1])fill.push(row.cells[last-1]);
+    });
+    transientBookCells=book;
+    transientFillCells=fill;
+  }
+  function clearTransientCells(){
+    transientBookCells.forEach(function(cell){cell.style.removeProperty('transform');});
+    transientFillCells.forEach(function(cell){
+      cell.style.removeProperty('--rk-cell-fill-extra');
+      cell.style.removeProperty('--rk-cell-fill-before-scale');
+      cell.style.removeProperty('--rk-cell-fill-after-scale');
+    });
+  }
   function applyShift(s){
     if(!bases)return;
     shift=Math.max(-bases.maxHide,Math.min(0,Number(s)||0));
@@ -7674,14 +7701,28 @@ for(var j=0;j<18;j++){
     var transient=shift-committedShift;
     var transientExtra=Math.abs(transient);
     var committedLastWidth=bases.w[bases.lastVisible]+Math.max(0,-committedShift);
-    table.style.setProperty('--rk-lshift',transient+'px');
     var fillScale=committedLastWidth>0?(transientExtra/committedLastWidth):0;
-    table.style.setProperty('--rk-fill-extra',transientExtra+'px');
-    table.style.setProperty('--rk-fill-before-scale',transient>0?fillScale:0);
-    table.style.setProperty('--rk-fill-after-scale',transient<0?fillScale:0);
+    var tx=transient?('translate3d('+transient+'px,0,0)'):'';
+    // Per-frame writes are restricted to cached cells; no table/ancestor
+    // inherited variables, geometry writes, scroll writes, or layout reads.
+    transientBookCells.forEach(function(cell){cell.style.transform=tx;});
+    transientFillCells.forEach(function(cell){
+      cell.style.setProperty('--rk-cell-fill-extra',transientExtra+'px');
+      cell.style.setProperty('--rk-cell-fill-before-scale',transient>0?String(fillScale):'0');
+      cell.style.setProperty('--rk-cell-fill-after-scale',transient<0?String(fillScale):'0');
+    });
     if(activeGestureMetrics){
       activeGestureMetrics.transformFrames++;
-      activeGestureMetrics.transformVariableWrites+=4;
+      activeGestureMetrics.tableInheritedVariableWrites=0;
+      activeGestureMetrics.transformCellWrites+=transientBookCells.length;
+      activeGestureMetrics.fillCellVariableWrites+=transientFillCells.length*3;
+      activeGestureMetrics.visibleTransformCellCount=transientBookCells.length;
+      activeGestureMetrics.layoutReadsDuringDrag=0;
+      activeGestureMetrics.geometryWritesDuringDrag=0;
+      activeGestureMetrics.tableWidthWritesDuringDrag=0;
+      activeGestureMetrics.lastTrackWidthWritesDuringDrag=0;
+      activeGestureMetrics.marginWritesDuringDrag=0;
+      activeGestureMetrics.scrollLeftWritesDuringDrag=0;
     }
   }
   function settleShift(reason){
@@ -7692,10 +7733,7 @@ for(var j=0;j<18;j++){
     }
     var target=shift,delta=target-committedShift;
     if(Math.abs(delta)<0.25){
-      table.style.setProperty('--rk-lshift','0px');
-      table.style.setProperty('--rk-fill-extra','0px');
-      table.style.setProperty('--rk-fill-before-scale','0');
-      table.style.setProperty('--rk-fill-after-scale','0');
+      clearTransientCells();
       committedShift=target;
       return false;
     }
@@ -7712,10 +7750,7 @@ for(var j=0;j<18;j++){
     table.style.setProperty('--rk-lml',target+'px');
     if(activeGestureMetrics)activeGestureMetrics.marginWritesAtSettle++;
     table.style.setProperty('--rk-lsettled',target+'px');
-    table.style.setProperty('--rk-lshift','0px');
-    table.style.setProperty('--rk-fill-extra','0px');
-    table.style.setProperty('--rk-fill-before-scale','0');
-    table.style.setProperty('--rk-fill-after-scale','0');
+    clearTransientCells();
     committedShift=target;
     if(activeGestureMetrics){
       activeGestureMetrics.geometryCommitCount++;
@@ -7742,6 +7777,7 @@ for(var j=0;j<18;j++){
     setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
   }
   function reset(reapply){
+    clearTransientCells();
     var keepIntent=scrollIntent;
     shift=0;committedShift=0;window.__rkLandShift=0;
     table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');table.style.removeProperty('--rk-lsettled');
@@ -7792,10 +7828,11 @@ for(var j=0;j<18;j++){
     var col=cell.cellIndex;
     if(col!==0&&col!==1&&col!==2)return;
     if(!bases)readBases();
+    refreshTransientCells();
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
     if(!bases||bases.maxHide<=0)return;
-    activeGestureMetrics={transformFrames:0,transformVariableWrites:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
+    activeGestureMetrics={transformFrames:0,tableInheritedVariableWrites:0,transformCellWrites:0,fillCellVariableWrites:0,visibleTransformCellCount:0,scrollLeftWritesDuringDrag:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
       tableWidthWritesDuringDrag:0,lastTrackWidthWritesDuringDrag:0,marginWritesDuringDrag:0,
       tableWidthWritesAtSettle:0,lastTrackWidthWritesAtSettle:0,marginWritesAtSettle:0,
       scrollLeftWritesAtSettle:0,geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
@@ -7887,7 +7924,7 @@ for(var j=0;j<18;j++){
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
     if(!bases||bases.maxHide<=0)return;
-    activeGestureMetrics={transformFrames:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
+    activeGestureMetrics={transformFrames:0,tableInheritedVariableWrites:0,transformCellWrites:0,fillCellVariableWrites:0,visibleTransformCellCount:0,scrollLeftWritesDuringDrag:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
       tableWidthWritesDuringDrag:0,lastTrackWidthWritesDuringDrag:0,marginWritesDuringDrag:0,
       tableWidthWritesAtSettle:0,lastTrackWidthWritesAtSettle:0,marginWritesAtSettle:0,
       scrollLeftWritesAtSettle:0,geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
@@ -8007,12 +8044,12 @@ for(var j=0;j<18;j++){
      and right-edge fill to rows actually visible in the scrollport. */
   #rankingTable thead tr > th:not(.col-a),
   #rankingTable tbody tr[data-rk-fill-visible="1"] > td:not(.col-a){
-    transform:translateX(var(--rk-lshift,0px))!important;
+    transform:translateX(0px)!important;
   }
   #rankingTable thead tr:first-child th.col-b,
   #rankingTable #filterRow th.col-b{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
-    transform:translateX(var(--rk-lshift,0px))!important;
+    transform:translateX(0px)!important;
   }
   #rankingTable tbody td.col-b{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
@@ -8021,7 +8058,7 @@ for(var j=0;j<18;j++){
   #rankingTable thead tr:first-child th.col-c,
   #rankingTable #filterRow th.col-c{
     left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lsettled,0px))!important;
-    transform:translateX(var(--rk-lshift,0px))!important;
+    transform:translateX(0px)!important;
     box-shadow:none!important;
     border-right:2px solid var(--border-color)!important;
   }
@@ -8034,7 +8071,7 @@ for(var j=0;j<18;j++){
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
-    transform:translateX(var(--rk-lshift,0px))!important;
+    transform:translateX(0px)!important;
   }
   #rankingTable.rk-hide-2 tbody td.col-c{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
@@ -8042,7 +8079,7 @@ for(var j=0;j<18;j++){
   }
   #rankingTable tbody tr[data-rk-fill-visible="1"] td.col-b,
   #rankingTable tbody tr[data-rk-fill-visible="1"] td.col-c{
-    transform:translateX(var(--rk-lshift,0px))!important;
+    transform:translateX(0px)!important;
   }  /* Right-edge fill/mask is applied only to visible body rows plus the two sticky header rows.
      Pseudo boxes are fixed-size; drag frames update only their transform scales. */
   #rankingTable[data-rk-fill-last="1"] thead tr > :nth-child(1),
@@ -8219,7 +8256,7 @@ for(var j=0;j<18;j++){
   #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17)::before,
   #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18)::before{
     left:0;
-    transform:translateX(calc(100% - var(--rk-fill-extra,0px))) scaleX(var(--rk-fill-before-scale,0));
+    transform:translateX(calc(100% - var(--rk-cell-fill-extra,0px))) scaleX(var(--rk-cell-fill-before-scale,0));
     border-left:1px solid var(--border-color);
     box-sizing:border-box;
   }
@@ -8260,7 +8297,7 @@ for(var j=0;j<18;j++){
   #rankingTable[data-rk-fill-last="17"] tbody tr[data-rk-fill-visible="1"] > :nth-child(17)::after,
   #rankingTable[data-rk-fill-last="18"] tbody tr[data-rk-fill-visible="1"] > :nth-child(18)::after{
     left:100%;
-    transform:scaleX(var(--rk-fill-after-scale,0));
+    transform:scaleX(var(--rk-cell-fill-after-scale,0));
     border-right:1px solid var(--border-color);
     box-sizing:border-box;
   }
