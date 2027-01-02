@@ -588,10 +588,9 @@
                     minWidths[index] = Math.max(minWidths[index], Math.ceil(measure10(sel) + 14));
                 });
                 const tagCell = filterRow.querySelector('th.tag-filter-cell');
-                if (tagCell && !table.classList.contains('rk-hide-' + (tagCell.cellIndex + 1))) {
-                    const tagNeeds = Array.from(tagCell.querySelectorAll('select.tag-filter')).map(sel => measure10(sel) + 10);
-                    minWidths[tagCell.cellIndex] = Math.max(minWidths[tagCell.cellIndex], Math.ceil(tagNeeds.reduce((sum, width) => sum + width, 0) + 4));
-                }
+                // Selected tag labels are fitted inside the fixed shared tag track.
+                // Their intrinsic text widths must not resize the track and shift
+                // every following body column away from its header/filter column.
                 window.__rkLandFilterMinWidths = minWidths;
                 for (let i = 1; i <= 18; i++) table.style.removeProperty('--rk-filter-w' + i);
                 table.__rankingDynamicWidthCols = [];
@@ -638,15 +637,27 @@
                     return;
                 }
                 const need = measure(sel);
-                sel.style.setProperty('width', need.toFixed(1) + 'px', 'important');
-                sel.style.setProperty('min-width', need.toFixed(1) + 'px', 'important');
-                sel.style.setProperty('max-width', 'none', 'important');
-                widths.set(index, Math.max(widths.get(index) || 0, need));
+                if (sel.classList.contains('tag-filter')) {
+                    sel.style.setProperty('width', 'calc((100% - 6px) / 3)', 'important');
+                    sel.style.setProperty('min-width', '0px', 'important');
+                    sel.style.setProperty('max-width', '100%', 'important');
+                } else {
+                    sel.style.setProperty('width', need.toFixed(1) + 'px', 'important');
+                    sel.style.setProperty('min-width', need.toFixed(1) + 'px', 'important');
+                    sel.style.setProperty('max-width', 'none', 'important');
+                    widths.set(index, Math.max(widths.get(index) || 0, need));
+                }
             });
             const tagCell = filterRow.querySelector('th.tag-filter-cell');
-            if (tagCell && !table.classList.contains('rk-hide-' + (tagCell.cellIndex + 1))) {
-                widths.set(tagCell.cellIndex,
-                    selects.filter(sel => sel.closest('th') === tagCell).reduce((sum, sel) => sum + measure(sel), 0) + 6);
+            if (tagCell) {
+                // Three tag controls share one fixed track. Only their internal
+                // widths respond to labels; the column grid remains common to
+                // header, filter row and every body row.
+                Array.from(tagCell.querySelectorAll('select.tag-filter')).forEach(sel => {
+                    sel.style.setProperty('width', 'calc((100% - 6px) / 3)', 'important');
+                    sel.style.setProperty('min-width', '0px', 'important');
+                    sel.style.setProperty('max-width', '100%', 'important');
+                });
             }
 
             // 供横屏整数列宽控制器读取；先清全量旧值，避免筛选文字变短后残留扩宽。
