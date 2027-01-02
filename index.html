@@ -7336,12 +7336,9 @@ for(var j=0;j<18;j++){
         }
       }
     }
-    var head=table.tHead&&table.tHead.rows[0];
-    if(head)for(var c=0;c<head.cells.length&&c<18;c++){
-      head.cells[c].style.removeProperty('width');
-      head.cells[c].style.removeProperty('min-width');
-      head.cells[c].style.removeProperty('max-width');
-    } /* headfix11:列宽只走--w变量,表头/筛选/表体同源,拖动改变量三行同步 */
+    // Keep the width/min/max constraints written above on the first header row.
+    // Removing them here re-exposes intrinsic header min-content widths (76/50/44px)
+    // and defeats zero-width hidden colgroup tracks in Safari.
     var baseTableWidth=(sum<cw?cw:sum);
     table.style.setProperty('--rk-land-base-table-width',baseTableWidth+'px');
 
