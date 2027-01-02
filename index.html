@@ -3874,7 +3874,8 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
      刷新后恢复跟随系统。旧版 localStorage 偏好一并清除。 */
   try{ localStorage.removeItem('bookshelf-theme'); }catch(e){}
   var mq=window.matchMedia('(prefers-color-scheme: dark)');
-  var mode='auto'; /* auto | light | dark */
+  var key='bookshelf-theme-mode',mode='auto',valid=['auto','light','dark'];
+  try{var saved=localStorage.getItem(key);if(valid.indexOf(saved)>=0)mode=saved;}catch(e){}
   var btn=document.createElement('button'); btn.id='themeToggle'; btn.type='button';
   function apply(){
     var dark = mode==='dark' || (mode==='auto' && mq.matches);
@@ -3885,7 +3886,11 @@ t.style.border = 'none'; /* .real-table 的 1px 边框会使切片整体偏 1px 
   }
   btn.addEventListener('click',function(){
     mode = mode==='auto' ? 'light' : (mode==='light' ? 'dark' : 'auto');
+    try{localStorage.setItem(key,mode);}catch(e){}
     apply();
+  });
+  window.addEventListener('storage',function(e){
+    if(e.key===key){mode=valid.indexOf(e.newValue)>=0?e.newValue:'auto';apply();}
   });
   if(mq.addEventListener) mq.addEventListener('change',function(){ if(mode==='auto') apply(); });
   else if(mq.addListener) mq.addListener(function(){ if(mode==='auto') apply(); });
@@ -8279,6 +8284,12 @@ for(var j=0;j<18;j++){
 .rk-clone.rk-hide-18 .rk-col-18{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;border-width:0!important;font-size:0!important;line-height:0!important;visibility:hidden!important;overflow:hidden!important}
 }
 
+</style>
+<style id="ranking-v2-nav-link-portrait-fix">
+@media(max-width:768px){
+ .nav-container{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:14px 10px;overflow:visible}
+ .nav-container .ranking-v2-link{display:inline-flex!important;flex:0 0 auto!important;flex-shrink:0!important;min-width:max-content!important;max-width:100%;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;box-sizing:border-box}
+}
 </style>
 </body>
 
