@@ -7350,7 +7350,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var row=table.tHead&&table.tHead.rows[0];
     var cell=row&&row.cells[index];
     var cssMin=cell?parseFloat(window.getComputedStyle(cell).minWidth):0;
-    return Math.max(24,Number.isFinite(cssMin)?cssMin:0);
+    var filterMin=Number(window.__rkLandFilterMinWidths&&window.__rkLandFilterMinWidths[index])||0;
+    return Math.max(24,Number.isFinite(cssMin)?cssMin:0,filterMin);
   }
   function finishLandscapeWidth(containerWidth){
     if(rightEdgeFitRaf)cancelAnimationFrame(rightEdgeFitRaf);
