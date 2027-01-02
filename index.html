@@ -9587,10 +9587,6 @@ for(var j=0;j<18;j++){
 #rankingTable #filterRow th.tag-filter-cell,
 .rk-clone thead th.tag-filter-cell,
 .rk-headbar th.tag-filter-cell {
-  display:flex!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:2px!important;
   padding:1px!important;
   box-sizing:border-box!important;
   min-width:0!important;
@@ -9599,10 +9595,9 @@ for(var j=0;j<18;j++){
 .rk-clone thead th.tag-filter-cell select.tag-filter,
 .rk-headbar th.tag-filter-cell select.tag-filter {
   display:block!important;
-  flex:0 0 auto!important;
   min-width:0!important;
   max-width:none!important;
-  margin:0!important;
+  margin:0 1px 0 0!important;
   padding:0 9px 0 1px!important;
   border:1px solid var(--border-color)!important;
   box-sizing:border-box!important;
@@ -9680,7 +9675,7 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
     if(!selects.length)return;
     var cs=getComputedStyle(cell);
     var available=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
-    available-=Math.max(0,selects.length-1)*2;
+    available-=Math.max(0,selects.length-1)*1;
     if(available<=0)return;
     var metrics=selects.map(function(sel){
       var opt=sel.options[sel.selectedIndex];
@@ -9712,12 +9707,12 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
     var spare=Math.max(0,available-needTotal);
     metrics.forEach(function(m,i){
       var width=m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);
-      selects[i].style.setProperty('font-size',m.font.toFixed(2)+'px','important');
+      var fontValue=m.font.toFixed(2)+'px';
+      if(selects[i].style.getPropertyValue('font-size')!==fontValue)selects[i].style.setProperty('font-size',fontValue,'important');
       setPx(selects[i],'width',width);
       setPx(selects[i],'min-width',0);
       setPx(selects[i],'max-width',width);
-      selects[i].style.setProperty('flex','0 0 '+width.toFixed(2)+'px','important');
-      selects[i].setAttribute('data-rk-label-width',m.text.toFixed(2));
+      selects[i].removeAttribute('data-rk-label-width');
     });
     cell.setAttribute('data-rk-controls-width',available.toFixed(2));
   }
