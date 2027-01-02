@@ -28,12 +28,14 @@
             if (overallRefresh || navType !== 'reload') sessionStorage.removeItem(REFRESH_KEY);
         } catch (e) { reloadSnapshot = null; }
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-        const initialTab = reloadSnapshot ? reloadSnapshot.currentTab : 'overview';
+        const hashTab = location.hash.slice(1);
+        const initialTab = reloadSnapshot ? reloadSnapshot.currentTab : (VALID_TABS.includes(hashTab) ? hashTab : 'overview');
         if (reloadSnapshot && reloadSnapshot.scroll) {
             // 其他界面滚动位置保持；当前界面刷新后回顶部
             VALID_TABS.forEach(t => { if (t !== initialTab) tabScrollPos[t] = reloadSnapshot.scroll[t] || 0; });
         }
         let restoringScroll = false;
+        let scrollRestoreToken = 0;
         window.addEventListener('scroll', () => {
             if (currentTab && !restoringScroll) tabScrollPos[currentTab] = window.scrollY;
         }, { passive: true });
@@ -56,11 +58,20 @@
             // 恢复该页离开时的滚动位置（首次进入为顶部；opts.top 强制回顶部）
             const y = opts.top ? 0 : (tabScrollPos[target] || 0);
             if (opts.top) tabScrollPos[target] = 0;
+            const restoreToken = ++scrollRestoreToken;
             restoringScroll = true;
-            requestAnimationFrame(() => {
-                window.scrollTo({ top: y, behavior: opts.behavior || 'instant' });
-                requestAnimationFrame(() => { restoringScroll = false; });
-            });
+            // 页面切换会先隐藏旧页，浏览器可能暂时把 scrollY 钳到较短页面的底部。
+            // 等目标页完成两帧布局后再恢复，并短暂屏蔽钳位产生的 scroll 事件，避免覆盖快照。
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                if (restoreToken !== scrollRestoreToken) return;
+                const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                window.scrollTo({ top: Math.min(y, maxY), behavior: opts.behavior || 'instant' });
+                window.setTimeout(() => {
+                    if (restoreToken !== scrollRestoreToken) return;
+                    tabScrollPos[target] = window.scrollY;
+                    restoringScroll = false;
+                }, 100);
+            }));
         }
 
         navBtns.forEach(btn => {
@@ -75,9 +86,7 @@
         switchTab(initialTab, { top: true });
         window.addEventListener('load', () => {
             window.scrollTo({ top: 0, behavior: 'instant' });
-            if (!reloadSnapshot && location.hash) {
-                history.replaceState(null, '', location.pathname + location.search);
-            }
+
         });
 
         // 点页眉标题区（标题+副标题）= 整体刷新：清快照后重载，回总览初始状态
