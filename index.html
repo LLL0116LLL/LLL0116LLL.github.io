@@ -1219,13 +1219,9 @@
             }
         }
     
-/* Portrait author width stays responsive; phone landscape uses BASE[5] and the colgroup exclusively. */
+/* Portrait author width follows its longest content at every phone portrait width.
+   Landscape keeps BASE[5] and its own colgroup; desktop selectors are untouched. */
 @media (max-width:768px) and (orientation:portrait){
- #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){width:88px!important;min-width:0!important;max-width:none!important}
-}
-@media (max-width:480px) and (orientation:portrait){
- /* 390px 竖屏：去掉132px强制宽；作者列按约67px内容收紧，取消横向内边距，
-    保留原边框；nowrap+visible确保最长作者名完整，不折行不裁切。 */
  #rankingTable th:nth-child(6),#rankingTable td:nth-child(6){
   width:68px!important;min-width:0!important;max-width:none!important;
   padding-left:0!important;padding-right:0!important;
