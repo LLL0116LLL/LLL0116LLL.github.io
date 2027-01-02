@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171310">
-<title>书籍排行榜 · 私人图书馆</title>
+<title>LLLLLL的书架</title>
 <script>
 (function(){
   var key='bookshelf-theme-mode',mode='auto',valid=['auto','light','dark'];
@@ -254,6 +254,13 @@ html[data-theme="dark"] .filter-select{background-color:#211811;color:#eadfc9;bo
 .tag-filters>.filter-select{display:block!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;height:22px!important;min-height:22px!important;max-height:22px!important;box-sizing:border-box!important;margin:0!important;padding:0 1px!important;font:500 8px/20px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;letter-spacing:-.35px;appearance:none!important;-webkit-appearance:none!important;background-position:calc(100% - 3px) 9px,calc(100% - 1px) 9px!important;background-size:2px 2px,2px 2px!important;transform:none!important}
 @media(max-width:768px){:root{--ranking-label-height:22px}.scroll-shell{border-radius:8px!important}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:1024px){:root{--ranking-label-height:22px}.tag-filters,.tag-filters>.filter-select{height:22px!important;min-height:22px!important;max-height:22px!important}.tag-filters>.filter-select{font-size:8px!important;line-height:20px!important;padding-top:0!important;padding-bottom:0!important}}
+</style>
+
+<style id="landscape-scroll-sticky-20270102">
+/* 横版使用独立的表格纵向滚动口：避免横向 overflow 把整页 sticky 的参照系劫持；表头/筛选行在该滚动口内吸顶。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #scrollShell{max-height:calc(100dvh - 125px)!important;min-height:130px!important;overflow:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+}
 </style>
 </head>
 <body>
