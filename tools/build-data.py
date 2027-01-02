@@ -25,7 +25,6 @@ ROOT = Path(__file__).resolve().parent.parent
 XLSX = ROOT / "书.xlsx"
 CSV_FILE = ROOT / "排名.csv"
 MAPPING = ROOT / "tools" / "mapping.json"
-READING_FILE = ROOT / "reading-records.json"
 OUT = ROOT / "data.json"
 
 
@@ -143,44 +142,29 @@ def main():
         if avg_words is not None:
             values[f"{prefix}AvgWords"] = fmt_fixed(avg_words, 2)
 
-    # ---- 阅读记录以 reading-records.json 为唯一维护源，避免旧工作簿缓存覆盖新年度 ----
-    reading = json.loads(READING_FILE.read_text(encoding="utf-8"))
-    total = reading["total"]
-    values.update({
-        "readTotalBooks": str(total["books"]),
-        "readTotalPages": str(total["pages"]),
-        "readTotalWords": f'{total["words"]:.1f}',
-        "readAvgPages": f'{total["avgPages"]:.2f}',
-        "readAvgWordsSub": f'{total["avgWords"]:.2f}',
-    })
+    # ---- 阅读甘特条位置 ----
+    bar_specs = [
+        ("g25bar1", 6), ("g25bar2", 7), ("g25bar3", 8),
+        ("g25bar4a", 9), ("g25bar4b", 10), ("g25bar5", 11),
+        ("g26bar1", 17), ("g26bar2", 18), ("g26bar3", 19),
+        ("g26bar4a", 20), ("g26bar4b", 21), ("g26bar5a", 22),
+        ("g26bar5b", 23), ("g26bar6", 24), ("g26bar7", 25),
+    ]
     bars = {}
-    for year, year_data in reading["years"].items():
-        yy = year[-2:]
-        summary = year_data["summary"]
-        values.update({
-            f"read{yy}Books": str(summary["books"]),
-            f"read{yy}Pages": str(summary["pages"]),
-            f"read{yy}Words": f'{summary["words"]:.1f}',
-            f"read{yy}AvgPages": f'{summary["avgPages"]:.2f}',
-            f"read{yy}AvgWords": f'{summary["avgWords"]:.2f}',
-        })
-        for index, record in enumerate(year_data["records"], 1):
-            prefix = f"g{yy}book{index}"
-            values[f"{prefix}Name"] = record["name"]
-            values[f"{prefix}Pages"] = str(record["pages"])
-            values[f"{prefix}Words"] = str(record["words"])
-            values[f"{prefix}Status"] = record.get("status", "已读完")
-            for segment, (start, end, bar_id) in enumerate(record["periods"]):
-                values[f"{prefix}Date{segment * 2 + 1}"] = start
-                values[f"{prefix}Date{segment * 2 + 2}"] = end
-                s, e = day_of_year(start), day_of_year(end)
-                if e < s:
-                    warnings.append(f"甘特条日期倒置: {bar_id}")
-                    continue
-                bars[bar_id] = {
-                    "left": f"{(s - 1) / 365 * 100}%",
-                    "width": f"{(e - s + 1) / 365 * 100}%",
-                }
+    for bar_id, row in bar_specs:
+        start = cell("读书记录", f"F{row}")
+        end = cell("读书记录", f"H{row}")
+        if not start or not end:
+            warnings.append(f"甘特条日期缺失: {bar_id}（读书记录 F{row}/H{row}）")
+            continue
+        s, e = day_of_year(start), day_of_year(end)
+        if e < s:
+            warnings.append(f"甘特条日期倒置: {bar_id}")
+            continue
+        bars[bar_id] = {
+            "left": f"{(s - 1) / 365 * 100}%",
+            "width": f"{(e - s + 1) / 365 * 100}%",
+        }
 
     # ---- 排行榜（排名.csv） ----
     ranking = []

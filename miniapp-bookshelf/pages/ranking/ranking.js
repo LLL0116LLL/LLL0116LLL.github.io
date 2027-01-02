@@ -28,7 +28,6 @@ function geoStyle(slideW,restW,colW,d){
 const ROW_H=46; // 行高rpx（横屏按密度缩放，见onResize）；虚拟列表大缓冲槽位回收，见renderSlots
 const RANGES={all:null,fantasy:[[1,47]],poetry:[[57,57],[64,64],[66,106],[110,126],[135,137],[146,147]],
  literature:[[48,56],[58,63],[65,65],[107,109],[127,134],[138,145],[148,274]],scifi:[[275,334]]};
-const NUMERIC_KEYS=new Set(['words','pages','price','wpp','ppw','wRatio','pRatio','prRatio','wppRatio','ppwRatio','total','rank']);
 function inRanges(n,rs){return !rs||rs.some(r=>n>=r[0]&&n<=r[1])}
 function val(row,i){if(i===3)return (row.edgeType||'')+(row.leatherType||'')+(row.readStatus||'');const v=row[COLS[i].k];return v==null?'':String(v)}
 function disp(row,i){const v=val(row,i),n=parseFloat(v);
@@ -51,9 +50,8 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  cat:'all',keyword:'',noSlots:[],slideSlots:[],restSlots:[],bodyH:0,count:0,sortCol:-1,sortDir:'',shift:0,slideW:SLIDE_MAX,
  rpxFactor:0.5,restView0Px:0,restContentPx:0,landscape:false,density:1,noW:76,safeRpx:0,safeStyle:'',landFix:false,geoShow:true,
  restW:COLS.slice(3).reduce((s,c)=>s+c.w,0),
- geometryVersion:0,
  geoStyle:geoStyle(SLIDE_MAX,COLS.slice(3).reduce((s,c)=>s+c.w,0),COLS.map(c=>c.w)),
- filters:{},tagFilters:{},filterDisplay:COLS.map(()=> '全部'),tagFilterDisplay:{edge:'刷边·全部',leather:'真皮·全部',read:'阅读·全部'},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
+ filters:{},tagFilters:{},colVis:COLS.map(()=>true),hiddenCount:0,colPanelShow:false,hintShow:false,selShow:false,selTitle:'',selOptions:[],selKeyword:'',selValue:'',stuck:false},
  onLoad(){const sys=wx.getSystemInfoSync();
   this._screenShort=Math.min(sys.screenWidth||sys.windowWidth,sys.screenHeight||sys.windowHeight);
   this._screenLong=Math.max(sys.screenWidth||sys.windowWidth,sys.screenHeight||sys.windowHeight);
@@ -291,7 +289,6 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
   [['edge','edgeType','刷边','刷边总'],['leather','leatherType','真皮','真皮总'],['read','readStatus','阅读','阅读总']].forEach(([dim,key,all,has])=>{
    const counts={};base.forEach(r=>{const v=r[key]||'';if(v)counts[v]=(counts[v]||0)+1});
    const hasN=base.filter(r=>(r[key]||'')!=='').length;
-   if(dim==='read'&&!Object.prototype.hasOwnProperty.call(counts,'在读'))counts['在读']=0;
    tagOptions[dim]=[{v:'',label:all},{v:'__has__',label:has+' ('+hasN+')'}]
     .concat(Object.keys(counts).sort((a,b)=>a.localeCompare(b,'zh-Hans-CN')).map(k=>({v:k,label:k+' ('+counts[k]+')'})));
   });
@@ -310,37 +307,12 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
     if(i===0){if(v==='__green__'){if(!r.green)return false;}else if(v==='__white__'){if(r.green)return false;}else if(val(r,0)!==v)return false;}
     else if(val(r,i)!==v)return false;}
    return true;});
-  if(this.data.sortCol>=0){
-   const i=this.data.sortCol,dir=this.data.sortDir==='asc'?1:-1,key=COLS[i].k;
-   rows=rows.map((row,index)=>({row,index})).sort((x,y)=>{
-    const av=val(x.row,i),bv=val(y.row,i),ae=av==null||String(av).trim()==='',be=bv==null||String(bv).trim()==='';
-    if(ae!==be)return ae?1:-1;if(ae)return x.index-y.index;
-    let cmp=0;
-    if(NUMERIC_KEYS.has(key)){const an=Number(av),bn=Number(bv);cmp=Number.isFinite(an)&&Number.isFinite(bn)?an-bn:String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true});}
-    else if(key==='no'){const an=Number(av),bn=Number(bv);cmp=Number.isFinite(an)&&Number.isFinite(bn)?an-bn:String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true});}
-    else cmp=String(av).localeCompare(String(bv),'zh-Hans-CN',{numeric:true,sensitivity:'base'});
-    return cmp===0?x.index-y.index:dir*cmp;
-   }).map(x=>x.row);
-  }
-  const filterDisplay=COLS.map((c,i)=>{const v=F[i];if(!v)return '全部';if(v==='__green__')return '绿色行';if(v==='__white__')return '白色行';return String(v);});
-  const tagFilterDisplay={};[['edge','刷边','刷边总'],['leather','真皮','真皮总'],['read','阅读','阅读总']].forEach(([dim,label,hasLabel])=>{const v=TF[dim]||'';tagFilterDisplay[dim]=v==='__has__'?hasLabel:(v||label+'·全部');});
-  const d=this._d||1,baseFont=d<1?8.5:20*d,minFont=Math.max(4.5,5.5*d);
-  const filterTextWidth=(label,fs)=>textW(label,fs)+textW('▼',fs*.68)+1*d;
-  const fitFont=(label,width)=>{const measured=filterTextWidth(label,baseFont),available=Math.max(8,width);return Math.max(minFont,Math.min(baseFont,baseFont*available/Math.max(1,measured)));};
-  const filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,filterTextWidth(filterDisplay[i],baseFont)+6*d));
-  const tagRequired=['edge','leather','read'].reduce((sum,dim)=>sum+filterTextWidth(tagFilterDisplay[dim],baseFont),0)+18*d;
-  filterColWidths[3]=Math.max(filterColWidths[3],tagRequired);
-  const filterFontSizes=COLS.map((c,i)=>fitFont(filterDisplay[i],filterColWidths[i]-6*d));
-  const tagAvail=(filterColWidths[3]-18*d)/3;
-  const tagFilterFontSizes={edge:fitFont(tagFilterDisplay.edge+'▼',tagAvail),leather:fitFont(tagFilterDisplay.leather+'▼',tagAvail),read:fitFont(tagFilterDisplay.read+'▼',tagAvail)};
-  const oldWidths=this._filterColWidths||[];
-  const filterWidthsChanged=filterColWidths.some((w,i)=>Math.abs(w-(oldWidths[i]||0))>0.5);
-  this._filterColWidths=filterColWidths;
-  this.setData({filterDisplay,tagFilterDisplay,filterFontSizes,tagFilterFontSizes});
+  if(this.data.sortCol>=0){const i=this.data.sortCol,dir=this.data.sortDir==='asc'?1:-1;
+   rows=rows.slice().sort((a,b)=>{const va=val(a,i),vb=val(b,i),na=parseFloat(va),nb=parseFloat(vb);
+    const res=!isNaN(na)&&!isNaN(nb)?na-nb:String(va).localeCompare(String(vb),'zh-Hans-CN');return dir*res;});}
   this._allRows=rows.map((r,idx)=>({id:r.no,alt:idx%2===1,green:r.green,
    edge:r.edgeType||'',leather:r.leatherType||'',read:r.readStatus||'',
    no:disp(r,0),slide:[disp(r,1),disp(r,2)],cells:COLS.slice(3).map((c,j)=>disp(r,j+3))}));
-  if(filterWidthsChanged)this.applyColVis(this._hiddenCols||[],true,false,true);
   this.computeHeights();
   this.renderAll();
   // 筛选/排序后若已滚到表格深处，回到表格顶部，避免停在空白占位区
@@ -355,49 +327,27 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  // 表体同读 --cw* 变量同步变宽，横滑上限随 restW/实测锚定钳到约 0，
  // 不露右侧空白；列多时保持原宽可横滑。keepFill=实测校准重算时保留
  // 已记的填充差值（见 measureTable），用户勾选/拖动结束则清零重校
- applyColVis(hidden,silent,keepFill,resetGeometry){
+ applyColVis(hidden,silent,keepFill){
   hidden=Array.from(new Set((hidden||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<COLS.length)));
   if(!keepFill){this._fillExtraRpx=0;this._fillTries=0;this._fillPendingSig=null;}
   const d=this._d||1,r2=v=>Math.round(v*100)/100;
-  const fd=this.data.filterDisplay,td=this.data.tagFilterDisplay;
-  if(fd&&td&&!resetGeometry){
-   const fs=d<1?8.5:20*d;
-   const filterTextWidth=(label,size)=>textW(label,size)+textW('▼',size*.68)+1*d;
-   this._filterColWidths=COLS.map((c,i)=>Math.max(c.w*d,filterTextWidth(fd[i]||'全部',fs)+6*d));
-   this._filterColWidths[3]=Math.max(this._filterColWidths[3],
-    ['edge','leather','read'].reduce((sum,dim)=>sum+filterTextWidth(td[dim]||'全部',fs),0)+18*d);
-  }
-  const baseWidths=COLS.map((c,i)=>r2(Math.max(c.w*d,(this._filterColWidths||[])[i]||0)));
   const colVis=COLS.map((c,i)=>i===0||hidden.indexOf(i)<0);
-  const slideW=r2((colVis[1]?baseWidths[1]:0)+(colVis[2]?baseWidths[2]:0));
-  const shift=resetGeometry?0:Math.max(0,Math.min(slideW,this.data.shift||0));
-  const sumW=baseWidths.slice(3).reduce((sum,w,j)=>sum+(colVis[j+3]?w:0),0);
-  const viewRpx=(this._landscape?704.4:687.4)-(this._safeRpx||0)-76*d-slideW+shift;
-  const restW=Math.max(sumW,r2(viewRpx+(this._landscape?(this._fillExtraRpx||0):Math.min(0,this._fillExtraRpx||0))));
-  const colW=baseWidths.slice();
+  const slideW=r2(((colVis[1]?COLS[1].w:0)+(colVis[2]?COLS[2].w:0))*d);
+  const shift=Math.max(0,Math.min(slideW,this.data.shift||0));
+  const sumW=r2(COLS.slice(3).reduce((sum,c,j)=>sum+(colVis[j+3]?c.w:0),0)*d);
+  const viewRpx=(this._landscape?704.4:687.4)-(this._safeRpx||0)-76*d-slideW+shift; // 内宽竖687.4/横704.4(白卡内缩后)-安全区-序号76d-书/分册可见宽+已隐藏量
+  const restW=Math.max(sumW,r2(viewRpx+(this._landscape?(this._fillExtraRpx||0):Math.min(0,this._fillExtraRpx||0)))); // 横版校准双向（偏窄补回排名贴右、偏宽收缩不裁），竖版只许负值收缩不变
+  const colW=COLS.map(c=>r2(c.w*d));
   const scaled=sumW>0&&restW>sumW;
   if(scaled){const scale=restW/sumW;let acc=0,last=-1;
-   COLS.forEach((c,i)=>{if(i>=3&&colVis[i]){colW[i]=Math.round(baseWidths[i]*scale*100)/100;acc+=colW[i];last=i;}});
-   if(last>=0)colW[last]=Math.round((colW[last]+restW-acc)*100)/100;}
+   COLS.forEach((c,i)=>{if(i>=3&&colVis[i]){colW[i]=Math.round(c.w*d*scale*100)/100;acc+=colW[i];last=i;}}); // 必须乘密度d：漏乘时横屏列宽和=restW/d≈2.17倍，标签列撑成空白、右列挤出表外（2026-12-24真机红框空白根源）
+   if(last>=0)colW[last]=Math.round((colW[last]+restW-acc)*100)/100;} // 末列补齐舍入差，列宽和=restW
   this._hiddenCols=hidden.slice();this._restScaled=scaled;this._colW=colW;
-  const geometryVersion=resetGeometry?((this.data.geometryVersion||0)+1):(this.data.geometryVersion||0);
-  const keepTop=resetGeometry&&this._headTop!=null&&this._scrollTop>this._headTop+200
-   ?this._headTop:(this._scrollTop||0);
-  const payload={colVis,hiddenCount:hidden.length,slideW,shift,restW,
-   geoStyle:geoStyle(slideW,restW,colW,d),restContentPx:0};
-  if(resetGeometry){payload.geoShow=false;payload.geometryVersion=geometryVersion;payload.restView0Px=0;}
-  const afterRender=()=>{
-   const finish=()=>{
-    if(this._allRows&&this._allRows.length){this.computeHeights();this.refreshSlots();}
-    if(resetGeometry&&keepTop>0){
-     this._scrollTop=keepTop;wx.pageScrollTo({scrollTop:keepTop,duration:0});
-     setTimeout(()=>{wx.pageScrollTo({scrollTop:keepTop,duration:0});this.onPageScroll({scrollTop:keepTop});this.measureTable();},80);
-    }else this.measureTable();
-   };
-   if(resetGeometry)this.setData({geoShow:true},finish);else finish();
-  };
-  this.setData(payload,afterRender);
- },
+  this.setData({colVis,hiddenCount:hidden.length,slideW,shift,restW,
+   geoStyle:geoStyle(slideW,restW,colW,d),restContentPx:0},()=>{
+   if(this._allRows&&this._allRows.length){this.computeHeights();this.refreshSlots();}
+   this.measureTable();});
+},
  toggleHint(){this.setData({hintShow:!this.data.hintShow});},
  openColPanel(){this.setData({colPanelShow:true});},
  closeColPanel(){this.setData({colPanelShow:false},()=>this.measureTable());},
@@ -447,20 +397,15 @@ Page({data:{theme:'light',themeMode:'auto',themeLabel:'🌓 自动',cols:COLS,
  closeSelector(){this.setData({selShow:false,selOptions:[]});},
  onSelectorPick(e){const v=e.currentTarget.dataset.v;
   this.closeSelector();
-  if(this._selKind==='tag'){
-   // 三个标签维度互斥；任一维度选“全部”即清空整组标签筛选。
-   const TF=v?Object.assign({},this.data.tagFilters,{[this._selDim]:v}):{};
-   const F=Object.assign({},this.data.filters);delete F[3];
-   this.setData({tagFilters:TF,filters:F,selValue:v||''},()=>this.apply());
-  }
+  if(this._selKind==='tag'){const TF=Object.assign({},this.data.tagFilters);
+   if(!v)delete TF[this._selDim];else TF[this._selDim]=v;
+   this.setData({tagFilters:TF},()=>this.apply());}
   else{const F=Object.assign({},this.data.filters);
    if(!v)delete F[this._selCol];else F[this._selCol]=v;
    this.setData({filters:F},()=>this.apply());}},
  onSort(e){if(Date.now()-(this._dragAt||0)<400)return;const i=+e.currentTarget.dataset.i;
-  let sortCol=i,sortDir='asc';
-  if(this.data.sortCol===i&&this.data.sortDir==='asc')sortDir='desc';
-  else if(this.data.sortCol===i&&this.data.sortDir==='desc'){sortCol=-1;sortDir='';}
-  this.setData({sortCol,sortDir},()=>this.apply());},
+  const dir=(this.data.sortCol===i&&this.data.sortDir==='asc')?'desc':'asc';
+  this.setData({sortCol:i,sortDir:dir},()=>this.apply());},
  // 横滑几何由 WXS (hdrag.wxs) 独占，拖动全程零 setData，WXML style
  // 不绑 shift；松手后 WXS 回调同步 shift 仅供切换按钮文案
  syncShift(e){const shift=Math.max(0,Math.min(this.data.slideW,Math.round(e.shift)));
