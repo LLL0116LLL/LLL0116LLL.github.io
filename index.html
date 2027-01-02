@@ -8462,6 +8462,97 @@ for(var j=0;j<18;j++){
 }
 </style>
 
+
+<style id="landscape-column-track-authority-fix-20270102">
+/* Phone-landscape only: the landscape controller's 18 colgroup tracks are
+   authoritative. Remove portrait cell min/max constraints (notably 44px
+   author cap and 104px tag-cell width) from every visible right-side row.
+   Hidden columns keep their logical slot but cannot retain cell/select width. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  #rankingTable thead tr>th:nth-child(n+4),
+  #rankingTable tbody tr>td:nth-child(n+4){
+    width:auto!important;min-width:0!important;max-width:none!important;
+    box-sizing:border-box!important;
+  }
+  #rankingTable.rk-hide-2 colgroup>col:nth-child(2),
+  #rankingTable.rk-hide-2 thead tr>th:nth-child(2),
+  #rankingTable.rk-hide-2 tbody tr:not(.rank-empty-row)>td:nth-child(2),
+  #rankingTable.rk-hide-3 colgroup>col:nth-child(3),
+  #rankingTable.rk-hide-3 thead tr>th:nth-child(3),
+  #rankingTable.rk-hide-3 tbody tr:not(.rank-empty-row)>td:nth-child(3),
+  #rankingTable.rk-hide-4 colgroup>col:nth-child(4),
+  #rankingTable.rk-hide-4 thead tr>th:nth-child(4),
+  #rankingTable.rk-hide-4 tbody tr:not(.rank-empty-row)>td:nth-child(4),
+  #rankingTable.rk-hide-5 colgroup>col:nth-child(5),
+  #rankingTable.rk-hide-5 thead tr>th:nth-child(5),
+  #rankingTable.rk-hide-5 tbody tr:not(.rank-empty-row)>td:nth-child(5),
+  #rankingTable.rk-hide-6 colgroup>col:nth-child(6),
+  #rankingTable.rk-hide-6 thead tr>th:nth-child(6),
+  #rankingTable.rk-hide-6 tbody tr:not(.rank-empty-row)>td:nth-child(6),
+  #rankingTable.rk-hide-7 colgroup>col:nth-child(7),
+  #rankingTable.rk-hide-7 thead tr>th:nth-child(7),
+  #rankingTable.rk-hide-7 tbody tr:not(.rank-empty-row)>td:nth-child(7),
+  #rankingTable.rk-hide-8 colgroup>col:nth-child(8),
+  #rankingTable.rk-hide-8 thead tr>th:nth-child(8),
+  #rankingTable.rk-hide-8 tbody tr:not(.rank-empty-row)>td:nth-child(8),
+  #rankingTable.rk-hide-9 colgroup>col:nth-child(9),
+  #rankingTable.rk-hide-9 thead tr>th:nth-child(9),
+  #rankingTable.rk-hide-9 tbody tr:not(.rank-empty-row)>td:nth-child(9),
+  #rankingTable.rk-hide-10 colgroup>col:nth-child(10),
+  #rankingTable.rk-hide-10 thead tr>th:nth-child(10),
+  #rankingTable.rk-hide-10 tbody tr:not(.rank-empty-row)>td:nth-child(10),
+  #rankingTable.rk-hide-11 colgroup>col:nth-child(11),
+  #rankingTable.rk-hide-11 thead tr>th:nth-child(11),
+  #rankingTable.rk-hide-11 tbody tr:not(.rank-empty-row)>td:nth-child(11),
+  #rankingTable.rk-hide-12 colgroup>col:nth-child(12),
+  #rankingTable.rk-hide-12 thead tr>th:nth-child(12),
+  #rankingTable.rk-hide-12 tbody tr:not(.rank-empty-row)>td:nth-child(12),
+  #rankingTable.rk-hide-13 colgroup>col:nth-child(13),
+  #rankingTable.rk-hide-13 thead tr>th:nth-child(13),
+  #rankingTable.rk-hide-13 tbody tr:not(.rank-empty-row)>td:nth-child(13),
+  #rankingTable.rk-hide-14 colgroup>col:nth-child(14),
+  #rankingTable.rk-hide-14 thead tr>th:nth-child(14),
+  #rankingTable.rk-hide-14 tbody tr:not(.rank-empty-row)>td:nth-child(14),
+  #rankingTable.rk-hide-15 colgroup>col:nth-child(15),
+  #rankingTable.rk-hide-15 thead tr>th:nth-child(15),
+  #rankingTable.rk-hide-15 tbody tr:not(.rank-empty-row)>td:nth-child(15),
+  #rankingTable.rk-hide-16 colgroup>col:nth-child(16),
+  #rankingTable.rk-hide-16 thead tr>th:nth-child(16),
+  #rankingTable.rk-hide-16 tbody tr:not(.rank-empty-row)>td:nth-child(16),
+  #rankingTable.rk-hide-17 colgroup>col:nth-child(17),
+  #rankingTable.rk-hide-17 thead tr>th:nth-child(17),
+  #rankingTable.rk-hide-17 tbody tr:not(.rank-empty-row)>td:nth-child(17),
+  #rankingTable.rk-hide-18 colgroup>col:nth-child(18),
+  #rankingTable.rk-hide-18 thead tr>th:nth-child(18),
+  #rankingTable.rk-hide-18 tbody tr:not(.rank-empty-row)>td:nth-child(18){
+    width:0!important;min-width:0!important;max-width:0!important;
+    padding:0!important;border-width:0!important;
+    visibility:hidden!important;overflow:hidden!important;
+    font-size:0!important;line-height:0!important;
+  }
+  #rankingTable.rk-hide-2 #filterRow th:nth-child(2) select,
+  #rankingTable.rk-hide-3 #filterRow th:nth-child(3) select,
+  #rankingTable.rk-hide-4 #filterRow th:nth-child(4) select,
+  #rankingTable.rk-hide-5 #filterRow th:nth-child(5) select,
+  #rankingTable.rk-hide-6 #filterRow th:nth-child(6) select,
+  #rankingTable.rk-hide-7 #filterRow th:nth-child(7) select,
+  #rankingTable.rk-hide-8 #filterRow th:nth-child(8) select,
+  #rankingTable.rk-hide-9 #filterRow th:nth-child(9) select,
+  #rankingTable.rk-hide-10 #filterRow th:nth-child(10) select,
+  #rankingTable.rk-hide-11 #filterRow th:nth-child(11) select,
+  #rankingTable.rk-hide-12 #filterRow th:nth-child(12) select,
+  #rankingTable.rk-hide-13 #filterRow th:nth-child(13) select,
+  #rankingTable.rk-hide-14 #filterRow th:nth-child(14) select,
+  #rankingTable.rk-hide-15 #filterRow th:nth-child(15) select,
+  #rankingTable.rk-hide-16 #filterRow th:nth-child(16) select,
+  #rankingTable.rk-hide-17 #filterRow th:nth-child(17) select,
+  #rankingTable.rk-hide-18 #filterRow th:nth-child(18) select{
+    display:none!important;width:0!important;min-width:0!important;
+    max-width:0!important;padding:0!important;border:0!important;
+  }
+}
+</style>
+
 </body>
 
 </html>
