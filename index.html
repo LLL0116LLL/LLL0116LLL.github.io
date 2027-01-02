@@ -9412,8 +9412,8 @@ for(var j=0;j<18;j++){
       for(var i=0;i<MAX_ITERATIONS;i++){
         var max=maxScroll();container.scrollLeft=max;
         var cell=lastCell();if(!cell)break;
-        var edge=innerRight()-1,right=cell.getBoundingClientRect().right,d=right-edge;
-        measurements.push({iteration:i+1,maxScrollLeft:max,cellRight:right,innerRight:edge,targetRight:edge,insetPx:1,difference:d});
+        var frameRight=innerRight(),edge=frameRight-1,right=cell.getBoundingClientRect().right,d=right-edge;
+        measurements.push({iteration:i+1,maxScrollLeft:max,cellRight:right,innerRight:frameRight,targetRight:edge,insetPx:1,difference:d});
         if(Math.abs(d)<TOLERANCE){converged=true;break;}
         var before=corrections[activeMode]||0,after=setCorrection(before+d);
         if(Math.abs(after-before)<0.05)break;
