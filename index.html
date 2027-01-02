@@ -7695,6 +7695,13 @@ for(var j=0;j<18;j++){
     dragMetrics.lastGesture=Object.assign({},activeGestureMetrics);
     activeGestureMetrics=null;
   }
+  function flushPendingBases(){
+    if(!pendingBasesRefresh||drag||inertia)return;
+    pendingBasesRefresh=false;
+    readBases();
+    scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
+    setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
+  }
   function reset(reapply){
     var keepIntent=scrollIntent;
     shift=0;committedShift=0;window.__rkLandShift=0;
@@ -7779,16 +7786,16 @@ for(var j=0;j<18;j++){
     if(d.moved>8)suppressUntil=Date.now()+350;
     var canceled=!!(event&&(/cancel|blur/.test(event.type)));
     settleShift(canceled?'cancel':'release');
-    if(d.locked!=='h'||canceled){closeGestureMetrics();return;}
+    if(d.locked!=='h'||canceled){flushPendingBases();closeGestureMetrics();return;}
     var vx=(performance.now()-d.lastT>80)?0:d.vx;
-    if(Math.abs(vx)<=0.25){closeGestureMetrics();return;}
+    if(Math.abs(vx)<=0.25){flushPendingBases();closeGestureMetrics();return;}
     var v=vx*16.7;
     (function step(){
       var before=shift;applyShift(shift+v);v*=0.94;
       if(Math.abs(v)<0.4||shift===before){
         inertia=0;
         settleShift('inertia-end');
-        if(pendingBasesRefresh){pendingBasesRefresh=false;readBases();}
+        flushPendingBases();
         closeGestureMetrics();
         return;
       }
@@ -7798,7 +7805,10 @@ for(var j=0;j<18;j++){
   container.addEventListener('touchend',endDrag,{passive:true});
   container.addEventListener('touchcancel',endDrag,{passive:true});
   window.addEventListener('pointerup',function(e){if(e.pointerType==='touch'&&drag)endDrag(e);},true);
-  window.addEventListener('pointercancel',function(e){if(drag)endDrag(e);},true);
+  window.addEventListener('pointercancel',function(e){
+    if(!drag)return;
+    if(e.pointerType==='mouse')mouseUp();else endDrag(e);
+  },true);
   window.addEventListener('blur',function(){if(drag)endDrag({type:'blur'});},true);
   function mouseMove(e){
     if(!drag)return;
@@ -7846,6 +7856,9 @@ for(var j=0;j<18;j++){
   container.addEventListener('click',function(e){
     if(Date.now()<suppressUntil){e.stopPropagation();e.preventDefault();}
   },true);
+  // Warm the geometry cache before the first gesture; hidden-tab zero widths
+  // are refreshed by __rkLandGeometryChanged when the ranking becomes visible.
+  if(!bases)readBases();
 })();
 </script>
 
