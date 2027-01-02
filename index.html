@@ -7324,7 +7324,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
-  var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,82,92,70,40];
+  var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,62,68,70,40];
   // Cache only a measurable, visible scrollport width. A zero-width initial
   // hidden tab is pending, not a valid geometry result.
   var cachedContainerWidth=container.clientWidth||0,containerWidthPending=cachedContainerWidth<50;
@@ -8778,8 +8778,8 @@ for(var j=0;j<18;j++){
 
 <style id="rk-landscape-ratio-headers-full-20270102">
 /* Phone landscape only: preserve the complete two long ratio headings.
-   Their controller-owned colgroup tracks are widened (BASE 82/92px); remove
-   the later headfix12 ellipsis clamp from these two header cells only. */
+   Existing BASE tracks (62/68px) fit at the compact heading font; remove the
+   later headfix12 ellipsis clamp from these two header cells only. */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
   #rankingTable thead tr:first-child th:nth-child(15),
   #rankingTable thead tr:first-child th:nth-child(16){
