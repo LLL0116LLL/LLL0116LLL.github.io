@@ -9322,6 +9322,35 @@ for(var j=0;j<18;j++){
 }
 </style>
 
+<style id="ranking-final-two-control-fit-20270102">
+/* 88px landscape column button: fit the full label/count/chevron inside the
+   existing 88px border-box, without changing its hit target or grid track. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse) {
+  #rkColBtn {
+    box-sizing:border-box!important;
+    width:88px!important;min-width:88px!important;max-width:88px!important;
+    padding-left:2px!important;padding-right:2px!important;
+    gap:1px!important;
+    font-size:.68rem!important;
+    line-height:1!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+  }
+  #rkColCount {font-size:inherit!important;letter-spacing:-.2px!important}
+}
+@media (max-width:768px) and (orientation:portrait) {
+  /* Keep all three selects inside the actual label-column content box. */
+  #rankingTable #filterRow th.tag-filter-cell {
+    width:104px!important;min-width:104px!important;max-width:104px!important;
+    overflow:hidden!important;white-space:nowrap!important;
+    box-sizing:border-box!important;padding-left:1px!important;padding-right:1px!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
+    overflow:hidden!important;text-overflow:clip!important;
+    box-sizing:border-box!important;min-width:0!important;
+  }
+}
+</style>
 
 <script id="ranking-right-edge-runtime-calibration-20270102">
 /* Runtime alignment for the old ranking: probe the last visible real cell at
@@ -9698,20 +9727,26 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
         ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');
       }
       var text=ctx?ctx.measureText(label).width:Array.from(label).reduce(function(n,ch){return n+(ch.charCodeAt(0)>255?10:5.5);},0);
-      var chrome=px(st.paddingLeft)+px(st.paddingRight)+px(st.borderLeftWidth)+px(st.borderRightWidth)+7;
+      var chrome=px(st.paddingLeft)+px(st.paddingRight)+px(st.borderLeftWidth)+px(st.borderRightWidth);
       return {label:label,text:text,chrome:chrome,font:font};
     });
     var textTotal=metrics.reduce(function(n,m){return n+m.text;},0);
     var chromeTotal=metrics.reduce(function(n,m){return n+m.chrome;},0);
-    var scale=textTotal>0?Math.min(1,Math.max(.55,(available-chromeTotal)/textTotal)):1;
+    /* Arrow space is already included in computed padding-right; do not count
+       it twice. Fit text to the remaining width, never below 5.5px. */
+    var textBudget=Math.max(0,available-chromeTotal);
+    var scale=textTotal>0?Math.min(1,textBudget/textTotal):1;
+    var fittedFont=Math.max(5.5,10*scale);
     metrics.forEach(function(m,i){
-      var font=Math.max(5.5,10*scale);
+      var font=fittedFont;
       if(ctx){var st=getComputedStyle(selects[i]);ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');}
-      var measured=ctx?ctx.measureText(m.label).width*1:(m.text*font/10);
+      var measured=ctx?ctx.measureText(m.label).width:(m.text*font/10);
       m.need=measured+m.chrome;
       m.font=font;
     });
     var needTotal=metrics.reduce(function(n,m){return n+m.need;},0);
+    /* Distribute only positive spare width. The sum of all border-boxes plus
+       inter-control gaps is therefore <= the cell's measured content width. */
     var spare=Math.max(0,available-needTotal);
     metrics.forEach(function(m,i){
       var width=m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);
@@ -9723,6 +9758,9 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
       selects[i].removeAttribute('data-rk-label-width');
     });
     cell.setAttribute('data-rk-controls-width',available.toFixed(2));
+    cell.setAttribute('data-rk-controls-used',(needTotal+spare).toFixed(2));
+    window.__rkTagWidthMetrics={available:available,used:needTotal+spare,fontSize:fittedFont,
+      labels:metrics.map(function(m){return m.label;}),widths:metrics.map(function(m){return m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);})};
   }
   function run(){
     raf=0;
