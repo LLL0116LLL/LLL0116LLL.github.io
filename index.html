@@ -7342,12 +7342,13 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
           var containerRect=container.getBoundingClientRect();
           var containerStyle=window.getComputedStyle(container);
           var innerRight=containerRect.right-(parseFloat(containerStyle.borderRightWidth)||0);
-          var remaining=Math.max(0,innerRight-table.getBoundingClientRect().right);
+          var tableRect=table.getBoundingClientRect();
+          var remaining=Math.max(0,innerRight-tableRect.right);
           if(remaining>1){
             var filledTrack=current+remaining;
             col.style.width=filledTrack+'px';
             table.style.setProperty('--w'+(last+1),filledTrack+'px');
-            var baseWidth=parseFloat(table.style.width)||actualWidth;
+            var baseWidth=parseFloat(table.style.width)||tableRect.width;
             var filledTableWidth=baseWidth+remaining;
             table.style.setProperty('--rk-land-base-table-width',filledTableWidth+'px');
             table.style.setProperty('width',filledTableWidth+'px','important');
