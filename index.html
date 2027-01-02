@@ -7324,7 +7324,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
-  var BASE=[40,60,66,164,40,76,50,44,44,64,64,54,54,54,62,68,70,40];
+  var BASE=[40,60,66,180,40,76,50,44,44,64,64,72,72,72,72,72,72,40];
   // Cache only a measurable, visible scrollport width. A zero-width initial
   // hidden tab is pending, not a valid geometry result.
   var cachedContainerWidth=container.clientWidth||0,containerWidthPending=cachedContainerWidth<50;
@@ -7425,7 +7425,7 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     // 与 app.js 的动态筛选宽度共用一份数据；长筛选值不会被横屏整数宽重置。
     for(var i=0;i<18;i++){
       var hidden=table.classList.contains('rk-hide-'+(i+1));
-      w[i]=hidden?0:BASE[i];
+      w[i]=hidden?0:Math.max(BASE[i],Number(window.__rkLandFilterMinWidths&&window.__rkLandFilterMinWidths[i])||0);
       if(!hidden){vis.push(i);sum+=w[i];}
     }
     if(sum<cw&&vis.length){
@@ -7480,7 +7480,7 @@ for(var j=0;j<18;j++){
     var widths=BASE.slice(),sum=0,last=-1;
     for(var i=0;i<18;i++){
       var hidden=table.classList.contains('rk-hide-'+(i+1));
-      widths[i]=hidden?0:BASE[i];
+      widths[i]=hidden?0:Math.max(BASE[i],Number(window.__rkLandFilterMinWidths&&window.__rkLandFilterMinWidths[i])||0);
       if(!hidden){sum+=widths[i];last=i;}
     }
     var target=sum;
@@ -8795,18 +8795,28 @@ for(var j=0;j<18;j++){
 
 
 <style id="rk-landscape-filter-all-font-20270102">
-/* Phone landscape only: all second-row filter labels use the same 10px size.
-   The tag track is 164px so each of its three selects has ~52.7px; after
-   borders and arrow padding, 46.7px remains for labels measured at 45.6px.
-   Option values, selected-state handling and filter handlers are untouched. */
+/* Phone landscape: the app's legacy fitRankingSelectText may set inline
+   font-size down to 5px. app.js now bypasses that shrinker at this breakpoint;
+   keep every original/clone filter control at a real 10px (no scale/zoom). */
 @media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
-  #rankingTable #filterRow select.col-filter:not(.tag-filter){
-    font-size:10px!important;
-  }
+  #rankingTable #filterRow th:not(.tag-filter-cell) select.col-filter,
   #rankingTable #filterRow th.tag-filter-cell select.tag-filter{
     font-size:10px!important;
-    padding:0 4px 0 0!important;
+    transform:none!important;
+  }
+  #rankingTable #filterRow th:not(.tag-filter-cell) select.col-filter{
+    padding:0 6px 0 1px!important;
+    background-size:4px 3px!important;
     background-position:right 1px center!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter{
+    padding:0 4px 0 0!important;
+    background-size:4px 3px!important;
+    background-position:right 1px center!important;
+  }
+  .rk-clone thead select,.rk-headbar select{
+    font-size:10px!important;
+    transform:none!important;
   }
 }
 </style>
