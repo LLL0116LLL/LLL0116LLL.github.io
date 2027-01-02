@@ -63,18 +63,32 @@
             if (opts.top) tabScrollPos[target] = 0;
             const restoreToken = ++scrollRestoreToken;
             restoringScroll = true;
-            // 页面切换会先隐藏旧页，浏览器可能暂时把 scrollY 钳到较短页面的底部。
-            // 等目标页完成两帧布局后再恢复，并短暂屏蔽钳位产生的 scroll 事件，避免覆盖快照。
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                if (restoreToken !== scrollRestoreToken) return;
+            // Keep the original per-tab target while layout temporarily clamps scrollY.
+            let restoreObserver = null;
+            let restoreFinished = false;
+            let restoreTimeout = 0;
+            const finishRestore = () => {
+                if (restoreFinished || restoreToken !== scrollRestoreToken) return;
+                restoreFinished = true;
+                if (restoreObserver) restoreObserver.disconnect();
+                if (restoreTimeout) clearTimeout(restoreTimeout);
+                tabScrollPos[target] = y;
+                restoringScroll = false;
+            };
+            const attemptRestore = () => {
+                if (restoreFinished || restoreToken !== scrollRestoreToken) return;
                 const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-                window.scrollTo({ top: Math.min(y, maxY), behavior: opts.behavior || 'instant' });
-                window.setTimeout(() => {
-                    if (restoreToken !== scrollRestoreToken) return;
-                    tabScrollPos[target] = returningFromV2 ? y : window.scrollY;
-                    restoringScroll = false;
-                }, 100);
-            }));
+                if (maxY + 2 < y) return;
+                window.scrollTo({ top: y, behavior: opts.behavior || 'instant' });
+                if (Math.abs(window.scrollY - y) <= 2) finishRestore();
+            };
+            requestAnimationFrame(() => requestAnimationFrame(attemptRestore));
+            if (typeof ResizeObserver !== 'undefined') {
+                restoreObserver = new ResizeObserver(() => requestAnimationFrame(attemptRestore));
+                if (content) restoreObserver.observe(content);
+                restoreObserver.observe(document.documentElement);
+            }
+            restoreTimeout = window.setTimeout(finishRestore, 3000);
         }
 
         navBtns.forEach(btn => {
