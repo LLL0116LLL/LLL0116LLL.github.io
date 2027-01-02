@@ -7308,6 +7308,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   // that measured amount so its right edge, not just the nominal table width,
   // reaches the scrollport edge. Run in rAF to keep layout reads out of click stacks.
   var rightEdgeFitRaf=0;
+  function minimumLastTrackWidth(index){
+    var row=table.tHead&&table.tHead.rows[0];
+    var cell=row&&row.cells[index];
+    var cssMin=cell?parseFloat(window.getComputedStyle(cell).minWidth):0;
+    return Math.max(24,Number.isFinite(cssMin)?cssMin:0);
+  }
   function finishLandscapeWidth(containerWidth){
     if(rightEdgeFitRaf)cancelAnimationFrame(rightEdgeFitRaf);
     rightEdgeFitRaf=requestAnimationFrame(function(){
@@ -7356,7 +7362,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       // 恢复标签/国籍等列后若总宽超过容器，优先收窄最右侧排名列，
       // 消除右缘溢出；保留至少24px，足够容纳“排名”标题和内容。
       var lastVisible=vis[vis.length-1],overflow=sum-cw;
-      var shrink=Math.min(overflow,Math.max(0,w[lastVisible]-24));
+      var lastFloor=minimumLastTrackWidth(lastVisible);
+      var shrink=Math.min(overflow,Math.max(0,w[lastVisible]-lastFloor));
       w[lastVisible]-=shrink;sum-=shrink;
     }
     // table-layout:fixed 优先采用真实 colgroup 轨道；只写 --w 变量会留下
@@ -7404,7 +7411,8 @@ for(var j=0;j<18;j++){
     var target=sum;
     if(sum>cw&&last>=0){
       var excess=sum-cw;
-      var shrink=Math.min(excess,Math.max(0,widths[last]-24));
+      var lastFloor=minimumLastTrackWidth(last);
+      var shrink=Math.min(excess,Math.max(0,widths[last]-lastFloor));
       widths[last]-=shrink;sum-=shrink;target=sum;
     }else if(sum<cw&&last>=0){
       widths[last]+=cw-sum;sum=cw;target=cw;
