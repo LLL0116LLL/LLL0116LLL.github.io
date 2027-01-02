@@ -7660,6 +7660,7 @@ for(var j=0;j<18;j++){
   function setPhysicalScroll(v){
     var n=Math.max(0,v);
     if(Math.abs(container.scrollLeft-n)<0.5)return;
+    if(activeGestureMetrics&&!drag&&!inertia)activeGestureMetrics.scrollLeftWritesAtSettle++;
     expectedScroll=n;
     container.scrollLeft=n;
   }
@@ -7699,9 +7700,14 @@ for(var j=0;j<18;j++){
     var cols=table.querySelector('colgroup');
     var lastCol=cols&&bases.lastVisible>0?cols.children[bases.lastVisible-1]:null;
     // One geometry commit per release/settled inertia, never from the drag rAF.
-    if(lastCol)lastCol.style.width=(bases.w[bases.lastVisible]+fillExtra)+'px';
+    if(lastCol){
+      lastCol.style.width=(bases.w[bases.lastVisible]+fillExtra)+'px';
+      if(activeGestureMetrics)activeGestureMetrics.lastTrackWidthWritesAtSettle++;
+    }
     table.style.setProperty('width',(bases.tableW+fillExtra)+'px','important');
+    if(activeGestureMetrics)activeGestureMetrics.tableWidthWritesAtSettle++;
     table.style.setProperty('--rk-lml',target+'px');
+    if(activeGestureMetrics)activeGestureMetrics.marginWritesAtSettle++;
     table.style.setProperty('--rk-lsettled',target+'px');
     table.style.setProperty('--rk-lshift','0px');
     table.style.setProperty('--rk-fill-extra','0px');
@@ -7786,7 +7792,9 @@ for(var j=0;j<18;j++){
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
     if(!bases||bases.maxHide<=0)return;
     activeGestureMetrics={transformFrames:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
-      geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
+      tableWidthWritesDuringDrag:0,lastTrackWidthWritesDuringDrag:0,marginWritesDuringDrag:0,
+      tableWidthWritesAtSettle:0,lastTrackWidthWritesAtSettle:0,marginWritesAtSettle:0,
+      scrollLeftWritesAtSettle:0,geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
     dragMetrics.gestures++;
     var t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,startShift:shift,locked:null,moved:0,
