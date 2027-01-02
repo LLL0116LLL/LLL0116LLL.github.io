@@ -7773,6 +7773,7 @@ for(var j=0;j<18;j++){
     pendingBasesRefresh=false;
     readBases();
     refreshFillRowObserver();
+    refreshTransientCells();
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
     setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
   }
@@ -7786,6 +7787,7 @@ for(var j=0;j<18;j++){
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
     readBases();
+    refreshTransientCells();
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),keepIntent));
     setPhysicalScroll(scrollIntent);
   }
@@ -7921,6 +7923,7 @@ for(var j=0;j<18;j++){
     e.stopImmediatePropagation(); // 冻结列手势不交给 app.js 整表横滚
     if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');closeGestureMetrics();}
     if(!bases)readBases();
+    refreshTransientCells();
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
     if(!bases||bases.maxHide<=0)return;
