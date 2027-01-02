@@ -309,7 +309,7 @@ const TAGS=[{key:'edgeType',label:'刷边',id:'edge'},{key:'leatherType',label:'
 const $=id=>document.getElementById(id);
 const table=$('rankingTable'),cols=$('rankingCols'),head=$('rankingHead'),body=$('rankingBody'),shell=$('scrollShell'),restoreGrip=$('rankingRestoreGrip');
 const DEFAULT_VISIBLE=LABELS.map((_,i)=>!(i>=11&&i<=15));
-let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=DEFAULT_VISIBLE.slice(),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,inertiaRaf=0,suppressClickUntil=0;
+let rows=[],category='all',sortCol=-1,sortDir=0,filters=[],search='',visible=DEFAULT_VISIBLE.slice(),widths=[],shift=0,drag=null,dragRaf=0,pendingShift=0,inertiaRaf=0,suppressClickUntil=0,returnViewport=null;
 const tagLabels={edgeType:'刷边',leatherType:'真皮',readStatus:'阅读'};
 function isLand(){return matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches}
 function isPhone(){return matchMedia('(max-width:768px)').matches||isLand()}
@@ -502,9 +502,10 @@ function render(list,metrics=null){
  renderVirtualWindow(true,metrics);
  $('resultCount').textContent=list.length+' / '+rows.length;
 }
-function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value)}))}catch(_){}}
+function saveState(){try{sessionStorage.setItem('ranking-v2-state',JSON.stringify({category,search,sortCol,sortDir,filters:filters.map(f=>f.value),pageY:returnViewport?returnViewport.pageY:window.scrollY,shellTop:returnViewport?returnViewport.shellTop:shell.scrollTop,shellLeft:returnViewport?returnViewport.shellLeft:shell.scrollLeft}))}catch(_){}}
 function writeLegacyReturnState(){
  try{
+  returnViewport={pageY:window.scrollY,shellTop:shell.scrollTop,shellLeft:shell.scrollLeft};
   saveState();
   let snap=JSON.parse(sessionStorage.getItem('llllll-refresh-state-v1')||'null');
   if(!snap||typeof snap!=='object')snap={currentTab:'ranking',scroll:{},ranking:{},categories:{activeCat:'cat-fantasy',expanded:{}}};
@@ -708,6 +709,7 @@ async function init(){
  let legacySnapshot=null,fromLegacy=false;
  try{fromLegacy=sessionStorage.getItem('llllll-opening-ranking-v2')==='1';if(fromLegacy)sessionStorage.removeItem('llllll-opening-ranking-v2');if(fromLegacy)legacySnapshot=JSON.parse(sessionStorage.getItem('llllll-refresh-state-v1')||'null')}catch(_){}
  let saved=null;try{saved=JSON.parse(sessionStorage.getItem('ranking-v2-state')||'null')}catch(_){}
+ returnViewport=saved&&navType!=='reload'?{pageY:Number(saved.pageY)||0,shellTop:Number(saved.shellTop)||0,shellLeft:Number(saved.shellLeft)||0}:null;
  if(fromLegacy&&legacySnapshot&&legacySnapshot.ranking){
   const rs=legacySnapshot.ranking,lf=Array.isArray(rs.filters)?rs.filters:[];
   if(CATS[rs.cat]!==undefined)category=rs.cat;
@@ -727,7 +729,9 @@ async function init(){
  visible=DEFAULT_VISIBLE.slice();
  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===category)));
  $('search').value=search;
- buildColumns();buildHead();buildColumnChoices();initEvents();const initialMetrics=measureViewport();setGeometry(initialMetrics);applyFilters(initialMetrics);queueVirtualRender();$('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
+ buildColumns();buildHead();buildColumnChoices();initEvents();const initialMetrics=measureViewport();setGeometry(initialMetrics);applyFilters(initialMetrics);queueVirtualRender();
+ if(returnViewport){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(usesInternalVerticalScroll())shell.scrollTop=returnViewport.shellTop;else window.scrollTo({top:returnViewport.pageY,behavior:'instant'});shell.scrollLeft=returnViewport.shellLeft;queueVirtualRender()}))}
+ $('dataStatus').textContent='数据已载入 · '+rows.length+' 行';$('tableMode').textContent=isPhone()?'移动端 · 原生双向滚动':'桌面端 · 冻结前三列';
  }catch(err){$('dataStatus').textContent='加载失败';body.innerHTML='<tr><td class="empty" colspan="'+visible.filter(Boolean).length+'">'+escapeHTML(err.message)+'</td></tr>'}
 }
 init();
