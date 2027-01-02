@@ -173,6 +173,11 @@
         /* 排行榜 */
         .ranking-table-container { overflow-x: auto; max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; cursor: grab; }
         .ranking-table-container:active { cursor: grabbing; }
+        /* Keep a real line box after filtering to one result in either orientation. */
+        #rankingContainer #rankingTable { line-height: 1.2; }
+        #rankingContainer #rankingTable tbody tr { height: auto; }
+        #rankingContainer #rankingTable tbody td { line-height: 1.2; vertical-align: middle; }
+
         .ranking-table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 0; font-size: 0.48rem; }
         .ranking-table th { cursor: pointer; user-select: none; white-space: nowrap; padding: 2px 2px; font-size: 0.48rem; text-align: center; background: #f4f2ef; position: sticky; top: 0; z-index: 3; border-bottom: 1px solid var(--border-color); }
         .ranking-table th:hover { background: #ebe7e0 !important; }
@@ -6275,6 +6280,17 @@ for(var ci=0;ci<colgroup.children.length;ci++)colgroup.children[ci].style.width=
    var tableBase=Math.max(sum,containerWidth),fill=Math.max(0,tableBase-sum);
    var extra=Math.max(0,-(Number(window.__rkShift)||0));
    if(colgroup.children[last])colgroup.children[last].style.width=((baseWidths[last]||0)+fill+extra+fillCorrection)+'px';
+   // Keep frozen offsets derived from the committed shared column tracks.
+   var firstTrack=heads[0]&&heads[0].getBoundingClientRect().width||0;
+   var bookTrack=table.classList.contains('rk-hide-2')?0:(heads[1]&&heads[1].getBoundingClientRect().width||0);
+   if(firstTrack>0){
+    table.style.setProperty('--rk-freeze-left-b',firstTrack+'px');
+    table.style.setProperty('--rk-freeze-left-c',(firstTrack+bookTrack)+'px');
+    var leftBook='calc(var(--rk-freeze-left-b) + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+    var leftVolume='calc(var(--rk-freeze-left-c) + var(--rk-shift, 0px) + var(--rk-lshift, 0px))';
+    table.querySelectorAll('.col-b').forEach(function(cell){cell.style.setProperty('left',leftBook,'important');});
+    table.querySelectorAll('.col-c').forEach(function(cell){cell.style.setProperty('left',leftVolume,'important');});
+   }
    table.style.tableLayout='fixed';
    table.style.minWidth='0';
    table.style.width=(tableBase+extra+fillCorrection)+'px';
