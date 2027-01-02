@@ -7368,8 +7368,9 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
         }
       }
       // Use rendered border-box tracks for sticky insets. Table layout may
-      // resolve nominal integer col widths to fractional CSS pixels; WebKit
-      // rounds sticky insets during scroll, producing a visible 1px wobble.
+      // resolve nominal integer col widths to fractional CSS pixels. A
+      // rounded sticky inset then differs from the natural track edge; using
+      // the measured border-box width keeps both edges on the same coordinate.
       var bodyRow=table.tBodies[0]&&table.tBodies[0].rows[0];
       if(bodyRow&&bodyRow.cells.length>=3){
         var firstWidth=bodyRow.cells[0].getBoundingClientRect().width;
