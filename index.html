@@ -7600,9 +7600,12 @@ for(var j=0;j<18;j++){
   var mq=window.matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px)');
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
-  var shift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
-  var scrollIntent=container.scrollLeft,expectedScroll=null,lastTouchAt=0;
+  var shift=0,committedShift=0,bases=null,drag=null,raf=0,pending=null,inertia=0,suppressUntil=0;
+  var scrollIntent=container.scrollLeft,expectedScroll=null,lastTouchAt=0,pendingBasesRefresh=false;
+  var dragMetrics=window.__rkLandDragMetrics={gestures:0,lastGesture:null,totalReleaseSettles:0,totalInertiaSettles:0};
+  var activeGestureMetrics=null;
   function readBases(containerWidth){
+    if(drag&&activeGestureMetrics)activeGestureMetrics.layoutReadsDuringDrag++;
     function v(n,d){var x=parseFloat(table.style.getPropertyValue(n));return x>0?x:d;}
     var measuredWidth=Number(containerWidth)>0?Number(containerWidth):container.clientWidth;
     bases={w:[],tableW:0,lastVisible:0,containerW:measuredWidth};
@@ -7626,7 +7629,10 @@ for(var j=0;j<18;j++){
     var width=Number(containerWidth)>0?Number(containerWidth):(Number(window.__rkLandContainerWidth)||0);
     bases=null;
     readBases(width);
-    shift=0;window.__rkLandShift=0;
+    shift=0;committedShift=0;window.__rkLandShift=0;
+    table.style.removeProperty('--rk-lshift');
+    table.style.removeProperty('--rk-lsettled');
+    table.style.removeProperty('--rk-lml');
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
     if(geometryScrollRaf)cancelAnimationFrame(geometryScrollRaf);
     geometryScrollRaf=requestAnimationFrame(function(){
@@ -7640,29 +7646,55 @@ for(var j=0;j<18;j++){
     expectedScroll=n;
     container.scrollLeft=n;
   }
-  // 末列补宽与负 margin 等量抵消，整体布局宽度不变，右列原生滚动上限保持基准值。
+  // Drag frames are compositor-only. Geometry is committed once on release;
+  // inertia, if any, continues as a transform delta from the last committed shift.
   function maxScrollAt(s){return Math.max(0,bases.tableW-bases.containerW);}
   function applyShift(s){
-    if(!bases)readBases();
+    if(!bases)return;
     shift=Math.max(-bases.maxHide,Math.min(0,Number(s)||0));
     window.__rkLandShift=shift;
-    table.style.setProperty('--rk-lshift',shift+'px');
-    table.style.setProperty('--rk-lml',shift+'px');
-    /* 横版联动：右区随书/分册的真实偏移同量移动；scrollLeft 不重复补偿。
-       右区自身滚动只保存在 scrollIntent，边界收缩时临时钳制，恢复后还原。 */
-    var fillExtra=Math.max(0,-shift);
+    table.style.setProperty('--rk-lshift',(shift-committedShift)+'px');
+    if(activeGestureMetrics)activeGestureMetrics.transformFrames++;
+  }
+  function settleShift(reason){
+    if(!bases)return false;
+    if(activeGestureMetrics){
+      if(reason==='release'||reason==='cancel')activeGestureMetrics.releaseSettleCalls++;
+      if(reason==='inertia-end'||reason==='inertia-interrupt')activeGestureMetrics.inertiaSettleCalls++;
+    }
+    var target=shift,delta=target-committedShift;
+    if(Math.abs(delta)<0.25){
+      table.style.setProperty('--rk-lshift','0px');
+      committedShift=target;
+      return false;
+    }
+    var fillExtra=Math.max(0,-target);
     var cols=table.querySelector('colgroup');
     var lastCol=cols&&bases.lastVisible>0?cols.children[bases.lastVisible-1]:null;
+    // One geometry commit per release/settled inertia, never from the drag rAF.
     if(lastCol)lastCol.style.width=(bases.w[bases.lastVisible]+fillExtra)+'px';
     table.style.setProperty('width',(bases.tableW+fillExtra)+'px','important');
+    table.style.setProperty('--rk-lml',target+'px');
+    table.style.setProperty('--rk-lsettled',target+'px');
+    table.style.setProperty('--rk-lshift','0px');
+    committedShift=target;
+    if(activeGestureMetrics)activeGestureMetrics.geometryCommitCount++;
+    if(reason==='release'||reason==='cancel')dragMetrics.totalReleaseSettles++;
+    if(reason==='inertia-end'||reason==='inertia-interrupt')dragMetrics.totalInertiaSettles++;
     var baseMax=Math.max(0,bases.tableW-bases.containerW);
     scrollIntent=Math.max(0,Math.min(baseMax,scrollIntent));
-    setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
+    setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(target),scrollIntent)));
+    return true;
+  }
+  function closeGestureMetrics(){
+    if(!activeGestureMetrics)return;
+    dragMetrics.lastGesture=Object.assign({},activeGestureMetrics);
+    activeGestureMetrics=null;
   }
   function reset(reapply){
     var keepIntent=scrollIntent;
-    shift=0;window.__rkLandShift=0;
-    table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');
+    shift=0;committedShift=0;window.__rkLandShift=0;
+    table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');table.style.removeProperty('--rk-lsettled');
 
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
@@ -7691,7 +7723,9 @@ for(var j=0;j<18;j++){
   },{passive:true});
   if(table.tBodies[0])new MutationObserver(function(){
     if(!mq.matches)return;
+    if(drag||inertia){pendingBasesRefresh=true;return;}
     requestAnimationFrame(function(){
+      if(drag||inertia){pendingBasesRefresh=true;return;}
       readBases();
       scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
       setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
@@ -7700,16 +7734,18 @@ for(var j=0;j<18;j++){
   container.addEventListener('touchstart',function(e){
     lastTouchAt=Date.now();
     if(!mq.matches||e.touches.length!==1)return;
-    if(inertia){cancelAnimationFrame(inertia);inertia=0;}
+    if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');}
     if(e.target.closest('select,input,button'))return;
     var cell=e.target.closest('th,td');if(!cell)return;
     var col=cell.cellIndex;
     if(col!==0&&col!==1&&col!==2)return;
-    readBases();
+    if(!bases)readBases();
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
     shift=Math.max(-bases.maxHide,Math.min(0,shift));
-    applyShift(shift);
     if(!bases||bases.maxHide<=0)return;
+    activeGestureMetrics={transformFrames:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
+      geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
+    dragMetrics.gestures++;
     var t=e.touches[0];
     drag={x:t.clientX,y:t.clientY,startShift:shift,locked:null,moved:0,
           lastX:t.clientX,lastT:performance.now(),vx:0};
@@ -7731,24 +7767,35 @@ for(var j=0;j<18;j++){
     pending=drag.startShift+(dx-drag.anchorDx);
     if(!raf)raf=requestAnimationFrame(function(){raf=0;if(pending!==null){applyShift(pending);pending=null;}});
   },{passive:false});
-  function endDrag(){
+  function endDrag(event){
     if(!drag)return;
     var d=drag;drag=null;
     if(raf){cancelAnimationFrame(raf);raf=0;}
     if(pending!==null){applyShift(pending);pending=null;}
     if(d.moved>8)suppressUntil=Date.now()+350;
-    if(d.locked!=='h')return;
+    var canceled=!!(event&&(/cancel|blur/.test(event.type)));
+    settleShift(canceled?'cancel':'release');
+    if(d.locked!=='h'||canceled){closeGestureMetrics();return;}
     var vx=(performance.now()-d.lastT>80)?0:d.vx;
-    if(Math.abs(vx)<=0.25)return;
+    if(Math.abs(vx)<=0.25){closeGestureMetrics();return;}
     var v=vx*16.7;
     (function step(){
       var before=shift;applyShift(shift+v);v*=0.94;
-      if(Math.abs(v)<0.4||shift===before){inertia=0;return;}
+      if(Math.abs(v)<0.4||shift===before){
+        inertia=0;
+        settleShift('inertia-end');
+        if(pendingBasesRefresh){pendingBasesRefresh=false;readBases();}
+        closeGestureMetrics();
+        return;
+      }
       inertia=requestAnimationFrame(step);
     })();
   }
   container.addEventListener('touchend',endDrag,{passive:true});
   container.addEventListener('touchcancel',endDrag,{passive:true});
+  window.addEventListener('pointerup',function(e){if(e.pointerType==='touch'&&drag)endDrag(e);},true);
+  window.addEventListener('pointercancel',function(e){if(drag)endDrag(e);},true);
+  window.addEventListener('blur',function(){if(drag)endDrag({type:'blur'});},true);
   function mouseMove(e){
     if(!drag)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -7770,7 +7817,7 @@ for(var j=0;j<18;j++){
     window.removeEventListener('mousemove',mouseMove,true);
     window.removeEventListener('mouseup',mouseUp,true);
     window.removeEventListener('blur',mouseUp,true);
-    if(drag)endDrag();
+    if(drag)endDrag({type:'mouseup'});
   }
   container.addEventListener('mousedown',function(e){
     if(!mq.matches||e.button!==0||Date.now()-lastTouchAt<800)return;
@@ -7778,11 +7825,14 @@ for(var j=0;j<18;j++){
     var cell=e.target.closest('th,td');if(!cell)return;
     var col=cell.cellIndex;if(col!==0&&col!==1&&col!==2)return;
     e.stopImmediatePropagation(); // 冻结列手势不交给 app.js 整表横滚
-    if(inertia){cancelAnimationFrame(inertia);inertia=0;}
-    readBases();
+    if(inertia){cancelAnimationFrame(inertia);inertia=0;settleShift('inertia-interrupt');}
+    if(!bases)readBases();
     if(expectedScroll===null)scrollIntent=container.scrollLeft;
-    shift=Math.max(-bases.maxHide,Math.min(0,shift));applyShift(shift);
+    shift=Math.max(-bases.maxHide,Math.min(0,shift));
     if(!bases||bases.maxHide<=0)return;
+    activeGestureMetrics={transformFrames:0,layoutReadsDuringDrag:0,geometryWritesDuringDrag:0,
+      geometryCommitCount:0,releaseSettleCalls:0,inertiaSettleCalls:0};
+    dragMetrics.gestures++;
     drag={x:e.clientX,y:e.clientY,startShift:shift,locked:null,moved:0,
           lastX:e.clientX,lastT:performance.now(),vx:0};
     window.addEventListener('mousemove',mouseMove,true);
@@ -7888,25 +7938,33 @@ for(var j=0;j<18;j++){
      旧规则把每帧变化的 --rk-lshift 写进 sticky left，并强制 transform:none；
      334 行时 WebKit 需反复重算全部冻结单元格的 sticky 几何，导致唯独左侧掉帧。
      transform 不改变列轨道/left 几何；序号列仍在更高层级，遮挡关系与贴边不变。 */
+  /* Drag uses one table-level transform; the serial column counter-translates,
+     while book/subvolume and every right-side column share the same compositor frame. */
+  #rankingTable{transform:translate3d(var(--rk-lshift,0px),0,0)!important}
+  #rankingTable thead tr:first-child th.col-a,
+  #rankingTable #filterRow th.col-a,
+  #rankingTable tbody td.col-a{
+    transform:translate3d(calc(0px - var(--rk-lshift,0px)),0,0)!important;
+  }
   #rankingTable thead tr:first-child th.col-b,
   #rankingTable #filterRow th.col-b,
   #rankingTable tbody td.col-b{
-    left:var(--rk-freeze-left-b,var(--w1,40px))!important;
-    transform:translate3d(var(--rk-lshift,0px),0,0)!important;
+    left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
+    transform:none!important;
   }
   #rankingTable thead tr:first-child th.col-c,
   #rankingTable #filterRow th.col-c,
   #rankingTable tbody td.col-c{
-    left:var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px)))!important;
-    transform:translate3d(var(--rk-lshift,0px),0,0)!important;
+    left:calc(var(--rk-freeze-left-c,calc(var(--w1,40px) + var(--w2,60px))) + var(--rk-lsettled,0px))!important;
+    transform:none!important;
     box-shadow:none!important;
     border-right:2px solid var(--border-color)!important;
   }
   #rankingTable.rk-hide-2 thead tr:first-child th.col-c,
   #rankingTable.rk-hide-2 #filterRow th.col-c,
   #rankingTable.rk-hide-2 tbody td.col-c{
-    left:var(--rk-freeze-left-b,var(--w1,40px))!important;
-    transform:translate3d(var(--rk-lshift,0px),0,0)!important;
+    left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
+    transform:none!important;
   }
 }
 </style>
