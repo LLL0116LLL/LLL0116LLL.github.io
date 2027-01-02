@@ -8034,5 +8034,17 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
  }
 })();
 </script>
+<style id="ranking-filter-group-centering-20270103">
+/* 原生 select 的箭头改放在文字中心右侧；右侧4px内缩使文字中心左移2px，
+   与5px箭头组成约居中的紧凑组合，避免箭头贴框最右端。 */
+#rankingTable #filterRow select,#rankingTable #filterRow .tag-filter,
+.rk-headbar select,.rk-headbar .tag-filter,.rk-ov-head select,.rk-ov-head .tag-filter,
+.rk-clone thead select,.rk-clone thead .tag-filter{
+ padding-left:0!important;padding-right:4px!important;
+ background-position:calc(50% + 6px) center!important;
+ background-size:5px 4px!important;
+}
+</style>
+
 </body>
 </html>
