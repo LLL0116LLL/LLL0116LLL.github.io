@@ -6297,9 +6297,12 @@ window.__rkFillBaseWidth=tableBase;
    var nextClassName=nextClasses.join(' ');
    if(nextClassName!==table.className)table.className=nextClassName;
    table.__rkHiddenCache=hidden.slice();
-   // On phone landscape the main integer controller commits class + all 18 tracks
-   // once in finish(); do not first publish stale cached portrait widths.
-   if(!isPhoneLandscape())applyCachedWidths();
+   // Phone-landscape visibility changes use the incremental track-only path.
+   // Full geometry apply remains reserved for initial load/resize/orientation.
+   var phoneLandscape=isPhoneLandscape();
+   if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function'){
+    window.__rkLandVisibilityApply(resetSlide);
+   }else if(!phoneLandscape)applyCachedWidths();
    count.textContent=hidden.length?('（已隐藏'+hidden.length+'列）'):'';
    var seq=++applySeq;
    var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
@@ -6314,7 +6317,7 @@ window.__rkFillBaseWidth=tableBase;
     // 写列宽后额外读取 wrap/container/bar 的多个 boundingClientRect。
     if(!phoneLandscape&&typeof window.__rkHeadSync==='function')window.__rkHeadSync();
     // 横屏列宽/冻结几何由此控制器单独提交；app.js 观察器不再重复调用。
-    if(phoneLandscape&&typeof window.__rkLandApply==='function')window.__rkLandApply();
+    if(phoneLandscape&&typeof window.__rkLandVisibilityApply!=='function'&&typeof window.__rkLandApply==='function')window.__rkLandApply();
    };
    // 先让浏览器绘制列显隐首帧，再做非首帧的拖动状态/同步收尾。
    if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.requestAnimationFrame(finish);});
@@ -7347,39 +7350,8 @@ for(var j=0;j<18;j++){
         actualColgroup.children[j].style.width=w[j]>0?w[j]+'px':'0px';
       }
     }
-    // Write the computed geometry to every matching header/filter/body cell,
-    // not only colgroup. Visible cells fill their track; hidden cells are zero.
-    // This prevents Safari's table algorithm from resurrecting portrait min-widths.
-    table.querySelectorAll('thead th,tbody tr:not(.rank-empty-row) td').forEach(function(cell){
-      var index=cell.cellIndex;if(index<0||index>=18)return;
-      rememberLandStyle(landCellStyleCache,cell);
-      cell.style.setProperty('width',w[index]===0?'0px':'100%','important');
-      cell.style.setProperty('min-width','0px','important');
-      cell.style.setProperty('max-width',w[index]===0?'0px':'none','important');
-    });
-    // Include every select in the filter cell. Tag filters use .tag-filter,
-    // not .col-filter; the old selector missed their three retained widths
-    // (about 42px each), leaving a 126px intrinsic track after hiding column 4.
-    var filterRow=table.tHead&&table.tHead.rows[1];
-    if(filterRow)for(var k=0;k<18;k++){
-      var filterCell=filterRow.cells[k];if(!filterCell)continue;
-      var filterSelects=filterCell.querySelectorAll('select');
-      var isHidden=w[k]===0;
-      for(var si=0;si<filterSelects.length;si++){
-        var filterSelect=filterSelects[si];
-        rememberLandStyle(landSelectStyleCache,filterSelect);
-        if(isHidden){
-          filterSelect.style.setProperty('width','0px','important');
-          filterSelect.style.setProperty('min-width','0px','important');
-          filterSelect.style.setProperty('max-width','0px','important');
-        }else{
-          restoreLandStyle(landSelectStyleCache,filterSelect);
-        }
-      }
-    }
-    // Keep the width/min/max constraints written above on the first header row.
-    // Removing them here re-exposes intrinsic header min-content widths (76/50/44px)
-    // and defeats zero-width hidden colgroup tracks in Safari.
+    // The 18 colgroup tracks plus rk-hide-N classes own landscape geometry.
+    // Avoid walking/writing all 6,000+ table cells on a visibility toggle.
     var baseTableWidth=(sum<cw?cw:sum);
     table.style.setProperty('--rk-land-base-table-width',baseTableWidth+'px');
 
@@ -7393,7 +7365,36 @@ for(var j=0;j<18;j++){
     if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(cw);
   }
 
-  // Expose the single landscape width owner so app.js visibility updates can invoke it synchronously.
+  // Incremental visibility path: preserve the existing 18 cell positions and
+  // update only table classes (caller) and the 18 colgroup tracks, never tbody.
+  window.__rkLandVisibilityApply=function(resetSlide){
+    if(!mq.matches)return;
+    var cw=container.clientWidth;if(cw<50)return;
+    var cols=table.querySelector('colgroup');if(!cols)return;
+    var widths=BASE.slice(),sum=0,last=-1;
+    for(var i=0;i<18;i++){
+      var hidden=table.classList.contains('rk-hide-'+(i+1));
+      widths[i]=hidden?0:BASE[i];
+      if(!hidden){sum+=widths[i];last=i;}
+    }
+    var target=sum;
+    if(sum>cw&&last>=0){
+      var excess=sum-cw;
+      var shrink=Math.min(excess,Math.max(0,widths[last]-24));
+      widths[last]-=shrink;sum-=shrink;target=sum;
+    }else if(sum<cw&&last>=0){
+      widths[last]+=cw-sum;sum=cw;target=cw;
+    }
+    for(var j=0;j<18;j++){
+      table.style.setProperty('--w'+(j+1),widths[j]+'px');
+      if(cols.children[j])cols.children[j].style.width=widths[j]+'px';
+    }
+    table.style.setProperty('--rk-land-base-table-width',target+'px');
+    table.style.setProperty('width',target+'px','important');
+    if(resetSlide&&window.__rkResetShift)window.__rkResetShift();
+    if(window.__rkLandGeometryChanged)window.__rkLandGeometryChanged(cw);
+  };
+  // Full geometry apply remains for initial load, resize and orientation changes.
   window.__rkLandApply=apply;
 
   /* 副手方案采纳:按钮控制书/分册显示状态,不位移整表 */
@@ -7407,7 +7408,7 @@ for(var j=0;j<18;j++){
         var cbs=document.querySelectorAll('#rkColList input');
         var cb=cbs[pair[0]-2];
         if(cb){cb.checked=!cb.checked;cb.dispatchEvent(new Event('change',{bubbles:true}));}
-        setTimeout(function(){label();apply();},60);
+        label();
       });
       bar.appendChild(b);label();
       if(window.MutationObserver)new MutationObserver(label).observe(table,{attributes:true,attributeFilter:['class']});
@@ -8625,6 +8626,23 @@ for(var j=0;j<18;j++){
     display:none!important;width:0!important;min-width:0!important;
     max-width:0!important;padding:0!important;border:0!important;
   }
+    #rankingTable.rk-hide-2 #filterRow th:nth-child(2) select,
+  #rankingTable.rk-hide-3 #filterRow th:nth-child(3) select,
+  #rankingTable.rk-hide-4 #filterRow th:nth-child(4) select,
+  #rankingTable.rk-hide-5 #filterRow th:nth-child(5) select,
+  #rankingTable.rk-hide-6 #filterRow th:nth-child(6) select,
+  #rankingTable.rk-hide-7 #filterRow th:nth-child(7) select,
+  #rankingTable.rk-hide-8 #filterRow th:nth-child(8) select,
+  #rankingTable.rk-hide-9 #filterRow th:nth-child(9) select,
+  #rankingTable.rk-hide-10 #filterRow th:nth-child(10) select,
+  #rankingTable.rk-hide-11 #filterRow th:nth-child(11) select,
+  #rankingTable.rk-hide-12 #filterRow th:nth-child(12) select,
+  #rankingTable.rk-hide-13 #filterRow th:nth-child(13) select,
+  #rankingTable.rk-hide-14 #filterRow th:nth-child(14) select,
+  #rankingTable.rk-hide-15 #filterRow th:nth-child(15) select,
+  #rankingTable.rk-hide-16 #filterRow th:nth-child(16) select,
+  #rankingTable.rk-hide-17 #filterRow th:nth-child(17) select,
+  #rankingTable.rk-hide-18 #filterRow th:nth-child(18) select{display:none!important}
 }
 </style>
 
