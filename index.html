@@ -7615,6 +7615,7 @@ for(var j=0;j<18;j++){
       if(!hidden){bases.lastVisible=i;bases.tableW+=bases.w[i];}
     }
     bases.tableW=Math.max(bases.tableW,bases.containerW);
+    table.setAttribute('data-rk-fill-last',String(bases.lastVisible));
     bases.maxHide=(table.classList.contains('rk-hide-2')?0:bases.w[2])+
                   (table.classList.contains('rk-hide-3')?0:bases.w[3]);
     bases.right=[];bases.rightSum=0;
@@ -7634,6 +7635,8 @@ for(var j=0;j<18;j++){
     table.style.removeProperty('--rk-lshift');
     table.style.removeProperty('--rk-lsettled');
     table.style.removeProperty('--rk-lml');
+    table.style.removeProperty('--rk-fill-extra');
+    table.style.removeProperty('--rk-fill-scale');
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
     if(geometryScrollRaf)cancelAnimationFrame(geometryScrollRaf);
     geometryScrollRaf=requestAnimationFrame(function(){
@@ -7654,7 +7657,12 @@ for(var j=0;j<18;j++){
     if(!bases)return;
     shift=Math.max(-bases.maxHide,Math.min(0,Number(s)||0));
     window.__rkLandShift=shift;
-    table.style.setProperty('--rk-lshift',(shift-committedShift)+'px');
+    var transient=shift-committedShift;
+    var transientExtra=Math.abs(transient);
+    var committedLastWidth=bases.w[bases.lastVisible]+Math.max(0,-committedShift);
+    table.style.setProperty('--rk-lshift',transient+'px');
+    table.style.setProperty('--rk-fill-extra',transientExtra+'px');
+    table.style.setProperty('--rk-fill-scale',committedLastWidth>0?(transientExtra/committedLastWidth):0);
     if(activeGestureMetrics)activeGestureMetrics.transformFrames++;
   }
   function settleShift(reason){
@@ -7666,6 +7674,8 @@ for(var j=0;j<18;j++){
     var target=shift,delta=target-committedShift;
     if(Math.abs(delta)<0.25){
       table.style.setProperty('--rk-lshift','0px');
+      table.style.setProperty('--rk-fill-extra','0px');
+      table.style.setProperty('--rk-fill-scale','0');
       committedShift=target;
       return false;
     }
@@ -7678,6 +7688,8 @@ for(var j=0;j<18;j++){
     table.style.setProperty('--rk-lml',target+'px');
     table.style.setProperty('--rk-lsettled',target+'px');
     table.style.setProperty('--rk-lshift','0px');
+    table.style.setProperty('--rk-fill-extra','0px');
+    table.style.setProperty('--rk-fill-scale','0');
     committedShift=target;
     if(activeGestureMetrics){
       activeGestureMetrics.geometryCommitCount++;
@@ -7706,6 +7718,7 @@ for(var j=0;j<18;j++){
     var keepIntent=scrollIntent;
     shift=0;committedShift=0;window.__rkLandShift=0;
     table.style.removeProperty('--rk-lshift');table.style.removeProperty('--rk-lml');table.style.removeProperty('--rk-lsettled');
+    table.style.removeProperty('--rk-fill-extra');table.style.removeProperty('--rk-fill-scale');
 
     bases=null;
     if(reapply&&mq.matches&&window.__rkLandApply)window.__rkLandApply();
@@ -7982,7 +7995,142 @@ for(var j=0;j<18;j++){
   #rankingTable.rk-hide-2 tbody td.col-c{
     left:calc(var(--rk-freeze-left-b,var(--w1,40px)) + var(--rk-lsettled,0px))!important;
     transform:none!important;
+  }  /* Fill/mask the transient right-edge delta with pseudo-elements. Their fixed
+     box is scaled by transform only, so the visible edge does not jump at commit. */
+  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1),
+  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2),
+  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3),
+  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4),
+  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5),
+  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6),
+  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7),
+  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8),
+  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9),
+  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10),
+  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11),
+  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12),
+  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13),
+  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14),
+  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15),
+  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16),
+  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17),
+  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18){
+    overflow:visible!important;
   }
+  #rankingTable[data-rk-fill-last="1"] tbody tr > :nth-child(1),
+  #rankingTable[data-rk-fill-last="2"] tbody tr > :nth-child(2),
+  #rankingTable[data-rk-fill-last="3"] tbody tr > :nth-child(3),
+  #rankingTable[data-rk-fill-last="4"] tbody tr > :nth-child(4),
+  #rankingTable[data-rk-fill-last="5"] tbody tr > :nth-child(5),
+  #rankingTable[data-rk-fill-last="6"] tbody tr > :nth-child(6),
+  #rankingTable[data-rk-fill-last="7"] tbody tr > :nth-child(7),
+  #rankingTable[data-rk-fill-last="8"] tbody tr > :nth-child(8),
+  #rankingTable[data-rk-fill-last="9"] tbody tr > :nth-child(9),
+  #rankingTable[data-rk-fill-last="10"] tbody tr > :nth-child(10),
+  #rankingTable[data-rk-fill-last="11"] tbody tr > :nth-child(11),
+  #rankingTable[data-rk-fill-last="12"] tbody tr > :nth-child(12),
+  #rankingTable[data-rk-fill-last="13"] tbody tr > :nth-child(13),
+  #rankingTable[data-rk-fill-last="14"] tbody tr > :nth-child(14),
+  #rankingTable[data-rk-fill-last="15"] tbody tr > :nth-child(15),
+  #rankingTable[data-rk-fill-last="16"] tbody tr > :nth-child(16),
+  #rankingTable[data-rk-fill-last="17"] tbody tr > :nth-child(17),
+  #rankingTable[data-rk-fill-last="18"] tbody tr > :nth-child(18){
+    position:relative!important;
+  }
+  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::before,
+  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::before,
+  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::before,
+  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::before,
+  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::before,
+  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::before,
+  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::before,
+  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::before,
+  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::before,
+  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::before,
+  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::before,
+  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::before,
+  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::before,
+  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::before,
+  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::before,
+  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::before,
+  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::before,
+  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::before,
+  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::after,
+  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::after,
+  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::after,
+  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::after,
+  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::after,
+  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::after,
+  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::after,
+  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::after,
+  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::after,
+  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::after,
+  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::after,
+  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::after,
+  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::after,
+  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::after,
+  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::after,
+  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::after,
+  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::after,
+  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::after{
+    content:"";
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:100%;
+    pointer-events:none;
+    background-color:var(--card-bg,#fff);
+    border:0;
+    transform-origin:left center;
+  }
+  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::before,
+  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::before,
+  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::before,
+  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::before,
+  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::before,
+  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::before,
+  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::before,
+  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::before,
+  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::before,
+  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::before,
+  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::before,
+  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::before,
+  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::before,
+  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::before,
+  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::before,
+  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::before,
+  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::before,
+  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::before{
+    left:0;
+    transform:translateX(calc(100% - var(--rk-fill-extra,0px))) scaleX(var(--rk-fill-scale,0));
+  }
+  #rankingTable[data-rk-fill-last="1"] tr > :nth-child(1)::after,
+  #rankingTable[data-rk-fill-last="2"] tr > :nth-child(2)::after,
+  #rankingTable[data-rk-fill-last="3"] tr > :nth-child(3)::after,
+  #rankingTable[data-rk-fill-last="4"] tr > :nth-child(4)::after,
+  #rankingTable[data-rk-fill-last="5"] tr > :nth-child(5)::after,
+  #rankingTable[data-rk-fill-last="6"] tr > :nth-child(6)::after,
+  #rankingTable[data-rk-fill-last="7"] tr > :nth-child(7)::after,
+  #rankingTable[data-rk-fill-last="8"] tr > :nth-child(8)::after,
+  #rankingTable[data-rk-fill-last="9"] tr > :nth-child(9)::after,
+  #rankingTable[data-rk-fill-last="10"] tr > :nth-child(10)::after,
+  #rankingTable[data-rk-fill-last="11"] tr > :nth-child(11)::after,
+  #rankingTable[data-rk-fill-last="12"] tr > :nth-child(12)::after,
+  #rankingTable[data-rk-fill-last="13"] tr > :nth-child(13)::after,
+  #rankingTable[data-rk-fill-last="14"] tr > :nth-child(14)::after,
+  #rankingTable[data-rk-fill-last="15"] tr > :nth-child(15)::after,
+  #rankingTable[data-rk-fill-last="16"] tr > :nth-child(16)::after,
+  #rankingTable[data-rk-fill-last="17"] tr > :nth-child(17)::after,
+  #rankingTable[data-rk-fill-last="18"] tr > :nth-child(18)::after{
+    left:100%;
+    transform:scaleX(var(--rk-fill-scale,0));
+    border-right:1px solid var(--border-color);
+    box-sizing:border-box;
+  }
+  #rankingTable thead tr > [data-rk-fill-last]::before,
+  #rankingTable thead tr > [data-rk-fill-last]::after{background-color:#f4f2ef}
+  #rankingTable td.green-cell::before,
+  #rankingTable td.green-cell::after{background-color:#d4edda}
 }
 </style>
 <style id="reading-center-20261225">
