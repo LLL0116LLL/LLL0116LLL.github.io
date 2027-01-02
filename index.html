@@ -7372,9 +7372,10 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
       // rounded sticky inset then differs from the natural track edge; using
       // the measured border-box width keeps both edges on the same coordinate.
       var bodyRow=table.tBodies[0]&&table.tBodies[0].rows[0];
-      if(bodyRow&&bodyRow.cells.length>=3){
-        var firstWidth=bodyRow.cells[0].getBoundingClientRect().width;
-        var secondWidth=bodyRow.cells[1].getBoundingClientRect().width;
+      var trackRow=bodyRow||(table.tHead&&table.tHead.rows[0]);
+      if(trackRow&&trackRow.cells.length>=3){
+        var firstWidth=trackRow.cells[0].getBoundingClientRect().width;
+        var secondWidth=trackRow.cells[1].getBoundingClientRect().width;
         if(Number.isFinite(firstWidth)&&Number.isFinite(secondWidth)){
           table.style.setProperty('--rk-freeze-left-b',firstWidth+'px');
           table.style.setProperty('--rk-freeze-left-c',(firstWidth+secondWidth)+'px');
