@@ -6299,7 +6299,8 @@ window.__rkFillBaseWidth=tableBase;
    table.__rkHiddenCache=hidden.slice();
    // Phone-landscape visibility changes use the incremental track-only path.
    // Full geometry apply remains reserved for initial load/resize/orientation.
-   var resetSlide=(hidden.indexOf(2)>=0||hidden.indexOf(3)>=0);
+   var resetSlide=(changedColumn===2||changedColumn===3)||
+    (changedColumn==null&&Math.abs(Number(window.__rkShift)||0)>0);
    var phoneLandscape=isPhoneLandscape();
    if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function'){
     window.__rkLandVisibilityApply(resetSlide,changedColumn);
@@ -6319,7 +6320,9 @@ window.__rkFillBaseWidth=tableBase;
     // 横屏列宽/冻结几何由此控制器单独提交；app.js 观察器不再重复调用。
     if(phoneLandscape&&typeof window.__rkLandVisibilityApply!=='function'&&typeof window.__rkLandApply==='function')window.__rkLandApply();
    };
-   // 先让浏览器绘制列显隐首帧，再做非首帧的拖动状态/同步收尾。
+   // Landscape fast path already committed tracks and drag geometry synchronously;
+   // do not enqueue a second, redundant pair of animation-frame callbacks.
+   if(phoneLandscape&&typeof window.__rkLandVisibilityApply==='function')return;
    if(window.requestAnimationFrame)window.requestAnimationFrame(function(){window.requestAnimationFrame(finish);});
    else setTimeout(finish,0);
   }
@@ -7290,33 +7293,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
-  // Safari can retain per-cell intrinsic widths after a portrait -> landscape
-  // rotation even when colgroup tracks are rewritten. Save inline declarations
-  // once and restore them exactly when leaving landscape.
-  var landCellStyleCache=new WeakMap(),landSelectStyleCache=new WeakMap();
-  function rememberLandStyle(cache,el){
-    if(cache.has(el))return;
-    var saved={};
-    ['width','min-width','max-width'].forEach(function(prop){
-      saved[prop]={value:el.style.getPropertyValue(prop),priority:el.style.getPropertyPriority(prop)};
-    });
-    cache.set(el,saved);
-  }
-  function restoreLandStyle(cache,el){
-    var saved=cache.get(el);if(!saved)return;
-    Object.keys(saved).forEach(function(prop){
-      var item=saved[prop];
-      if(item.value)el.style.setProperty(prop,item.value,item.priority);
-      else el.style.removeProperty(prop);
-    });
-    cache.delete(el);
-  }
-  function restoreLandscapeInlineGeometry(){
-    table.querySelectorAll('thead th,tbody td').forEach(function(cell){restoreLandStyle(landCellStyleCache,cell);});
-    table.querySelectorAll('select').forEach(function(sel){restoreLandStyle(landSelectStyleCache,sel);});
-  }
   function apply(){
-    if(!mq.matches){restoreLandscapeInlineGeometry();table.style.removeProperty('width');return;}
+    if(!mq.matches){table.style.removeProperty('width');return;}
     // The visibility checkboxes are the in-page state source. Reconcile every
     // rk-hide-N class before calculating widths so rotation cannot revive a
     // stale class/track combination.
