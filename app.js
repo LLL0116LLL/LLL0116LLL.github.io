@@ -17,11 +17,14 @@
         let overallRefresh = false;
         let overallResetting = false;
         let reloadSnapshot = null;
+        let returningFromV2 = false;
         try {
+            returningFromV2 = sessionStorage.getItem('llllll-returning-from-ranking-v2') === '1';
+            if (returningFromV2) sessionStorage.removeItem('llllll-returning-from-ranking-v2');
             overallRefresh = sessionStorage.getItem(OVERALL_KEY) === '1';
             if (overallRefresh) sessionStorage.removeItem(OVERALL_KEY);
             const navType = ((performance.getEntriesByType('navigation')[0] || {}).type) || 'navigate';
-            if (!overallRefresh && navType === 'reload') {
+            if (!overallRefresh && (navType === 'reload' || returningFromV2)) {
                 reloadSnapshot = JSON.parse(sessionStorage.getItem(REFRESH_KEY) || 'null');
                 if (!reloadSnapshot || !VALID_TABS.includes(reloadSnapshot.currentTab)) reloadSnapshot = null;
             }
@@ -31,9 +34,10 @@
         const hashTab = location.hash.slice(1);
         const initialTab = reloadSnapshot ? reloadSnapshot.currentTab : (VALID_TABS.includes(hashTab) ? hashTab : 'overview');
         if (reloadSnapshot && reloadSnapshot.scroll) {
-            // 其他界面滚动位置保持；当前界面刷新后回顶部
-            VALID_TABS.forEach(t => { if (t !== initialTab) tabScrollPos[t] = reloadSnapshot.scroll[t] || 0; });
+            // 普通刷新只保留其他页滚动；从新版返回属于页间往返，四页滚动位置均恢复。
+            VALID_TABS.forEach(t => { if (returningFromV2 || t !== initialTab) tabScrollPos[t] = reloadSnapshot.scroll[t] || 0; });
         }
+        if (returningFromV2 && reloadSnapshot && reloadSnapshot.readingYear) window.__returnReadingYear = reloadSnapshot.readingYear;
         let restoringScroll = false;
         let scrollRestoreToken = 0;
         window.addEventListener('scroll', () => {
@@ -83,9 +87,9 @@
         });
 
         // 首次打开/点标题整体刷新：总览+顶部初始；浏览器刷新：停留在当前界面、回该页顶部
-        switchTab(initialTab, { top: true });
+        switchTab(initialTab, { top: !returningFromV2 });
         window.addEventListener('load', () => {
-            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (!returningFromV2) window.scrollTo({ top: 0, behavior: 'instant' });
 
         });
 
@@ -279,7 +283,7 @@
         });
 
         // 浏览器刷新且当前界面不是分类明细时，恢复分类明细的页签与展开项（当前页则保持默认重置）
-        if (reloadSnapshot && initialTab !== 'categories' && reloadSnapshot.categories) {
+        if (reloadSnapshot && (returningFromV2 || initialTab !== 'categories') && reloadSnapshot.categories) {
             const cs = reloadSnapshot.categories;
             catTabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-cat') === cs.activeCat));
             catPanels.forEach(p => {
@@ -851,7 +855,7 @@
                 allRankingData = data.ranking || [];
                 window.allRankingData = allRankingData;
                 // 浏览器刷新且当前界面不是排行榜时，恢复排行榜的分类/筛选/搜索/排序（当前页则默认重置）
-                const rs = (reloadSnapshot && initialTab !== 'ranking') ? reloadSnapshot.ranking : null;
+                const rs = (reloadSnapshot && (returningFromV2 || initialTab !== 'ranking')) ? reloadSnapshot.ranking : null;
                 if (rs && rs.cat) {
                     currentRankCategory = rs.cat;
                     document.querySelectorAll('.ranking-tab-btn').forEach(b =>
@@ -927,12 +931,21 @@
                 categories: {
                     activeCat: activeCatBtn ? activeCatBtn.getAttribute('data-cat') : 'cat-fantasy',
                     expanded
-                }
+                },
+                readingYear: (document.querySelector('#reading .reading-year-nav [data-year].is-active') || {}).getAttribute
+                    ? document.querySelector('#reading .reading-year-nav [data-year].is-active').getAttribute('data-year') : ''
             };
             try { sessionStorage.setItem(REFRESH_KEY, JSON.stringify(snap)); } catch (e) {}
         }
         window.addEventListener('beforeunload', captureRefreshState);
         window.addEventListener('pagehide', captureRefreshState);
+        // 打开新版前先落盘四页快照；新版返回时按普通页间往返恢复，而非按刷新重置。
+        document.querySelectorAll('a[href*="ranking-v2.html"]').forEach(link => {
+            link.addEventListener('click', () => {
+                captureRefreshState();
+                try { sessionStorage.setItem('llllll-opening-ranking-v2', '1'); } catch (e) {}
+            });
+        });
 
 
 // 阅读记录展示：状态只由首段开始日期与末段结束日期是否齐全决定；不改源记录/统计。
@@ -944,7 +957,9 @@
             buttons.forEach(function(btn){var active=btn.getAttribute('data-year')===String(year);btn.classList.toggle('is-active',active);btn.setAttribute('aria-pressed',active?'true':'false');});
         }
         var currentYear=String(new Date().getFullYear());
-        activate(buttons.some(function(btn){return btn.getAttribute('data-year')===currentYear;})?currentYear:'2027');
+        var returnYear=window.__returnReadingYear;
+        activate(returnYear&&buttons.some(function(btn){return btn.getAttribute('data-year')===String(returnYear);})?returnYear:(buttons.some(function(btn){return btn.getAttribute('data-year')===currentYear;})?currentYear:'2027'));
+        window.__returnReadingYear='';
         buttons.forEach(function(btn){btn.addEventListener('click',function(){var year=btn.getAttribute('data-year');activate(year);var target=document.getElementById('read-'+year);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});});
         fetch('reading-records.json').then(function(response){if(!response.ok)throw new Error('reading records unavailable');return response.json();}).then(function(data){
             Object.keys(data.years||{}).forEach(function(year){
