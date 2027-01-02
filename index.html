@@ -8822,6 +8822,67 @@ for(var j=0;j<18;j++){
 }
 </style>
 
+
+<style id="landscape-three-controls-aligned-20270102">
+/* Phone landscape: make the top column button exactly span the two lower
+   buttons, and make the two-row control group exactly match search height.
+   Keep the existing book/volume button widths and all event/state logic. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse) {
+  #ranking .card {
+    grid-template-columns:minmax(0,1fr) 88px!important;
+  }
+  #rkColBar {
+    width:88px!important;
+    min-width:88px!important;
+    max-width:88px!important;
+    grid-template-columns:40px 48px!important;
+    grid-template-areas:"col col" "book vol"!important;
+    grid-template-rows:16px 16px!important;
+    gap:1px 0!important;
+    align-items:stretch!important;
+    justify-content:start!important;
+  }
+  #rkColBtn {
+    grid-area:col;
+    width:88px!important;
+    min-width:88px!important;
+    max-width:88px!important;
+    height:16px!important;
+    min-height:16px!important;
+    max-height:16px!important;
+    box-sizing:border-box!important;
+    justify-self:stretch!important;
+    align-self:stretch!important;
+  }
+  #rkLandBook {
+    grid-area:book;
+    width:40px!important;
+    min-width:40px!important;
+    max-width:40px!important;
+    height:16px!important;
+    min-height:16px!important;
+    max-height:16px!important;
+    box-sizing:border-box!important;
+  }
+  #rkLandVol {
+    grid-area:vol;
+    width:48px!important;
+    min-width:48px!important;
+    max-width:48px!important;
+    height:16px!important;
+    min-height:16px!important;
+    max-height:16px!important;
+    box-sizing:border-box!important;
+  }
+  #rankingSearch {
+    height:33px!important;
+    min-height:33px!important;
+    max-height:33px!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
+
 </body>
 
 </html>
