@@ -9735,51 +9735,56 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
     var next=Math.max(0,value).toFixed(2)+'px';
     if(el.style.getPropertyValue(name)!==next)el.style.setProperty(name,next,'important');
   }
+  function labelFor(option){
+    var label=option?(option.dataset.fullLabel||option.textContent||'全部'):'全部';
+    if(option&&option.value==='__has__')label=label.replace(/\s+\(\d+\)$/,'');
+    else if(option&&option.value==='__green__')label='绿色行';
+    else if(option&&option.value==='__white__')label='白色行';
+    return label;
+  }
+  function measureText(label,fontStyle){
+    if(ctx){ctx.font=(fontStyle.fontWeight||'400')+' 10px '+(fontStyle.fontFamily||'sans-serif');return ctx.measureText(label).width;}
+    return Array.from(label).reduce(function(n,ch){return n+(ch.charCodeAt(0)>255?10:5.5);},0);
+  }
   function fitCell(cell){
     var selects=Array.prototype.slice.call(cell.querySelectorAll('select.tag-filter'));
     if(!selects.length)return;
-    var cs=getComputedStyle(cell);
-    /* Use the full, measured label-column content width; do not shrink text
-       to compensate for an artificially capped 104px track. */
-    var contentWidth=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
-    var gap=1,available=Math.max(0,contentWidth-Math.max(0,selects.length-1)*gap);
-    if(available<=0)return;
+    var cs=getComputedStyle(cell),gap=1;
     var metrics=selects.map(function(sel){
-      var opt=sel.options[sel.selectedIndex];
-      var label=opt?(opt.dataset.fullLabel||opt.textContent||'全部'):'全部';
-      if(sel.value==='__has__')label=label.replace(/\\s+\\(\\d+\\)$/,'');
-      else if(sel.value==='__green__')label='绿色行';
-      else if(sel.value==='__white__')label='白色行';
-      var st=getComputedStyle(sel),font=10;
-      if(ctx)ctx.font=(st.fontWeight||'400')+' '+font+'px '+(st.fontFamily||'sans-serif');
-      var text=ctx?ctx.measureText(label).width:Array.from(label).reduce(function(n,ch){return n+(ch.charCodeAt(0)>255?10:5.5);},0);
+      var st=getComputedStyle(sel),options=Array.prototype.slice.call(sel.options||[]);
+      var labels=options.length?options.map(labelFor):[labelFor(null)];
+      var maxText=labels.reduce(function(max,label){return Math.max(max,measureText(label,st));},0);
       var chrome=px(st.paddingLeft)+px(st.paddingRight)+px(st.borderLeftWidth)+px(st.borderRightWidth);
-      return {label:label,text:text,chrome:chrome};
+      return {labels:labels,text:maxText,chrome:chrome,need:maxText+chrome};
     });
-    /* Keep the readable 10px type size. The column, not the type, absorbs
-       the width required by three full labels and their native arrow slots. */
-    var totalNeed=metrics.reduce(function(n,m){return n+m.text+m.chrome;},0);
-    var spare=Math.max(0,available-totalNeed);
-    var totalWidth=0,widths=[];
+    var totalNeed=metrics.reduce(function(n,m){return n+m.need;},0);
+    var border=px(cs.borderLeftWidth)+px(cs.borderRightWidth);
+    var padding=px(cs.paddingLeft)+px(cs.paddingRight);
+    var requiredTrack=totalNeed+gap*Math.max(0,selects.length-1)+padding+border;
+    var root=document.documentElement;
+    if(root){
+      var old=parseFloat(getComputedStyle(root).getPropertyValue('--rk-tag-track-width'))||0;
+      if(requiredTrack>old+0.25)root.style.setProperty('--rk-tag-track-width',requiredTrack.toFixed(2)+'px','important');
+    }
     metrics.forEach(function(m,i){
-      var width=m.text+m.chrome+(totalNeed>0?spare*(m.text+m.chrome)/totalNeed:spare/selects.length);
-      widths.push(width);totalWidth+=width;
       var el=selects[i],fontValue='10px';
       if(el.style.getPropertyValue('font-size')!==fontValue)el.style.setProperty('font-size',fontValue,'important');
-      setPx(el,'width',width);setPx(el,'min-width',0);setPx(el,'max-width',width);
-      el.style.setProperty('flex','0 0 '+width.toFixed(2)+'px','important');
+      setPx(el,'width',m.need);setPx(el,'min-width',m.need);setPx(el,'max-width',m.need);
+      el.style.setProperty('flex','0 0 '+m.need.toFixed(2)+'px','important');
     });
-    cell.setAttribute('data-rk-controls-width',available.toFixed(2));
-    cell.setAttribute('data-rk-controls-used',totalWidth.toFixed(2));
-    cell.setAttribute('data-rk-controls-total',(totalWidth+gap*Math.max(0,selects.length-1)).toFixed(2));
-    window.__rkTagWidthMetrics={available:available,used:totalWidth,
-      total:totalWidth+gap*Math.max(0,selects.length-1),fontSize:10,
-      labels:metrics.map(function(m){return m.label;}),widths:widths,
-      fits:totalWidth+gap*Math.max(0,selects.length-1)<=contentWidth+0.25};
+    var contentWidth=cell.clientWidth-padding;
+    cell.setAttribute('data-rk-controls-width',Math.max(0,contentWidth-gap*Math.max(0,selects.length-1)).toFixed(2));
+    cell.setAttribute('data-rk-controls-used',totalNeed.toFixed(2));
+    cell.setAttribute('data-rk-controls-total',(totalNeed+gap*Math.max(0,selects.length-1)).toFixed(2));
+    window.__rkTagWidthMetrics={available:contentWidth-gap*Math.max(0,selects.length-1),
+      used:totalNeed,total:totalNeed+gap*Math.max(0,selects.length-1),
+      trackWidth:requiredTrack,fontSize:10,
+      labels:metrics.map(function(m){return m.labels;}),widths:metrics.map(function(m){return m.need;}),
+      fits:totalNeed+gap*Math.max(0,selects.length-1)<=contentWidth+0.25};
   }
   function run(){
     raf=0;
-    document.querySelectorAll('#rankingTable th.tag-filter-cell,.rk-clone thead th.tag-filter-cell,.rk-headbar th.tag-filter-cell').forEach(fitCell);
+    document.querySelectorAll('#rankingTable th.tag-filter-cell,.rk-clone th.tag-filter-cell,.rk-headbar th.tag-filter-cell').forEach(fitCell);
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(run);}
   window.__rkFitTagWidths=run;
@@ -9824,7 +9829,7 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
   #rankingTable tbody td:nth-child(4),
   .rk-clone thead th.tag-filter-cell,
   .rk-headbar thead th.tag-filter-cell {
-    width:192px!important;min-width:192px!important;max-width:192px!important;
+    width:var(--rk-tag-track-width,192px)!important;min-width:var(--rk-tag-track-width,192px)!important;max-width:var(--rk-tag-track-width,192px)!important;
     box-sizing:border-box!important;
     padding-left:1px!important;padding-right:1px!important;
     overflow:hidden!important;
@@ -9862,7 +9867,7 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
    var rect=btn.getBoundingClientRect();
    btn.setAttribute('data-rk-label-width',String(btn.scrollWidth));
    btn.setAttribute('data-rk-label-fits',String(btn.scrollWidth<=rect.width+0.5));
-   btn.setAttribute('data-rk-label-text',btn.textContent.replace(/\\s+/g,' ').trim());
+   btn.setAttribute('data-rk-label-text',btn.textContent.replace(/\s+/g,' ').trim());
   }
   if(window.__rkFitTagWidths)window.__rkFitTagWidths();
  }
