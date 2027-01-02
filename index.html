@@ -7763,6 +7763,12 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     z-index:auto;
     background:transparent;
 }
+
+/* 表格列显示底部面板是明确的模态层，必须高于吸顶标题壳；表格本体仍在导航下方滑过。 */
+@media (max-width:768px),(orientation:landscape) and (max-height:520px) and (max-width:1024px){
+  .rk-sheet-mask{z-index:2147483001!important}
+  #rkColPanel:not([hidden]){z-index:2147483002!important}
+}
 </style>
 
 </body>
