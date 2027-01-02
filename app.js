@@ -604,3 +604,20 @@
         }
         window.addEventListener('beforeunload', captureRefreshState);
         window.addEventListener('pagehide', captureRefreshState);
+
+/* 书架导航吸顶偏移按真实标题区高度测量，适配电脑/手机与字体缩放。 */
+(function syncSiteHeaderStickyOffset(){
+    const shell=document.querySelector('.site-header-shell');
+    const title=shell&&shell.querySelector('header');
+    if(!shell||!title)return;
+    const measure=()=>{
+        const height=title.getBoundingClientRect().height;
+        shell.style.setProperty('--site-title-height',height+'px');
+    };
+    measure();
+    window.addEventListener('resize',measure,{passive:true});
+    if(typeof ResizeObserver!=='undefined'){
+        const observer=new ResizeObserver(measure);
+        observer.observe(title);
+    }
+})();
