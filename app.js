@@ -443,10 +443,10 @@
             const baseData = filterRankingByCategory(allRankingData, currentRankCategory);
             const searchInput = document.getElementById('rankingSearch');
             const keyword = searchInput ? searchInput.value.trim().toLowerCase() : '';
-            // 连续片段匹配：输入字符串作为连续子串出现在书名或作者中即显示
+            // 连续片段匹配：输入字符串作为连续子串出现在书名、分册或作者中即显示
             // （如搜「利波」出哈利波特）；去首尾空格，空输入全显
             const filtered = baseData.filter(row => {
-                if (keyword && !row.name.toLowerCase().includes(keyword) && !row.author.toLowerCase().includes(keyword)) return false;
+                if (keyword && !String(row.name || '').toLowerCase().includes(keyword) && !String(row.vol || '').toLowerCase().includes(keyword) && !String(row.author || '').toLowerCase().includes(keyword)) return false;
                 const vals = getRowValues(row);
                 const tags = getTagValues(row);
 
