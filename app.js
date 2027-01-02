@@ -650,9 +650,10 @@
                 let lastHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
                 table.__rankingClassObserver = new MutationObserver(() => {
                     const nextHideSignature = Array.from({length:18},(_,i)=>table.classList.contains('rk-hide-'+(i+1))?'1':'0').join('');
-                    if (nextHideSignature !== lastHideSignature) lastHideSignature = nextHideSignature;
+                    const hideChanged = nextHideSignature !== lastHideSignature;
+                    if (hideChanged) lastHideSignature = nextHideSignature;
                     const nextStructuralClass = structuralClass(table.className);
-                    if (nextStructuralClass === lastStructuralClass) return;
+                    if (!hideChanged && nextStructuralClass === lastStructuralClass) return;
                     lastStructuralClass = nextStructuralClass;
                     updateRankingFilterColumnWidths();
                 });
