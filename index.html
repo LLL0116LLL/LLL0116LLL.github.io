@@ -3606,6 +3606,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
             var now = performance.now(), dt = now - drag.lastT;
             if (dt > 0) drag.vx = drag.vx * 0.7 + ((t.clientX - drag.lastX) / dt) * 0.3;
             drag.lastX = t.clientX; drag.lastT = now;
+            if (drag.locked === 'blocked') { if (e.cancelable) e.preventDefault(); return; } /* 书/分册全显后锁右移 */
             if (drag.locked === 'v') return; /* 竖滑原生，JS 不介入 */
             if (!drag.locked) {
                 if (Math.abs(dyTotal) >= 8 && Math.abs(dyTotal) > Math.abs(dxTotal) * 1.2) {
@@ -3615,6 +3616,13 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                     return;
                 }
                 if (Math.abs(dxTotal) < 6 || Math.abs(dxTotal) < Math.abs(dyTotal)) return;
+                /* 竖版：书/分册已完全显示(shift≈0)时，右向手势不进入横拖，
+                   防止 Safari 将这次手势转换成整表回移；竖滑/点按仍原生。 */
+                if (dxTotal > 0 && drag.startShift >= -0.5) {
+                    drag.locked = 'blocked';
+                    if (e.cancelable) e.preventDefault();
+                    return;
+                }
                 drag.locked = 'h';
                 /* mobilefix34 快滑顿根源与换架构：v0015 每帧 JS 写
                    scrollLeft，Safari 程序滚动在主线程同步触发约1000个
@@ -3633,7 +3641,8 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
                 var maxScroll = Math.max(0, ((tableW && containerW) ? tableW - containerW
                     : container.scrollWidth - container.clientWidth) - minShift());
                 transformState = { base: drag.base, dx: 0,
-                    anchorScroll: container.scrollLeft - rkMargin, maxScroll: maxScroll };
+                    anchorScroll: container.scrollLeft - rkMargin, maxScroll: maxScroll,
+                    maxRevealDx: Math.max(0, -drag.startShift) };
                 drag.anchorDx = dxTotal > 0 ? 6 : -6;
                 /* mobilefix35：优先显示可见切片克隆（只 transform 视口
                    大小的一层）；克隆失败才回退整表 transform。 */
@@ -3651,8 +3660,9 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
             dragRaf = 0;
             if (!drag || !transformState || pendingDxTotal === null) return;
             var dxTotal = pendingDxTotal; pendingDxTotal = null;
+            var revealHi = Math.min(transformState.anchorScroll, transformState.maxRevealDx);
             var dx = Math.max(transformState.anchorScroll - transformState.maxScroll,
-                Math.min(transformState.anchorScroll, dxTotal - drag.anchorDx));
+                Math.min(revealHi, dxTotal - drag.anchorDx));
             if (Math.abs(dx - transformState.dx) > 0.01) {
                 transformState.dx = dx;
                 applyTransformDx(dx);
@@ -3672,7 +3682,7 @@ html[data-theme="dark"] #rankingSearch{background:#241c16 !important;color:#ece2
             (function step() {
                 if (!transformState) { jsInertiaRaf = 0; return; }
                 var lo = transformState.anchorScroll - transformState.maxScroll;
-                var hi = transformState.anchorScroll;
+                var hi = Math.min(transformState.anchorScroll, transformState.maxRevealDx);
                 var next = transformState.dx + v;
                 if (next <= lo || next >= hi || Math.abs(v) < 0.4) {
                     transformState.dx = Math.max(lo, Math.min(hi, next));
