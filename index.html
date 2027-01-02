@@ -7734,6 +7734,7 @@ for(var j=0;j<18;j++){
     if(!pendingBasesRefresh||drag||inertia)return;
     pendingBasesRefresh=false;
     readBases();
+    refreshFillRowObserver();
     scrollIntent=Math.max(0,Math.min(Math.max(0,bases.tableW-bases.containerW),scrollIntent));
     setPhysicalScroll(Math.max(0,Math.min(maxScrollAt(shift),scrollIntent)));
   }
@@ -7770,8 +7771,8 @@ for(var j=0;j<18;j++){
   },{passive:true});
   if(table.tBodies[0])new MutationObserver(function(){
     if(!mq.matches)return;
-    refreshFillRowObserver();
     if(drag||inertia){pendingBasesRefresh=true;return;}
+    refreshFillRowObserver();
     requestAnimationFrame(function(){
       if(drag||inertia){pendingBasesRefresh=true;return;}
       readBases();
