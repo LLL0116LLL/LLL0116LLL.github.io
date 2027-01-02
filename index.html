@@ -7299,10 +7299,22 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
-  // Cached on init/resize/rotation only; checkbox clicks never measure the container.
-  var cachedContainerWidth=container.clientWidth;
+  // Cache only a measurable, visible scrollport width. A zero-width initial
+  // hidden tab is pending, not a valid geometry result.
+  var cachedContainerWidth=container.clientWidth||0,containerWidthPending=cachedContainerWidth<50;
   window.__rkLandContainerWidth=cachedContainerWidth;
-  function refreshContainerWidth(){cachedContainerWidth=container.clientWidth;window.__rkLandContainerWidth=cachedContainerWidth;return cachedContainerWidth;}
+  function refreshContainerWidth(){
+    var measured=container.clientWidth||0;
+    if(measured<50){
+      var rect=container.getBoundingClientRect(),cs=window.getComputedStyle(container);
+      var borders=(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0);
+      measured=Math.max(0,rect.width-borders);
+    }
+    if(measured>=50){cachedContainerWidth=measured;containerWidthPending=false;}
+    else{cachedContainerWidth=0;containerWidthPending=true;}
+    window.__rkLandContainerWidth=cachedContainerWidth;
+    return cachedContainerWidth;
+  }
   // After the colgroup/table widths are committed, reconcile any real trailing
   // content overflow reported by the table itself. The last visible track absorbs
   // that measured amount so its right edge, not just the nominal table width,
@@ -7366,7 +7378,8 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
     var visibilityChecks=document.querySelectorAll('#rkColList input[type="checkbox"]');
     if(visibilityChecks.length>=17)for(var vi=0;vi<17;vi++)
       table.classList.toggle('rk-hide-'+(vi+2),!visibilityChecks[vi].checked);
-    var cw=cachedContainerWidth; if(cw<50)return;
+    var cw=refreshContainerWidth();
+    if(cw<50){containerWidthPending=true;return;}
     var vis=[],sum=0,w=BASE.slice();
     // 与 app.js 的动态筛选宽度共用一份数据；长筛选值不会被横屏整数宽重置。
     for(var i=0;i<18;i++){
@@ -7420,7 +7433,8 @@ for(var j=0;j<18;j++){
   // update only table classes (caller) and the 18 colgroup tracks, never tbody.
   window.__rkLandVisibilityApply=function(resetSlide,changedColumn){
     if(!mq.matches)return;
-    var cw=cachedContainerWidth;if(cw<50)return;
+    var cw=refreshContainerWidth();
+    if(cw<50){containerWidthPending=true;return;}
     var cols=table.querySelector('colgroup');if(!cols)return;
     var widths=BASE.slice(),sum=0,last=-1;
     for(var i=0;i<18;i++){
@@ -7481,6 +7495,16 @@ for(var j=0;j<18;j++){
   window.__rkLandApply=apply;
   window.addEventListener('resize',function(){refreshContainerWidth();apply();});
   window.addEventListener('orientationchange',function(){setTimeout(function(){refreshContainerWidth();apply();},140);});
+  // The ranking tab can be display:none during initialization. ResizeObserver
+  // retries only while its width is pending, then enters the normal apply path
+  // once the tab becomes measurable; a hidden zero never clears pending state.
+  if(window.ResizeObserver){
+    var landWidthObserver=new ResizeObserver(function(){
+      if(!mq.matches||!containerWidthPending)return;
+      if(refreshContainerWidth()>=50)apply();
+    });
+    landWidthObserver.observe(container);
+  }
   if(mq.addEventListener)mq.addEventListener('change',function(){setTimeout(function(){refreshContainerWidth();apply();},80);});
   // 列显隐只改变 rk-hide-N：主列显隐处理会在双 rAF 后调用 __rkLandApply。
   // 忽略这类属性变更，避免 MutationObserver 在首帧前同步遍历整张表。
