@@ -7246,8 +7246,39 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
   var container=document.getElementById('rankingContainer'),table=document.getElementById('rankingTable');
   if(!container||!table)return;
   var BASE=[40,60,66,132,40,76,50,44,44,64,64,54,54,54,68,74,70,40];
+  // Safari can retain per-cell intrinsic widths after a portrait -> landscape
+  // rotation even when colgroup tracks are rewritten. Save inline declarations
+  // once and restore them exactly when leaving landscape.
+  var landCellStyleCache=new WeakMap(),landSelectStyleCache=new WeakMap();
+  function rememberLandStyle(cache,el){
+    if(cache.has(el))return;
+    var saved={};
+    ['width','min-width','max-width'].forEach(function(prop){
+      saved[prop]={value:el.style.getPropertyValue(prop),priority:el.style.getPropertyPriority(prop)};
+    });
+    cache.set(el,saved);
+  }
+  function restoreLandStyle(cache,el){
+    var saved=cache.get(el);if(!saved)return;
+    Object.keys(saved).forEach(function(prop){
+      var item=saved[prop];
+      if(item.value)el.style.setProperty(prop,item.value,item.priority);
+      else el.style.removeProperty(prop);
+    });
+    cache.delete(el);
+  }
+  function restoreLandscapeInlineGeometry(){
+    table.querySelectorAll('thead th,tbody td').forEach(function(cell){restoreLandStyle(landCellStyleCache,cell);});
+    table.querySelectorAll('select').forEach(function(sel){restoreLandStyle(landSelectStyleCache,sel);});
+  }
   function apply(){
-    if(!mq.matches){table.style.removeProperty('width');return;}
+    if(!mq.matches){restoreLandscapeInlineGeometry();table.style.removeProperty('width');return;}
+    // The visibility checkboxes are the in-page state source. Reconcile every
+    // rk-hide-N class before calculating widths so rotation cannot revive a
+    // stale class/track combination.
+    var visibilityChecks=document.querySelectorAll('#rkColList input[type="checkbox"]');
+    if(visibilityChecks.length>=17)for(var vi=0;vi<17;vi++)
+      table.classList.toggle('rk-hide-'+(vi+2),!visibilityChecks[vi].checked);
     var cw=container.clientWidth; if(cw<50)return;
     var vis=[],sum=0,w=BASE.slice();
     // 与 app.js 的动态筛选宽度共用一份数据；长筛选值不会被横屏整数宽重置。
@@ -7275,27 +7306,33 @@ for(var j=0;j<18;j++){
         actualColgroup.children[j].style.width=w[j]>0?w[j]+'px':'0px';
       }
     }
-    // A hidden th still contains native select controls. Their inline min-width
-    // can keep a zero-width table track alive in Safari; collapse only those
-    // controls, then restore the normal responsive sizing when the column returns.
+    // Write the computed geometry to every matching header/filter/body cell,
+    // not only colgroup. Visible cells fill their track; hidden cells are zero.
+    // This prevents Safari's table algorithm from resurrecting portrait min-widths.
+    table.querySelectorAll('thead th,tbody tr:not(.rank-empty-row) td').forEach(function(cell){
+      var index=cell.cellIndex;if(index<0||index>=18)return;
+      rememberLandStyle(landCellStyleCache,cell);
+      cell.style.setProperty('width',w[index]===0?'0px':'100%','important');
+      cell.style.setProperty('min-width','0px','important');
+      cell.style.setProperty('max-width',w[index]===0?'0px':'none','important');
+    });
+    // Include every select in the filter cell. Tag filters use .tag-filter,
+    // not .col-filter; the old selector missed their three retained widths
+    // (about 42px each), leaving a 126px intrinsic track after hiding column 4.
     var filterRow=table.tHead&&table.tHead.rows[1];
     if(filterRow)for(var k=0;k<18;k++){
-      var filterCell=filterRow.cells[k];
-      if(!filterCell)continue;
-      var filterSelects=filterCell.querySelectorAll('select.col-filter');
-      var isHidden=table.classList.contains('rk-hide-'+(k+1));
+      var filterCell=filterRow.cells[k];if(!filterCell)continue;
+      var filterSelects=filterCell.querySelectorAll('select');
+      var isHidden=w[k]===0;
       for(var si=0;si<filterSelects.length;si++){
         var filterSelect=filterSelects[si];
+        rememberLandStyle(landSelectStyleCache,filterSelect);
         if(isHidden){
-          filterSelect.dataset.rkLandHiddenWidth='1';
           filterSelect.style.setProperty('width','0px','important');
           filterSelect.style.setProperty('min-width','0px','important');
           filterSelect.style.setProperty('max-width','0px','important');
-        }else if(filterSelect.dataset.rkLandHiddenWidth==='1'){
-          filterSelect.style.removeProperty('width');
-          filterSelect.style.removeProperty('min-width');
-          filterSelect.style.removeProperty('max-width');
-          delete filterSelect.dataset.rkLandHiddenWidth;
+        }else{
+          restoreLandStyle(landSelectStyleCache,filterSelect);
         }
       }
     }
