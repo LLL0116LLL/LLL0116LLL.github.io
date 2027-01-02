@@ -353,8 +353,8 @@ function buildHead(){
  if(!filtersRow){filtersRow=document.createElement('tr');filtersRow.className='filters';head.appendChild(filtersRow)}
  const wanted=LABELS.map((_,i)=>i).filter(i=>visible[i]),newControls=[];
  function placeRow(row,kind){
-  const cache=headerCellCache[kind],current=new Map(Array.from(row.children).map(c=>[Number(c.dataset.col),c]));
-  current.forEach((cell,i)=>cache.set(i,cell));
+  const cache=headerCellCache[kind],current=new Map(Array.from(row.children).map(c=>[Number(c.dataset.col),c])),wantedSet=new Set(wanted);
+  current.forEach((cell,i)=>{cache.set(i,cell);if(!wantedSet.has(i)){cell.remove();current.delete(i)}});
   let cursor=row.firstElementChild;
   wanted.forEach(i=>{
    let cell=cache.get(i);
@@ -392,7 +392,9 @@ function buildHead(){
 let lastColSignature='';
 const columnNodeCache=new Map(Array.from(cols.children).map(c=>[Number(c.dataset.col),c]));
 function buildColumns(){
- const wanted=LABELS.map((_,i)=>i).filter(i=>visible[i]);
+ const wanted=LABELS.map((_,i)=>i).filter(i=>visible[i]),wantedSet=new Set(wanted);
+ // Detach only the hidden col before walking the remaining ordered nodes.
+ Array.from(cols.children).forEach(c=>{if(!wantedSet.has(Number(c.dataset.col)))c.remove()});
  let cursor=cols.firstElementChild;
  wanted.forEach(i=>{
   let c=columnNodeCache.get(i);
@@ -400,7 +402,6 @@ function buildColumns(){
   if(c!==cursor)cols.insertBefore(c,cursor);
   cursor=c.nextElementSibling;
  });
- Array.from(cols.children).forEach(c=>{if(!visible[Number(c.dataset.col)])c.remove()});
  lastColSignature=wanted.join(',');
 }
 function buildColumnChoices(){
