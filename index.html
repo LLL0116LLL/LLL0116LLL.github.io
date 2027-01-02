@@ -7919,5 +7919,17 @@ html[data-theme="dark"] .gantt-timeline{border-right-color:#3d2f22!important}
 }
 </style>
 
+
+<style id="ranking-landscape-content-height-20270102">
+/* 第3件：横版少行时容器按实际表格内容收高；多行仍受视口高度上限约束。 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px){
+ #ranking.tab-content.active{height:auto!important;min-height:0!important}
+ #rankingContainer{
+  height:auto!important;min-height:0!important;
+  max-height:calc(100dvh - 3px)!important;
+ }
+}
+</style>
+
 </body>
 </html>
