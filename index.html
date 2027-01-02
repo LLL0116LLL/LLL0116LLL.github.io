@@ -7997,11 +7997,11 @@ for(var j=0;j<18;j++){
      transform 不改变列轨道/left 几何；序号列仍在更高层级，遮挡关系与贴边不变。 */
   /* Drag uses one table-level transform; the serial column counter-translates,
      while book/subvolume and every right-side column share the same compositor frame. */
-  #rankingTable{transform:translateX(var(--rk-lshift,0px))!important}
-  #rankingTable thead tr:first-child th.col-a,
-  #rankingTable #filterRow th.col-a,
-  #rankingTable tbody td.col-a{
-    transform:translateX(calc(0px - var(--rk-lshift,0px)))!important;
+  /* Only visible table cells move. The serial column stays sticky at zero;
+     header/filter and visible body cells share the same transform per frame. */
+  #rankingTable thead tr > th:not(.col-a),
+  #rankingTable tbody tr[data-rk-fill-visible="1"] > td:not(.col-a){
+    transform:translateX(var(--rk-lshift,0px))!important;
   }
   #rankingTable thead tr:first-child th.col-b,
   #rankingTable #filterRow th.col-b,
