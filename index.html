@@ -9322,6 +9322,34 @@ for(var j=0;j<18;j++){
 }
 </style>
 
+<style id="ranking-hard-cap-controls-20270102">
+@media (orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse) {
+  #rkColBtn {
+    box-sizing:border-box!important;
+    width:88px!important;min-width:88px!important;max-width:88px!important;
+    padding:0 2px!important;border-width:1px!important;gap:1px!important;
+    font-size:.44rem!important;line-height:1!important;
+    justify-content:center!important;align-items:center!important;
+    white-space:nowrap!important;overflow:visible!important;
+  }
+  #rkColCount {font-size:inherit!important;letter-spacing:-.25px!important}
+}
+@media (max-width:768px) and (orientation:portrait) {
+  #rankingTable #filterRow th.tag-filter-cell {
+    width:104px!important;min-width:104px!important;max-width:104px!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    padding-left:0!important;padding-right:0!important;
+  }
+  #rankingTable #filterRow th.tag-filter-cell select.tag-filter {
+    box-sizing:border-box!important;min-width:0!important;
+    padding-left:1px!important;padding-right:8px!important;
+    margin-left:0!important;margin-right:0!important;
+    overflow:hidden!important;text-overflow:clip!important;
+    appearance:none!important;-webkit-appearance:none!important;
+  }
+}
+</style>
+
 <style id="ranking-final-two-control-fit-20270102">
 /* 88px landscape column button: fit the full label/count/chevron inside the
    existing 88px border-box, without changing its hit target or grid track. */
@@ -9711,8 +9739,9 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
     var selects=Array.prototype.slice.call(cell.querySelectorAll('select.tag-filter'));
     if(!selects.length)return;
     var cs=getComputedStyle(cell);
-    var available=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
-    available-=Math.max(0,selects.length-1)*1;
+    var cellContentWidth=cell.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight);
+    /* Hard physical cap: select border-boxes plus 1px gaps never exceed 104px. */
+    var available=Math.max(0,Math.min(104,cellContentWidth)-Math.max(0,selects.length-1)*1);
     if(available<=0)return;
     var metrics=selects.map(function(sel){
       var opt=sel.options[sel.selectedIndex];
@@ -9759,7 +9788,9 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
     });
     cell.setAttribute('data-rk-controls-width',available.toFixed(2));
     cell.setAttribute('data-rk-controls-used',(needTotal+spare).toFixed(2));
-    window.__rkTagWidthMetrics={available:available,used:needTotal+spare,fontSize:fittedFont,
+    cell.setAttribute('data-rk-controls-total',(needTotal+spare+Math.max(0,selects.length-1)).toFixed(2));
+    window.__rkTagWidthMetrics={available:available,used:needTotal+spare,
+      total:needTotal+spare+Math.max(0,selects.length-1),fontSize:fittedFont,
       labels:metrics.map(function(m){return m.label;}),widths:metrics.map(function(m){return m.need+(needTotal>0?spare*m.need/needTotal:spare/selects.length);})};
   }
   function run(){
@@ -9784,6 +9815,25 @@ header p { color:rgba(255,255,255,.78)!important; margin-bottom:0!important; }
   else schedule();
   setTimeout(schedule,250);
   setTimeout(schedule,900);
+})();
+</script>
+<script id="ranking-landscape-column-label-short-20270102">
+(function(){
+ function compact(){
+  var btn=document.getElementById('rkColBtn');
+  if(!btn||!matchMedia('(orientation:landscape) and (max-height:520px) and (max-width:1024px) and (pointer:coarse)').matches)return;
+  for(var i=0;i<btn.childNodes.length;i++){
+   var n=btn.childNodes[i];
+   if(n.nodeType===3&&/列显示/.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace('列显示','列');break;}
+  }
+  btn.setAttribute('aria-label','列显示');
+  var rect=btn.getBoundingClientRect();
+  btn.setAttribute('data-rk-content-width',String(btn.scrollWidth));
+  btn.setAttribute('data-rk-content-fits',String(btn.scrollWidth<=rect.width+0.5));
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',compact,{once:true});else compact();
+ addEventListener('resize',compact,{passive:true});
+ addEventListener('orientationchange',function(){setTimeout(compact,100);},{passive:true});
 })();
 </script>
 
